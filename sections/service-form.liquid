@@ -1,0 +1,320 @@
+<style>
+     .service-form-container {
+      background-color: #16161A;
+      padding-block: 9.2rem 11.2rem;
+     }
+     .service-form-container .service-form.page-width {
+       display: flex;
+     }
+     .service-form-container h2 {
+       font-size: 8.4rem;
+       line-height: 8.8rem;
+       color: #fff;
+       letter-spacing: 0;
+       margin-top: 0;
+       margin-bottom: 8rem;
+     }
+     .service-form-container .first-part {
+       flex: 0 0 50%;
+     }
+     .service-form-container .form-container {
+       flex: 0 0 50%;
+     }
+     .service-form-container label.field__label {
+       font-size: 2rem;
+       line-height: 2.5rem;
+       font-weight: 400;
+       color: #fff;
+       letter-spacing: 0;
+       z-index: 1;
+       top: 38%;
+       left: 0;
+     }
+     .service-form-container .field__input {
+       background-color: inherit;
+       height: auto;
+       padding-block: 3.6rem;
+       padding-inline: 0;
+       color: #fff;
+       border-bottom: 0.5px solid #fff;
+     }
+     .service-form-container .text-area {
+       min-height: max-content;
+     }
+     .service-form-container input:-webkit-autofill {
+     background-color: red !important;
+     }
+    .service-form-container input:-webkit-autofill:focus {
+     background-color: red !important;
+    }
+    .service-form-container .field__input:focus~.field__label,
+    .service-form-container .field__input:not(:placeholder-shown)~.field__label {
+     left: 0;
+    }
+   .service-form-container .field__input:focus,
+   .service-form-container .field__input:focus-within {
+      border-bottom: 0.5px solid #fff;
+   }
+   .service-form-container button.button {
+     background-color: #2146FF;
+     width: max-content;
+     margin-top: 3.6rem;
+     border-radius: 4px;
+     padding: 1.4rem 3.4rem;
+     font-size: 2rem;
+     line-height: 3.6rem;
+     font-weight: 600;
+  }
+  .service-form-container button.button svg {
+    margin-left: 1rem;
+  }
+  #companyEmailMessage p {
+    font-size: 12px;
+    color: red;
+    margin: 0;
+  }
+  @media (max-width: 749px) {
+   .service-form-container {
+    padding-block: 4rem;
+   }
+    .service-form-container .service-form.page-width {
+    flex-direction: column;
+    }
+   .service-form-container .first-part {
+    flex: 0 0 100%;
+   }
+   .service-form-container h2 {
+    font-size: 5.6rem;
+    line-height: 5.8rem;
+    text-align: center;
+   }
+   .service-form-container .first-part svg {
+    margin-inline: auto;
+    display: block;
+   }
+   .service-form-container label.field__label {
+    font-size: 1.4rem;
+    line-height: 1.8rem;
+   }
+   .service-form-container button.button {
+    width: 100%;
+    margin-top: 4.4rem;
+    padding: 1.2rem 3.4rem;
+    font-size: 1.8rem;
+    line-height: 3.2rem;
+   }
+  }
+</style>
+<div class="service-form-container" id="service-form-container">
+  <div class="service-form page-width">
+    <div class="first-part">
+      <h2 class="mulish-bold">{{ section.settings.title }}</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" width="215" height="243" viewBox="0 0 215 243" fill="none">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M87.3418 44.2559L87.3418 44.0992C87.2998 20.0162 67.7631 0.505525 43.6698 0.505526C19.5504 0.505527 -0.00229178 20.0582 -0.00229073 44.1777L-0.00228882 87.8496L43.6698 87.8496C67.7631 87.8496 87.2998 68.3389 87.3418 44.2559Z" fill="white"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M215 6.00482C210.684 16.173 204.067 25.6716 196.192 34.3835C148.591 87.0436 70.9849 93.8224 -0.00113564 93.8224L-0.000828837 131.149C-0.000826151 192.582 48.1288 242.384 107.5 242.384C166.834 242.384 214.941 192.644 215 131.264" fill="#2146FF"/>
+      </svg>
+    </div>
+    <div class="form-container">
+      {%- form 'contact', id: 'ContactForm', class: contact_form_class -%}
+        {%- if form.posted_successfully? -%}
+          <script>
+            window.location.href = '/pages/thank-you';
+          </script>
+          {% comment %}
+            <h2 class="form-status form-status-list form__message" tabindex="-1" autofocus>
+              {% render 'icon-success' %}
+              {{ 'templates.contact.form.post_success' | t }}
+            </h2>
+          {% endcomment %}
+        {%- elsif form.errors -%}
+          <div class="form__message">
+            <h2 class="form-status caption-large text-body" role="alert" tabindex="-1" autofocus>
+              {% render 'icon-error' %}
+              {{ 'templates.contact.form.error_heading' | t }}
+            </h2>
+          </div>
+          <ul class="form-status-list caption-large" role="list">
+            <li>
+              <a href="#ContactForm-email" class="link">
+                {{ form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email }}
+              </a>
+            </li>
+          </ul>
+        {%- endif -%}
+        <div class="field">
+          <input
+            class="field__input"
+            autocomplete="name"
+            type="text"
+            id="ContactForm-name"
+            name="contact[{{ 'templates.contact.form.name' | t }}]"
+            value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+            placeholder="{{ 'templates.contact.form.name' | t }}"
+            required
+          >
+          <label class="field__label" for="ContactForm-name">
+            {{- 'templates.contact.form.name' | t -}}
+          </label>
+        </div>
+        <div class="field field--with-error email_field">
+          <input
+            autocomplete="email"
+            type="email"
+            id="ContactForm-email"
+            class="field__input"
+            name="contact[email]"
+            spellcheck="false"
+            autocapitalize="off"
+            value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+            aria-required="true"
+            {% if form.errors contains 'email' %}
+              aria-invalid="true"
+              aria-describedby="ContactForm-email-error"
+            {% endif %}
+            placeholder="{{ 'templates.contact.form.email' | t }}"
+            required
+          >
+          <label class="field__label" for="ContactForm-email">
+            {{- 'templates.contact.form.email' | t -}}
+          </label>
+          {%- if form.errors contains 'email' -%}
+            <small class="contact__field-error" id="ContactForm-email-error">
+              <span class="visually-hidden">{{ 'accessibility.error' | t }}</span>
+              <span class="form__message">
+                {%- render 'icon-error' -%}
+                {{- form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email -}}
+              </span>
+            </small>
+          {%- endif -%}
+          <div id="companyEmailMessage" style="display: none;">
+            <p>Please use your company email address.</p>
+          </div>
+        </div>
+        <div class="field">
+          <input
+            class="field__input"
+            autocomplete="name"
+            type="text"
+            id="ContactForm-name"
+            name="contact[company]"
+            value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+            placeholder="{{ 'templates.contact.form.name' | t }}"
+            required
+          >
+          <label class="field__label" for="ContactForm-name">Company Name</label>
+        </div>
+        <div class="field">
+          <input
+            type="tel"
+            id="ContactForm-phone"
+            class="field__input"
+            autocomplete="tel"
+            name="contact[{{ 'templates.contact.form.phone' | t }}]"
+            pattern="[0-9\-]*"
+            value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+            placeholder="{{ 'templates.contact.form.phone' | t }}"
+            required
+          >
+          <label class="field__label" for="ContactForm-phone">
+            {{- 'templates.contact.form.phone' | t -}}
+          </label>
+        </div>
+        <div class="field field-textarea-new">
+          <textarea
+            rows="1"
+            id="ContactForm-body"
+            class="text-area field__input"
+            name="contact[{{ 'templates.contact.form.comment' | t }}]"
+            placeholder="{{ 'templates.contact.form.comment' | t }}"
+            required
+          >
+            {{- form.body -}}
+          </textarea>
+          <label class="form__label field__label" for="ContactForm-body"> Your Message</label>
+        </div>
+        <div class="contact__button">
+          <button type="submit" class="button submit_btn">
+            <div class="animation"></div>
+            Let’s Connect
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+              <path d="M10 20.5098C15.5228 20.5098 20 16.0326 20 10.5098L20 0.509766L10 0.509766C4.47715 0.509766 -6.78525e-07 4.98692 -4.37114e-07 10.5098C-1.95703e-07 16.0326 4.47715 20.5098 10 20.5098Z" fill="white"/>
+            </svg>
+          </button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function(){
+    let page_url = window.location.href;
+    let unbundl_form = document.querySelector('.service-form-container form');
+
+    if (unbundl_form) {
+      var hiddenInput = document.createElement('input');
+      hiddenInput.type = 'hidden';
+      hiddenInput.value = page_url;
+      hiddenInput.name = 'contact[source]';
+
+      unbundl_form.appendChild(hiddenInput);
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+  const emailInput = document.getElementById('ContactForm-email');
+  const submitButton = document.querySelector('.submit_btn');
+  const companyEmailMessage = document.getElementById('companyEmailMessage');
+
+  const commonEmailDomains = [
+  'gmail.com', 'hotmail.com', 'yahoo.com', 'outlook.com', 'aol.com',
+  'icloud.com', 'live.com', 'msn.com', 'mail.com', 'me.com',
+  'zoho.com', 'yandex.com', 'protonmail.com', 'gmx.com', 'fastmail.com',
+  'inbox.com', 'mail.ru', 'rediffmail.com', 'earthlink.net', 'comcast.net'
+  ];
+
+  function checkEmail() {
+    const emailValue = emailInput.value.trim().toLowerCase();
+    console.log('emailValue',emailValue)
+    const isCommonEmail = commonEmailDomains.some(domain => emailValue.endsWith(domain));
+
+    if (isCommonEmail) {
+      submitButton.disabled = true;
+      companyEmailMessage.style.display = 'block';
+    } else {
+      submitButton.disabled = false;
+      companyEmailMessage.style.display = 'none';
+    }
+  }
+
+  emailInput.addEventListener('input', checkEmail);
+
+  checkEmail();
+  });
+</script>
+{% schema %}
+{
+  "name": "Service Form",
+  "settings": [
+    {
+     "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Ready to unbundle greatness?"
+    },
+    {
+     "type": "image_picker",
+      "id": "img",
+      "label": "Image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Form"
+    }
+  ]
+}
+{% endschema %}

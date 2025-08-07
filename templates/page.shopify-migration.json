@@ -1,0 +1,58 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "migration_text_fpeYWC": {
+      "type": "migration-text",
+      "settings": {
+        "heading": "{{ page.metafields.custom.migration_content.value.page_title.value }}",
+        "content": "",
+        "is-end": false
+      }
+    },
+    "info_in_points_Jrt9tj": {
+      "type": "info-in-points",
+      "settings": {
+        "heading": "",
+        "vertical-points": false
+      }
+    },
+    "info_in_points_DFAqeP": {
+      "type": "info-in-points",
+      "settings": {
+        "heading": "{{ page.metafields.custom.migration_content.value.topic_heading.value }}",
+        "vertical-points": true
+      }
+    },
+    "migration_text_wbCt78": {
+      "type": "migration-text",
+      "settings": {
+        "heading": "{{ page.metafields.custom.migration_content.value.end_heading.value }}",
+        "content": "",
+        "is-end": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "migration_text_fpeYWC",
+    "info_in_points_Jrt9tj",
+    "info_in_points_DFAqeP",
+    "migration_text_wbCt78"
+  ]
+}

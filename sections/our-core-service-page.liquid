@@ -1,0 +1,300 @@
+<style>
+  .our-core-wrapper{
+      width: 100%;
+      background-color: #07081D;
+      overflow: hidden;
+    transition: background-color 0.3s ease-in-out; /* Smooth transition */
+    }
+
+    .our-core-container{
+      width: 100%;
+      max-width: 1440px;
+      margin: auto;
+      padding: 150px 120px;
+    }
+
+   body .oc-first-part h5{
+      color: #6A83FF;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 125%;
+      letter-spacing: 0%;
+       margin: 0;
+     margin-bottom: 16px;
+    }
+    body .oc-first-part h2{
+      color: #BDBDBD;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 125%;
+      letter-spacing: 0%;
+      margin: 4px 0 ;
+    }
+
+  
+  .type-writer{
+    display: inline-flex;
+    gap:2px;
+  }
+#animated-text{
+  color: #2146FF;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.cursor {
+  width: 0.5px;
+  height: 60px;
+  background-color: #353958;
+  margin-top: -11px;
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+  .oc-second-part{
+    display: flex;
+    gap: 128px;
+    margin-top: 140px;
+    padding-left: 32px;
+    border-left: 7px solid #2146FF;
+  }
+
+  .oc-second-part .numbers-blocks h5 {
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 125%;
+    letter-spacing: 0%;
+    color: #BDBDBD;
+    margin: 0;
+    
+}
+  .oc-second-part .numbers-blocks p {
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 125%;
+    letter-spacing: 0%;
+    color: #BDBDBD;
+    margin: 0;
+}
+
+  @media (max-width: 1285px){
+      .our-core-container{
+          padding: 120px 80px ;
+      }
+    }
+
+    @media (max-width: 1024px){
+      .our-core-container{
+          padding: 100px 60px ;
+      }
+    }
+
+  @media (max-width: 768px){
+    .our-core-container{
+          padding: 72px 20px;
+      }
+
+    body .oc-first-part h5{
+        font-size: 14px;
+        line-height: 125%;
+        margin: 0;
+      }
+      body .oc-first-part h2{
+        font-size: 22px;
+      }
+    #animated-text{
+      font-size: 22px;
+    }
+    .cursor {
+      height: 30px;
+      margin-top: -2px;
+    }
+    .oc-second-part{
+      flex-direction: column;
+      gap: 36px;
+      margin-top: 60px;
+      padding-left: 20px;
+      border-left: 4px solid #2146FF;
+    }
+     .oc-second-part .numbers-blocks h5 {
+      font-size: 24px;   
+    }
+  .oc-second-part .numbers-blocks p {
+      font-size: 16px;
+    }
+  }
+
+</style>
+
+<div class="our-core-wrapper">
+  <div class="our-core-container">
+    
+    <div class="oc-first-part">
+       <h5>{{ section.settings.text1 }}</h5>
+      <h2>{{ section.settings.text2 }} 
+       <div id="settings-container" style="display: none"
+         data-setting-one="{{ section.settings.animating-text1 }}"
+         data-setting-two="{{ section.settings.animating-text2 }}"
+         data-setting-three="{{ section.settings.animating-text3 }}">
+      </div>
+        <div class="type-writer">
+           <div id="animated-text"></div>
+            <div class="cursor">&nbsp;</div>
+         </div>
+      </h2>
+      <h2>{{ section.settings.text3 }}</h2>
+    </div>
+
+    <div class="oc-second-part">
+      {% for block in section.blocks %}
+      <div class="numbers-blocks">
+        <h5>{{ block.settings.number-part }}</h5>
+        <p>{{ block.settings.text-part }}</p>
+      </div>
+        {% endfor %}
+    </div>
+      
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const textElement = document.getElementById("animated-text");
+  const settingsContainer = document.getElementById("settings-container");
+
+  const phrases = [
+    settingsContainer.dataset.settingOne,
+    settingsContainer.dataset.settingTwo,
+    settingsContainer.dataset.settingThree
+  ];
+
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  function typeEffect() {
+    const currentPhrase = phrases[phraseIndex];
+
+    if (isDeleting) {
+      charIndex--; // Decrement first, then update text
+    } else {
+      charIndex++; // Increment first, then update text
+    }
+
+   textElement.textContent = currentPhrase.substring(0, charIndex) || "\u00A0"; // Non-breaking space
+
+    let typingSpeed = isDeleting ? 80 : 80; // Adjust speed
+
+    if (!isDeleting && charIndex === currentPhrase.length) {
+      typingSpeed = 800; // Pause before deleting
+      isDeleting = true;
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length; // Move to next phrase
+    }
+
+    setTimeout(typeEffect, typingSpeed);
+  }
+
+  typeEffect();
+});
+
+</script>
+
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+     const section = document.querySelector('.our-core-wrapper');
+
+     const observer = new IntersectionObserver((entries) => {
+       entries.forEach(entry => {
+         if (entry.isIntersecting){
+          document.querySelector('.our-core-wrapper').style.backgroundColor = 'white';
+          document.querySelector(".oc-first-part h5").style.color = "#1732B5";
+          document.querySelectorAll(".oc-first-part h2").forEach((h2) => {
+              h2.style.color = "#575757";
+            });
+
+            document.querySelectorAll(".oc-second-part .numbers-blocks h5").forEach((h5) => {
+              h5.style.color = "#3E3E3E";
+            });
+      
+            document.querySelectorAll(".oc-second-part .numbers-blocks p").forEach((p) => {
+              p.style.color = "#707070";
+            });
+         }
+       });
+    }, {threshold: 0.8});
+
+     observer.observe(section);
+   })
+</script>
+
+{% schema %}
+  {
+    "name": "Our core service page",
+    "settings": [
+      {
+        "type": "text",
+        "id": "text1",
+        "label": "part1-text1",
+        "default":"OUR CORE"
+      },
+      {
+        "type": "text",
+        "id": "text2",
+        "label": "part1-text2",
+        "default":"We’re a tribe of",
+      },
+      {
+        "type": "text",
+        "id": "animating-text1",
+        "label": "animating-text1",
+        "default":"problem-solvers",
+      },
+      {
+        "type": "text",
+        "id": "animating-text2",
+        "label": "animating-text2",
+        "default":"innovators",
+      },
+      {
+        "type": "text",
+        "id": "animating-text3",
+        "label": "animating-text3",
+        "default":"tech wizards",
+      },
+      {
+        "type": "text",
+        "id": "text3",
+        "label": "part1-text3",
+        "default":"we cut through complexities to deliver effective solutions.",
+      },
+    ],
+    "blocks": [
+      {
+        "type": "number-blocks",
+        "name": "number-blocks",
+        "settings": [
+          {
+            "type": "text",
+            "id": "number-part",
+            "label": "number-part"
+          },
+          {
+            "type": "text",
+            "id": "text-part",
+            "label": "text-part"
+          }
+        ]
+      }
+    ],
+    "presets": [
+    {
+      "name": "Our core service page"
+    }
+  ]
+  }
+{% endschema %}

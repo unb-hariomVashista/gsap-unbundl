@@ -1,0 +1,77 @@
+<style>
+  .career_form_button a button {
+    background: #2146ff;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 100%;
+    font-size: 18px;
+       border: 0px;
+}
+  .career_form_button a {
+    width: 100%;
+}
+  .career_form_button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+  *{
+     scroll-behavior: smooth;
+  }
+  @media(max-width:786px)
+  {
+    .career_form_button button {
+    background: #2146ff;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 100%;
+    font-size: 18px;
+       border: 0px;
+}
+  }
+</style>
+<div class="main_case_studies_img_contaier" id="apply_form">
+<div class="page-width page-width-desktop desktop-padding mobile_padding ">
+  <div class="career_form_button" >
+   <a href="{{ section.settings.url1 }}"><button>{{ section.settings.btn1 }}</button></a>
+    <a href="{{ section.settings.url2 }}"><button>{{ section.settings.btn2 }}</button></a>
+  </div>
+</div>
+</div>
+{% schema %}
+  {
+    "name": "carrer_form",
+    "settings": [
+      {
+        "type": "url",
+        "label": "url1",
+        "id":"url1"
+      },
+      {
+        "type": "text",
+        "label": "Button-1",
+        "id": "btn1"
+      },
+      
+       {
+        "type": "url",
+        "label": "url2",
+        "id":"url2"
+      },
+      {
+        "type": "text",
+        "label": "Button-2",
+        "id": "btn2"
+      }
+    ],
+    "presets":
+    [
+      {
+        "name":"carrer_form"
+      }
+    ]
+  }
+{% endschema %}

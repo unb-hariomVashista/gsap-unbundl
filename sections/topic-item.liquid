@@ -1,0 +1,87 @@
+{{ 'comparison.css' | asset_url | stylesheet_tag }}
+
+{% assign meta_object = page.metafields.custom.comparison_content.value %}
+{% assign topics = meta_object.topic_details.value %}
+
+{% for topic in topics %}
+  <div class="topic-item-container">
+
+    <div class="left-section">
+      <h3>{{ topic.title | default: section.settings.left-heading }}</h3>
+      <p>{{ topic.description | default: section.settings.left-content }}</p>
+    </div>
+    <span class="vertical-line"></span>
+    <div class="right-section">
+
+      <div class="percentage-blocks">
+        <div class="percentage-container">
+          <p class="percentage">{{ topic.percentage }}</p>
+          <p class="percentage-content">{{ topic.percentage-text }}</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+{% endfor %}
+
+{% schema %}
+  {
+    "name": "Topic Item",
+    "tag": "section",
+    "class": "section",
+    "settings": [
+      {
+        "type": "text",
+        "id": "left-heading",
+        "label": "Left heading"
+      },
+      {
+        "type": "textarea",
+        "id": "left-content",
+        "label": "Left content"
+      },
+      {
+        "type": "text",
+        "id": "right-heading",
+        "label": "Right heading"
+      },
+      {
+        "type": "textarea",
+        "id": "right-content",
+        "label": "Right content"
+      }, {
+        "type": "text",
+        "id": "button-text",
+        "label": "Button Text",
+        "default": "Read More"
+      }, {
+        "type": "url",
+        "id": "button-link",
+        "label": "Button Link"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "text",
+        "name": "Percentage Block",
+        "settings": [
+          {
+            "type": "text",
+            "id": "percentage",
+            "label": "Percentage"
+          }, {
+            "type": "text",
+            "id": "content",
+            "label": "Content"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Topic Item"
+      }
+    ]
+  }
+{% endschema %}

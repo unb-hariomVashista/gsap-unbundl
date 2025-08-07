@@ -1,0 +1,280 @@
+<style>
+  {% if page.template_suffix == 'white-label' %}
+  html {
+    scroll-behavior: smooth;
+   }
+  {% endif %}
+   .white-label-process {
+     background: #f8f9fe;
+   }
+   .white-label-process .row {
+   display: flex;
+   }
+   .white-label-process .col-md-6 {
+   flex: 0 0 50%;
+   max-width: 50%;
+   }
+   .white-label-process .white-label-process {
+   position: relative;
+   }
+   ul, li {
+   list-style-type: none;
+   }
+   .white-label-process ul:before {
+   content: '';
+   position: absolute;
+   left: 17px;
+   top: 0;
+   width: 2px;
+   height: 100%;
+   background: #2146ff;
+   }
+  .white-label-process .cycle-listing ul li {
+   margin-bottom: 40px;
+   }
+   .white-label-process .cycle-listing ul li {
+   position: relative;
+   counter-increment: li;
+   padding-left: 75px;
+   margin-bottom: 6rem;
+   }
+  .white-label-process .cycle-listing ul li:last-child {
+   margin-bottom: 0;
+  }
+   .white-label-process .cycle-listing ul li h4 {
+    font-size: 2.7rem;
+    font-weight: 600;
+    margin-bottom: 0;
+    color: #000;
+    line-height: 3.4rem;
+   }
+  .white-label-process .cycle-listing ul {
+    padding: 0;
+  }
+  .white-label-process img {
+    width: 100%;
+  }
+  .white-label-process h2 {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 700;
+    padding: 6rem 0 3rem 0;
+    margin: 0;
+  }
+  .w_label_process_btn {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 6rem;
+  margin-top: 4rem;
+  }
+  .w_label_process_btn a {
+  background: #2146ff;
+  border: 0px !important;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 20px;
+  letter-spacing: .1rem;
+  line-height: calc(1 + .2 / var(--font-body-scale));
+  font-weight: 700;
+  text-decoration: none;
+  padding: 1.2rem 3rem;
+  }
+   @media (max-width: 1650px) {
+   .white-label-process .cycle-listing ul li:before {
+   top: -3px;
+   }
+   }
+   .white-label-process .cycle-listing ul li:before {
+   content: counter(li);
+   position: absolute;
+   left: 0;
+   top: 0;
+   width: 35px;
+   height: 35px;
+   border: 2px solid #000;
+   border-radius: 50%;
+   line-height: 35px;
+   text-align: center;
+   font-size: 18px;
+   background: #f2f2f2;
+   font-weight: 500;
+   }
+   .white-label-process .cycle-listing .single-listing p {
+    margin-top: 15px;
+    font-size: 1.6rem;
+    color: #000;
+    line-height: 2.1rem;
+   }
+   .white-label-process .col-md-6>figure {
+   margin: 5rem 0 0 2rem;
+   }
+  @media (max-width: 749px) {
+    .white-label-process .row {
+    flex-direction: column;
+    }
+    .white-label-process .col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    }
+    .w_label_process_btn {
+    padding-bottom: 3rem;
+    margin-top: 3rem;
+    }
+    .w_label_process_btn a {
+    padding: 1.2rem 1rem;
+    }
+    .white-label-process .cycle-listing ul li {
+    padding-left: 5.5rem;
+    margin-bottom: 5rem;
+    }
+    .white-label-process h2 {
+    font-size: 2.4rem;
+    padding: 4rem 0 1rem 0;
+    margin: 0;
+   }
+    .white-label-process .cycle-listing ul li h4 {
+    font-size: 2rem;
+    line-height: 2.7rem;
+   }
+    .white-label-process .cycle-listing .single-listing p {
+    margin-top: 8px;
+    font-size: 1.6rem;
+   }
+   .white-label-process .col-md-6>figure {
+    margin: 2rem 0 0 0;
+   }
+  }
+</style>
+<div class="white-label-process">
+  <div class="container page-width">
+    <h2>{{ section.settings.section_title }}</h2>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="cycle-listing" style="position: relative;">
+          <ul>
+            <li class="single-listing">
+              <h4>{{ section.settings.step_1_title }}</h4>
+              <p>{{ section.settings.step_1_description }}</p>
+            </li>
+            <li class="single-listing">
+              <h4>{{ section.settings.step_2_title }}</h4>
+              <p>{{ section.settings.step_2_description }}</p>
+            </li>
+            <li class="single-listing">
+              <h4>{{ section.settings.step_3_title }}</h4>
+              <p>{{ section.settings.step_3_description }}</p>
+            </li>
+            <li class="single-listing">
+              <h4>{{ section.settings.step_4_title }}</h4>
+              <p>{{ section.settings.step_4_description }}</p>
+            </li>
+            {% comment %}
+              <li class="single-listing">
+                <h4>{{ section.settings.step_5_title }}</h4>
+                <p>{{ section.settings.step_5_description }}</p>
+              </li>
+            {% endcomment %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <figure>
+          <img src="{{ section.settings.process_image | img_url: 'master' }}" alt="Process Image">
+        </figure>
+      </div>
+    </div>
+    <div class="w_label_process_btn">
+      <a href="#unbundl-from">{{ section.settings['btn-txt'] }}</a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+  "name": "white-label-process",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Our Process"
+    },
+    {
+      "type": "text",
+      "id": "step_1_title",
+      "label": "Step 1 Title",
+      "default": "Understanding the requirements"
+    },
+    {
+      "type": "textarea",
+      "id": "step_1_description",
+      "label": "Step 1 Description",
+      "default": "The first step involves getting an in-depth understanding of your client’s requirements and business objectives."
+    },
+    {
+      "type": "text",
+      "id": "step_2_title",
+      "label": "Step 2 Title",
+      "default": "Creating a blueprint"
+    },
+    {
+      "type": "textarea",
+      "id": "step_2_description",
+      "label": "Step 2 Description",
+      "default": "Keeping the brief in mind, we create a visual sitemap and an information architecture."
+    },
+    {
+      "type": "text",
+      "id": "step_3_title",
+      "label": "Step 3 Title",
+      "default": "Designing the mockups"
+    },
+    {
+      "type": "textarea",
+      "id": "step_3_description",
+      "label": "Step 3 Description",
+      "default": "Once you approve of the blueprint, we commence with designing the mockups so that you can give your client’s a proper look and feel of the page."
+    },
+    {
+      "type": "text",
+      "id": "step_4_title",
+      "label": "Step 4 Title",
+      "default": "Commencing the development"
+    },
+    {
+      "type": "textarea",
+      "id": "step_4_description",
+      "label": "Step 4 Description",
+      "default": "After receiving a go-ahead on the mockups, the development process begins."
+    },
+    {
+      "type": "text",
+      "id": "step_5_title",
+      "label": "Step 5 Title",
+      "default": "Post-delivery support"
+    },
+    {
+      "type": "textarea",
+      "id": "step_5_description",
+      "label": "Step 5 Description",
+      "default": "Our work doesn’t end with submitting your project. In subsequent times, should you require any support or assistance from our end, know that we’ll always be available on standby."
+    },
+    {
+      "type": "image_picker",
+      "id": "process_image",
+      "label": "Process Image"
+    },
+    {
+    "type":"text",
+    "label": "Button Text",
+    "id":"btn-txt",
+    "default":"Get A Custom Quote"
+    }
+  ],
+  "presets": [
+    {
+      "name": "white-label-process"
+    }
+  ]
+}
+{% endschema %}

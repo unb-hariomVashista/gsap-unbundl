@@ -1,0 +1,179 @@
+{% schema %}
+{
+  "name": "Our Core Animated Text",
+  "tag": "section",
+  "class": "our-core-text-section shopify-section--our-core",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow",          "default": "OUR CORE" },
+    { "type": "text", "id": "prefix",  "label": "Text Before Word", "default": "We’re a tribe of" },
+    { "type": "text", "id": "suffix",  "label": "Text After Word",  "default": "we cut through complexities to deliver effective solutions." },
+    { "type": "text", "id": "word1",   "label": "Animated Word 1",  "default": "innovators" },
+    { "type": "text", "id": "word2",   "label": "Animated Word 2",  "default": "problem solvers" },
+    { "type": "text", "id": "word3",   "label": "Animated Word 3",  "default": "creatives" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "11+" },
+        { "type": "text", "id": "label",  "label": "Label",  "default": "years of experience" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Our Core Animated Text",
+      "category": "Unbundl UIUX",
+      "blocks": [{ "type": "stat" },{ "type": "stat" },{ "type": "stat" }]
+    }
+  ]
+}
+{% endschema %}
+
+<section id="our-core-{{ section.id }}" class="our-core-text-section">
+  <div class="cs-inner">
+    <p class="cs-eyebrow">{{ section.settings.eyebrow }}</p>
+    <h2 class="cs-sentence">
+      {{ section.settings.prefix }}
+      <span id="word-{{ section.id }}" class="cs-animated-word"></span><br>
+      {{ section.settings.suffix }}
+    </h2>
+    <div class="cs-stats">
+      {% for block in section.blocks %}
+        <div class="cs-stat">
+          <div class="cs-stat-bar"></div>
+          <div class="cs-stat-text">
+            <div class="cs-stat-number">{{ block.settings.number }}</div>
+            <div class="cs-stat-label">{{ block.settings.label }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+.our-core-text-section {
+  position: relative;
+  width: 100vw; left: 50%; margin-left: -50vw;
+  background: #0B0E1C;
+  color: #FFFFFF;
+  transition: background .6s ease, color .6s ease;
+}
+.our-core-text-section:hover {
+  background: #FFFFFF;
+  color: #111111;
+}
+.cs-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 150px 32px;
+}
+.cs-eyebrow {
+  text-transform: uppercase;
+  font-size: .875rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: currentColor;
+}
+.cs-sentence {
+  font-family: Mulish, sans-serif;
+  font-size: clamp(2rem,6vw,3.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: currentColor;
+}
+.cs-animated-word {
+  color: #6A83FF;
+  white-space: nowrap;
+  position: relative;
+}
+.cs-animated-word::after {
+  content: "|";
+  position: absolute; top: 0; right: -1ch;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.cs-stats {
+  display: flex; flex-wrap: wrap;
+  gap: 80px; margin-top: 48px;
+}
+.cs-stat {
+  display: flex; align-items: center; gap: 16px;
+}
+.cs-stat-bar {
+  width: 4px; height: 48px; background: #6A83FF;
+}
+.cs-stat-text {
+  display: flex; flex-direction: column;
+}
+.cs-stat-number {
+  font-size: 2.5rem; font-weight: 700; color: currentColor;
+}
+.cs-stat-label {
+  font-size: 1rem; opacity: .7; color: currentColor;
+}
+
+@media (max-width: 1024px) {
+  .cs-inner { padding: 120px 24px; }
+  .cs-sentence { font-size: clamp(1.75rem,8vw,2.8rem); }
+  .cs-stats { gap: 48px; }
+}
+
+/* MOBILE: stack stats vertically, left-aligned */
+@media (max-width: 768px) {
+  .our-core-text-section {
+    left: 0; margin-left: 0; width: 100%;
+  }
+  .cs-inner {
+    padding: 100px 16px;
+  }
+  .cs-sentence {
+    font-size: clamp(1.5rem,10vw,2.2rem);
+  }
+  .cs-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+    margin-top: 32px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  // Typewriter loop
+  var words = [
+    {{ section.settings.word1 | json }},
+    {{ section.settings.word2 | json }},
+    {{ section.settings.word3 | json }}
+  ];
+  var el = document.getElementById("word-{{ section.id }}");
+  var wi = 0, ci = 0, del = false;
+  function typeTick(){
+    var full = words[wi];
+    el.textContent = del ? full.substring(0, ci--) : full.substring(0, ci++);
+    var delay = del ? 50 : 100;
+    if (!del && ci > full.length) { del = true; delay = 1200; }
+    else if (del && ci < 0) { del = false; wi = (wi+1)%words.length; delay = 200; }
+    setTimeout(typeTick, delay);
+  }
+  typeTick();
+
+  // Scroll-triggered in/out color flip
+  var sectionEl = document.getElementById("our-core-{{ section.id }}");
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) {
+        sectionEl.classList.add("in-view");
+      } else {
+        sectionEl.classList.remove("in-view");
+      }
+    });
+  }, { threshold: 0.2 });
+  io.observe(sectionEl);
+});
+</script>

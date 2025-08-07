@@ -1,0 +1,194 @@
+{% schema %}
+{
+  "name": "Return on Investment",
+  "tag": "section",
+  "class": "section-roi-block",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Results you can see\nGrowth you can measure" },
+    { "type": "text", "id": "subtext", "label": "Subtext", "default": "We design digital experiences that don’t just look good—they perform.\nSeamless, scalable, and built to convert." },
+    { "type": "text", "id": "stat1", "label": "Stat 1", "default": "50+" },
+    { "type": "text", "id": "label1", "label": "Label 1", "default": "Websites successfully designed" },
+    { "type": "text", "id": "stat2", "label": "Stat 2", "default": "$200Mn+" },
+    { "type": "text", "id": "label2", "label": "Label 2", "default": "Total Client revenue driven by our design services" },
+    { "type": "text", "id": "stat3", "label": "Stat 3", "default": "50%" },
+    { "type": "text", "id": "label3", "label": "Label 3", "default": "Average increase in conversion rate" },
+    { "type": "image_picker", "id": "blob1", "label": "Floating Blob 1" },
+    { "type": "image_picker", "id": "blob2", "label": "Floating Blob 2" },
+    { "type": "image_picker", "id": "blob3", "label": "Floating Blob 3" }
+  ],
+  "presets": [
+    { "name": "return-on-investment", "category": "Unbundl UIUX" }
+  ]
+}
+{% endschema %}
+
+<section class="roi-block-section">
+  {% if section.settings.blob1 != blank %}
+    <img src="{{ section.settings.blob1 | image_url }}" class="roi-blob blob1" alt="Blob 1" />
+  {% endif %}
+  {% if section.settings.blob2 != blank %}
+    <img src="{{ section.settings.blob2 | image_url }}" class="roi-blob blob2" alt="Blob 2" />
+  {% endif %}
+  {% if section.settings.blob3 != blank %}
+    <img src="{{ section.settings.blob3 | image_url }}" class="roi-blob blob3" alt="Blob 3" />
+  {% endif %}
+
+  <div class="roi-block-wrapper">
+    <div class="roi-heading-block">
+      <p class="roi-tag">RETURN ON INVESTMENT</p>
+      <h2 class="roi-heading">
+        {% assign lines = section.settings.heading | split: "\n" %}
+        {% for line in lines %}
+          <span class="headline-line"><span class="line">{{ line }}</span></span>
+        {% endfor %}
+      </h2>
+      <p class="roi-subtext">{{ section.settings.subtext }}</p>
+    </div>
+
+    <div class="roi-stats">
+      <div class="roi-stat-card">
+        <div class="roi-stat-number">{{ section.settings.stat1 }}</div>
+        <div class="roi-stat-label">{{ section.settings.label1 }}</div>
+      </div>
+      <div class="roi-stat-card">
+        <div class="roi-stat-number">{{ section.settings.stat2 }}</div>
+        <div class="roi-stat-label">{{ section.settings.label2 }}</div>
+      </div>
+      <div class="roi-stat-card">
+        <div class="roi-stat-number">{{ section.settings.stat3 }}</div>
+        <div class="roi-stat-label">{{ section.settings.label3 }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .roi-block-section {
+    background-color: #07081D;
+    color: white;
+    position: relative;
+    text-align: center;
+    padding: 120px 40px;
+    overflow: hidden;
+  }
+
+  @media (min-width: 1440px) {
+    .roi-block-section {
+      min-height: 940px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  .roi-tag {
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    color: #6A83FF;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .roi-heading {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .roi-subtext {
+    font-size: 1.125rem;
+    opacity: 0.85;
+    max-width: 780px;
+    margin: 1.5rem auto 3.5rem;
+    color: white;
+    line-height: 1.6;
+  }
+
+  .roi-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3.5rem;
+    z-index: 2;
+    position: relative;
+    margin-top: 3.5rem;
+  }
+
+  .roi-stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    padding: 4.5rem 2rem;
+    max-width: 440px;
+    flex: 1 1 100px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 50px rgba(0, 0, 0, 0.3);
+  }
+
+  .roi-stat-number {
+    font-size: 3.75rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .roi-stat-label {
+    font-size: 1.1rem;
+    opacity: 1;
+    line-height: 1.7;
+  }
+
+  .roi-blob {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    opacity: 0.4;
+    animation: float 6s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  .blob1 {
+    left: -180px;
+    top: 25%;
+  }
+
+  .blob2 {
+    bottom: -160px;
+    left: 15%;
+  }
+
+  .blob3 {
+    right: -180px;
+    top: 15%;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0) scale(1.25);
+    }
+    50% {
+      transform: translateY(-32px) scale(1.05);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .roi-heading {
+      font-size: 2rem;
+    }
+    .roi-subtext {
+      font-size: 1rem;
+    }
+    .roi-stat-number {
+      font-size: 2.25rem;
+    }
+    .roi-stat-label {
+      font-size: 0.95rem;
+    }
+    .roi-stats {
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+  }
+</style>

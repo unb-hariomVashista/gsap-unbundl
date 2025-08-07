@@ -1,0 +1,38 @@
+<style>
+    
+    .preview { margin: 20px 0; text-align: center; }
+    .button { display: inline-block; padding: 10px 20px; background: #25D366; color: white; border-radius: 5px; text-decoration: none; }
+    .code { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; }
+  </style>
+
+
+  <h1>WhatsApp Chat Button Generator</h1>
+  <label for="number">WhatsApp Number:</label>
+  <input type="text" id="number" placeholder="Enter your number" />
+  <br/><br/>
+  <label for="text">Button Text:</label>
+  <input type="text" id="text" placeholder="Chat with us!" />
+  <br/><br/>
+  <div class="preview">
+    <a href="#" id="chat-button" class="button">Chat with us!</a>
+  </div>
+  <label for="code">Generated Code:</label>
+  <textarea id="code" class="code" readonly></textarea>
+  <script>
+    const numberInput = document.getElementById('number');
+    const textInput = document.getElementById('text');
+    const button = document.getElementById('chat-button');
+    const codeArea = document.getElementById('code');
+
+    function updateButton() {
+      const number = numberInput.value.trim();
+      const text = textInput.value.trim() || "Chat with us!";
+      const link = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+      button.href = link;
+      button.textContent = text;
+      codeArea.textContent = `<a href="${link}" class="button">${text}</a>`;
+    }
+
+    numberInput.addEventListener('input', updateButton);
+    textInput.addEventListener('input', updateButton);
+  </script>

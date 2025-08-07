@@ -1,0 +1,475 @@
+{% doc %}
+  @prompt
+    Create a success metrics section with the headline "What AI Success Looks Like" and subheadline "Real numbers. Real market impact." Include an image placeholder on the right side (image-right layout) that stacks on top for mobile. Add 4 metrics cards in a grid: "12 hr" for Concept-to-draft, "500+" for AI-assisted assets, "97%" for Brand-alignment score, and "₹73 Cr" for Revenue touched. Each metric should have a value, label, and description. Use Mulish font family with ExtraBold for headlines and metric values, Medium for subheadlines, SemiBold for metric labels, and Regular for descriptions. Apply blue and grey color scheme with card shadows and 12px border radius. Include odometer animation that counts from 0 to the metric values when 50% in view, with 1 second duration and 0.15 second stagger. Make it responsive with 4-column grid on desktop, 2-column on tablet, and 1-column on mobile. Add grey background and proper vertical padding.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-success-metrics-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.vertical_padding }}px 0;
+    font-family: {{ block.settings.font_family }}, sans-serif;
+  }
+
+  .ai-success-metrics__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-success-metrics__header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-success-metrics__headline-{{ ai_gen_id }} {
+    font-weight: 800;
+    font-size: 36px;
+    color: {{ block.settings.headline_color }};
+    margin: 0 0 16px;
+  }
+
+  .ai-success-metrics__subheadline-{{ ai_gen_id }} {
+    font-weight: 500;
+    font-size: 18px;
+    color: {{ block.settings.subheadline_color }};
+    margin: 0;
+  }
+
+  .ai-success-metrics__content-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .ai-success-metrics__grid-{{ ai_gen_id }} {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .ai-success-metrics__image-{{ ai_gen_id }} {
+    flex: 1;
+    max-width: 450px;
+  }
+
+  .ai-success-metrics__image-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+    position: relative;
+    border-radius: {{ block.settings.border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-success-metrics__image-wrapper-{{ ai_gen_id }} svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: {{ block.settings.placeholder_color }};
+  }
+
+  .ai-success-metrics__card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+  }
+
+  .ai-success-metrics__card-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px);
+  }
+
+  .ai-success-metrics__metric-value-{{ ai_gen_id }} {
+    font-weight: 800;
+    font-size: 36px;
+    color: {{ block.settings.metric_value_color }};
+    margin: 0 0 8px;
+  }
+
+  .ai-success-metrics__metric-label-{{ ai_gen_id }} {
+    font-weight: 600;
+    font-size: 16px;
+    color: {{ block.settings.metric_label_color }};
+    margin: 0 0 12px;
+  }
+
+  .ai-success-metrics__metric-description-{{ ai_gen_id }} {
+    font-weight: 400;
+    font-size: 14px;
+    color: {{ block.settings.description_color }};
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  @media screen and (max-width: 990px) {
+    .ai-success-metrics__content-{{ ai_gen_id }} {
+      flex-direction: column-reverse;
+    }
+
+    .ai-success-metrics__image-{{ ai_gen_id }} {
+      max-width: 100%;
+      margin-bottom: 40px;
+    }
+
+    .ai-success-metrics__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    .ai-success-metrics__headline-{{ ai_gen_id }} {
+      font-size: 28px;
+    }
+
+    .ai-success-metrics__subheadline-{{ ai_gen_id }} {
+      font-size: 16px;
+    }
+
+    .ai-success-metrics__grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-success-metrics__metric-value-{{ ai_gen_id }} {
+      font-size: 32px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-success-metrics-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-success-metrics__container-{{ ai_gen_id }}">
+    <div class="ai-success-metrics__header-{{ ai_gen_id }}">
+      <h2 class="ai-success-metrics__headline-{{ ai_gen_id }}">{{ block.settings.headline }}</h2>
+      <p class="ai-success-metrics__subheadline-{{ ai_gen_id }}">{{ block.settings.subheadline }}</p>
+    </div>
+    <div class="ai-success-metrics__content-{{ ai_gen_id }}">
+      <div class="ai-success-metrics__grid-{{ ai_gen_id }}">
+        {% for i in (1..4) %}
+          {% liquid
+            assign value_key = 'metric_' | append: i | append: '_value'
+            assign label_key = 'metric_' | append: i | append: '_label'
+            assign description_key = 'metric_' | append: i | append: '_description'
+            
+            assign value = block.settings[value_key]
+            assign label = block.settings[label_key]
+            assign description = block.settings[description_key]
+          %}
+          
+          {% if value != blank %}
+            <div class="ai-success-metrics__card-{{ ai_gen_id }}">
+              <div class="ai-success-metrics__metric-value-{{ ai_gen_id }} odometer-{{ ai_gen_id }}" data-value="{{ value }}">0</div>
+              <div class="ai-success-metrics__metric-label-{{ ai_gen_id }}">{{ label }}</div>
+              <div class="ai-success-metrics__metric-description-{{ ai_gen_id }}">{{ description }}</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="ai-success-metrics__image-{{ ai_gen_id }}">
+        {% if block.settings.image %}
+          <img 
+            src="{{ block.settings.image | img_url: 'master' }}" 
+            alt="{{ block.settings.image.alt | escape }}"
+            loading="lazy"
+            width="{{ block.settings.image.width }}"
+            height="{{ block.settings.image.height }}"
+            style="width: 100%; height: auto; border-radius: {{ block.settings.border_radius }}px;"
+          >
+        {% else %}
+          <div class="ai-success-metrics__image-wrapper-{{ ai_gen_id }}">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    class SuccessMetrics extends HTMLElement {
+      constructor() {
+        super();
+        this.animatedElements = this.querySelectorAll('.odometer-{{ ai_gen_id }}');
+        this.animated = false;
+        this.observer = null;
+      }
+
+      connectedCallback() {
+        this.setupIntersectionObserver();
+      }
+
+      disconnectedCallback() {
+        if (this.observer) {
+          this.observer.disconnect();
+        }
+      }
+
+      setupIntersectionObserver() {
+        this.observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !this.animated) {
+              this.animateCounters();
+              this.animated = true;
+            }
+          });
+        }, {
+          threshold: 0.5
+        });
+        
+        this.observer.observe(this);
+      }
+
+      animateCounters() {
+        this.animatedElements.forEach((element, index) => {
+          const targetValue = parseInt(element.getAttribute('data-value'), 10);
+          const duration = 1000; // 1 second
+          const delay = index * 150; // 0.15 second stagger
+          
+          setTimeout(() => {
+            this.animateValue(element, 0, targetValue, duration);
+          }, delay);
+        });
+      }
+
+      animateValue(element, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const value = Math.floor(progress * (end - start) + start);
+          element.textContent = value;
+          
+          if (progress < 1) {
+            window.requestAnimationFrame(step);
+          } else {
+            element.textContent = end;
+          }
+        };
+        
+        window.requestAnimationFrame(step);
+      }
+    }
+    
+    customElements.define('success-metrics-{{ ai_gen_id }}', SuccessMetrics);
+    
+    // Initialize the component
+    const component = document.querySelector('.ai-success-metrics-{{ ai_gen_id }}');
+    if (component && !component.matches(':defined')) {
+      const newComponent = document.createElement('success-metrics-{{ ai_gen_id }}');
+      [...component.attributes].forEach(attr => {
+        newComponent.setAttribute(attr.name, attr.value);
+      });
+      newComponent.innerHTML = component.innerHTML;
+      component.replaceWith(newComponent);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Success Metrics",
+  "tag": null,
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "What AI Success Looks Like"
+    },
+    {
+      "type": "text",
+      "id": "subheadline",
+      "label": "Subheadline",
+      "default": "Real numbers. Real market impact."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Metric 1"
+    },
+    {
+      "type": "text",
+      "id": "metric_1_value",
+      "label": "Value",
+      "default": "12"
+    },
+    {
+      "type": "text",
+      "id": "metric_1_label",
+      "label": "Label",
+      "default": "hr"
+    },
+    {
+      "type": "text",
+      "id": "metric_1_description",
+      "label": "Description",
+      "default": "Concept-to-draft time for AI-assisted content creation"
+    },
+    {
+      "type": "header",
+      "content": "Metric 2"
+    },
+    {
+      "type": "text",
+      "id": "metric_2_value",
+      "label": "Value",
+      "default": "500"
+    },
+    {
+      "type": "text",
+      "id": "metric_2_label",
+      "label": "Label",
+      "default": "+"
+    },
+    {
+      "type": "text",
+      "id": "metric_2_description",
+      "label": "Description",
+      "default": "AI-assisted assets created and deployed across channels"
+    },
+    {
+      "type": "header",
+      "content": "Metric 3"
+    },
+    {
+      "type": "text",
+      "id": "metric_3_value",
+      "label": "Value",
+      "default": "97"
+    },
+    {
+      "type": "text",
+      "id": "metric_3_label",
+      "label": "Label",
+      "default": "%"
+    },
+    {
+      "type": "text",
+      "id": "metric_3_description",
+      "label": "Description",
+      "default": "Brand-alignment score for AI-generated content"
+    },
+    {
+      "type": "header",
+      "content": "Metric 4"
+    },
+    {
+      "type": "text",
+      "id": "metric_4_value",
+      "label": "Value",
+      "default": "73"
+    },
+    {
+      "type": "text",
+      "id": "metric_4_label",
+      "label": "Label",
+      "default": "Cr"
+    },
+    {
+      "type": "text",
+      "id": "metric_4_description",
+      "label": "Description",
+      "default": "Revenue touched by AI-optimized customer experiences"
+    },
+    {
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "text",
+      "id": "font_family",
+      "label": "Font family",
+      "default": "Mulish"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f5f7fa"
+    },
+    {
+      "type": "color",
+      "id": "headline_color",
+      "label": "Headline color",
+      "default": "#1a56db"
+    },
+    {
+      "type": "color",
+      "id": "subheadline_color",
+      "label": "Subheadline color",
+      "default": "#4a5568"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Card background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "metric_value_color",
+      "label": "Metric value color",
+      "default": "#1a56db"
+    },
+    {
+      "type": "color",
+      "id": "metric_label_color",
+      "label": "Metric label color",
+      "default": "#2d3748"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#718096"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_color",
+      "label": "Placeholder color",
+      "default": "#e2e8f0"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "min": 40,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "Success Metrics"
+    }
+  ]
+}
+{% endschema %}

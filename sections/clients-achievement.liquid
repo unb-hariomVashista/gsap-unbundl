@@ -1,0 +1,289 @@
+<style>
+  .clients-achievement-container {
+    border-top: 1px solid #666666;
+    border-bottom: 1px solid #666666;
+    margin: 10rem 0;
+  }
+   .clients-achievement #counter-container {
+    display: flex;
+    gap: 90px;
+  }
+  .clients-achievement .counter {
+    flex: 0 0 calc(100% / 3 - 90px* 2 / 3);
+  }
+  .clients-achievement .count-value {
+    display: flex;
+    flex-direction: column;
+    height: 9rem;
+    position: relative;
+    transition: all 0.1s;
+  }
+  .clients-achievement .count-value.animate {
+    animation: moveUp 0.3s ease;
+  }
+  .clients-achievement h2.mulish-regular {
+    font-size: 4rem;
+    line-height: 4.8rem;
+    color: #16161A;
+    font-weight: 400;
+    text-align: center;
+    padding-inline: 20rem;
+    margin-top: 0;
+    margin-bottom: 7rem;
+  }
+  .clients-achievement .countdown-container h3 {
+    color: #16161A;
+    position: relative;
+    font-size: 64px;
+    line-height: 76px;
+    display: flex;
+    overflow: hidden;
+    justify-content: center;
+    margin-bottom: 12px;
+    align-items: center;
+    letter-spacing: 0;
+    margin-top: 0;
+  }
+  .clients-achievement span.sign {
+    margin-left: 1rem;
+  }
+  .clients-achievement.page-width {
+    padding: 8rem 0;
+  }
+  .clients-achievement .counter p {
+    font-size: 20px;
+    line-height: 24px;
+    color: #16161A;
+    letter-spacing: 0;
+    text-align: center;
+  }
+  @keyframes moveUp {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    50% {
+      top: -20px;
+      opacity: 1;
+    }
+    100% {
+      top: -30px;
+      opacity: 0.5;
+    }
+  }
+   .clients-achievement .counter-contain {
+    height: 9rem;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .clients-achievement .counter-contain .counter-child {
+    display: flex;
+    flex-direction: column;
+    transition: all 1.6s ease-out;
+  }
+  .clients-achievement .counter-contain::-webkit-scrollbar {
+    display: none;
+  }
+  .clients-achievement .counter-child-translate {
+    transform: translateY(-88.5%);
+  }
+  @media screen and (min-width: 640px) and (max-width: 1024px) {
+    .num_speak_container .count-value {
+      height: 2rem;
+    }
+    .num_speak_container .counter-contain {
+      height: 3rem;
+    }
+    .num_speak_container .counter-child-translate {
+      transform: translateY(-95%);
+    }
+  }
+  @media (max-width: 749px) {
+  .clients-achievement h2.mulish-regular {
+    font-size: 2.8rem;
+    line-height: 3.4rem;
+    text-align: center;
+    margin-bottom: 6rem;
+    padding-inline: 0;
+  }
+  .clients-achievement-container {
+    margin: 4rem 0;
+  }
+  .clients-achievement.page-width {
+    padding: 4rem 0;
+  }
+  .clients-achievement .counter {
+      flex: 0 0 calc(100%);
+  }
+  .clients-achievement #counter-container {
+    gap: 38px;
+    flex-direction: column;
+  }
+  .clients-achievement .counter-contain {
+  height: 4rem;
+  }
+  .clients-achievement .counter-child-translate {
+  transform: translateY(-87.5%);
+  }
+  .clients-achievement .countdown-container h3 {
+    font-size: 38px;
+    line-height: 57px;
+    gap: 0;
+  }
+  .clients-achievement .counter p {
+    font-size: 18px;
+    line-height: 21px;
+  }
+  }
+</style>
+<div class="clients-achievement-container">
+  <div class="clients-achievement page-width">
+    <h2 class="mulish-regular">{{ section.settings.title }}</h2>
+    <div class="countdown-container">
+      <div class="countdown" id="counter-container">
+        <div class="counter" id="part1">
+          <h3 class="heading1 mulish-black">
+            <div class="counter-contain">
+              <div class="counter-child">
+                <span>0</span>
+                <span>5</span>
+                <span>10</span>
+                <span>15</span>
+                <span>20</span>
+                <span>25</span>
+                <span>30</span>
+                <span>35</span>
+                <span>40</span>
+                <span>45</span>
+                <span class="count-value mulish-black">{{ section.settings.num1 }}</span>
+              </div>
+            </div>
+            <span class="sign">%</span>
+          </h3>
+          <p class="heading6">{{ section.settings.title1 }}</p>
+        </div>
+        <div class="counter" id="part2">
+          <h3 class="heading1 mulish-black">
+            <span>$</span>
+            <div class="counter-contain">
+              <div class="counter-child">
+                <span>0</span>
+                <span>50</span>
+                <span>100</span>
+                <span>150</span>
+                <span>200</span>
+                <span>250</span>
+                <span>300</span>
+                <span>350</span>
+                <span>400</span>
+                <span>450</span>
+                <span class="count-value mulish-black">{{ section.settings.num2 }}</span>
+              </div>
+            </div>
+            <span class="sign">Mn+</span>
+          </h3>
+          <p class="heading6">{{ section.settings.title2 }}</p>
+        </div>
+        <div class="counter" id="part3">
+          <h3 class="heading1 mulish-black">
+            <div class="counter-contain">
+              <div class="counter-child">
+                <span>0</span>
+                <span>10</span>
+                <span>20</span>
+                <span>30</span>
+                <span>40</span>
+                <span>50</span>
+                <span>60</span>
+                <span>70</span>
+                <span>80</span>
+                <span>90</span>
+                <span class="count-value mulish-black">{{ section.settings.num3 }}</span>
+              </div>
+            </div>
+            <span class="sign">%+</span>
+          </h3>
+          <p class="heading6">{{ section.settings.title3 }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.counter-contain');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.querySelector(".counter-child").classList.add("counter-child-translate");
+          } else {
+          }
+        });
+      }, {
+        threshold: 0.5
+      });
+      elements.forEach(element => {
+        observer.observe(element);
+      });
+      window.addEventListener("scroll", () => {
+          elements.forEach((item) => {
+            let rect = item.getBoundingClientRect();
+            if (rect.top > window.innerHeight) {
+              item.querySelector(".counter-child").classList.remove("counter-child-translate");
+            }
+          })
+      })
+  })
+</script>
+{% schema %}
+{
+  "name": "Clients Achievement",
+  "settings": [
+     {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "We take pride in helping our clients achieve real-world results."
+    },
+     {
+      "type": "text",
+      "id": "num1",
+      "label": "First Title",
+      "default": "50"
+    },
+    {
+      "type": "text",
+      "id": "title1",
+      "label": "First Subtitle",
+      "default": "Increase In Conversion Rate achieved"
+    },
+    {
+      "type": "text",
+      "id": "num2",
+      "label": "Second Title",
+      "default": "500"
+    }, {
+      "type": "text",
+      "id": "title2",
+      "label": "Second Subtitle",
+      "default": "Total Client Revenue"
+    }, {
+      "type": "text",
+      "id": "num3",
+      "label": "Third Title",
+      "default": "90"
+    }, {
+      "type": "text",
+      "id": "title3",
+      "label": "Third Subtitle",
+      "default": "Retention Rate"
+    },
+  ],
+  "presets": [
+    {
+     "name": "Clients Achievement"
+    }
+  ]
+}
+{% endschema %}

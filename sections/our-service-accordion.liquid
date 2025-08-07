@@ -1,0 +1,232 @@
+<style>
+    .our-service-acc-container {
+    padding-block: 5rem;
+  }
+  .our-service-acc-container h2 {
+    font-size: 40px;
+    line-height: 40px;
+    margin-top: 0;
+    margin-bottom: 60px;
+    letter-spacing: 0;
+   }
+   .our-service-acc-wrapper p {
+    font-size: 20px;
+    line-height: 25px;
+    margin: 0;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: #666666;
+   }
+   h4.seo_page_title {
+    font-size: 16px;
+    margin: 0;
+    margin-bottom: 8px;
+    font-weight: 400;
+    line-height: 125%;
+    text-transform: capitalize;
+    color: #1732B5;
+   }
+   .our-service-acc h3 {
+    font-size: 2.4rem;
+    line-height: 3.3rem;
+    color: #000;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0;
+    }
+   .our-service-acc p {
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: #666666;
+    margin: 0 0 2rem 0;
+    letter-spacing: 0;
+   }
+   .our-service-acc .accordion-item:first-child {
+     padding-top: 0;
+   }
+  .our-service-acc .accordion-item {
+    border-bottom: 1px solid #ccc;
+    padding: 2.8rem 1rem;
+  }
+  .our-service-acc .accordion-title {
+    cursor: pointer;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .our-service-acc .accordion-toggle::before {
+    content: '+';
+    font-size: 3.5rem;
+    line-height: 3.3rem;
+  }
+  .our-service-acc .accordion-item.active .accordion-toggle::before {
+    content: '-';
+    font-size: 3.5rem;
+    line-height: 3.3rem;
+  }
+  .our-service-acc .accordion-content {
+    padding: 10px 0;
+    display: none;
+    transition: max-height 0.5s ease-in-out;
+  }
+  .our-service-acc .accordion-item.active .accordion-content {
+    display: block;
+    max-height: max-content;
+    transition: max-height 0.5s ease-in-out;
+  }
+  .our-service-acc-wrapper {
+    display: flex;
+    gap: 90px;
+  }
+  .our-service-acc-container .txt {
+    flex: 0 0 calc(45% - 45px);
+  }
+  .our-service-acc-container .our-service-acc {
+    flex: 0 0 calc(55% - 45px);
+  }
+  @media (max-width: 749px) {
+    .our-service-acc h3 {
+      font-size: 2rem;
+      line-height: 2.8rem;
+    }
+    .our-service-acc p {
+      font-size: 1.6rem;
+      line-height: 2.1rem;
+    }
+    .our-service-acc .accordion-toggle::before {
+      font-size: 3rem;
+    }
+    .our-service-acc .accordion-item.active .accordion-toggle::before {
+      font-size: 3rem;
+    }
+    .our-service-acc {
+      /* padding-bottom: 4rem; */
+    }
+    .our-service-acc-container .txt {
+    flex: 0 0 calc(100%);
+    }
+   .our-service-acc-container .our-service-acc {
+    flex: 0 0 calc(100%);
+    }
+   .our-service-acc-container {
+    padding-block: 4rem;
+   }
+  .our-service-acc-wrapper {
+    gap: 60px;
+    flex-direction: column;
+  }
+  .our-service-acc-container h2 {
+    font-size: 32px;
+    margin-bottom: 2rem;
+  }
+  .our-service-acc-wrapper p {
+    font-size: 16px;
+    line-height: 22px;
+    margin-bottom: 0;
+   }
+   .our-service-acc .accordion-item {
+    border-bottom: 1px solid #ccc;
+    padding: 1.4rem 1rem;
+  }
+  }
+</style>
+<div class="our-service-acc-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
+  <div class="our-service-acc-div">
+  {% if section.settings.blue-title != blank %}
+  <h4 class="seo_page_title">{{ section.settings.blue-title }}</h4>
+  {% endif %}
+  <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+  <div class="our-service-acc-wrapper">
+    <div class="txt">
+      <div>{{ section.settings.subtitle }}</div>
+    </div>
+    <div class="our-service-acc">
+      {% for block in section.blocks %}
+        <div class="accordion-item {% if forloop.first %}active{% endif %}">
+          <div class="accordion-title">
+            <span class="accordion-toggle"></span>
+            <h3 class="faq-question mulish-bold">{{ block.settings.title }}</h3>
+          </div>
+          <div
+            class="accordion-content faq-answer"
+            style="display: {% if forloop.first %}block{% else %}none{% endif %};"
+          >
+            <div>{{ block.settings.content }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+    </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const accordions = document.querySelectorAll('.our-service-acc .accordion-item');
+
+    accordions.forEach((item) => {
+      const title = item.querySelector('.our-service-acc .accordion-title');
+
+      title.addEventListener('click', function() {
+        const isActive = item.classList.contains('active');
+
+        accordions.forEach((acc) => {
+          acc.classList.remove('active');
+          acc.querySelector('.our-service-acc .accordion-content').style.display = 'none';
+        });
+
+        if (!isActive) {
+          item.classList.add('active');
+          item.querySelector('.our-service-acc .accordion-content').style.display = 'block';
+        }
+      });
+    });
+  });
+</script>
+{% schema %}
+{
+  "name": "Our Service Accordion",
+  "settings": [
+     {
+     "type": "text",
+      "id": "blue-title",
+      "label":"Blue Title"
+    },
+    {
+     "type": "text",
+      "id": "title",
+      "label":"Title",
+      "default": "Our Services"
+    },
+     {
+     "type": "richtext",
+      "id": "subtitle",
+      "label": "Subtitle"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accordion_item",
+      "name": "Accordion Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Accordion Title"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+     "name": "Our Service Accordion"
+    }
+  ]
+}
+{% endschema %}

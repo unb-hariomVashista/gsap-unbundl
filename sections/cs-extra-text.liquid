@@ -1,0 +1,49 @@
+{% if request.path contains 'parker' %}
+<style>
+  .cs-txts-container .subtitle span {
+    font-weight: 700;
+  } 
+</style>
+<div class="cs-txts-container custom-page-width" >
+ <h2 class="mulish-extraBold">How Adbrew Boosted Unbundl’s Campaign Management for Parker</h2>
+ <p class="subtitle">Unbundl partnered with <a href="https://adbrew.io/?utm_source=unbundl&utm_medium=referral&umt_campaign=case_study" target="_blank">Adbrew</a>, an advanced Amazon ad analytics and automation platform, to elevate Parker’s advertising performance. Here's how Adbrew contributed to campaign success:</p>
+ <div class="cards">
+  <div class="card">
+   <h3 class="mulish-bold">Optimised Ad Timing</h3>
+   <p>Amazon lacks insights into peak ad performance hours. Adbrew bridged this gap with hourly ad data, enabling Parker to leverage dayparting and scale campaigns during high-performing time slots.</p>
+  </div>
+   <div class="card">
+   <h3 class="mulish-bold">Enhanced Brand Visibility Tracking</h3>
+   <p> Tracking: Tracking Parker’s presence in Amazon search results was difficult. Adbrew’s Share of Voice (SOV) and rank tracking tools made visibility clear and measurable against competitors.</p>
+  </div>
+   <div class="card">
+   <h3 class="mulish-bold">Smarter Keyword Targeting</h3>
+   <p> Adbrew identified high-performing and underperforming keywords, allowing the team to refine their strategy. By focusing on effective keywords and eliminating weak ones, they boosted ROAS.</p>
+  </div>
+   <div class="card">
+   <h3 class="mulish-bold">Advanced Audience Targeting</h3>
+   <p> The platform improved targeting precision, helping Parker reach high-intent shoppers within their category.</p>
+  </div>
+   <div class="card">
+   <h3 class="mulish-bold">Deeper Campaign Insights</h3>
+   <p> With N-gram analysis, the team can uncover which word combinations drove conversions, providing actionable insights on resonant messaging.</p>
+  </div>
+   <div class="card">
+   <h3 class="mulish-bold">Automated Campaign Optimisation</h3>
+   <p> Adbrew’s automation tools streamlined bid, budget, and placement adjustments in real-time, aligning with Parker’s campaign goals for improved efficiency.</p>
+  </div>
+ </div>
+</div>
+
+{% endif %}
+{% schema %}
+  {
+    "name": "CS Extra Text",
+    "settings": [],
+    "presets": [
+      {
+      "name": "CS Extra Text"
+      }
+    ]
+  }
+{% endschema %}

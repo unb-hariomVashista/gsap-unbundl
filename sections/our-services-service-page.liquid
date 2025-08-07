@@ -1,0 +1,408 @@
+{% style %}
+  .os-wrapper{
+      width: 100%;
+      overflow: hidden;
+      border-top: 1px solid lightgray;
+    }
+
+    .os-container{
+      width: 100%;
+      max-width: 100%;
+      margin: auto;
+      margin-right: 0;
+      padding: 0px 0 100px 0;
+
+      display: flex;
+      /* gap: 175px; */
+      justify-content: space-between;
+    }
+
+  /* @media (max-width: 1440px){
+    .os-container{
+      width: 100%;
+      max-width: 1440px;
+      margin: auto;
+      padding: 0px 0 100px 0px;
+    }
+  } */
+    .os-left-part{
+      width:50%;
+      padding-top:100px;
+    }
+  .os-right-part{
+    width: 40%;
+    padding-top: 62px;
+  }
+  .right-image{
+    width: 100%;
+  }
+  .right-image img{
+    width: 100%;
+  }
+   .right-image img {
+      display: none;
+    }
+    .right-image img.active {
+      display: block;
+    }
+    .os-left-part h5{
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 125%;
+      letter-spacing: 0%;
+      color: #1732B5;
+      margin: 0;
+      margin-bottom: 16px;
+    }
+  .accordion{
+    display: flex;
+    flex-direction: column;
+    gap: 80px
+  }
+
+    .accordion-header {
+        display: flex;
+      align-items: center;
+    }
+
+.accordion-header h2 {
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 125%;
+    letter-spacing: 0%;
+    margin: 0;
+    cursor: pointer;
+    background: linear-gradient(90deg, #1C63FA 0%, #C07EF0 100%);
+    background-clip: text;
+    -webkit-background-clip:text;
+    color:rgba(0,0,0,1);
+    transition: color .2s ease-in-out;
+}
+  .accordion-header:hover h2 {
+    color:rgba(0,0,0,0);
+  }
+
+    .accordion-icon {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        margin-left: 15px;
+      cursor: pointer;
+    }
+
+    .accordion-icon .horizontal,
+    .accordion-icon .vertical {
+        position: absolute;
+        background: black;
+        transition: background 0.2s ease-in-out, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+     .accordion-header:hover .accordion-icon .horizontal,
+    .accordion-header:hover .accordion-icon .vertical {
+      background: linear-gradient(90deg, #1C63FA 0%, #C07EF0 100%);
+    }
+
+    .accordion-icon .horizontal {
+        width: 100%;
+        height: 4px;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+    }
+
+    .accordion-icon .vertical {
+        width: 4px;
+        height: 100%;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+    }
+
+    .accordion-item.active .accordion-icon .vertical {
+        transform: translateX(-50%) rotate(90deg);
+    }
+
+    .accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .accordion-item.active .accordion-content {
+        max-height: 500px; /* Adjust based on your content */
+    }
+
+    .accordion-content-inner  p{
+        font-weight: 400;
+        font-size: 20px;
+        line-height: 140%;
+        letter-spacing: 0%;
+      margin-top: 32px 0;
+      color: #707070;
+    }
+    .accordion-content-inner ul{
+      width: 100%;
+      padding-top: 8px;
+      padding-left: 0;
+        font-weight: 400;
+        font-size: 20px;
+        line-height: 140%;
+        letter-spacing: 0%;
+        color: #606282;
+        border-top: 1px solid #8A8A8A;
+    }
+
+
+     
+  .os-left-part {
+    opacity: 0;
+    transform: translateX(-10%);
+    transition: opacity 0.8s ease-out, transform 1s ease-out;
+  }
+  .os-left-part.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+   .right-image {
+    opacity: 0;
+     transform-origin: bottom;
+    transform: rotate(10deg);
+    transition: opacity 0.8s ease-out, transform 1s ease-out;
+  }
+  .right-image.visible {
+    opacity: 1;
+    transform: rotate(0deg); /* Rotate back to normal */
+  }
+
+   @media (max-width: 1285px){
+      .os-container{
+        padding: 0px 0 100px 80px;
+      }
+    }
+
+    @media (max-width: 1024px){
+      .os-container{
+        padding: 0px 0 100px 60px;
+      }
+    }
+
+  @media (max-width: 768px){
+    .os-container{
+        padding: 72px 20px;
+      }
+     .os-left-part{
+      width:100%;
+       padding-top: 0;
+    }
+      .os-left-part h5{
+        font-size: 14px;
+      }
+    .os-right-part{
+      display: none
+    }
+     .accordion{
+    gap: 32px;
+  }
+    .accordion-header h2 {
+      font-size: 20px;
+    }
+     .accordion-icon {
+        width: 20px;
+        height: 20px;
+    }
+    .accordion-icon .horizontal {
+      height: 2.3px;
+    }
+    .accordion-icon .vertical {
+      width: 2.3px;
+    }
+
+    .accordion-content-inner  p{
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 140%;
+        letter-spacing: 0%;
+      margin-top: 32px 0;
+      color: #707070;
+    }
+    .accordion-content-inner ul{
+      width: 100%;
+      padding-top: 8px;
+        font-size: 18px;
+    }
+  }  
+{% endstyle %}
+
+<div class="os-wrapper">
+  <div class="os-container">
+    <div class="os-left-part">
+      <h5>{{ section.settings.heading }}</h5>
+
+      <div class="accordion">
+        {% for block in section.blocks %}
+          <div class="accordion-item" data-target="image-{{ block.id }}">
+            <div class="accordion-header">
+              <h2 data-text="{{ block.settings['acc-heading'] }}">{{ block.settings['acc-heading'] }}</h2>
+              <div class="accordion-icon">
+                <span class="horizontal"></span>
+                <span class="vertical"></span>
+              </div>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                <p>{{ block.settings['acc-text'] }}</p>
+
+                {% assign bottom_points = block.settings['bottom-points'] | split: ',' %}
+                <ul>
+                  {% for point in bottom_points %}
+                    {{ point | strip -}}
+                    {%- unless forloop.last %}  &nbsp;•&nbsp;  {% endunless %}
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="os-right-part">
+      <div class="right-image">
+        {% for block in section.blocks %}
+          <img
+            id="image-{{ block.id }}"
+            src="{{ block.settings.right-image | image_url }}"
+            alt="Block Image"
+            class="{% if forloop.first %}active{% endif %}" width="auto" height="auto"
+           >
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const ourCoreContainer = document.querySelector('.our-core-container');
+    const mLeft = parseFloat(window.getComputedStyle(ourCoreContainer).marginLeft);
+    const pLeft = parseFloat(window.getComputedStyle(ourCoreContainer).paddingLeft);
+  
+    document.querySelector('.os-container').style.paddingLeft = `${mLeft + pLeft}px`;
+    
+   window.addEventListener('resize', () => {
+    const mLeft = parseFloat(window.getComputedStyle(ourCoreContainer).marginLeft);
+    const pLeft = parseFloat(window.getComputedStyle(ourCoreContainer).paddingLeft);
+  
+    document.querySelector('.os-container').style.paddingLeft = `${mLeft + pLeft}px`;
+  });
+  })
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const accordionItems = document.querySelectorAll('.accordion-item');
+
+      accordionItems.forEach(item => {
+          const header = item.querySelector('.accordion-header');
+
+          header.addEventListener('click', () => {
+              // Close all other items
+              accordionItems.forEach(otherItem => {
+                  if (otherItem !== item && otherItem.classList.contains('active')) {
+                      otherItem.classList.remove('active');
+                  }
+              });
+
+              // Toggle current item
+              item.classList.toggle('active');
+          });
+      });
+  });
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    let items = document.querySelectorAll(".accordion-item");
+    let images = document.querySelectorAll(".right-image img");
+
+    items.forEach(item => {
+      item.addEventListener("click", function() {
+        let targetId = this.getAttribute("data-target");
+
+        images.forEach(img => img.classList.remove("active"));
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+  });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    let leftSection = document.querySelector(".os-left-part");
+    let rightImage = document.querySelector(".right-image");
+
+    let observer = new IntersectionObserver(function (entries, observer) {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (entry.target.classList.contains("os-left-part")) {
+            leftSection.classList.add("visible");
+            observer.unobserve(leftSection);
+          }
+          if (entry.target.classList.contains("right-image")) {
+            rightImage.classList.add("visible");
+            observer.unobserve(rightImage);
+          }
+        }
+      });
+    }, { threshold: 0.4 });
+
+    observer.observe(leftSection);
+    observer.observe(rightImage);
+  });
+
+</script>
+
+{% schema %}
+{
+  "name": "Our Services service page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "heading",
+      "default":"OUR SERVICES"
+    },
+
+  ],
+  "blocks": [
+    {
+      "type": "accordion-items",
+      "name": "accordion-items",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "right-image",
+          "label": "right-image",
+        },
+        {
+          "type": "text",
+          "id": "acc-heading",
+          "label": "acc-heading",
+        },
+        {
+          "type": "text",
+          "id": "acc-text",
+          "label": "acc-text",
+        },
+        {
+        "type": "textarea",
+        "id": "bottom-points",
+        "label": "Bottom Points (comma-separated)",
+        "default": "Point 1, Point 2, Point 3"
+      }
+      ]
+    }
+  ],
+  "presets": [
+  {
+    "name": "Our Services service page"
+  }
+]
+}
+{% endschema %}

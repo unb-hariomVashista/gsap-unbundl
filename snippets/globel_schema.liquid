@@ -1,0 +1,134 @@
+
+{% if page.metafields.custom.review_and_rating_schema and page.metafields.custom.review_and_rating_schema.value != blank %}
+    {{ page.metafields.custom.review_and_rating_schema.value }}
+{% endif %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "headline": "News",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "{{ shop.url }}/blogs/news"
+  },
+  "hasPart": [
+    {% for article in blogs.news.articles %}
+    {
+      "@type": "BlogPosting",
+      "headline": {{ article.title | json }},
+      "url": {{ shop.url | append: article.url | json }},
+      "datePublished": {{ article.published_at | date: "%Y-%m-%dT%H:%M:%SZ" | json }},
+      "dateModified": {{ article.updated_at | date: "%Y-%m-%dT%H:%M:%SZ" | json }},
+      "author": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }}
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }},
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://unbundl.com/path-to-your-logo.jpg"
+        }
+      },
+      "description": {{ article.excerpt | strip_html | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Unbundl",
+  "legalName": "Infinite Creations Pvt Ltd",
+  "url": "https://unbundl.com/",
+  "logo": "https://unbundl.com/path-to-your-logo.png",
+  "foundingDate": "2014-03-13",
+  "founder": {
+    "@type": "Person",
+    "name": "Puneet Gupta"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area",
+    "addressLocality": "New Delhi",
+    "addressRegion": "Delhi",
+    "postalCode": "110015",
+    "addressCountry": "IN"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "email": "hello@unbundl.com",
+    "contactType": "customer support",
+    "availableLanguage": ["English", "Hindi"]
+  },
+  "sameAs": [
+    "https://www.linkedin.com/company/unbundl",
+    "https://www.facebook.com/unbundl",
+    "https://www.instagram.com/unbundl"
+  ],
+  "description": "Unbundl is a data-driven Shopify & Shopify Plus eCommerce Development and Design Agency, offering performance marketing, UI/UX design, and branding services.",
+  "brand": {
+    "@type": "Brand",
+    "name": "Unbundl",
+    "logo": "https://unbundl.com/path-to-your-logo.png"
+  }
+}
+</script>
+
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Unbundl - Infinite Creations Private Limited",
+  "image": "https://unbundl.com/path-to-your-logo.png",
+  "@id": "https://unbundl.com",
+  "url": "https://unbundl.com",
+  "telephone": "+91-9811466190",
+  "email": "hello@unbundl.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area",
+    "addressLocality": "New Delhi",
+    "addressRegion": "Delhi",
+    "postalCode": "110015",
+    "addressCountry": "IN"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 28.651717,
+    "longitude": 77.135761
+  },
+  "openingHours": "Mo-Fr 10:00-19:00",
+  "priceRange": "$$",
+  "founder": "Puneet Gupta",
+  "foundingDate": "2014",
+  "foundingLocation": {
+    "@type": "Place",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "New Delhi",
+      "addressRegion": "Delhi",
+      "addressCountry": "IN"
+    }
+  },
+  "sameAs": [
+    "https://www.facebook.com/unbundl",
+    "https://www.linkedin.com/company/unbundl",
+    "https://www.instagram.com/unbundl"
+  ],
+  "description": "Unbundl is a top-tier digital growth agency specializing in Shopify development, performance marketing, UI/UX design, and branding. As a Google Premier Partner and Shopify Partner, we help D2C brands scale with data-driven strategies.",
+  "logo": "https://unbundl.com/path-to-your-logo.png",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.4",
+    "reviewCount": "12"
+  }
+}
+</script>

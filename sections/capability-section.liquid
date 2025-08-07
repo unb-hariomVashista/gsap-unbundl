@@ -1,0 +1,216 @@
+<style>
+  .capability-section .img-container {
+    display: flex;
+    gap: 75px;
+    margin: 75px 0;
+    flex-wrap: wrap;
+  }
+  .capability-section .img-container div {
+    flex:0 0 calc(100%/2 - 75px/2);
+  }
+  .capability-section .list-container {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    row-gap: 0px;
+  }
+  .capability-section .list-container p {
+    flex: 0 0 calc(100% / 2 - 40px*1/2);
+    border-bottom: 1px solid #676767;
+    font-size: 22px;
+    line-height: 29px;
+    color: #565656;
+    padding-bottom: 20px;
+    font-weight: 400;
+  }
+  @media (max-width: 768px) {
+    .capability-section .img-container {
+      gap: 40px;
+      margin: 40px 0;
+    }
+    .capability-section .img-container div{
+      flex:0 0 calc(100%/2 - 40px/2);
+    }
+     .capability-section .img-container img {
+       width: 120px;
+     }
+    .capability-section .list-container p {
+      flex: 0 0 calc(100%);
+      font-size: 16px;
+      line-height: 20px;
+      padding-bottom: 16px;
+    }
+    .capability-section .list-container {
+      gap: 10px;
+    }
+  }
+ .hide {
+  display: none;
+}
+p#toggle-button {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    color: #2146FF;
+    cursor: pointer;
+}
+.show-more {
+    display: flex;
+    justify-content: center;
+}
+@media (max-width: 768px) {
+  .hide {
+    display: none;
+  }
+
+  .text-block.hide {
+    display: none;
+  }
+
+  .show {
+    display: block;
+  }
+}
+
+</style>
+<div class="capability-section page-wrapper">
+  <div class="first-part">
+    <h2 class="normal-title">{{ section.settings.title }}</h2>
+  </div>
+  <div class="second-part">
+    <div class="subtitle-box">
+      <div class="bold-para">{{ section.settings.subtitle }}</div>
+    </div>
+    <div class="img-container">
+      {% for block in section.blocks %}
+        {% if block.type == 'image' %}
+          <div>
+          <img
+            src="{{ block.settings.img | image_url }}"
+            alt="{{ block.settings.image-alt-text }}"
+            width="auto"
+            height="auto">
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  <div class="brand-list" style='display: block'>
+  <div class="list-container">
+    {% assign count = 0 %}
+    {% for block in section.blocks %}
+      {% if block.type == 'text' %}
+        <p class="text-block {% if count >= 6 %}hide{% endif %}">{{ block.settings.title }}</p>
+        {% assign count = count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if count > 6 %}
+    <div class="show-more">
+    <p id="toggle-button" class="hide">Show More</p>
+    </div>
+  {% endif %}
+</div>
+
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    function toggleTextBlocks() {
+      var textBlocks = document.querySelectorAll('.text-block');
+      var button = document.getElementById('toggle-button');
+
+      textBlocks.forEach(function(block, index) {
+        if (index >= 6) {
+          block.classList.toggle('hide');
+        }
+      });
+
+      if (button.innerText === 'Show More') {
+        button.innerText = 'Show Less';
+      } else {
+        button.innerText = 'Show More';
+      }
+    }
+
+    function checkScreenWidth() {
+      var button = document.getElementById('toggle-button');
+      var textBlocks = document.querySelectorAll('.text-block');
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        if (button) {
+          button.classList.add('show');
+          button.addEventListener('click', toggleTextBlocks);
+        }
+        textBlocks.forEach(function(block, index) {
+          if (index >= 6) {
+            block.classList.add('hide');
+          }
+        });
+      } else {
+        if (button) {
+          button.classList.remove('show');
+          button.removeEventListener('click', toggleTextBlocks);
+        }
+        textBlocks.forEach(function(block) {
+          block.classList.remove('hide');
+        });
+      }
+    }
+
+    checkScreenWidth();
+    window.addEventListener('resize', checkScreenWidth);
+  });
+</script>
+
+
+
+{% schema %}
+  {
+    "name": "Capability Section",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Title",
+        "id": "title"
+      }, {
+        "type": "richtext",
+        "label": "SubTitle",
+        "id": "subtitle"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "image",
+        "name": "image",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "img",
+            "label": "Image"
+          },
+          {
+            "type": "text",
+            "id": "image-alt-text",
+            "label": "Image alt text"
+          }
+        ]
+      }, {
+        "type": "text",
+        "name": "text",
+        "settings": [
+          {
+            "type": "text",
+            "id": "title",
+            "label": "Title"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Capability Section"
+      }
+    ]
+  }
+{% endschema %}

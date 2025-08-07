@@ -1,0 +1,84 @@
+<div class="service_main_banner page-width">
+  <a class="service_main_bannerwrapper" href="{{ section.settings.link }}">
+    {% assign mob_image = section.settings.banner_mob %}
+    {% assign desk_image = section.settings.banner_desk %}
+    {% if mob_image != blank %}
+      <div
+        class="mobile-image mob-content"
+        style="position:relative;width:100%;padding-bottom:{{ 100 | divided_by : mob_image.aspect_ratio }}%"
+      >
+        <img
+          style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
+          srcset="
+            {%- if mob_image.width >= 375 -%}{{ mob_image | image_url: width: 375 }} 350w,{%- endif -%}
+            {%- if mob_image.width >= 750 -%}{{ mob_image | image_url: width: 375 }} 450w,{%- endif -%}
+            {%- if mob_image.width >= 1100 -%}{{ mob_image | image_url: width: 400 }} 470w,{%- endif -%}
+            {%- if mob_image.width >= 1500 -%}{{ mob_image | image_url: width: 425 }} 490w,{%- endif -%}
+            {%- if mob_image.width >= 1780 -%}{{ mob_image | image_url: width: 450 }} 500w,{%- endif -%}
+            {%- if mob_image.width >= 2000 -%}{{ mob_image | image_url: width: 500}} 500w,{%- endif -%}
+            {%- if mob_image.width >= 3000 -%}{{ mob_image | image_url: width: 500 }} 500w,{%- endif -%}
+            {%- if mob_image.width >= 3840 -%}{{ mob_image | image_url: width: 500 }} 500w,{%- endif -%}
+            {{ mob_image | image_url }} {{ mob_image.width }}w
+          "
+          src="{{ mob_image | image_url: width: 400 }}"
+          alt="{{ mob_image.alt | escape }}"
+          width="{{ mob_image.width }}"
+          height="auto"
+          loading="lazy"
+        >
+      </div>
+    {% endif %}
+    <div
+      class="desktop-image desk-content"
+      style="position:relative;width:100%;padding-bottom:{{ 100 | divided_by : desk_image.aspect_ratio }}%"
+    >
+      <img
+        style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;"
+        srcset="
+          {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
+          {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
+          {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
+          {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+          {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+          {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+          {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+          {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+          {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+          {{ desk_image | image_url }} {{ desk_image.width }}w
+        "
+        src="{{ desk_image | image_url: width: 1500 }}"
+        alt="{{ desk_image.alt | escape }}"
+        width="{{ desk_image.width }}"
+        height="auto"
+        loading="lazy"
+      >
+    </div>
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "service_banner2",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner_desk",
+      "label": "Desktop Banner"
+    }, {
+      "type": "image_picker",
+      "id": "banner_mob",
+      "label": "Mobile Banner"
+    },
+    {
+      "type": "text",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Banner2"
+    }
+  ]
+}
+{% endschema %}

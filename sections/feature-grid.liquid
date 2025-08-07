@@ -1,0 +1,187 @@
+{% schema %}
+{
+  "name": "Feature Grid",
+  "tag": "section",
+  "class": "section feature-grid-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Feature Grid"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "options": [
+        {
+          "value": "2",
+          "label": "2 columns"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Feature heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Pair text with an image to focus on your chosen product, collection, or blog post.</p>"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Learn more"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature Grid",
+      "blocks": [
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<div class="page-width">
+  {% if section.settings.title != blank %}
+    <h2 class="section-title text-center">{{ section.settings.title }}</h2>
+  {% endif %}
+
+  <div class="feature-grid grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down">
+    {%- for block in section.blocks -%}
+      <div class="feature-grid__item grid__item" {{ block.shopify_attributes }}>
+        {%- if block.settings.image != blank -%}
+          <div class="feature-grid__image-wrapper">
+            {{ block.settings.image | image_url: width: 533 | image_tag:
+              loading: 'lazy',
+              width: block.settings.image.width,
+              height: block.settings.image.height,
+              class: 'feature-grid__image'
+            }}
+          </div>
+        {%- endif -%}
+
+        {%- if block.settings.heading != blank -%}
+          <h3 class="feature-grid__heading h4">{{ block.settings.heading }}</h3>
+        {%- endif -%}
+
+        {%- if block.settings.text != blank -%}
+          <div class="feature-grid__text rte">{{ block.settings.text }}</div>
+        {%- endif -%}
+
+        {%- if block.settings.button_label != blank and block.settings.link != blank -%}
+          <a href="{{ block.settings.link }}" class="button button--secondary">
+            {{ block.settings.button_label }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% stylesheet %}
+.feature-grid-section {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.feature-grid {
+  margin-bottom: -2rem;
+  text-align: center;
+}
+
+.feature-grid__item {
+  margin-bottom: 2rem;
+}
+
+.feature-grid__image-wrapper {
+  margin-bottom: 1.5rem;
+}
+
+.feature-grid__image {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.feature-grid__heading {
+  margin-bottom: 1rem;
+}
+
+.feature-grid__text {
+  margin-bottom: 1.5rem;
+}
+
+@media screen and (min-width: 750px) {
+  .feature-grid-section {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .feature-grid {
+    margin-bottom: -3rem;
+  }
+
+  .feature-grid__item {
+    margin-bottom: 3rem;
+  }
+}
+{% endstylesheet %}

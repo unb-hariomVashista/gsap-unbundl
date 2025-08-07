@@ -1,0 +1,52 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "contact_section1_gntEYK": {
+      "type": "contact_section1",
+      "settings": {}
+    },
+    "new_contact_Dm83xM": {
+      "type": "new_contact",
+      "disabled": true,
+      "custom_css": [],
+      "settings": {
+        "heading": ""
+      }
+    },
+    "unbundl_form_xKjgh7": {
+      "type": "unbundl-form",
+      "custom_css": [
+        ".field::after {border-bottom: none;}"
+      ],
+      "settings": {
+        "title": "",
+        "subtitle": "",
+        "background": "shopify://shop_images/Frame_427318416_1.png",
+        "mob-background": "shopify://shop_images/Frame_427318306_1_8ce6cb0d-195f-4f0e-9b5c-2755096b9544.png",
+        "form-margin": -26
+      }
+    }
+  },
+  "order": [
+    "main",
+    "contact_section1_gntEYK",
+    "new_contact_Dm83xM",
+    "unbundl_form_xKjgh7"
+  ]
+}

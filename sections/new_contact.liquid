@@ -1,0 +1,372 @@
+{% comment %}
+  sections/lead-capture.liquid
+  Responsive two-column contact form matching Unbundl system
+{% endcomment %}
+
+<style>
+  /* ===========
+     ROOT
+     =========== */
+  .lead-capture {
+    --bg-dark: #0B0E1C;
+    --fg-light: #fff;
+    --fg-placeholder: rgba(255,255,255,0.7);
+    --border-input: rgba(255,255,255,0.22);
+    --accent: #2146FF;
+    --accent-hover: #1735b8;
+
+    background: var(--bg-dark);
+    color: var(--fg-light);
+    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 100px 24px;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  /* ===========
+     LAYOUT
+     =========== */
+  .lc-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* --- LEFT COLUMN --- */
+  .lc-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .lc-heading {
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    margin: 0 0 60px;
+    letter-spacing: -0.02em;
+    color: var(--fg-light);
+    word-break: break-word;
+  }
+  .lc-graphic {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin-top: 20px;
+  }
+  .lc-graphic .main-shape {
+    width: 100%;
+    height: auto;
+    transform-origin: center;
+    animation: gentle-float 6s ease-in-out infinite;
+  }
+  .lc-graphic .dot {
+    position: absolute;
+    top: 13%;
+    left: 18%;
+    width: 40px;
+    height: 40px;
+    animation: dot-float 4s ease-in-out infinite reverse;
+  }
+  @keyframes gentle-float {
+    0%,100% { transform: translateY(0) rotate(-1deg); }
+    50%     { transform: translateY(-8px) rotate(1deg); }
+  }
+  @keyframes dot-float {
+    0%,100% { transform: translate(0,0); }
+    50%     { transform: translate(12px,-13px); }
+  }
+
+  /* --- RIGHT COLUMN: FORM --- */
+  .lc-right {
+    width: 100%;
+    min-width: 0;
+  }
+  .lc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    width: 100%;
+  }
+  .lc-field {
+    width: 100%;
+  }
+
+  /* inputs: transparent + bottom border only */
+  .lc-input,
+  .lc-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-input);
+    color: var(--fg-light);
+    font-size: 1.05rem;
+    padding: 14px 0;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+    box-sizing: border-box;
+  }
+  .lc-input:focus,
+  .lc-textarea:focus {
+    border-bottom-color: var(--accent);
+  }
+  .lc-input::placeholder,
+  .lc-textarea::placeholder {
+    color: var(--fg-placeholder);
+    font-weight: 400;
+  }
+  .lc-textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  /* submit button */
+  .lc-button {
+    background: var(--accent) !important;
+    color: var(--fg-light) !important;
+    border-radius: 8px;
+    padding: 18px 40px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    max-width: 320px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    align-self: flex-start;
+    margin-top: 0;
+  }
+  .lc-button:hover { background: var(--accent-hover) !important; transform: translateY(-2px); }
+  .lc-button:active { transform: translateY(0); }
+  .lc-button-icon {
+    width: 26px;
+    height: 26px;
+    filter: brightness(0) invert(1);
+  }
+
+  /* success message */
+  .lc-success {
+    color: var(--accent);
+    font-size: 1rem;
+    background: rgba(33,70,255,0.08);
+    border-left: 4px solid var(--accent);
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  /* ===========
+     BREAKPOINTS
+     =========== */
+  /* tablet */
+  @media (max-width: 1024px) {
+    .lead-capture { padding: 80px 16px; }
+    .lc-container  { gap: 56px; }
+    .lc-heading   { margin-bottom: 36px; }
+    .lc-graphic   { max-width: 260px; }
+  }
+
+  /* mobile: single-column + left-aligned heading + centered everything + wider gutters */
+  @media (max-width: 768px) {
+    .lead-capture {
+      /* ↑ bumped right/left padding to 24px instead of 8px ↑ */
+      padding: 48px 24px;
+      min-height: auto;
+    }
+    .lc-container {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .lc-left {
+      align-items: flex-start;
+    }
+    .lc-heading {
+      font-size: 32px;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      text-align: left; /* same as other sections */
+    }
+    .lc-graphic {
+      margin: 0 auto 32px;
+      max-width: 140px;
+    }
+    .lc-form {
+      gap: 36px;
+      align-items: stretch;
+    }
+    .lc-button {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      align-self: center;
+    }
+  }
+
+  /* small phones */
+  @media (max-width: 480px) {
+    .lead-capture { padding: 32px 16px; }
+    .lc-heading {
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .lc-graphic { max-width: 90px; }
+  }
+
+  /* reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .lc-graphic .main-shape,
+    .lc-graphic .dot {
+      animation: none;
+    }
+  }
+</style>
+
+<section id="lead-capture-{{ section.id }}" class="lead-capture">
+  <div class="lc-container">
+
+    <!-- LEFT: Heading + Illustration -->
+    <div class="lc-left">
+      <h2 class="lc-heading">{{ section.settings.heading }}</h2>
+      {% if section.settings.main_shape %}
+        <div class="lc-graphic">
+          <img
+            src="{{ section.settings.main_shape | image_url: width: 500 }}"
+            alt=""
+            class="main-shape"
+            loading="lazy"
+          />
+          {% if section.settings.dot_shape %}
+            <img
+              src="{{ section.settings.dot_shape | image_url: width: 80 }}"
+              alt=""
+              class="dot"
+              loading="lazy"
+            />
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Shopify Contact Form -->
+    <div class="lc-right">
+      {% form 'contact', id: "contact_{{ section.id }}", class: "lc-form" %}
+        {% if form.posted_successfully? %}
+          <div class="lc-success">
+            Thanks for reaching out! We’ll get back to you shortly.
+          </div>
+        {% endif %}
+
+        <div class="lc-field">
+          <input
+            type="text"
+            name="contact[name]"
+            placeholder="Name"
+            class="lc-input"
+            required
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="lc-field">
+          <input
+            type="email"
+            name="contact[email]"
+            placeholder="Company Email"
+            class="lc-input"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="lc-field">
+          <input
+            type="tel"
+            name="contact[phone]"
+            placeholder="Phone Number"
+            class="lc-input"
+            autocomplete="tel"
+          />
+        </div>
+
+        <div class="lc-field">
+          <input
+            type="text"
+            name="contact[company]"
+            placeholder="Company Name"
+            class="lc-input"
+            autocomplete="organization"
+          />
+        </div>
+
+        <div class="lc-field">
+          <textarea
+            name="contact[body]"
+            placeholder="Your Message"
+            class="lc-textarea"
+            rows="4"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="lc-button">
+          {{ section.settings.button_text }}
+          {% if section.settings.button_icon %}
+            <img
+              src="{{ section.settings.button_icon | image_url: width: 40 }}"
+              alt=""
+              class="lc-button-icon"
+              loading="lazy"
+            />
+          {% endif %}
+        </button>
+      {% endform %}
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lead Capture",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading Text",
+      "default": "Ready to unbundle greatness?"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_shape",
+      "label": "Primary Illustration (PNG/SVG)"
+    },
+    {
+      "type": "image_picker",
+      "id": "dot_shape",
+      "label": "Floating Dot (PNG/SVG)"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Let's Connect"
+    },
+    {
+      "type": "image_picker",
+      "id": "button_icon",
+      "label": "Button Icon (PNG/SVG)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lead Capture",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

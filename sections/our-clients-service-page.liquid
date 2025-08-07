@@ -1,0 +1,110 @@
+<section class="clients-section">
+  <h4 class="sub-heading">OUR CLIENTS</h4>
+  <h2 class="main-heading">From startups to <br class="break-line-2"> giants –<br class="break-line-1">We deliver.</h2>
+  <div class="clients-logos">
+    {% for client in section.blocks %}
+      <div class="client-logo">
+        <img src="{{ client.settings.logo | image_url }}" alt="{{ client.settings.alt_text }}">
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+  .clients-section {
+    text-align: center;
+    padding: 40px;
+    background-color: #07081D;
+    color: white;
+  }
+  .sub-heading {
+font-weight: 400;
+font-size: 16px;
+line-height: 125%;
+letter-spacing: 0;
+text-align: center;
+color:#6A83FF;
+  }
+  .main-heading {
+font-weight: 700;
+font-size: 40px;
+line-height: 125%;
+letter-spacing: 0;
+text-align: center;
+color:white;
+  }
+  .clients-logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto;
+    margin-top:100px;
+  }
+  .client-logo img {
+    max-width: 100px;
+    height: auto;
+    /* filter: brightness(0) invert(1); */
+  }
+  .break-line-2{
+    display:none;
+  }
+  @media (max-width: 768px) {
+      .clients-section {
+        padding: 40px 20px;
+      }
+    .clients-logos {
+      grid-template-columns: repeat(3, 1fr);
+      margin-top:56px;
+    }
+    .client-logo img {
+    max-width: 80px;
+    }
+    .main-heading{
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 125%;
+      letter-spacing: 0%;
+      text-align: center;
+    }
+    .break-line-1{
+      display:none;
+    }
+    .break-line-2{
+      display:inline;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Clients Section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Client Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo Image"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Clients Section",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

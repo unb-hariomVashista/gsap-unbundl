@@ -1,0 +1,76 @@
+<style>
+    .cs-banner2 {
+      margin-top: 8rem;
+      display: flex;
+      gap: 4rem;
+  }
+  .cs-banner2 img, .cs-banner2 video {
+      border-radius: 4px;
+      width: 100%;
+      height: auto;
+  }
+
+    @media (max-width: 749px) {
+     .cs-banner2 {
+      gap: 2.4rem;
+      margin-top: 2.4rem;
+      flex-direction: column;
+  }
+    }
+</style>
+
+{% if section.settings['first-img'] != blank or section.settings['first-video'] != blank %}
+  <div class="cs-banner2 custom-page-width">
+    <div class="first-media">
+      {% if section.settings.first-video != blank %}
+        <div class="first-media-video" >
+        {{ section.settings.first-video | video_tag: autoplay: true, loop: true, muted: true }}
+        </div>
+      {% elsif section.settings.first-img != blank %}
+        <img src="{{ section.settings.first-img | image_url }}">
+      {% endif %}
+    </div>
+    <div class="second-media">
+      {% if section.settings.second-video != blank %}
+        <div class="second-media-video" >
+        {{ section.settings.second-video | video_tag: autoplay: true, loop: true, muted: true }}
+        </div>
+      {% elsif section.settings.second-img != blank %}
+        <img src="{{ section.settings.second-img | image_url }}">
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "CS Banner2",
+  "settings": [
+    {
+      "type": "image_picker",
+      "label": "First Image",
+      "id": "first-img"
+    },
+    {
+      "type": "image_picker",
+      "label": "Second Image",
+      "id": "second-img"
+    },
+    {
+      "type": "video",
+      "label": "First Video",
+      "id": "first-video"
+    },
+    {
+      "type": "video",
+      "label": "Second Video",
+      "id": "second-video"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CS Banner2"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,146 @@
+<style>
+  .service-img-grid-container {
+  background-color: #16161A;
+  padding-bottom: 10rem;
+  }
+  .service-img-grid-container .service-img-grid {
+  display: flex;
+  gap: 2.4rem;
+  flex-wrap: wrap;
+  padding-block: 6rem 4rem;
+  }
+  .service-img-grid-container .service-img-grid a.img_card {
+  flex: 0 0 calc(100% / 3 - 2.4rem* 2 / 3);
+  position: relative;
+  }
+  .service-img-grid-container .txt {
+  position: absolute;
+  bottom: 5%;
+  left: 5%;
+  }
+  .service-img-grid-container .title {
+  color: #FFFFFF;
+  font-size: 2rem;
+  line-height: 2.8rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0;
+  }
+  .service-img-grid-container .link {
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0;
+  text-decoration: none;
+  }
+  .service-img-grid-container .submit_btn {
+  background-color: #2146FF;
+  border-radius: 4px;
+  padding: 1.4rem 3.4rem;
+  font-size: 2rem;
+  line-height: 3.6rem;
+  font-weight: 600;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #fff;
+  width: max-content;
+  }
+  @media (max-width: 749px) {
+  .service-img-grid-container .service-img-grid {
+  gap: 1.6rem;
+  flex-wrap: wrap;
+  padding-block: 2.4rem ;
+  }
+  .service-img-grid-container .service-img-grid a.img_card {
+  flex: 0 0 100%;
+  }
+  .service-img-grid-container .link {
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+  }
+  .service-img-grid-container .txt {
+  bottom: 3%;
+  left: 4%;
+  }
+  .service-img-grid-container .submit_btn {
+  width: 90%;
+  padding: 1.2rem 3.4rem;
+  font-size: 1.8rem;
+  line-height: 3.2rem;
+  justify-content: center;
+  }
+  .service-img-grid-container {
+  padding-bottom: 4rem;
+  }
+  }
+</style>
+<div class="service-img-grid-container">
+  <div class="service-img-grid page-width">
+    {% for block in section.blocks %}
+      <a href="{{ block.settings.url }}" class="img_card" target="_blank">
+        <img src="{{ block.settings.img | image_url }}" width="100%" height="auto">
+        <div class="txt">
+          <p class="title">{{ block.settings.title }}</p>
+          <p class="link">{{ block.settings.url }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  <a class="submit_btn" href="{{ section.settings.btn_link }}">
+    {{ section.settings.btn_txt }}
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+      <path d="M10 20.5098C15.5228 20.5098 20 16.0326 20 10.5098L20 0.509766L10 0.509766C4.47715 0.509766 -6.78525e-07 4.98692 -4.37114e-07 10.5098C-1.95703e-07 16.0326 4.47715 20.5098 10 20.5098Z" fill="white"/>
+    </svg>
+  </a>
+</div>
+{% schema %}
+{
+  "name": "Service Image Grid",
+  "settings": [
+     {
+     "type": "text",
+      "label": "Button Text",
+      "id":"btn_txt",
+      "default": "Let’s Connect"
+    },
+    {
+     "type": "url",
+      "label": "Button Link",
+      "id":"btn_link"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "grid-img",
+      "type": "grid-img",
+      "settings": [
+         {
+          "type": "image_picker",
+          "id": "img",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "url",
+          "label": "Link Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+     "name": "Service Image Grid"
+    }
+  ]
+}
+{% endschema %}

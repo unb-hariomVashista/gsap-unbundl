@@ -1,0 +1,625 @@
+<style>
+  /* Common styles */
+  .btn{
+    padding:12px 20px !important;
+  }
+  .btn{
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 12px 20px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 36px;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 0.5rem !important;
+    width:fit-content;
+  }
+  .image-button {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .image-button span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .image-button::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140%;  /* Hidden to the left */
+      width: 400px;
+      height: 100%;
+      background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/arrow.png?v=1742802358'); /* Your background image */
+      background-size: cover;
+      background-position: center;
+      background-repeat:no-repeat;
+      opacity: 0;
+      transition: transform 0.3s ease-in-out,opacity 0.4s ease-in-out;
+      z-index: 1;
+    }
+
+    .image-button:hover::before {
+      transform: translateX(100%);  /* Slides in fully behind text */
+      opacity: 1;
+    }
+
+    .image-button:hover {
+      /* Optional: slight overlay color blend */
+      color: #fff;
+    }
+  .container {
+    display: flex;
+    gap: 30px;
+    height: 700px;
+    padding: 10px 0px;
+    max-width: 120rem;
+    margin: 0 auto;
+    margin-bottom: 40px;
+  }
+  .column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+  .section {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s ease;
+    cursor: pointer;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    color: #333;
+    border-radius: 3px;
+  }
+  .section h2 {
+    font-weight: bold;
+    line-height: 1.25;
+    position: relative;
+    z-index: 2;
+    transition: color 0.5s ease;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .section1, .section4 { 
+    flex-grow: 1; 
+    flex-basis: 0;
+  }
+  .section2, .section3 { 
+    flex-grow: 2; 
+    flex-basis: 0;
+  }
+  .section::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #EDF0FF;
+    z-index: 1;
+    transition: all 0.5s ease;
+  }
+  .content-wrapper {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+  .visible-content {
+    position: relative;
+    z-index: 2;
+  }
+  .hidden-content {
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: all 0.5s ease;
+    position: relative;
+    z-index: 2;
+    margin-top: 15px;
+  }
+  .hidden-content h3, 
+  .hidden-content p {
+    color: inherit;
+    transition: color 0.5s ease;
+  }
+  .hidden-content h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .hidden-content p {
+    margin: 0 0 10px 0;
+  }
+  .number {
+    position: absolute;
+    line-height: 1;
+    bottom: 20px;
+    right: 20px;
+    font-size: 80px;
+    color: #B5B6C5;
+    font-weight: bold;
+    transition: opacity 0.5s ease;
+    z-index: 2;
+  }
+  .visible-content h2 {
+    line-height: 1.4;  
+  }
+  
+  .heading {
+    text-align: center;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 30px;
+  }
+  
+  /* Desktop hover effects */
+  @media (min-width: 787px) {
+    .desktop-view {
+      display: block;
+    }
+    .mobile-view {
+      display: none;
+    }
+    .section:hover {
+      color: white;
+    }
+    .section:hover::after {
+      background: black;
+    }
+    .section:hover .number {
+      opacity: 0;
+    }
+    .section:hover .hidden-content {
+      opacity: 1;
+      height: auto;
+      overflow: auto;
+    }
+    .section:hover .visible-content h2 {
+      color: white;
+      border-bottom: 1px solid white;
+      line-height: 1.4;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .section:hover .hidden-content h3 {
+      color: #EFEFEF;
+      font-size: 18px;
+      line-height: normal;
+    }
+    .section:hover .hidden-content p {
+      color: #B5B6C5;
+      font-size: 18px;
+      line-height: normal;
+    }
+  }
+  
+  /* Mobile accordion styles */
+  @media (max-width: 786px) {
+    .desktop-view {
+      display: none;
+    }
+    .mobile-view {
+      display: block;
+    }
+    .mobile-container {
+      padding: 10px 20px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .accordion-section {
+      margin-bottom: 20px; /* Increased spacing between accordion items */
+      border-radius: 8px; /* Increased border radius to match image */
+      overflow: hidden;
+      position: relative;
+      background: #EDF0FF; /* Background color for the entire section */
+    }
+    .accordion-header {
+      padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        /* align-items: center; */
+        align-items: flex-start;
+        cursor: pointer;
+      transition:all 0.5s ease-in;
+    }
+    .accordion-title {
+      display: flex;
+      align-items: center;
+    }
+    .accordion-title h2 {
+      font-size: 20px;
+      font-weight: bold;
+      line-height:1.25;
+      margin: 0;
+    }
+    .plus-sign {
+      margin-right: 15px; /* Increased spacing */
+      font-size: 24px;
+      font-weight: 300;
+      color: #666;
+      transition: transform 0.3s ease;
+    }
+    .accordion-section.active .plus-sign {
+      color: white;
+      content: '-';
+    }
+    .accordion-section.active .accordion-title h2 {
+      color: white;
+    }
+    .accordion-content {
+        max-height: 40px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: #EDF0FF;
+        color: white;
+    }
+    .accordion-section.active .accordion-content{
+      background:black;
+        transition: all 0.3s ease;
+      
+    }
+    .accordion-content-inner {
+      padding: 20px;
+    }
+    .accordion-section.active .accordion-header {
+      background: black;
+      color: white;
+      border-bottom: 1px solid white;
+    }
+    .accordion-section.active .plus-sign {
+      color: white;
+    }
+    
+    .accordion-section.active .accordion-toggle:before,
+    .accordion-section.active .accordion-toggle:after {
+      background-color: white;
+    }
+    .accordion-section.active .accordion-content {
+      max-height: 500px;
+    }
+    .accordion-toggle {
+      width: 24px;
+      height: 24px;
+      position: relative;
+    }
+    .accordion-toggle:before,
+    .accordion-toggle:after {
+      content: '';
+      position: absolute;
+      background-color: #333;
+      transition: transform 0.3s ease;
+    }
+    .accordion-toggle:before {
+      width: 16px;
+      height: 2px;
+      top: 11px;
+      left: 4px;
+    }
+    .accordion-toggle:after {
+      width: 2px;
+      height: 16px;
+      top: 4px;
+      left: 11px;
+    }
+    .accordion-section.active .accordion-toggle:after {
+      transform: rotate(90deg);
+    }
+    .accordion-content h3 {
+      color: #EFEFEF;
+      font-size: 16px;
+      line-height: normal;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .accordion-content p {
+      color: #B5B6C5;
+      font-size: 14px;
+      line-height: normal;
+      margin-bottom: 15px;
+    }
+    .accordion-number {
+      position: absolute;
+      right: 10px;
+      bottom: 0px;
+      color: #B5B6C5;
+      font-size: 48px;
+      font-weight: bold;
+      opacity: 0.7;
+      z-index: 2;
+    }
+    .accordion-section.active .accordion-number {
+      display: none;
+    }
+    .heading {
+      font-size: 32px;
+    }
+  }
+</style>
+
+<!-- Desktop View remains unchanged -->
+<div class="desktop-view" style="display:flex;flex-direction:column;align-items:center">
+  <!-- Desktop content remains the same -->
+  <h2 class="heading">Why Brands Migrate?</h2>
+  <div class="container">
+    <div class="column">
+      <div class="section section1">
+        <div class="content-wrapper">
+          <div class="visible-content">
+            <h2>Security & Reliability</h2>
+          </div>
+          <div class="hidden-content">
+            <h3>Reliable Infrastructure</h3>
+            <p>Shopify powers millions of brands across the globe and delivers 99.99% uptime--no more site crashes</p>
+            <h3>End-to-end Security</h3>
+            <p>Shopify provides PCI-DDS, SOC 1, 2, and 3, as well as GDPR compliance, so your data remains protected.</p>
+            <h3>All the flexibility you need</h3>
+            <p>Shopify's checkout is extensible, trackable, and flexible, packed with customization options while ensuring stability.</p>
+          </div>
+        </div>
+        <div class="number">01</div>
+      </div>
+      <div class="section section3">
+        <div class="content-wrapper">
+          <div class="visible-content">
+            <h2>Reduced TCO & Improved ROI</h2>
+          </div>
+          <div class="hidden-content">
+            <h3>Lower TCO Across the Board</h3>
+            <p>Moving from WooCommerce to Shopify results in significant savings on implementation, platform costs, and maintenance.</p>
+            <h3>Grow Revenue</h3>
+            <p>Shopify provides powerful tools like POS, Markets Pro, Shop Pay, Shopify Audiences, Shop Pay Installments, and the Shop App to help businesses scale.</p>
+            <h3>Higher Conversion Rates</h3>
+            <p>Shopify's checkout converts 17% better than WooCommerce, leading to more revenue.</p>
+          </div>
+        </div>
+        <div class="number">03</div>
+      </div>
+    </div>
+    <div class="column">
+      <div class="section section2">
+        <div class="content-wrapper">
+          <div class="visible-content">
+            <h2>Commerce Capabilities</h2>
+          </div>
+          <div class="hidden-content">
+            <h3>Robust Native Capabilities</h3>
+            <p>Shopify offers a full suite of commerce tools out-of-the-box, covering your entire stack.</p>
+            <h3>Leaders in Commerce</h3>
+            <p>Shopify invested $1.7 billion in R&D in 2023, with thousands of engineers focused on improving ecommerce.</p>
+            <h3>Unmatched Innovation</h3>
+            <p>Shopify releases hundreds of commerce updates annually, including AI integrations and omnichannel selling tools (B2B, POS, etc.)—WooCommerce's roadmap lags behind in key features.</p>
+          </div>
+        </div>
+        <div class="number">02</div>
+      </div>
+      <div class="section section4">
+        <div class="content-wrapper">
+          <div class="visible-content">
+            <h2>Usability & Agility</h2>
+          </div>
+          <div class="hidden-content">
+            <h3>Empower Business Users</h3>
+            <p>Shopify's intuitive UI allows both technical and business users to operate independently.</p>
+            <h3>Move Fast, Without Friction</h3>
+            <p>Prebuilt integrations, plug-and-play apps, and strong native functionality help brands move with agility and experiment easily.</p>
+            <h3>Features That Deliver Value</h3>
+            <p>Shopify's commerce-focused tools enable businesses to merchandise products, run promotions, personalize buyer experiences, and access valuable data for growth.</p>
+          </div>
+        </div>
+        <div class="number">04</div>
+      </div>
+    </div>
+  </div>
+  <a class="btn image-button" href="https://unbundl.com/pages/contact">
+          <span>Migrate to Shopify Now</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" style="z-index:2">
+            <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"></path>
+          </svg>
+  </a>
+</div>
+
+<!-- Mobile View (Accordion) -->
+<div class="mobile-view" style="display:flex;flex-direction:column;align-items:center">
+  <h2 class="heading">Why Brands Migrate?</h2>
+  <div class="mobile-container">
+    <!-- Accordion Section 1 -->
+    <div class="accordion-section" data-section="1">
+      <div class="accordion-header">
+        <div class="accordion-title">
+          <span class="plus-sign">+</span>
+          <h2>Security & Reliability</h2>
+        </div>
+        <div class="accordion-toggle"></div>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-content-inner">
+          <h3>Reliable Infrastructure</h3>
+          <p>Shopify powers millions of brands across the globe and delivers 99.99% uptime--no more site crashes</p>
+          <h3>End-to-end Security</h3>
+          <p>Shopify provides PCI-DDS, SOC 1, 2, and 3, as well as GDPR compliance, so your data remains protected.</p>
+          <h3>All the flexibility you need</h3>
+          <p>Shopify's checkout is extensible, trackable, and flexible, packed with customization options while ensuring stability.</p>
+        </div>
+      </div>
+      <div class="accordion-number">01</div>
+    </div>
+    
+    <!-- Accordion Section 2 -->
+    <div class="accordion-section" data-section="2">
+      <div class="accordion-header">
+        <div class="accordion-title">
+          <span class="plus-sign">+</span>
+          <h2>Commerce Capabilities</h2>
+        </div>
+        <div class="accordion-toggle"></div>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-content-inner">
+          <h3>Robust Native Capabilities</h3>
+          <p>Shopify offers a full suite of commerce tools out-of-the-box, covering your entire stack.</p>
+          <h3>Leaders in Commerce</h3>
+          <p>Shopify invested $1.7 billion in R&D in 2023, with thousands of engineers focused on improving ecommerce.</p>
+          <h3>Unmatched Innovation</h3>
+          <p>Shopify releases hundreds of commerce updates annually, including AI integrations and omnichannel selling tools (B2B, POS, etc.)—WooCommerce's roadmap lags behind in key features.</p>
+        </div>
+      </div>
+      <div class="accordion-number">02</div>
+    </div>
+    
+    <!-- Accordion Section 3 -->
+    <div class="accordion-section" data-section="3">
+      <div class="accordion-header">
+        <div class="accordion-title">
+          <span class="plus-sign">+</span>
+          <h2>Reduced TCO & Improved ROI</h2>
+        </div>
+        <div class="accordion-toggle"></div>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-content-inner">
+          <h3>Lower TCO Across the Board</h3>
+          <p>Moving from WooCommerce to Shopify results in significant savings on implementation, platform costs, and maintenance.</p>
+          <h3>Grow Revenue</h3>
+          <p>Shopify provides powerful tools like POS, Markets Pro, Shop Pay, Shopify Audiences, Shop Pay Installments, and the Shop App to help businesses scale.</p>
+          <h3>Higher Conversion Rates</h3>
+          <p>Shopify's checkout converts 17% better than WooCommerce, leading to more revenue.</p>
+        </div>
+      </div>
+      <div class="accordion-number">03</div>
+    </div>
+    
+    <!-- Accordion Section 4 -->
+    <div class="accordion-section" data-section="4">
+      <div class="accordion-header">
+        <div class="accordion-title">
+          <span class="plus-sign">+</span>
+          <h2>Usability & Agility</h2>
+        </div>
+        <div class="accordion-toggle"></div>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-content-inner">
+          <h3>Empower Business Users</h3>
+          <p>Shopify's intuitive UI allows both technical and business users to operate independently.</p>
+          <h3>Move Fast, Without Friction</h3>
+          <p>Prebuilt integrations, plug-and-play apps, and strong native functionality help brands move with agility and experiment easily.</p>
+          <h3>Features That Deliver Value</h3>
+          <p>Shopify's commerce-focused tools enable businesses to merchandise products, run promotions, personalize buyer experiences, and access valuable data for growth.</p>
+        </div>
+      </div>
+      <div class="accordion-number">04</div>
+    </div>
+  </div>
+  <a class="btn " href="https://unbundl.com/pages/contact">
+          <span>Migrate to Shopify Now</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" style="z-index: 2;">
+            <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"></path>
+    </svg>
+  </a>
+</div>
+
+<script>
+// Function to handle desktop hover animation
+function initDesktopHover() {
+  if (window.innerWidth >= 787) {
+    document.querySelectorAll('.section').forEach(section => {
+      // Store original flex values
+      section.originalFlexGrow = section.classList.contains('section2') || section.classList.contains('section3') ? 2 : 1;
+      
+      section.addEventListener('mouseenter', () => {
+        const column = section.parentElement;
+        const siblings = Array.from(column.children).filter(child => child !== section);
+        
+        // Expand this section, shrink siblings
+        section.style.flexGrow = 4;
+        siblings.forEach(sibling => {
+          sibling.style.flexGrow = 1;
+        });
+      });
+      
+      section.addEventListener('mouseleave', () => {
+        const column = section.parentElement;
+        const siblings = Array.from(column.children).filter(child => child !== section);
+        
+        // Reset to original proportions
+        section.style.flexGrow = section.originalFlexGrow;
+        siblings.forEach(sibling => {
+          sibling.style.flexGrow = sibling.originalFlexGrow;
+        });
+      });
+    });
+  }
+}
+
+// Function to handle mobile accordion functionality
+function initMobileAccordion() {
+  if (window.innerWidth < 787) {
+    document.querySelectorAll('.accordion-section').forEach(section => {
+  const plusSign = section.querySelector('.plus-sign');
+  
+  section.addEventListener('click', () => {
+    // Close all other sections
+    document.querySelectorAll('.accordion-section.active').forEach(activeSection => {
+      if (activeSection !== section) {
+        activeSection.classList.remove('active');
+        activeSection.querySelector('.plus-sign').textContent = '+';
+      }
+    });
+    
+    // Toggle current section
+    section.classList.toggle('active');
+    
+    // Change plus to minus when active
+    if (section.classList.contains('active')) {
+      plusSign.textContent = '-';
+    } else {
+      plusSign.textContent = '+';
+    }
+  });
+});
+  }
+}
+
+// Function to handle view switching based on screen size
+function handleViewSwitch() {
+  if (window.innerWidth >= 787) {
+    document.querySelector('.desktop-view').style.display = 'flex';
+    document.querySelector('.mobile-view').style.display = 'none';
+  } else {
+    document.querySelector('.desktop-view').style.display = 'none';
+    document.querySelector('.mobile-view').style.display = 'flex';
+  }
+}
+
+// Initialize the appropriate view on page load
+document.addEventListener('DOMContentLoaded', () => {
+  handleViewSwitch();
+  initDesktopHover();
+  initMobileAccordion();
+});
+
+// Handle resize events
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    handleViewSwitch();
+    initDesktopHover();
+    // initMobileAccordion();
+  }, 250);
+});
+</script>

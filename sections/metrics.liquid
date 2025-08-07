@@ -1,0 +1,71 @@
+<style>
+  .approach-box .metric-font {
+    font-size: 75px;
+    margin: 50px 0px 10px 0px;
+    line-height: 75px;
+    font-weight: 700;
+    color: #f9f9f9;
+  }
+  .approach-box p {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #F9F9F9;
+    margin:18px 0px;
+  }
+  @media (max-width: 768px) {
+    .approach-box p {
+    font-size: 16px;
+    line-height: 24px;
+   }
+  .metrics-1, .metrics-2 {
+    flex: 0 0 calc(50% - 1.5rem);
+  }
+  .approach-box .metric-font {
+    font-size: 40px;
+    line-height: 40px;
+  }
+  }
+</style>
+
+<div class="bg1">
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <div class="approach-box metrics-{{ forloop.index }}">
+        <p>{{ block.settings.title }}</p>
+        <p class="metric-font">{{ block.settings.metric }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "metrics",
+    "settings": [],
+    "max_blocks": 3,
+    "blocks": [
+      {
+        "name": "Metrics",
+        "type": "metrics",
+        "settings": [
+          {
+            "type": "text",
+            "id": "title",
+            "label": "Heading"
+          }, {
+            "type": "text",
+            "id": "metric",
+            "label": "Metric value"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "metrics",
+        "settings": {}
+      }
+    ]
+  }
+{% endschema %}

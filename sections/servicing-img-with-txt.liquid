@@ -1,0 +1,155 @@
+<style>
+  .servicing-img-with-txt {
+    flex-direction: column;
+  }
+  .servicing-img-with-txt .first-sec {
+    width: 54%;
+  }
+  .servicing-img-with-txt .first-sec h2 {
+    font-size: 48px;
+    line-height: 55px;
+    margin-top: 0px;
+    color: #111111;
+    font-weight: 600;
+  }
+  .servicing-img-with-txt .third-sec {
+    display: flex;
+    margin-top: 35px;
+  }
+  .servicing-img-with-txt .third-sec .desc p {
+    font-size: 22px;
+    line-height: 33px;
+    font-weight: 300;
+  }
+  @media (max-width: 768px) {
+    .servicing-img-with-txt .first-sec h2 {
+      font-size: 26px;
+      line-height: 32px;
+    }
+    .servicing-img-with-txt .first-sec {
+      width: 100%;
+    }
+    .servicing-img-with-txt .second-sec {
+      order: 1;
+    }
+    .servicing-img-with-txt .third-sec {
+      flex-direction: column;
+    }
+    .third-sec .bold-para p {
+      margin-bottom: 40px;
+    } 
+    .servicing-img-with-txt .third-sec .desc p {
+    font-size: 16px;
+    line-height: 24px;
+    margin-bottom: 30px;
+   }
+  }
+</style>
+<div class="servicing-img-with-txt page-wrapper">
+  <div class="first-sec">
+    <h2>{{ section.settings.title }}</h2>
+  </div>
+  <div class="second-sec">
+    {% assign desk_image = section.settings.img %}
+    <div class="srcset-image desk-content" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by: desk_image.aspect_ratio | times: 100 }}%">
+      <img
+        style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
+        srcset="
+                    {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
+                    {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
+                    {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
+                    {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+                    {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+                    {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+                    {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+                    {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+                    {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+                    {{ desk_image | image_url }} {{ desk_image.width }}w
+                "
+        src="{{ desk_image | image_url: width: 1500 }}"
+        alt="{{ section.settings.image-alt-text | escape }}"
+        width="{{ desk_image.width }}"
+        height="auto"
+        loading="lazy">
+    </div>
+    <div class="mob-img-wrapper mob-content">
+      {% assign desk_image = section.settings.mob-img %}
+      <div class="ac-mob-img" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by : desk_image.aspect_ratio | times : 100 }}%">
+        <img
+          style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
+          srcset="
+                {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
+                {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
+                {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
+                {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+                {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+                {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+                {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+                {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+                {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+                {{ desk_image | image_url }} {{ desk_image.width }}w
+              "
+          src="{{ desk_image | image_url: width: 1500 }}"
+          alt="{{ section.settings.image-alt-text | escape }}"
+          width="{{ desk_image.width }}"
+          height="auto"
+          loading="lazy">
+      </div>
+    </div>
+  </div>
+  <div class="third-sec">
+    <div class="first-part">
+      <h2 class="normal-title">{{ section.settings.title1 }}</h2>
+    </div>
+    <div class="second-part">
+      <div class="bold-para">{{ section.settings.subtitle }}</div>
+      <div class="desc">{{ section.settings.desc }}</div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Servicing Img-with-txt",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Title",
+        "id": "title"
+      },
+      {
+        "type": "image_picker",
+        "label": "Image",
+        "id": "img"
+      },
+      {
+        "type": "image_picker",
+        "label": "Mobile Image",
+        "id": "mob-img"
+      },
+      {
+        "type": "text",
+        "id": "image-alt-text",
+        "label": "Image alt text"
+      },
+      {
+        "type": "text",
+        "label": "Title1",
+        "id": "title1"
+      }, {
+        "type": "richtext",
+        "label": "SubTitle",
+        "id": "subtitle"
+      }, {
+        "type": "richtext",
+        "label": "Description",
+        "id": "desc"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Servicing Img-with-txt"
+      }
+    ]
+  }
+{% endschema %}

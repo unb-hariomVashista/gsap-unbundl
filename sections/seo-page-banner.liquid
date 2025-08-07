@@ -1,0 +1,233 @@
+{% stylesheet %}
+.seo-page-banner-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.seo-page-banner-section video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+}
+.banner-center-image{
+   position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+}
+  .banner-center-image img{
+    min-width: 100%;
+    height: 100%;
+  object-fit: cover;
+  }
+  
+.seo-page-banner-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #fff;
+}
+
+
+.seo-page-banner-content .banner-heading {
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 120%;
+  letter-spacing: 0%;
+  text-align: center;
+  color:  #ffffff;
+  margin-bottom: 16px;
+}
+
+.seo-page-banner-content .banner-subheading {
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 125%;
+  letter-spacing: 0%;
+  text-align: center;
+  color: #BDBDBD;
+  margin: 0;
+}
+
+
+  .seo-btn{
+    background-color: #2146FF;
+    border-radius: 4px;
+     padding: 14px 20px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    line-height: 110.00000000000001%;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 56px;
+  }
+  .seo-btn {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      cursor:pointer;
+    }
+
+    .seo-btn  span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .seo-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -230% !important;
+      width: 400px;
+      height: 100%;
+      background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/arrow.png?v=1742802358'); /* Your background image */
+      background-size: cover;
+      background-position: center;
+      background-repeat:no-repeat;
+      opacity: 0;
+      transition: transform 0.3s ease-in-out,opacity 0.4s ease-in-out;
+      z-index: 1;
+    }
+
+    .seo-btn:hover::before {
+      transform: translateX(100%);  /* Slides in fully behind text */
+      opacity: 1;
+    }
+
+    .seo-btn:hover {
+      /* Optional: slight overlay color blend */
+      color: #fff;
+    }
+  .desk-timage{
+    display: block;
+  }
+  .mob-timage{
+    display: none;
+  }
+
+
+  @media (max-width: 768px){
+    .seo-page-banner-content .banner-heading {
+      font-size: 32px;
+    }
+
+    .seo-page-banner-content .banner-subheading {
+      font-size: 18px;
+      line-height: 100%;
+    }
+    .seo-btn{
+      font-size: 16px;
+      line-height: 100%;
+    }
+
+    .desk-timage{
+    display: none;
+    }
+    .mob-timage{
+      display: block;
+    }
+  }
+
+
+{% endstylesheet %}
+
+<section class="seo-page-banner-section">
+  {% if section.settings.background-video %}
+    <div class="banner-video">{{ section.settings.background-video | video_tag: image_size: "auto", autoplay: true, loop: true, muted: true }}</div>
+  {% endif %}
+
+    <div class="banner-center-image">
+      <img src="{{ section.settings.center-image-desktop | image_url }}" width="auto" height="auto" alt="Transparent Center Image" class="transparent-center-image desk-timage">   
+      <img src="{{ section.settings.center-image-mobile | image_url }}" width="auto" height="auto" alt="Transparent Center Image" class="transparent-center-image mob-timage">   
+    </div>
+  <div class="seo-page-banner-content">
+    {% if section.settings.banner-heading %}
+      <div class="banner-heading">
+        {{ section.settings.banner-heading }}
+      </div>
+    {% endif %}
+    {% if section.settings.banner-subheading %}
+      <h1 class="banner-subheading">
+        {{ section.settings.banner-subheading }}
+      </h1>
+    {% endif %}
+    {% if section.settings.btn_txt %}
+      <a class="seo-btn" href="{{ section.settings.btn_link }}">
+        <span>{{ section.settings.btn_txt }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20" fill="none" style="z-index:2">
+          <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"/>
+        </svg>
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+
+{% schema %}
+  {
+    "name": "seo-page-banner",
+    "settings": [
+      {
+        "type": "video",
+        "id": "background-video",
+        "label": "background-video",
+      },
+      {
+      "type": "image_picker",
+      "id": "center-image-desktop",
+      "label": "Transparent Center Image(Desktop)"
+      },
+      {
+      "type": "image_picker",
+      "id": "center-image-mobile",
+      "label": "Transparent Center Image(Mobile)"
+      },
+      {
+        "type": "html",
+        "id": "banner-heading",
+        "label": "banner-heading"
+      },
+      {
+        "type": "text",
+        "id": "banner-subheading",
+        "label": "banner-subheading",
+      },
+      {
+      "type": "text",
+      "id": "btn_txt",
+      "label": "Button Text",
+      "default": "Let's Connect"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    }
+    ],
+    "presets": [
+      {
+      "name": "seo-page-banner"
+    }
+    ]
+  }
+{% endschema %}

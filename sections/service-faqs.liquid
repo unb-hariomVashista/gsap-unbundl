@@ -1,0 +1,215 @@
+<style>
+  .service-faqs-container {
+    display: flex;
+    gap: 4rem;
+    padding-block: 8rem;
+  }
+  .service-faqs-container .faq-title {
+    font-size: 4rem;
+    line-height: 4.8rem;
+    margin: 0;
+    flex: 0 0 calc(32.73% - 4rem/2);
+    letter-spacing: 0;
+    color: #1A1A1A;
+  }
+  .service-faqs-container .faqs-wrapper {
+     flex: 0 0 calc(67.27% - 4rem/2);
+  }
+  .service-faqs-container .faq-item {
+    border-bottom: 1px solid #ddd;
+    padding: 3.2rem 4rem;
+  }
+  .service-faqs-container .faq-question {
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+    align-items: center;
+  }
+  .service-faqs-container .faq-question h3 {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    color: #1A1A1A;
+    letter-spacing: 0;
+    margin-bottom: 0;
+    margin-top: 0;
+  }
+  .faq-toggle {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .service-faqs-container .faq-answer {
+    display: none;
+  }
+  .service-faqs-container .faq-answer div {
+    margin-top: 2.4rem;
+    font-size: 1.8rem;
+    line-height: 2.5rem;
+    color: #666666;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .service-faqs-container .faq-item.hidden {
+    display: none;
+  }
+  .service-faqs-container .faq-view-more {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .service-faqs-container #view-more-btn {
+    padding: 12px 26px;
+    background-color: #fff;
+    color: #000;
+    border: none;
+    cursor: pointer;
+    border: 2px solid #2146FF;
+    border-radius: 5.2rem;
+    font-size: 1.6rem;
+    line-height: 2rem;
+    letter-spacing: 0;
+  }
+  @media (max-width: 749px) {
+  .service-faqs-container {
+    gap: 3.2rem;
+    flex-direction: column;
+    padding-block: 2rem;
+  }
+  .service-faqs-container .faq-title {
+    font-size: 3.2rem;
+    line-height: 3.8rem;
+  }
+  .service-faqs-container .faqs-wrapper {
+    flex: 0 0 calc(100%);
+  }
+  .service-faqs-container .faq-question h3 {
+    font-size: 1.6rem;
+    line-height: 2rem;
+  }
+  .service-faqs-container .faq-item {
+    border-bottom: 1px solid #CCCCCC;
+    padding: 2.4rem 1.2rem;
+  }
+  .service-faqs-container .faq-answer div {
+  font-size: 1.8rem;
+  line-height: 2.2rem;
+  }
+  service-faqs-container #view-more-btn {
+    padding: 8px 22px;
+    line-height: 2.8rem;
+  }
+  }
+</style>
+<div class="service-faqs-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
+  <h2 class="faq-title mulish-extraBold">{{ section.settings.title }}</h2>
+  <div class="faqs-wrapper">
+    <div class="faq-list">
+      {% for block in section.blocks %}
+        <div class="faq-item {% if forloop.index >= 7 %} hidden {% endif %}" data-visible="false">
+          <div class="faq-question">
+            <h3 class="mulish-bold">{{ block.settings.title }}</h3>
+            <svg
+              class="faq-toggle"
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="9"
+              viewBox="0 0 14 9"
+              fill="none"
+            >
+              <path d="M13 1.50977L7 7.50977L1 1.50977" stroke="#1A1A1A" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="faq-answer">
+            <div>{{ block.settings.ans }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="faq-view-more">
+      <button id="view-more-btn" class="mulish-bold">View More</button>
+    </div>
+  </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const toggleButtons = document.querySelectorAll(".faq-question");
+    const viewMoreBtn = document.getElementById("view-more-btn");
+    const hiddenFaqs = document.querySelectorAll(".faq-item.hidden");
+    const faqItem = document.querySelectorAll(".faq-item");
+
+    toggleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const parentItem = button.parentNode;
+        const answer = parentItem.querySelector(".faq-answer");
+        const toggleIcon = button.querySelector(".faq-toggle");
+
+        const isVisible = answer.style.display === "block";
+        answer.style.display = isVisible ? "none" : "block";
+        toggleIcon.style.transform = isVisible ? "rotate(0)" : "rotate(-180deg)";
+      });
+    });
+
+    viewMoreBtn.addEventListener("click", () => {
+      if (viewMoreBtn.textContent === "View More") {
+        hiddenFaqs.forEach((faq) => {
+          faq.classList.remove("hidden");
+        });
+
+        viewMoreBtn.textContent = "View Less";
+      } else if(viewMoreBtn.textContent === "View Less") {
+        hiddenFaqs.forEach((faq) => {
+          faq.classList.add("hidden");
+        });
+
+        viewMoreBtn.textContent = "View More";
+      }
+    });
+
+    if (faqItem.length > 0) {
+    const firstParentItem = faqItem[0];
+    const firstAnswer = firstParentItem.querySelector(".faq-answer");
+    const firstToggleIcon = firstParentItem.querySelector(".faq-toggle");
+
+    firstAnswer.style.display = "block";
+    firstToggleIcon.style.transform = "rotate(-180deg)";
+    }
+
+  });
+</script>
+{% schema %}
+{
+  "name": "Service Faqs",
+  "settings": [
+        {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Frequently Asked Questions"
+        },
+  ],
+  "blocks": [
+    {
+      "name": "faq",
+      "type": "faq",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "ans",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+     "name": "Service Faqs"
+    }
+  ]
+}
+{% endschema %}

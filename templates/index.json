@@ -1,0 +1,753 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "We help brands grow sustainably with speed",
+            "heading_size": "h0"
+          }
+        },
+        "text_78EBzw": {
+          "type": "text",
+          "settings": {
+            "text": "No matter what future you envision, WE turn your vision into unstoppable digital success.",
+            "text_style": "body"
+          }
+        },
+        "button": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Get In Touch",
+            "button_link_1": "shopify://pages/contact",
+            "button_style_secondary_1": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text_78EBzw",
+        "button"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/1-6628b1145cbaa.webp",
+        "image_overlay_opacity": 0,
+        "image_height": "large",
+        "desktop_content_position": "middle-left",
+        "show_text_box": false,
+        "desktop_content_alignment": "left",
+        "color_scheme": "scheme-3",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "stack_images_on_mobile": false,
+        "show_text_below": false,
+        "img-alt-text": ""
+      }
+    },
+    "custom_image_banner_7fBCyt": {
+      "type": "Custom_image-banner",
+      "blocks": {
+        "heading_AYUQNy": {
+          "type": "heading",
+          "settings": {
+            "heading": "Image banner",
+            "heading_size": "h0"
+          }
+        },
+        "text_rt4HtX": {
+          "type": "text",
+          "settings": {
+            "text": "Give customers details about the banner image(s) or content on the template.",
+            "text_style": "body"
+          }
+        },
+        "buttons_GXCxPX": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Button label",
+            "button_link_1": "",
+            "button_style_secondary_1": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_AYUQNy",
+        "text_rt4HtX",
+        "buttons_GXCxPX"
+      ],
+      "disabled": true,
+      "settings": {
+        "image": "shopify://shop_images/1-6628b1145cbaa.webp",
+        "mob_image": "shopify://shop_images/frame-6592-6628b356ef661.webp",
+        "image_overlay_opacity": 0,
+        "image_height": "medium",
+        "desktop_content_position": "middle-left",
+        "show_text_box": false,
+        "desktop_content_alignment": "left",
+        "color_scheme": "scheme-3",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "stack_images_on_mobile": false,
+        "show_text_below": false
+      }
+    },
+    "custom_partners_section_7hmANy": {
+      "type": "custom_partners_section",
+      "settings": {
+        "image1": "shopify://shop_images/google-partners.png",
+        "alt_image1": "Google Premier Partner 2025",
+        "image2": "shopify://shop_images/meta_partner.webp",
+        "alt_image2": "",
+        "alt_image3": "",
+        "image4": "shopify://shop_images/image_3.png",
+        "alt_image4": ""
+      }
+    },
+    "custom_clients_list_k8QYdR": {
+      "type": "custom_clients_list",
+      "blocks": {
+        "blogs_94zEFj": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Group_a8f59960-a25d-438f-9130-1b3217a04b04.png",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_icREVf": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Ferty9_-_Logo_1_278e4416-08b5-472f-ae04-ded6279ee7ed.png",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_UXCAet": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Mask_group_2a6bba2f-4a6c-442a-9aab-a70e79a7c5d5.png",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_WnH8Rw": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/output-onlinetools_0f603172-422d-47b7-a964-8e829e9117a6.png",
+            "image-alt-text": "onitsuka"
+          }
+        },
+        "blogs_PM64BU": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/output-onlinetools.png",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_AhjgGj": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5330-2.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_yGJtNL": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5341-1.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_NVbQwP": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5352.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_QUB7EF": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5356.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_Ymdicw": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5343-1.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_EXDEy3": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5349.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_y9cDf3": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5357.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_RU6Cxk": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5345-1.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_UmiB3H": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/Frame-5353.webp",
+            "image-alt-text": ""
+          }
+        },
+        "blogs_K8Fyx7": {
+          "type": "blogs",
+          "settings": {
+            "client_logo": "shopify://shop_images/frame-5339-6628dde56d19f.webp",
+            "image-alt-text": ""
+          }
+        }
+      },
+      "block_order": [
+        "blogs_94zEFj",
+        "blogs_icREVf",
+        "blogs_UXCAet",
+        "blogs_WnH8Rw",
+        "blogs_PM64BU",
+        "blogs_AhjgGj",
+        "blogs_yGJtNL",
+        "blogs_NVbQwP",
+        "blogs_QUB7EF",
+        "blogs_Ymdicw",
+        "blogs_EXDEy3",
+        "blogs_y9cDf3",
+        "blogs_RU6Cxk",
+        "blogs_UmiB3H",
+        "blogs_K8Fyx7"
+      ],
+      "custom_css": [
+        ".main_client_contaier {padding-top: 0px; padding-bottom: 3px;}"
+      ],
+      "settings": {
+        "client_txt": "We partner with industry-leading brands, driving over $20M in annual sales through our expert services."
+      }
+    },
+    "custom_services_79pqQL": {
+      "type": "custom_services",
+      "blocks": {
+        "blogs_UWmNLL": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6851_91a31927-2722-4416-b1ba-4774174c56fe.png",
+            "s_txt": "UI / UX Overhaul",
+            "s_desc": "<ul><li>Competitor Benchmarking</li><li>Wireframing( Low & High Fidelity )</li><li>Prototyping</li><li>Rapid A/B Testing</li><li>Usability Testing & Heuristics</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_YqJbQQ": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6849.png",
+            "s_txt": "Brand Identity",
+            "s_desc": "<ul><li>Conducting Research</li><li>Clarifying Brand Strategy</li><li>Designing Visual & Brand Identity</li><li>Creating Touch Points</li><li>Building & Managing Brand Asset</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_qHcWPT": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6850.png",
+            "s_txt": "Social Media",
+            "s_desc": "<ul><li>Building Viral Content Ideas & Script </li><li>Generating Original Content</li><li>Working With Influencers</li><li>Daily Post, Stories & Reel Management</li><li>Social Media Production & Shoots</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_xpajrc": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6848.png",
+            "s_txt": "Brand Strategy",
+            "s_desc": "<ul><li>Finding the right target audiences in digital </li><li>Figuring out core values</li><li>Brand Attributes</li><li>Creating Differentiation </li><li>Defining Value Proposition</li><li>Competitive Advantage</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_hemkaz": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6847.png",
+            "s_txt": "Website Development",
+            "s_desc": "<ul><li>360-degree Shopify first agency</li><li>Custom integration for eCommerce</li><li>Building Custom apps</li><li>Holistic UI/UX & Web Development</li><li>Custom Landing Pages for Performance</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_aMUXY9": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6852.png",
+            "s_txt": "Ecommerce Production",
+            "s_desc": "<ul><li>Catalog Photoshoot</li><li>Lifestyle Shoots (Static)</li><li>Video Production (reels, stories & all things social)</li><li>A-plus content photography for web</li></ul>",
+            "cs_alt_txt": ""
+          }
+        },
+        "blogs_pUeEK8": {
+          "type": "blogs",
+          "settings": {
+            "s_img": "shopify://shop_images/Frame-6624-1.png",
+            "s_txt": "Performance Marketing",
+            "s_desc": "<ul><li>Meta( Facebook, Instagram ads)</li><li>Google (Display, GDN, & Youtube)ads network</li><li>Programmatic Advertising</li><li>Data Analytics</li><li>Research & Creative Advertising Strategies</li></ul>",
+            "cs_alt_txt": ""
+          }
+        }
+      },
+      "block_order": [
+        "blogs_UWmNLL",
+        "blogs_YqJbQQ",
+        "blogs_qHcWPT",
+        "blogs_xpajrc",
+        "blogs_hemkaz",
+        "blogs_aMUXY9",
+        "blogs_pUeEK8"
+      ],
+      "custom_css": [
+        ".main_custom_services_contaier {padding-bottom: 6px; padding-top: 6px;}"
+      ],
+      "settings": {
+        "services_logo": "shopify://shop_images/logo-662a1389e4313.webp",
+        "services_txt": "<p>Whether you’re kick-starting your business or sustaining steady growth, <strong>unbundl is your trusted partner</strong>.</p>",
+        "logo_alt_txt": "",
+        "btn-txt": "Get A Custom Quote"
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "disabled": true,
+      "settings": {
+        "title": "Featured products",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "enable_quick_add": false,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 44,
+        "padding_bottom": 36
+      }
+    },
+    "case_study_QNY6xV": {
+      "type": "case_study",
+      "disabled": true,
+      "settings": {
+        "cs_heding": "Case Study",
+        "cs_descp": "<p>Stories like these inspire and motivate us. See how businesses similar to yours are growing with <strong>unbundl as their trusted partner</strong>.</p>",
+        "cs_ip1": "shopify://shop_images/ezgif.com-optimize.gif",
+        "case-img-alt-text": "",
+        "csb_heding": "Amydus",
+        "sub_cs_heding": "<p>Plus size Fashion that is functional</p>",
+        "bcs_desd": "<p>Amydus’s is in India’s top 3 brand when it comes to plus size fashion for women. The brand used D2C channel website.</p>",
+        "cs_ip2": "shopify://shop_images/frame-5476-6629ef642d721.webp",
+        "case-img-alt-text-2": "",
+        "csb_heding2": "Leader Cycles",
+        "sub_cs_heding2": "<p>Legacy To Leader Journey in span of 2 years</p>",
+        "icon1": "shopify://shop_images/frame-5479-662b776a1d7a7.webp",
+        "icon1-alt-text": "",
+        "icon2": "shopify://shop_images/frame-5483-662b7768a3d0b.webp",
+        "icon2-alt-text": "",
+        "icon3": "shopify://shop_images/frame-5481-662b776949bbc.webp",
+        "icon3-alt-text": "",
+        "icon4": "shopify://shop_images/frame-5482-662b77697aa40.webp",
+        "icon4-alt-text": "",
+        "icon5": "shopify://shop_images/frame-5480-662b7769e6f6c.webp",
+        "icon5-alt-text": ""
+      }
+    },
+    "custom_cs_full_img_n_txt_tDQN7L": {
+      "type": "custom_cs_full_img_n_txt",
+      "disabled": true,
+      "settings": {
+        "b_hed": "",
+        "b_det": "",
+        "b_desc": ""
+      }
+    },
+    "custom_case_study_img_and_txt_NRaefe": {
+      "type": "custom_case_study_img-and-txt",
+      "blocks": {
+        "blogs_qbwMQq": {
+          "type": "blogs",
+          "settings": {
+            "b_icon": "shopify://shop_images/Frame-5483.webp",
+            "blog_img_alt": ""
+          }
+        },
+        "blogs_nENNmP": {
+          "type": "blogs",
+          "settings": {
+            "b_icon": "shopify://shop_images/Frame-5482.webp",
+            "blog_img_alt": ""
+          }
+        },
+        "blogs_VFjiLr": {
+          "type": "blogs",
+          "settings": {
+            "b_icon": "shopify://shop_images/Frame-5479.webp",
+            "blog_img_alt": ""
+          }
+        },
+        "blogs_MeQriY": {
+          "type": "blogs",
+          "settings": {
+            "b_icon": "shopify://shop_images/Frame-5481.webp",
+            "blog_img_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "blogs_qbwMQq",
+        "blogs_nENNmP",
+        "blogs_VFjiLr",
+        "blogs_MeQriY"
+      ],
+      "disabled": true,
+      "settings": {
+        "cs_img": "shopify://shop_images/image-55-66295260cb12d.webp",
+        "img_alt": "",
+        "b_name": "Amaara Herbs",
+        "b_desc": "<p>Ethically sourced ingredients, consciously curated herb-based delicious superfoods for the modern you.</p>"
+      }
+    },
+    "real_work_impact_section_WhxNka": {
+      "type": "real-work-impact-section",
+      "blocks": {
+        "case_study_item_cnahjp": {
+          "type": "case_study_item",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427319826.png",
+            "image_logo": "shopify://shop_images/Brand_logo_desktop_1.png",
+            "text-info": "ETravelSim, a global eSIM provider, saw remarkable growth after our website optimization. In just 8 months, revenue surged by 153.25%, orders quadrupled, clicks tripled, impressions doubled, and CTR increased by 37%, driving significant business expansion.",
+            "btn_text": "Read Full Case Study",
+            "btn_link": "https://unbundl.com/pages/case-study-seo-e-travel-sim",
+            "text1": "SEO",
+            "text2": "Strategy",
+            "text3": "",
+            "text4": "",
+            "text5": "",
+            "icon1": "shopify://shop_images/Frame_427318888.svg",
+            "icon2": "shopify://shop_images/Group_51168.svg"
+          }
+        },
+        "case_study_item_TdXyGt": {
+          "type": "case_study_item",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427318775_2.png",
+            "image_logo": "shopify://shop_images/Brand_logo_desktop_10.png",
+            "text-info": "Hands Carpets, a globally renowned brand for luxurious rugs, sought to overcome digital challenges and streamline their operations across diverse markets.",
+            "btn_text": "Read Full Case Study",
+            "btn_link": "https://unbundl.com/pages/hands-carpets-shopify-web-development-case-study",
+            "text1": "Multimarket Integration",
+            "text2": "Web Development",
+            "text3": "Custom App Development",
+            "text4": "",
+            "text5": "",
+            "icon1": "shopify://shop_images/Frame_7703_1.svg",
+            "icon2": "shopify://shop_images/Group_51173_4018682e-f1cc-4cba-b715-9c220d5e343c.svg",
+            "icon3": "shopify://shop_images/Group_51172_1.svg"
+          }
+        },
+        "case_study_item_bNKWA3": {
+          "type": "case_study_item",
+          "settings": {
+            "image": "shopify://shop_images/935291bd4bfe15f8f9aa9ea3431ce345.png",
+            "image_logo": "shopify://shop_images/Brand_logo_desktop_2.png",
+            "text-info": "For FaberSpa, a leader in kitchen appliances, we transformed their European domain into a sleek, high-performance e-commerce platform across borders.",
+            "btn_text": "Read Full Case Study",
+            "btn_link": "https://unbundl.com/pages/faber-spa-shopify-development-case-study",
+            "text1": "UI/UX",
+            "text2": "Web development",
+            "text3": "",
+            "text4": "",
+            "text5": "",
+            "icon1": "shopify://shop_images/Group_51163_2f3d820d-34b3-44f6-a03f-0ec31cee8b1e.svg",
+            "icon2": "shopify://shop_images/Group_51173_4018682e-f1cc-4cba-b715-9c220d5e343c.svg"
+          }
+        }
+      },
+      "block_order": [
+        "case_study_item_cnahjp",
+        "case_study_item_TdXyGt",
+        "case_study_item_bNKWA3"
+      ],
+      "custom_css": [
+        ".logo_item {width: 100%;}",
+        "@media (max-width: 1285px) {.case-study-images img {object-fit: cover; object-position: left; }}",
+        ".case-study-container {padding-top: 43px; padding-bottom: 54px;}"
+      ],
+      "settings": {
+        "heading": "Real work, Real impact."
+      }
+    },
+    "case_study_grid_ApjLQw": {
+      "type": "case-study-grid",
+      "blocks": {
+        "card_PwGzGK": {
+          "type": "card",
+          "disabled": true,
+          "settings": {
+            "img": "shopify://shop_images/image_90afd659-7cfc-4cf2-b346-aad7053e0d94.png",
+            "link": "https://unbundl.com/pages/hands-carpets-shopify-web-development-case-study",
+            "logo": "shopify://shop_images/Group_e5213362-0f72-453d-8c8d-3ce884f664a0.png",
+            "service_img1": "shopify://shop_images/Frame_427318289.png",
+            "service_title1": "Production",
+            "service_title2": "",
+            "service_img3": "shopify://shop_images/Frame_427318292.png",
+            "service_title3": "Digital Strategy"
+          }
+        },
+        "card_thFpnK": {
+          "type": "card",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427319788_1_2dd03bb5-b939-411c-8276-0ff06a78e30a.webp",
+            "link": "shopify://pages/clove-dental-seo-case-study-part1",
+            "logo": "shopify://shop_images/Group_3982aca4-d160-4923-afb6-4285a3ffe08b.png",
+            "service_img1": "shopify://shop_images/Frame_427318290_db5b0746-8984-422a-9192-c615aee1423d.png",
+            "service_title1": "SEO",
+            "service_title2": "",
+            "service_title3": ""
+          }
+        },
+        "card_RFKzGt": {
+          "type": "card",
+          "settings": {
+            "img": "shopify://shop_images/image_60.png",
+            "link": "https://unbundl.com/pages/revamping-life-n-colors-website-for-growth-and-efficiency",
+            "logo": "shopify://shop_images/Frame_427319766_b7f593da-7127-4122-aaae-7c079a7df83e.png",
+            "service_img1": "shopify://shop_images/Frame_427318289.png",
+            "service_title1": "Production",
+            "service_title2": "",
+            "service_img3": "shopify://shop_images/Frame_427318292.png",
+            "service_title3": "Digital Strategy"
+          }
+        },
+        "card_RTk6MA": {
+          "type": "card",
+          "settings": {
+            "img": "shopify://shop_images/image_1_64df9689-f641-4906-ba30-bd82e1a8ccab.png",
+            "link": "https://unbundl.com/pages/includ-seo",
+            "logo": "shopify://shop_images/includ_black_logo_1_1.png",
+            "service_img1": "shopify://shop_images/Frame_427318290_db5b0746-8984-422a-9192-c615aee1423d.png",
+            "service_title1": "SEO",
+            "service_title2": "",
+            "service_img3": "shopify://shop_images/Frame_427318292.png",
+            "service_title3": "Digital Strategy"
+          }
+        },
+        "card_dYxF8D": {
+          "type": "card",
+          "settings": {
+            "img": "shopify://shop_images/image_2.png",
+            "link": "https://unbundl.com/pages/saral-home-seo-case-study",
+            "logo": "shopify://shop_images/image_1_Traced.png",
+            "service_img1": "shopify://shop_images/Frame_427318290_db5b0746-8984-422a-9192-c615aee1423d.png",
+            "service_title1": "Social Media",
+            "service_img2": "shopify://shop_images/Frame_427318292.png",
+            "service_title2": "Digital Strategy",
+            "service_title3": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_PwGzGK",
+        "card_thFpnK",
+        "card_RFKzGt",
+        "card_RTk6MA",
+        "card_dYxF8D"
+      ],
+      "custom_css": [
+        ".boxes-container a.card:nth-of-type(2) img.logo-img {width: 170px;}"
+      ],
+      "settings": {
+        "title": ""
+      }
+    },
+    "custom_case_studies_img_QcETp3": {
+      "type": "custom_case_studies_img",
+      "blocks": {
+        "blogs_pCMnpH": {
+          "type": "blogs",
+          "settings": {
+            "cs_img": "shopify://shop_images/frame-5527-662905619c647.webp",
+            "cs_txt": "July Skincare",
+            "cs_alt_txt": "July Skincare"
+          }
+        },
+        "blogs_UhFMdU": {
+          "type": "blogs",
+          "settings": {
+            "cs_img": "shopify://shop_images/ezgif.com-optimize-1.gif",
+            "cs_txt": "Jimmys Cocktails",
+            "cs_alt_txt": "Jimmys Cocktails"
+          }
+        },
+        "blogs_jjaJzb": {
+          "type": "blogs",
+          "settings": {
+            "cs_img": "shopify://shop_images/frame-5527-2-6629056257f41.webp",
+            "cs_txt": "Faber Chimneys",
+            "cs_alt_txt": "Faber Chimneys"
+          }
+        },
+        "blogs_g8Bqfi": {
+          "type": "blogs",
+          "settings": {
+            "cs_img": "shopify://shop_images/frame-5527-3-6629056309bd2.webp",
+            "cs_txt": "AECC Global",
+            "cs_alt_txt": "AECC Global"
+          }
+        }
+      },
+      "block_order": [
+        "blogs_pCMnpH",
+        "blogs_UhFMdU",
+        "blogs_jjaJzb",
+        "blogs_g8Bqfi"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "custom_work_with_RUCEwC": {
+      "type": "custom_work-with",
+      "blocks": {
+        "blogs_PnDVGE": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5377-_1.webp",
+            "w_heading": "Startups",
+            "w_desc": "<p>Looking for a kick-start for their business</p>",
+            "alt-text": ""
+          }
+        },
+        "blogs_TtHLMy": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5378.webp",
+            "w_heading": "Pre-launched Brands",
+            "w_desc": "<p>Seeking advanced marketing tactics to scale the brand further</p>",
+            "alt-text": ""
+          }
+        },
+        "blogs_Nf4K4F": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5379.webp",
+            "w_heading": "In-house teams",
+            "w_desc": "<p>Who want to grow and learn through the digital space</p>",
+            "alt-text": ""
+          }
+        },
+        "blogs_MEgNBL": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5380.webp",
+            "w_heading": "Challenger Brands",
+            "w_desc": "<p>Looking for more with less</p>",
+            "alt-text": ""
+          }
+        },
+        "blogs_kMLTMP": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5381.webp",
+            "w_heading": "Established Brands",
+            "w_desc": "<p>Seeking a way out of monotony and saturation</p>",
+            "alt-text": ""
+          }
+        },
+        "blogs_Xq9hWi": {
+          "type": "blogs",
+          "settings": {
+            "w_logo": "shopify://shop_images/Frame-5382.webp",
+            "w_heading": "Passionate Individuals",
+            "w_desc": "<p>Who want to build meaningful partnerships</p>",
+            "alt-text": ""
+          }
+        }
+      },
+      "block_order": [
+        "blogs_PnDVGE",
+        "blogs_TtHLMy",
+        "blogs_Nf4K4F",
+        "blogs_MEgNBL",
+        "blogs_kMLTMP",
+        "blogs_Xq9hWi"
+      ],
+      "settings": {
+        "h_txt": "We work best with business leaders who are driven by a growth mindset.",
+        "r_txt": "<p>Here are some of the ventures we work with — but not limited to — thanks to our ever-evolving approach.</p>"
+      }
+    },
+    "unbundl_form_pkCBXG": {
+      "type": "unbundl-form",
+      "custom_css": [
+        "@media (max-width: 768px) {#unbundl-from {margin-bottom: 20rem; }}",
+        "@media (max-width: 390px) {.heading-container {background-size: contain; } .form-container {top: 35rem; } #unbundl-from {margin-bottom: 15rem; }}"
+      ],
+      "settings": {
+        "title": "",
+        "subtitle": "Make the 1st move and leave the rest to us",
+        "background": "shopify://shop_images/Frame_427318416_1.png",
+        "mob-background": "shopify://shop_images/Frame_427318306_1_8ce6cb0d-195f-4f0e-9b5c-2755096b9544.png",
+        "form-margin": -27
+      }
+    }
+  },
+  "order": [
+    "image_banner",
+    "custom_image_banner_7fBCyt",
+    "custom_partners_section_7hmANy",
+    "custom_clients_list_k8QYdR",
+    "custom_services_79pqQL",
+    "featured_collection",
+    "case_study_QNY6xV",
+    "custom_cs_full_img_n_txt_tDQN7L",
+    "custom_case_study_img_and_txt_NRaefe",
+    "real_work_impact_section_WhxNka",
+    "case_study_grid_ApjLQw",
+    "custom_case_studies_img_QcETp3",
+    "custom_work_with_RUCEwC",
+    "unbundl_form_pkCBXG"
+  ]
+}

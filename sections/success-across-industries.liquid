@@ -1,0 +1,272 @@
+<style>
+    .success-across-industries h2 {
+      font-size: 4rem;
+      line-height: 4.8rem;
+      letter-spacing: 0;
+      width: 63%;
+      margin-top: 0;
+      margin-bottom: 2.4rem;
+      color: #1A1A1A;
+   }
+   .success-across-industries.page-width {
+      padding-block: 8rem;
+   }
+   .success-across-industries h3 {
+      font-size: 2rem;
+      line-height: 2.8rem;
+      font-weight: 400;
+      width: 63%;
+      letter-spacing: 0;
+      color: #1A1A1A;
+      margin: 0;
+  }
+  .success-across-industries .brand {
+    display: flex;
+    gap: 2.4rem;
+    padding-block: 3.2rem;
+    border-bottom: 0.5px solid #666666;
+  }
+  .success-across-industries .brand h4 {
+    font-size: 2.4rem;
+    line-height: 2.8rem;
+    letter-spacing: 0;
+    color: #1A1A1A;
+    width: 24%;
+    margin: 0;
+  }
+  .success-across-industries .content {
+    display: flex;
+    gap: 3.2rem;
+  }
+  .success-across-industries .content a {
+    font-size: 2rem;
+    line-height: 2.4rem;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: #666666;
+  }
+  .success-across-industries .brands-container {
+   padding-top: 4.8rem;
+  }
+   @media (max-width: 749px) {
+   .success-across-industries h2 {
+   font-size: 3.2rem;
+   line-height: 3.8rem;
+   width: 100%;
+   margin-bottom: 1.6rem;
+   }
+   .success-across-industries h3  {
+   font-size: 1.6rem;
+   line-height: 2.2rem;
+   width: 100%;
+   }
+   .success-across-industries.page-width {
+    padding-block: 8rem 0;
+   }
+   .success-across-industries .brands-container {
+    padding-top: 1.6rem;
+   }
+   .success-across-industries .brand {
+    gap: 1.6rem;
+    padding-block: 2.4rem;
+    flex-direction: column;
+   }
+   .success-across-industries .brand h4 {
+    font-size: 1.6rem;
+    line-height: 2.2rem;
+    width: 100%;
+   }
+   .success-across-industries .content {
+    gap: 2rem;
+    flex-wrap: wrap;
+   }
+   .success-across-industries .content a {
+    font-size: 1.6rem;
+    line-height: 2rem;
+   }
+   }
+</style>
+<div class="success-across-industries page-width">
+  <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+  <h3>{{ section.settings.subtitle }}</h3>
+
+  <div class="brands-container">
+    <div class="brand">
+      <h4 class="mulish-bold">{{ section.settings.title1 }}</h4>
+      <div class="content">
+        {% assign brands1 = section.settings.brands1 | split: ',' %}
+        {% for elem in brands1 %}
+          {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+          <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% if section.settings.title2 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title2 }}</h4>
+        <div class="content">
+          {% assign brands2 = section.settings.brands2 | split: ',' %}
+          {% for elem in brands2 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.title3 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title3 }}</h4>
+        <div class="content">
+          {% assign brands3 = section.settings.brands3 | split: ',' %}
+          {% for elem in brands3 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.title4 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title4 }}</h4>
+        <div class="content">
+          {% assign brands4 = section.settings.brands4 | split: ',' %}
+          {% for elem in brands4 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.title5 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title5 }}</h4>
+        <div class="content">
+          {% assign brands5 = section.settings.brands5 | split: ',' %}
+          {% for elem in brands5 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.title6 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title6 }}</h4>
+        <div class="content">
+          {% assign brands6 = section.settings.brands6 | split: ',' %}
+          {% for elem in brands6 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.title7 != blank %}
+      <div class="brand">
+        <h4 class="mulish-bold">{{ section.settings.title7 }}</h4>
+        <div class="content">
+          {% assign brands7 = section.settings.brands7 | split: ',' %}
+          {% for elem in brands7 %}
+            {% assign brand = elem | replace: '[', '' | replace: ']', '' | replace: '"', '' | split: '&' %}
+            <a href="{{ brand[1] | strip_html }}"> {{ brand[0] | strip_html }} </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Success Across Industries",
+  "settings": [
+    {
+     "type": "text",
+      "label":"Title",
+      "id": "title",
+      "default": "Proven Success Across Industries"
+    },
+    {
+     "type": "text",
+      "label":"Subtitle",
+      "id": "subtitle",
+      "default": "We've empowered businesses across diverse industries to meet and exceed their digital goals. By transforming challenges into strategic opportunities, we've consistently delivered measurable success."
+    },
+    {
+     "type": "text",
+      "label":"Category1",
+      "id": "title1",
+      "default": "Home Appliances"
+    },
+    {
+     "type": "text",
+      "label":"Brands1",
+      "id": "brands1"
+    },
+    {
+     "type": "text",
+      "label":"Category2",
+      "id": "title2"
+    },
+    {
+     "type": "text",
+      "label":"Brands2",
+      "id": "brands2"
+    },
+    {
+     "type": "text",
+      "label":"Category3",
+      "id": "title3"
+    },
+    {
+     "type": "text",
+      "label":"Brands3",
+      "id": "brands3"
+    },
+    {
+     "type": "text",
+      "label":"Category4",
+      "id": "title4"
+    },
+    {
+     "type": "text",
+      "label":"Brands4",
+      "id": "brands4"
+    },
+    {
+     "type": "text",
+      "label":"Category5",
+      "id": "title5"
+    },
+    {
+     "type": "text",
+      "label":"Brands5",
+      "id": "brands5"
+    },
+    {
+     "type": "text",
+      "label":"Category6",
+      "id": "title6"
+    },
+    {
+     "type": "text",
+      "label":"Brands6",
+      "id": "brands6"
+    },
+    {
+     "type": "text",
+      "label":"Category7",
+      "id": "title7"
+    },
+    {
+     "type": "text",
+      "label":"Brands7",
+      "id": "brands7"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Success Across Industries"
+    }
+  ]
+}
+{% endschema %}

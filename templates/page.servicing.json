@@ -1,0 +1,806 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "service_banner_GNcGBX": {
+      "type": "service-banner",
+      "settings": {
+        "img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner.value }}",
+        "mob-img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_mob.value }}",
+        "img-alt-text": "",
+        "subtitle": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_subtitle.value }}",
+        "title": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_title.value }}",
+        "url": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_link.value }}",
+        "btn-text": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_button_text.value }}"
+      }
+    },
+    "marquee_animation_Mn7rB8": {
+      "type": "marquee-animation",
+      "blocks": {
+        "slide_xN4E3X": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318357_9cca3a3b-236d-499f-8de0-f984c62c991a.svg",
+            "image-alt-text": ""
+          }
+        },
+        "slide_7fFQzP": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318352_1.png",
+            "image-alt-text": ""
+          }
+        },
+        "slide_CWyGVa": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318355.svg",
+            "image-alt-text": ""
+          }
+        },
+        "slide_Fhxj7h": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318356.svg",
+            "image-alt-text": ""
+          }
+        },
+        "slide_Tdhr9T": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318353.png",
+            "image-alt-text": ""
+          }
+        },
+        "slide_BFTERH": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318354.svg",
+            "image-alt-text": ""
+          }
+        },
+        "slide_9aeRnH": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318351.svg",
+            "image-alt-text": ""
+          }
+        },
+        "slide_9r9kJM": {
+          "type": "slide",
+          "settings": {
+            "title": "shopify://shop_images/Frame_427318359_852c8d2f-8659-4246-b024-187a6f275783.svg",
+            "image-alt-text": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_xN4E3X",
+        "slide_7fFQzP",
+        "slide_CWyGVa",
+        "slide_Fhxj7h",
+        "slide_Tdhr9T",
+        "slide_BFTERH",
+        "slide_9aeRnH",
+        "slide_9r9kJM"
+      ],
+      "settings": {}
+    },
+    "servicing_img_with_txt_igkTqG": {
+      "type": "servicing-img-with-txt",
+      "settings": {
+        "title": "{{ page.metafields.custom.best_shopify_agency.value.banner_2_title.value }}",
+        "img": "{{ page.metafields.custom.best_shopify_agency.value.banner_2.value }}",
+        "mob-img": "{{ page.metafields.custom.best_shopify_agency.value.banner_2_mob.value }}",
+        "image-alt-text": "",
+        "title1": "{{ page.metafields.custom.best_shopify_agency.value.shopify_partners_title.value }}",
+        "subtitle": "<p></p>{{ page.metafields.custom.best_shopify_agency.value.shopify_partners_title_desc_1 | metafield_tag }}",
+        "desc": "<p></p>{{ page.metafields.custom.best_shopify_agency.value.shopify_partners_title_desc_2 | metafield_tag }}"
+      }
+    },
+    "capability_section_a6riar": {
+      "type": "capability-section",
+      "blocks": {
+        "image_HnxKgb": {
+          "type": "image",
+          "settings": {
+            "img": "{{ page.metafields.custom.best_shopify_agency.value.shopify_plus_logo.value }}",
+            "image-alt-text": ""
+          }
+        },
+        "image_LcxGie": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "img": "shopify://shop_images/63d3b3f287589319669fa312_commerce_components_1_2.png",
+            "image-alt-text": ""
+          }
+        },
+        "text_rw9z9R": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_1.value }}"
+          }
+        },
+        "text_nafaG8": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_2.value }}"
+          }
+        },
+        "text_VTXcKM": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_3.value }}"
+          }
+        },
+        "text_xmkEfk": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_4.value }}"
+          }
+        },
+        "text_ALdqhn": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_5.value }}"
+          }
+        },
+        "text_9idF6i": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_6.value }}"
+          }
+        },
+        "text_9PFjw8": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_7.value }}"
+          }
+        },
+        "text_tyJ7UJ": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "title": "Payments and Checkout"
+          }
+        },
+        "text_pbWHnR": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "title": "System Integrations"
+          }
+        },
+        "text_UrdCKP": {
+          "type": "text",
+          "settings": {
+            "title": "{{ page.metafields.custom.best_shopify_agency.value.service_8.value }}"
+          }
+        }
+      },
+      "block_order": [
+        "image_HnxKgb",
+        "image_LcxGie",
+        "text_rw9z9R",
+        "text_nafaG8",
+        "text_VTXcKM",
+        "text_xmkEfk",
+        "text_ALdqhn",
+        "text_9idF6i",
+        "text_9PFjw8",
+        "text_tyJ7UJ",
+        "text_pbWHnR",
+        "text_UrdCKP"
+      ],
+      "settings": {
+        "title": "{{ page.metafields.custom.best_shopify_agency.value.shopify_partners_title.value }}",
+        "subtitle": "{{ page.metafields.custom.best_shopify_agency.value.shopify_solution_desc | metafield_tag }}"
+      }
+    },
+    "our_approach_qhTTM8": {
+      "type": "our-approach",
+      "blocks": {
+        "approach_box_XYUy3p": {
+          "type": "approach_box",
+          "settings": {
+            "box_head": "Discovery",
+            "title": "Understand your business and goals",
+            "content": "<p>Diving deep into your brand, to brainstorm ideas and approaches that best suit it.</p>"
+          }
+        },
+        "approach_box_nPTcC8": {
+          "type": "approach_box",
+          "settings": {
+            "box_head": "Project",
+            "title": "Design, build and launch your world-class website",
+            "content": "<p>Shopify design for build and replatforming using our tested process. Optimized for conversion, accessibility, SEO, internationalization, and performance.</p>"
+          }
+        },
+        "approach_box_hHUBUF": {
+          "type": "approach_box",
+          "settings": {
+            "box_head": "Ongoing Success",
+            "title": "A long-term partnership for e‑commerce success",
+            "content": "<p>No website is ever finished; we work as an extension of your team to continuously optimize your website, helping you reach long-term e‑commerce goals.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "approach_box_XYUy3p",
+        "approach_box_nPTcC8",
+        "approach_box_hHUBUF"
+      ],
+      "settings": {
+        "head": "Our Approach",
+        "subtext": "<p>Moving to Shopify or looking for a better optimization, we've got you covered both ways.</p>"
+      }
+    },
+    "title_and_img_NKUVdi": {
+      "type": "title-and-img",
+      "blocks": {
+        "slide_fwT3T4": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318357_9cca3a3b-236d-499f-8de0-f984c62c991a.svg",
+            "link": "shopify://pages/faber-spa-case"
+          }
+        },
+        "slide_w6CfVR": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318356.svg",
+            "link": ""
+          }
+        },
+        "slide_WDrYki": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318352_1.png",
+            "link": "shopify://pages/home-furnishing-bedsheet-shopify-development-case-study"
+          }
+        },
+        "slide_nE6rzJ": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318355.svg",
+            "link": "shopify://pages/larisa-case-study"
+          }
+        },
+        "slide_bX3Gt8": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318353.png",
+            "link": "shopify://pages/life-n-colors-case-study"
+          }
+        },
+        "slide_QjzjAD": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318354.svg",
+            "link": "shopify://pages/hands-case-study"
+          }
+        },
+        "slide_VweLA6": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318351.svg",
+            "link": "shopify://pages/saral-homes-case-study"
+          }
+        },
+        "slide_hgeQqq": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_427318359_852c8d2f-8659-4246-b024-187a6f275783.svg",
+            "link": ""
+          }
+        },
+        "slide_iwJMFX": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Aromahpure-03_1.webp",
+            "link": "shopify://pages/aromahpure-case-study"
+          }
+        },
+        "slide_AMUaCj": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo_130x_63aa0358-0e6e-4281-832c-192436e4848b.png",
+            "link": ""
+          }
+        },
+        "slide_XFb6AC": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/besht_logo_png-01_1_c12749d4-1dcf-4979-8c0f-5c2d4bbcdd2d.png",
+            "link": ""
+          }
+        },
+        "slide_wAKbWy": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Bagrrys_logo_7f85c40a-9d02-4dc1-9bae-cdf2df43d5bf.png",
+            "link": ""
+          }
+        },
+        "slide_7pnfFq": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Secondary_Hummel_logo_pos_150x_6ea31232-342a-4fa9-9ae3-1cd9174da36d.webp",
+            "link": ""
+          }
+        },
+        "slide_XPwdpi": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Group_1000003538_125x_58c642fa-3a98-466a-97ae-59818b74484b.svg",
+            "link": ""
+          }
+        },
+        "slide_kJRHH9": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/image_1_280x_43601455-142d-4f91-a86e-0d0080b79d3a.png",
+            "link": ""
+          }
+        },
+        "slide_pc7Phc": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/new-logo.webp",
+            "link": ""
+          }
+        },
+        "slide_Hzip6D": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Logo_1.png",
+            "link": ""
+          }
+        },
+        "slide_hADc6C": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/image-removebg-preview-2023-12-09T151453.466.png",
+            "link": ""
+          }
+        },
+        "slide_xeicpq": {
+          "type": "slide",
+          "disabled": true,
+          "settings": {
+            "img": "shopify://shop_images/621328ebd8ef2722b3d32ab9_LOGO_WHITE_-_Tight_Crop_-_Smaller.png",
+            "link": ""
+          }
+        },
+        "slide_hwwmkp": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/svgviewer-png-output_d3925a9b-2052-4cad-9a48-3d24446b2fd2.png",
+            "link": ""
+          }
+        },
+        "slide_kLy8XF": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/width-1000px_300x_de2d6aef-acac-48e6-b6ea-36970437cf08.png",
+            "link": ""
+          }
+        },
+        "slide_wrCqPj": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/DH-300x108.png",
+            "link": ""
+          }
+        },
+        "slide_tAmYVa": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Logo_Black.webp",
+            "link": ""
+          }
+        },
+        "slide_FWQ6Yn": {
+          "type": "slide",
+          "disabled": true,
+          "settings": {
+            "img": "shopify://shop_images/beauty-bee-transperant-2.webp",
+            "link": ""
+          }
+        },
+        "slide_xxNrXa": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/ferns_n_petals_pvt_ltd_logo.jpg",
+            "link": ""
+          }
+        },
+        "slide_VqzPBh": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Eyaas_logo_57d3c741-c33d-47bf-acfb-b71929114380.png",
+            "link": ""
+          }
+        },
+        "slide_cBdfwr": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/fixderma_logo_down.svg",
+            "link": ""
+          }
+        },
+        "slide_zJatkd": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Screenshot_2023-04-20_004412.png",
+            "link": ""
+          }
+        },
+        "slide_qdfjGx": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Logo-3_1.webp",
+            "link": ""
+          }
+        },
+        "slide_GMxACQ": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/KALYANI-LOGO-BLACK-_1_280x_6268703f-7af9-4c21-9012-b9b91d056b6d.png",
+            "link": ""
+          }
+        },
+        "slide_BahmhN": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/cropped-Logo.png",
+            "link": ""
+          }
+        },
+        "slide_ybWfKt": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/lava-mobiles-logo.webp",
+            "link": ""
+          }
+        },
+        "slide_ehEXC3": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo_02_390x_7972dd55-66b5-491b-ab2b-339f835fc244.png",
+            "link": ""
+          }
+        },
+        "slide_4ctmcP": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/jaysole_black_190x_ec238b02-0cf5-4a89-88d6-fe73fee86ba5.png",
+            "link": ""
+          }
+        },
+        "slide_i48r7g": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/1687285683825-e6cf23.webp",
+            "link": ""
+          }
+        },
+        "slide_PNBgzG": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo-white.png",
+            "link": ""
+          }
+        },
+        "slide_gtPHLx": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/cdn.png",
+            "link": ""
+          }
+        },
+        "slide_QBC6qc": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo2.png",
+            "link": ""
+          }
+        },
+        "slide_WKaXDN": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/SM_LOGO_BK_CL_95x_b6cd137b-8eab-4ab9-b885-e98f590a523d.png",
+            "link": ""
+          }
+        },
+        "slide_c9ReJQ": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/TF-logo_93e017f6-d06a-4eb3-b78d-d1002a7e4499.webp",
+            "link": ""
+          }
+        },
+        "slide_iht7GX": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/OBORI-logo_150x_3edaa77c-27b0-4b6c-9c45-c4f697993ed5.webp",
+            "link": ""
+          }
+        },
+        "slide_yaXqgd": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/dpanda-logo_40c688b2-8589-43db-b023-295a83be36a6.svg",
+            "link": ""
+          }
+        },
+        "slide_AetzWB": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo_1.webp",
+            "link": ""
+          }
+        },
+        "slide_PF3zfB": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Untitled_design_24_100x_52cc54c2-b09b-4cb7-8610-7db207b0301b.png",
+            "link": ""
+          }
+        },
+        "slide_GyCwMt": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Untitled-4_180x_a9bde9db-412b-40ee-8123-b97677d1e82c.png",
+            "link": ""
+          }
+        },
+        "slide_FWpmcg": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/bruno.png",
+            "link": "shopify://pages/bruno-wild-essentials-case-study"
+          }
+        },
+        "slide_wht3hx": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/checkout_logo_12.webp",
+            "link": ""
+          }
+        },
+        "slide_9FKVrh": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Bab_Louie_mascot_New_2023_Logo.webp",
+            "link": ""
+          }
+        },
+        "slide_TUn8MN": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo_2.webp",
+            "link": ""
+          }
+        },
+        "slide_GdpPdy": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/logo_new-new_1_120x_2x_9702c2ea-a80b-46ae-bb84-8cff129efe06.png",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_fwT3T4",
+        "slide_w6CfVR",
+        "slide_WDrYki",
+        "slide_nE6rzJ",
+        "slide_bX3Gt8",
+        "slide_QjzjAD",
+        "slide_VweLA6",
+        "slide_hgeQqq",
+        "slide_iwJMFX",
+        "slide_AMUaCj",
+        "slide_XFb6AC",
+        "slide_wAKbWy",
+        "slide_7pnfFq",
+        "slide_XPwdpi",
+        "slide_kJRHH9",
+        "slide_pc7Phc",
+        "slide_Hzip6D",
+        "slide_hADc6C",
+        "slide_xeicpq",
+        "slide_hwwmkp",
+        "slide_kLy8XF",
+        "slide_wrCqPj",
+        "slide_tAmYVa",
+        "slide_FWQ6Yn",
+        "slide_xxNrXa",
+        "slide_VqzPBh",
+        "slide_cBdfwr",
+        "slide_zJatkd",
+        "slide_qdfjGx",
+        "slide_GMxACQ",
+        "slide_BahmhN",
+        "slide_ybWfKt",
+        "slide_ehEXC3",
+        "slide_4ctmcP",
+        "slide_i48r7g",
+        "slide_PNBgzG",
+        "slide_gtPHLx",
+        "slide_QBC6qc",
+        "slide_WKaXDN",
+        "slide_c9ReJQ",
+        "slide_iht7GX",
+        "slide_yaXqgd",
+        "slide_AetzWB",
+        "slide_PF3zfB",
+        "slide_GyCwMt",
+        "slide_FWpmcg",
+        "slide_wht3hx",
+        "slide_9FKVrh",
+        "slide_TUn8MN",
+        "slide_GdpPdy"
+      ],
+      "settings": {
+        "title": "{{ page.metafields.custom.best_shopify_agency.value.work_title.value }}",
+        "subtitle": "<p></p>{{ page.metafields.custom.best_shopify_agency.value.work_desc | metafield_tag }}",
+        "items_per_row": 5,
+        "items_per_row_mob": 4
+      }
+    },
+    "grid_section_KYkMzy": {
+      "type": "grid-section",
+      "settings": {
+        "img1": "shopify://shop_images/ll8.png",
+        "img1-alt-text": "",
+        "img2": "shopify://shop_images/LARISAAA_1.webp",
+        "img2-alt-text": "",
+        "img3": "shopify://shop_images/image_407.png",
+        "img3-alt-text": "",
+        "link1": "shopify://pages/life-n-colors-case-study",
+        "link2": "shopify://pages/larisa-case-study",
+        "link3": "shopify://pages/home-furnishing-bedsheet-shopify-development-case-study",
+        "link4": "shopify://pages/brands-work-with",
+        "subtitle1": "<h3>Life n Colors</h3><p>Successfully completed</p>",
+        "subtitle2": "<h3>Larisa</h3><p>Successfully completed</p>",
+        "subtitle3": "<h3>Story@Home</h3><p>Successfully completed</p>",
+        "subtitle4": "<p>view more</p>"
+      }
+    },
+    "metrics_KKXLat": {
+      "type": "metrics",
+      "blocks": {
+        "metrics_ckTrbk": {
+          "type": "metrics",
+          "settings": {
+            "title": "Average Conversion Rate",
+            "metric": "8%"
+          }
+        },
+        "metrics_Daz7xn": {
+          "type": "metrics",
+          "settings": {
+            "title": "Client Retention Rate",
+            "metric": "90%"
+          }
+        },
+        "metrics_nthFx6": {
+          "type": "metrics",
+          "settings": {
+            "title": "Total Client GMV",
+            "metric": "$5 Billion"
+          }
+        }
+      },
+      "block_order": [
+        "metrics_ckTrbk",
+        "metrics_Daz7xn",
+        "metrics_nthFx6"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "title_and_img_9BiVXh": {
+      "type": "title-and-img",
+      "blocks": {
+        "slide_fHV6rr": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7672.png",
+            "link": ""
+          }
+        },
+        "slide_Ftq4fB": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7673.png",
+            "link": ""
+          }
+        },
+        "slide_897eWk": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7674.png",
+            "link": ""
+          }
+        },
+        "slide_yhYe4T": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7676.png",
+            "link": ""
+          }
+        },
+        "slide_UQckhY": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7675.png",
+            "link": ""
+          }
+        },
+        "slide_FFV8jB": {
+          "type": "slide",
+          "settings": {
+            "img": "shopify://shop_images/Frame_7677.png",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_fHV6rr",
+        "slide_Ftq4fB",
+        "slide_897eWk",
+        "slide_yhYe4T",
+        "slide_UQckhY",
+        "slide_FFV8jB"
+      ],
+      "settings": {
+        "title": "Our Partners",
+        "subtitle": "<p>Building one of the best Shopify websites in India means arranging the best tools for the job. That’s why we partner with industry-leading technology providers, covering everything from ERPs and middleware to subscription and loyalty programs, just for you. </p>",
+        "items_per_row": 3,
+        "items_per_row_mob": 2
+      }
+    },
+    "unbundl_form_fhXnTX": {
+      "type": "unbundl-form",
+      "settings": {
+        "title": "",
+        "subtitle": "Your search for Shopify Development Partner in India ends here! Just drop in your coordinates, we will handle from there",
+        "background": "shopify://shop_images/Frame_427318416_1.png",
+        "mob-background": "shopify://shop_images/Frame_427318306_1_8ce6cb0d-195f-4f0e-9b5c-2755096b9544.png",
+        "form-margin": -26
+      }
+    }
+  },
+  "order": [
+    "main",
+    "service_banner_GNcGBX",
+    "marquee_animation_Mn7rB8",
+    "servicing_img_with_txt_igkTqG",
+    "capability_section_a6riar",
+    "our_approach_qhTTM8",
+    "title_and_img_NKUVdi",
+    "grid_section_KYkMzy",
+    "metrics_KKXLat",
+    "title_and_img_9BiVXh",
+    "unbundl_form_fhXnTX"
+  ]
+}

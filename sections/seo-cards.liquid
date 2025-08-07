@@ -1,0 +1,312 @@
+<style>
+  .seo-card-container {
+    display: flex;
+    gap: 40px;
+    margin: 20px 0;
+    overflow-x: auto;
+    /* padding-inline: 120px; */
+  }
+  .seo-card-container::-webkit-scrollbar {
+    display: none;
+  }
+  .seo-cards h2 {
+    font-size: 40px;
+    line-height: 125%;
+    text-align: center;
+    color: #0A0A0A;
+    font-family: var(--mulish-bold);
+    margin-bottom: 32px;
+    letter-spacing: 0;
+  }
+  .seo-card-container h4 {
+    font-size: 24px;
+    line-height: 125%;
+    color: #0A0A0A;
+    margin-block: 32px 16px;
+    font-family: var(--mulish-bold);
+    letter-spacing: 0;
+   }
+   .seo-card-content p {
+    font-size: 20px;
+    line-height: 140%;
+    font-weight: 300;
+    color: #1A1A1A;
+    letter-spacing: 0;
+    margin: 0;
+   }
+  .seo-card-container .seo-card {
+    background: #EDF0FF;
+    border-radius: 4px;
+    padding: 24px;
+    overflow: hidden;
+    flex: 0 0 calc(100%/2.6 - 40px*2/2.6);
+    transition: all 0.3s ease;
+  }
+  .seo-card-header {
+    padding: 20px;
+    background: #f8f9fa;
+    position: relative;
+    cursor: pointer;
+    display: none;
+  }
+  .seo-card-content {
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .seo-card-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+  }
+  .seo-card-icon::before,
+  .seo-card-icon::after {
+    content: '';
+    position: absolute;
+    background: #333;
+    transition: all 0.3s ease;
+  }
+  .seo-card-icon::before {
+    width: 20px;
+    height: 2px;
+    top: 9px;
+    left: 0;
+  }
+  .seo-card-icon::after {
+    width: 2px;
+    height: 20px;
+    left: 9px;
+    top: 0;
+  }
+  .seo-card.active .seo-card-icon {
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .seo-card.active .seo-card-content {
+    max-height: 200px; 
+  }
+  .seo-cards {
+    margin-block: 80px;
+  }
+  @media (max-width: 768px) {
+    .seo-card-container {
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-inline: 0px;
+    }
+    .seo-cards {
+    margin-block: 56px;
+    }
+    .seo-card-container .seo-card {
+      flex: 0 0 100%;
+      padding: 16px 20px;
+      background: #FFFFFF;
+    }
+    .seo-card-container .seo-card:last-child {
+      border-bottom: none;
+    }
+    .seo-card-container h4 {
+    font-size: 20px;
+    }
+    .seo-card-container .img-wrapper {
+    margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    .seo-cards h2 {
+    font-size: 32px;
+    padding-inline: 20%;
+    }
+    .seo-card-content p {
+    font-size: 18px;  
+   }
+    .seo-card-container h4.mob-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0;
+      cursor: pointer;
+      position: relative;
+    }
+    .seo-card-container span.plus-icon {
+      width: 20px;
+      height: 0.8px;
+      display: inline-block;
+      background-color: #1A1A1A;
+      position: relative;
+    }
+    .seo-card-container span.plus-icon::before {
+      position: absolute;
+      content: '';
+      height: 0.8px;
+      width: 20px;
+      background-color: #1A1A1A;
+      transform: rotate(90deg);
+      transition: transform 0.3s ease;
+    }
+    .mob_acc_content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      will-change: max-height;
+    }
+    .seo-card.active .mob_acc_content {
+      max-height: var(--content-height, 1000px);
+      padding-bottom: 20px;
+    }
+    .seo-card.active span.plus-icon::before {
+      transform: rotate(0deg);
+    }
+    .seo-card-container .seo-card.active {
+      background-color: #EDF0FF;
+    }
+    .seo-card-content h4.desk-content {
+      display: none;
+    }
+  }
+</style>
+
+<div class="seo-cards">
+  <h2>{{ section.settings.title }}</h2>
+  <div class="seo-card-container">
+    {% for card in section.blocks %}
+      <div class="seo-card" id="card-{{ forloop.index }}">
+        <h4 class="mob-content"><span class="plus-icon"></span>{{ card.settings.title }}</h4>
+        <div class="mob_acc_content">
+          <div class="img-wrapper">
+            <img src="{{ card.settings.image | image_url }}" width="100%" height="auto">
+          </div>
+          <div class="seo-card-content">
+            <h4 class="desk-content">{{ card.settings.title }}</h4>
+            <div class="seo-card-content-inner">
+              {{ card.settings.subtitle }}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const accordions = document.querySelectorAll('.seo-card');
+    
+    function setContentHeights() {
+      if (window.innerWidth > 768) return;
+      
+      accordions.forEach(accordion => {
+        const content = accordion.querySelector('.mob_acc_content');
+        if (content) {
+          content.style.setProperty('--content-height', `${content.scrollHeight}px`);
+        }
+      });
+    }
+    
+    setContentHeights();
+    
+    if (window.innerWidth <= 768 && accordions.length > 0) {
+      accordions[0].classList.add('active');
+    }
+    
+    accordions.forEach(accordion => {
+      const header = accordion.querySelector('h4.mob-content');
+      
+      if (header) {
+        header.addEventListener('click', function() {
+          accordions.forEach(acc => {
+            if (acc !== accordion) acc.classList.remove('active');
+          });
+          
+          accordion.classList.toggle('active');
+          
+          if (accordion.classList.contains('active')) {
+            const content = accordion.querySelector('.mob_acc_content');
+            content.style.setProperty('--content-height', `${content.scrollHeight}px`);
+          }
+        });
+      }
+    });
+    
+    window.addEventListener('resize', function() {
+      setContentHeights();
+      
+      if (window.innerWidth <= 768 && accordions.length > 0) {
+        const anyOpen = document.querySelector('.seo-card.active');
+        if (!anyOpen) {
+          accordions[0].classList.add('active');
+        }
+      } else {
+        accordions.forEach(accordion => {
+          accordion.classList.remove('active');
+        });
+      }
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const caseStudy = document.querySelector(".case-study-container");
+    const seoCard = document.querySelector(".seo-card-container");
+
+    function updatePadding() {
+      if (caseStudy && seoCard) {
+        const styles = window.getComputedStyle(caseStudy);
+        const paddingLeft = parseFloat(styles.paddingLeft);
+        const marginLeft = parseFloat(styles.marginLeft);
+        const total = paddingLeft + marginLeft;
+
+        seoCard.style.paddingInline = `${total}px`;
+      }
+    }
+
+    // Initial run
+    updatePadding();
+
+    // Run on resize
+    window.addEventListener("resize", updatePadding);
+  });
+</script>
+{% schema %}
+  {
+    "name": "Seo Cards",
+    "settings": [
+      {
+      "type": "text",
+      "label": "Title",
+      "id":"title",
+       "default":"Your Trusted SEO Agency"
+      }
+    ],
+    "blocks": [
+    {
+    "type": "card",
+    "name": "Card",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "image",
+        "label": "Image"
+      },
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title"
+      },
+      {
+        "type": "richtext",
+        "id": "subtitle",
+        "label": "Subtitle"
+      }
+    ]
+   }
+   ],
+    "presets": [
+      {
+        "name": "Seo Cards",
+      }
+    ]
+  }
+{% endschema %}

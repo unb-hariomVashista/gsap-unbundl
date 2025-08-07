@@ -1,0 +1,82 @@
+<style>
+  .service-partner-container h2 {
+    font-size: 40px;
+    line-height: 40px;
+    margin-top: 0;
+    margin-bottom: 8rem;
+    letter-spacing: 0;
+  }
+  .service-partner-container .card-container {
+    display: flex;
+    column-gap: 13.6rem;
+    row-gap: 8.2rem;
+    flex-wrap: wrap;
+    padding-bottom: 10rem;
+  }
+  .service-partner-container .card-img {
+    flex: 0 0 calc(100% / 4 - 13.6rem* 3 / 4);
+    height: 48px;
+  }
+  .service-partner-container .card-img img {
+   height: 100%;
+   object-fit: contain;
+  }
+  @media (max-width: 749px) {
+  .service-partner-container h2 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 5rem;
+    padding-top: 4rem;
+  }
+  .service-partner-container .card-container {
+    column-gap: 3.3rem;
+    row-gap: 3.9rem;
+    padding-bottom: 4rem;
+  }
+  .service-partner-container .card-img {
+    flex: 0 0 calc(100% / 3 - 3.3rem* 2 / 3);
+    height: 2.3rem;
+  }
+  }
+</style>
+<div class="service-partner-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
+  <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+  <div class="card-container">
+    {% for block in section.blocks %}
+      <div class="card-img">
+        <img src="{{ block.settings.img | image_url }}" height="auto" width="100%" alt="partner_image">
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Service Partner",
+  "settings": [
+        {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Our Partners"
+        }
+  ],
+  "blocks": [
+    {
+      "name": "card-img",
+      "type": "card-img",
+      "settings": [
+         {
+          "type": "image_picker",
+          "id": "img",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+     "name": "Service Partner"
+    }
+  ]
+}
+{% endschema %}

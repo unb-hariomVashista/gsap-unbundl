@@ -1,0 +1,99 @@
+<style>
+  .thank-you{
+    width: 100%;
+    height: 100%;
+    background: #212B35;
+    padding: 100px 0px;    
+  }
+  .thank-you .container{
+    max-width: 700px;
+    margin: 0px auto;
+    text-align: center;
+  }
+  .thank-you .container h1{
+    color: #DDDDDD;
+    font-size: 50px;
+    font-weight: bold;
+  }
+  .thank-you .container p{
+    color: gray;
+    font-size: 20px;
+    padding-bottom: 50px;
+  }
+  .thank-you .container .active{
+    color: #2146ff;
+  }
+  .thank-you .container .book-now-btn{
+    padding: 10px 40px;
+    background: #2146ff;
+    color: #FFFFFF;
+    font-size: 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: 0.3s ease-in-out;
+    border: 2px solid #2146ff;
+  }
+  .thank-you .container .book-now-btn:hover{
+    background: #191e67;
+    border: 2px solid #2146ff;
+  }
+  @media screen and (max-width: 768px){
+    .thank-you .container{
+      width: 100%;
+      padding: 0px 20px;
+    }
+  }
+  @media screen and (max-width: 668px){
+    .thank-you .container h1{
+      font-size: 36px;
+    }
+    .thank-you .container p{
+      font-size: 16px;
+    }
+    .thank-you .container .book-now-btn{
+      font-size: 16px;
+    }
+  }
+</style>
+
+<div class="thank-you">
+  <div class="container">
+    <h1><span class="active">{{ section.settings.h-title }} </span>{{ section.settings.title }}</h1>
+    <p>{{ section.settings.sub-title }}</p>
+    <a class="book-now-btn" href="{{ section.settings.btn-url }}">{{ section.settings.btn-text }}</a>
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Thank You",
+    "settings": [
+      {
+        "type" : "text",
+        "id" : "h-title",
+        "label" : "Highlight Title"
+      },
+      {
+        "type" : "text",
+        "id" : "title",
+        "label" : "Title"
+      },
+      {
+        "type" : "text",
+        "id" : "sub-title",
+        "label" : "Description"
+      },
+      {
+        "type" : "text",
+        "id" : "btn-text",
+        "label" : "Button Text"
+      },
+      {
+        "type" : "url",
+        "id" : "btn-url",
+        "label" : "Button Link"
+      }
+    ],
+    "presets" : [{"name" : "Thank You"}]
+  }
+{% endschema %}

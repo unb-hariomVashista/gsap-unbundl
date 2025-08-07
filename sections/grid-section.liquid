@@ -1,0 +1,295 @@
+<style>
+  section#grid-section a {
+    text-decoration: none;
+  }
+    section#grid-section {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+      padding: 0rem 8rem;
+    }
+    .grid-span-2 {
+      grid-column: span 2 / span 2;
+      width: 100%;
+  }
+    .grid-span-1 {
+      grid-column: span 1 / span 1;
+      width: 100%;
+    }
+    .grid-block {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+  }
+    .grid-block:hover img {
+      scale: 1.1;
+    }
+    .grid-block img {
+      width: 100%;
+      height:100%;
+      transition: scale 0.5s ease;
+  }
+    section#grid-section > div:last-child {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid;
+      width: 100%;
+      transition: background 1s linear;
+      background: radial-gradient(55.53% 51.8% at 75.72% 95.97%, rgba(33, 70, 255, 0.3) 0%, rgba(33, 70, 255, 0) 100%),
+                  linear-gradient(355deg, #0C0D14, #0C0D14);
+  }
+    .grid-text-container {
+      position: absolute;
+      bottom: 1rem;
+      left: 3.75rem;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+  }
+    .grid-block:hover .grid-text-container {
+        opacity: 1;
+  }
+  .hover-div {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition:background 0.5s linear;
+  }
+   .grid-block:hover .hover-div {
+     background: rgba(0,0,0,0.2)
+   }
+   .grid-text-container h3 {
+    font-size: 2.4rem;
+    line-height: 2.5rem;
+    margin-bottom: 0px;
+    color: #F1F1F1;
+    font-weight: 700;
+   }
+    .grid-text-container p {
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    font-weight: 400;
+    margin-top: 5px;
+    color: #F1F1F1;
+   }
+      .grid-bock-button-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+  }
+    .grid-block .grid-bock-button-container button {
+      background: transparent;
+      color: #F9F9F9;
+      border: none;
+      font-size: 2.4rem;
+      text-transform: capitalize;
+      line-height: 3rem;
+  }
+    .grid-bock-button-container svg {
+      opacity: 0;
+      transition: opacity 1s ease;
+  }
+    section#grid-section > div:last-child:hover .grid-bock-button-container svg  {
+      opacity: 1;
+  }
+  section#grid-section > div:last-child:hover {
+    background: radial-gradient(55.53% 51.8% at 30.72% 54.97%, rgba(33, 70, 255, 0.3) 0%, rgba(33, 70, 255, 0) 100%),
+                linear-gradient(355deg, #0C0D14, #0C0D14);
+  }
+  @media screen and (max-width: 990px){
+    section#grid-section {
+      padding: 0rem 6rem;
+      gap: 3rem;
+    }
+    .grid-text-container {
+       opacity: 1;
+    }
+    .grid-text-container {
+      bottom: 2.5rem;
+      left: 2.5rem;
+    }
+     .grid-bock-button-container svg {
+      display: none;
+    }
+     .grid-text-container h3 {
+       font-size: 2.4rem;
+       line-height: 2rem;
+       margin-bottom: 0.5rem;
+     }
+    .grid-text-container p {
+      font-size: 2rem;
+      line-height: 2rem;
+    }
+  }
+  @media screen and (max-width: 630px){
+    .grid-block .hover-div {
+     background: rgba(0,0,0,0.2)
+   }
+    section#grid-section {
+      padding: 4rem 2rem;
+      gap: 2.4rem
+    }
+    .grid-block {
+      grid-column: 1 / 4;
+    }
+    .grid-text-container {
+      bottom: 0rem;
+      left: 2rem;
+    }
+    .grid-block .grid-bock-button-container button {
+      padding: 2.5rem;
+      font-size: 2rem;
+    }
+     .grid-text-container h3 {
+       font-size: 2rem;
+       line-height: 2rem;
+     }
+    .grid-text-container p {
+      font-size: 1.6rem;
+    }
+  }
+</style>
+
+<section id="grid-section">
+  <div class="grid-block ">
+    <a href="{{ section.settings.link1 }}">
+      <img
+        src="{{ section.settings.img1 | image_url }}"
+        width="100%"
+        height="auto"
+        alt="{{ section.settings.img1-alt-text }}"
+      >
+      <div class="hover-div">
+        <div class="grid-text-container">
+          {{ section.settings.subtitle1 }}
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="grid-block grid-span-2">
+    <a href="{{ section.settings.link2 }}">
+      <img
+        src="{{ section.settings.img2 | image_url }}"
+        width="100%"
+        height="auto"
+        {{ section.settings['img2-alt-text'] }}
+      >
+      <div class="hover-div">
+        <div class="grid-text-container">
+          {{ section.settings.subtitle2 }}
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="grid-block grid-span-2">
+    <a href="{{ section.settings.link3 }}">
+      <img
+        src="{{ section.settings.img3 | image_url }}"
+        width="100%"
+        height="auto"
+        alt="{{ section.settings.img3-alt-text }}"
+      >
+      <div class="hover-div">
+        <div class="grid-text-container">
+          {{ section.settings.subtitle3 }}
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="grid-block ">
+    <a href="{{ section.settings.link4 }}">
+      <div class="grid-bock-button-container">
+        <button>{{ section.settings.subtitle4 }}</button>
+        <svg xmlns="http://www.w3.org/2000/svg" width="69" height="24" viewBox="0 0 69 24" fill="none">
+          <path d="M2 10.5C1.17157 10.5 0.5 11.1716 0.5 12C0.5 12.8284 1.17157 13.5 2 13.5L2 10.5ZM68.0607 13.0607C68.6464 12.4749 68.6464 11.5251 68.0607 10.9393L58.5147 1.3934C57.9289 0.807616 56.9792 0.807616 56.3934 1.3934C55.8076 1.97919 55.8076 2.92894 56.3934 3.51472L64.8787 12L56.3934 20.4853C55.8076 21.0711 55.8076 22.0208 56.3934 22.6066C56.9792 23.1924 57.9289 23.1924 58.5147 22.6066L68.0607 13.0607ZM2 13.5L67 13.5L67 10.5L2 10.5L2 13.5Z" fill="white"/>
+        </svg>
+      </div>
+    </a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Grid_section",
+  "settings": [
+    {
+    "type": "image_picker",
+    "label": "Image1",
+    "id":"img1"
+    },
+    {
+      "type": "text",
+      "id": "img1-alt-text",
+      "label": "Image1 alt text"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image2",
+    "id":"img2"
+    },
+    {
+      "type": "text",
+      "id": "img2-alt-text",
+      "label": "Image2 alt text"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image3",
+    "id":"img3"
+    },
+    {
+      "type": "text",
+      "id": "img3-alt-text",
+      "label": "Image3 alt text"
+    },
+    {
+    "type": "url",
+    "label": "Link1",
+    "id":"link1"
+    },
+    {
+    "type": "url",
+    "label": "Link2",
+    "id":"link2"
+    },
+    {
+    "type": "url",
+    "label": "Link3",
+    "id":"link3"
+    },
+    {
+    "type": "url",
+    "label": "Link4",
+    "id":"link4"
+    },
+    {
+    "type": "richtext",
+     "id": "subtitle1",
+      "label": "Subtitle1"
+    },
+    {
+    "type": "richtext",
+     "id": "subtitle2",
+      "label": "Subtitle2"
+    },
+    {
+    "type": "richtext",
+     "id": "subtitle3",
+      "label": "Subtitle3"
+    },
+    {
+    "type": "richtext",
+     "id": "subtitle4",
+      "label": "Subtitle4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Grid Section"
+    }
+  ]
+}
+{% endschema %}

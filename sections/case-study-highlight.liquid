@@ -1,0 +1,245 @@
+{% comment %}
+  sections/case-study-highlight.liquid
+  Featured case study with brand logo, up to 4 icon+text tags, description and CTA
+{% endcomment %}
+
+<section id="case-study-highlight-{{ section.id }}" class="case-study-highlight-section">
+  <div class="cs-wrapper">
+
+    <!-- LEFT: Main Image -->
+    {% if section.settings.main_image %}
+      <div class="cs-image">
+        <img
+          src="{{ section.settings.main_image | image_url: width: 900 }}"
+          alt="Case Study"
+          loading="lazy"
+        />
+      </div>
+    {% endif %}
+
+    <!-- RIGHT: Content -->
+    <div class="cs-content">
+      {% if section.settings.logo %}
+        <img
+          src="{{ section.settings.logo | image_url: width: 220 }}"
+          alt="Brand Logo"
+          class="cs-brand-logo"
+          loading="lazy"
+        />
+      {% endif %}
+
+      <div class="cs-list">
+        {% if section.settings.tag_icon_1 or section.settings.tag_text_1 %}
+          <div class="cs-list-item">
+            {% if section.settings.tag_icon_1 %}
+              <img
+                src="{{ section.settings.tag_icon_1 | image_url: width: 32 }}"
+                alt="{{ section.settings.tag_text_1 }}"
+                class="cs-list-icon"
+                loading="lazy"
+              />
+            {% endif %}
+            {% if section.settings.tag_text_1 %}
+              <span class="cs-list-text">{{ section.settings.tag_text_1 }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% if section.settings.tag_icon_2 or section.settings.tag_text_2 %}
+          <div class="cs-list-item">
+            {% if section.settings.tag_icon_2 %}
+              <img
+                src="{{ section.settings.tag_icon_2 | image_url: width: 32 }}"
+                alt="{{ section.settings.tag_text_2 }}"
+                class="cs-list-icon"
+                loading="lazy"
+              />
+            {% endif %}
+            {% if section.settings.tag_text_2 %}
+              <span class="cs-list-text">{{ section.settings.tag_text_2 }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% if section.settings.tag_icon_3 or section.settings.tag_text_3 %}
+          <div class="cs-list-item">
+            {% if section.settings.tag_icon_3 %}
+              <img
+                src="{{ section.settings.tag_icon_3 | image_url: width: 32 }}"
+                alt="{{ section.settings.tag_text_3 }}"
+                class="cs-list-icon"
+                loading="lazy"
+              />
+            {% endif %}
+            {% if section.settings.tag_text_3 %}
+              <span class="cs-list-text">{{ section.settings.tag_text_3 }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% if section.settings.tag_icon_4 or section.settings.tag_text_4 %}
+          <div class="cs-list-item">
+            {% if section.settings.tag_icon_4 %}
+              <img
+                src="{{ section.settings.tag_icon_4 | image_url: width: 32 }}"
+                alt="{{ section.settings.tag_text_4 }}"
+                class="cs-list-icon"
+                loading="lazy"
+              />
+            {% endif %}
+            {% if section.settings.tag_text_4 %}
+              <span class="cs-list-text">{{ section.settings.tag_text_4 }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <p class="cs-description">{{ section.settings.description }}</p>
+
+      {% if section.settings.cta_link and section.settings.cta_label %}
+        <a
+          href="{{ section.settings.cta_link }}"
+          class="cs-button"
+        >
+          {{ section.settings.cta_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+.case-study-highlight-section {
+  background: #0B0E1C;
+  padding: 80px 0;
+  color: #fff;
+  font-family: 'Mulish', sans-serif;
+}
+.cs-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.cs-image {
+  flex: 0 0 56%;
+  max-width: 700px;
+  min-width: 320px;
+}
+.cs-image img {
+  width: 100%;
+  border-radius: 18px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  display: block;
+}
+.cs-content {
+  flex: 1 1 340px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start; /* Ensures everything including logo is left-aligned */
+}
+.cs-brand-logo {
+  max-height: 64px;
+  min-height: 48px;
+  width: auto;
+  display: block;
+  margin-bottom: 32px;
+  object-fit: contain;
+  filter: brightness(1.1);
+  align-self: flex-start; /* Explicitly left-align logo */
+}
+.cs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+.cs-list-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cs-list-icon {
+  width: auto;
+  height: 24px;
+  display: block;
+  object-fit: contain;
+}
+.cs-list-text {
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.cs-description {
+  color: #9CA3AF;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.cs-button {
+  padding: 14px 32px;
+  border: 2px solid #2146FF;
+  color: #fff;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.25s, border-color 0.25s;
+}
+.cs-button:hover {
+  background: #2146FF;
+  border-color: #2146FF;
+}
+@media (max-width: 1024px) {
+  .cs-wrapper {
+    flex-direction: column;
+    gap: 40px;
+  }
+  .cs-image, .cs-content {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .cs-image img {
+    border-radius: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .case-study-highlight-section {
+    padding: 44px 0;
+  }
+  .cs-list {
+    gap: 10px;
+  }
+  .cs-button {
+    width: 100%;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Case Study Highlight",
+  "settings": [
+    { "type": "image_picker", "id": "main_image", "label": "Main Image" },
+    { "type": "image_picker", "id": "logo",       "label": "Brand Logo" },
+    { "type": "image_picker", "id": "tag_icon_1", "label": "Tag Icon 1" },
+    { "type": "text",         "id": "tag_text_1", "label": "Tag Text 1", "default": "UI/UX Design" },
+    { "type": "image_picker", "id": "tag_icon_2", "label": "Tag Icon 2" },
+    { "type": "text",         "id": "tag_text_2", "label": "Tag Text 2", "default": "Web Development" },
+    { "type": "image_picker", "id": "tag_icon_3", "label": "Tag Icon 3" },
+    { "type": "text",         "id": "tag_text_3", "label": "Tag Text 3", "default": "Custom Apps" },
+    { "type": "image_picker", "id": "tag_icon_4", "label": "Tag Icon 4" },
+    { "type": "text",         "id": "tag_text_4", "label": "Tag Text 4", "default": "Search" },
+    { "type": "textarea",     "id": "description", "label": "Description",  "default": "For FaberSpa, a leader in kitchen appliances, we transformed their European domain into a sleek, high-performance e-commerce platform across borders." },
+    { "type": "text",         "id": "cta_label",   "label": "Button Text",  "default": "Read Full Case Study" },
+    { "type": "url",          "id": "cta_link",    "label": "Button Link" }
+  ],
+  "presets": [
+    { "name": "Case Study Highlight", "category": "Unbundl UIUX" }
+  ]
+}
+{% endschema %}

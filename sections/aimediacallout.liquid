@@ -1,0 +1,462 @@
+{% comment %}
+  Section: media-callout
+  Purpose: Fully customizable media callout (video + content + image) with mobile-first square layout
+{% endcomment %}
+
+<style>
+  .media-callout {
+    background-color: var(--bg-color);
+    padding-block: var(--padding-vertical);
+    padding-inline: var(--padding-horizontal);
+  }
+  .media-callout__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: var(--container-max);
+    margin: 0 auto;
+  }
+  @media (min-width: 900px) {
+    .media-callout__inner {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+  .mc__media {
+    flex: 0 0 100%;
+  }
+  @media (min-width: 900px) {
+    .mc__media {
+      flex: 0 0 var(--media-width-desktop);
+    }
+  }
+  .mc__media-inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--media-ratio-mobile);
+    border-radius: var(--media-radius-mobile);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .mc__media-inner {
+      aspect-ratio: var(--media-ratio-desktop);
+      border-radius: var(--media-radius-desktop);
+    }
+  }
+  .mc__media-inner video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mc__content {
+    flex: 1;
+  }
+  .mc__eyebrow {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--eyebrow-size);
+    color: var(--eyebrow-color);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: var(--gap);
+  }
+  .mc__heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(var(--heading-min), var(--heading-fluid), var(--heading-max));
+    line-height: 1.1;
+    margin: 0 0 var(--gap);
+    color: var(--heading-color);
+  }
+  .mc__subhead {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(var(--sub-min), var(--sub-fluid), var(--sub-max));
+    line-height: 1.5;
+    margin: 0 0 var(--gap);
+    color: var(--sub-color);
+  }
+  .mc__cta .btn {
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    padding: var(--btn-padding-vertical) var(--btn-padding-horizontal);
+    border-radius: var(--btn-radius);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background .2s ease;
+    margin-bottom: var(--gap);
+  }
+  .mc__cta .btn:hover {
+    background-color: var(--btn-hover-bg);
+    color: var(--btn-hover-text);
+  }
+  .mc__image-wrapper {
+    margin-top: var(--gap);
+  }
+  .mc__image-wrapper img {
+    width: 100%;
+    aspect-ratio: var(--media-ratio-mobile);
+    object-fit: cover;
+    border-radius: var(--media-radius-mobile);
+  }
+  @media (min-width: 900px) {
+    .mc__image-wrapper img {
+      aspect-ratio: var(--media-ratio-desktop);
+      border-radius: var(--media-radius-desktop);
+    }
+  }
+</style>
+
+<section class="media-callout"
+         role="region"
+         aria-labelledby="media-callout-{{ section.id }}"
+         style="
+           --container-max: {{ section.settings.container_max }}px;
+           --bg-color: {{ section.settings.bg_color }};
+           --padding-vertical: {{ section.settings.padding_vertical }}px;
+           --padding-horizontal: {{ section.settings.padding_horizontal }}px;
+           --gap: {{ section.settings.gap }}px;
+           --media-ratio-mobile: {{ section.settings.media_ratio_mobile }};
+           --media-ratio-desktop: {{ section.settings.media_ratio_desktop }};
+           --media-radius-mobile: {{ section.settings.media_radius_mobile }}px;
+           --media-radius-desktop: {{ section.settings.media_radius_desktop }}px;
+           --media-width-desktop: {{ section.settings.media_width_desktop }}%;
+           --eyebrow-size: {{ section.settings.eyebrow_size }}px;
+           --eyebrow-color: {{ section.settings.eyebrow_color }};
+           --heading-color: {{ section.settings.heading_color }};
+           --heading-min: {{ section.settings.heading_min }}px;
+           --heading-fluid: {{ section.settings.heading_fluid }};
+           --heading-max: {{ section.settings.heading_max }}px;
+           --sub-color: {{ section.settings.sub_color }};
+           --sub-min: {{ section.settings.sub_min }}px;
+           --sub-fluid: {{ section.settings.sub_fluid }};
+           --sub-max: {{ section.settings.sub_max }}px;
+           --btn-bg: {{ section.settings.btn_bg }};
+           --btn-text: {{ section.settings.btn_text }};
+           --btn-hover-bg: {{ section.settings.btn_hover_bg }};
+           --btn-hover-text: {{ section.settings.btn_hover_text }};
+           --btn-padding-vertical: {{ section.settings.btn_padding_vertical }}px;
+           --btn-padding-horizontal: {{ section.settings.btn_padding_horizontal }}px;
+           --btn-radius: {{ section.settings.btn_radius }}px;
+         ">
+  <div class="media-callout__inner">
+    {% if section.settings.video_url %}
+      <div class="mc__media">
+        <div class="mc__media-inner">
+          <video src="{{ section.settings.video_url }}" autoplay muted loop playsinline></video>
+        </div>
+      </div>
+    {% endif %}
+    <div class="mc__content">
+      {% if section.settings.eyebrow %}
+        <div id="media-callout-{{ section.id }}" class="mc__eyebrow">{{ section.settings.eyebrow }}</div>
+      {% endif %}
+      <h2 class="mc__heading">{{ section.settings.heading }}</h2>
+      <p class="mc__subhead">{{ section.settings.subhead }}</p>
+      {% if section.settings.button_text %}
+        <div class="mc__cta">
+          <a href="{{ section.settings.button_url }}" class="btn">{{ section.settings.button_text }}</a>
+        </div>
+      {% endif %}
+      {% if section.settings.image %}
+        <div class="mc__image-wrapper">
+          <img src="{{ section.settings.image | img_url: '480x480' }}" alt="{{ section.settings.image_alt | escape }}">
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Media Callout",
+  "settings": [
+    {
+      "type": "range",
+      "id": "container_max",
+      "label": "Max content width (px)",
+      "min": 600,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#F2F2F2"
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "label": "Vertical padding (px)",
+      "min": 40,
+      "max": 300,
+      "step": 20,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "label": "Horizontal padding (px)",
+      "min": 20,
+      "max": 300,
+      "step": 20,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between items (px)",
+      "min": 8,
+      "max": 64,
+      "step": 8,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "media_ratio_mobile",
+      "label": "Media ratio (mobile)",
+      "options": [
+        { "value": "1/1", "label": "1:1" },
+        { "value": "4/5", "label": "4:5" },
+        { "value": "16/9", "label": "16:9" }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio_desktop",
+      "label": "Media ratio (desktop)",
+      "options": [
+        { "value": "1/1", "label": "1:1" },
+        { "value": "4/5", "label": "4:5" },
+        { "value": "16/9", "label": "16:9" }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "range",
+      "id": "media_radius_mobile",
+      "label": "Media border radius (mobile px)",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "media_radius_desktop",
+      "label": "Media border radius (desktop px)",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "media_width_desktop",
+      "label": "Media width on desktop (%)",
+      "min": 25,
+      "max": 75,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Featured Video"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow font size (px)",
+      "min": 10,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#111145"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore AI Video Packages"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#07081D"
+    },
+    {
+      "type": "range",
+      "id": "heading_min",
+      "label": "Heading min size (px)",
+      "min": 24,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "text",
+      "id": "heading_fluid",
+      "label": "Heading fluid (e.g. 5vw)",
+      "default": "5vw"
+    },
+    {
+      "type": "range",
+      "id": "heading_max",
+      "label": "Heading max size (px)",
+      "min": 40,
+      "max": 80,
+      "step": 8,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "textarea",
+      "id": "subhead",
+      "label": "Subheading",
+      "default": "Engaging video services to tell your stories or promote your products."
+    },
+    {
+      "type": "color",
+      "id": "sub_color",
+      "label": "Subheading color",
+      "default": "#5A5D7F"
+    },
+    {
+      "type": "range",
+      "id": "sub_min",
+      "label": "Sub min size (px)",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "text",
+      "id": "sub_fluid",
+      "label": "Sub fluid (e.g. 3vw)",
+      "default": "3vw"
+    },
+    {
+      "type": "range",
+      "id": "sub_max",
+      "label": "Sub max size (px)",
+      "min": 20,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video file URL (MP4/WebM)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image below text"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Media showcase"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Learn More →"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "range",
+      "id": "btn_padding_vertical",
+      "label": "Button vertical padding (px)",
+      "min": 4,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "btn_padding_horizontal",
+      "label": "Button horizontal padding (px)",
+      "min": 8,
+      "max": 64,
+      "step": 8,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button border radius (px)",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button background color",
+      "default": "#2146FF"
+    },
+    {
+      "type": "color",
+      "id": "btn_text",
+      "label": "Button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_bg",
+      "label": "Button hover background color",
+      "default": "#1735B8"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_text",
+      "label": "Button hover text color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Media Callout"
+    }
+  ]
+}
+{% endschema %}

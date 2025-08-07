@@ -1,0 +1,160 @@
+<style>
+  .desk-vid-wrap video,
+  .mob-vid-wrap video {
+    width: 100%;
+  }
+  .mob-vid-wrap {
+    display: none;
+  }
+  .contact-banner-content {
+    display: flex;
+    gap: 3rem;
+    margin: 4rem 5% 0;
+  }
+  .contact-banner-content > div {
+    flex: 0 0 calc(100%/2 - 3rem/2);
+  }
+  .contact-banner-content h2 {
+    margin: 0;
+  }
+  .banner-details .banner-head {
+    font-size: 3.2rem;
+    font-weight: 600;
+  }
+  .desk-vid-wrap {
+    max-height: 70vh;
+    overflow: hidden;
+  }
+  .banner-detail-para {
+    margin: 3.2rem 0 0;
+  }
+  .banner-btn {
+    display: flex;
+    gap: 3rem;
+    justify-content: end;
+    align-items: end;
+  }
+  .banner-btn a {
+    width: 15rem;
+    padding-block: 1rem;
+    border-radius: 4px;
+    border: 1px solid #2146FF;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+  }
+  .btn1 {
+    background-color: #2146FF;
+    color: #fff;
+  }
+  .btn2 {
+    background-color: #fff;
+    color: #2146FF;
+    gap: 0.5rem;
+  }
+  .btn2 .svg-span svg path {
+    fill: #2146FF;
+  }
+
+  @media screen and (max-width: 749px) {
+    .mob-vid-wrap {
+      display: block;
+    }
+    .desk-vid-wrap {
+      display: none;
+    }
+    .contact-banner-content {
+      flex-direction: column;
+    }
+    .banner-details .banner-head {
+      font-size: 2.4rem;
+    }
+  }
+</style>
+{% if section.settings.show_vid %}
+<div class="vid-banner-section">
+  <div class="desk-vid-wrap">
+    {{ section.settings.desk_video | video_tag: image_size: '1100x', autoplay: true, loop: true, controls: false, muted: true }}
+  </div>
+  <div class="mob-vid-wrap">
+    {{ section.settings.mob_video | video_tag: image_size: '1100x', autoplay: true, loop: true, controls: false, muted: true }}
+  </div>
+</div>
+{% endif %}
+<div class="contact-banner-content">
+  <div class="banner-details">
+    <h2 class="banner-head">{{ section.settings.head }}</h2>
+    <p class="banner-detail-para">{{ section.settings.details }}</p>
+  </div>
+  <div class="banner-btn">
+    {% if section.settings.link1 != blank %}
+      <a class="btn1" href="{{ section.settings.link1 }}">{{ section.settings.text1 }}</a>
+    {% endif %}
+    {% if section.settings.link2 != blank %}
+      <a class="btn2" href="{{ section.settings.link2 }}"><span>{{ section.settings.text2 }}</span><span class="svg-span">{% render 'diagonal-arrow-white' %}</span></a>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Contact Form Banner",
+    "settings": [
+      {
+        "type": "video",
+        "id": "desk_video",
+        "label": "Desktop Video"
+      },
+      {
+        "type": "video",
+        "id": "mob_video",
+        "label": "Mobile Video"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_vid",
+        "label": "Show Banner Video",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "head",
+        "label": "Heading",
+        "default": "Let’s Unleash Your Brand’s Potential"
+      },
+      {
+        "type": "text",
+        "id": "details",
+        "label": "Details",
+        "default": "Have a burning question, a bright idea, or just want to say hi? We’re all ears. Drop us a line, and let’s start a conversation that could change everything."
+      },
+      {
+        "type": "url",
+        "id": "link1",
+        "label": "Button 1 Link"
+      },
+      {
+        "type": "text",
+        "id": "text1",
+        "label": "Button 1 Text",
+        "default": "Book a Call"
+      },
+      {
+        "type": "url",
+        "id": "link2",
+        "label": "Button 2 Link"
+      },
+      {
+        "type": "text",
+        "id": "text2",
+        "label": "Button 2 Text",
+        "default": "Mail us"
+      },
+    ],
+    "presets": [
+      {
+        "name": "Contact Form Banner"
+      }
+    ]
+  }
+{% endschema %}

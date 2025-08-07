@@ -1,0 +1,26 @@
+<div class="seo-img-container">
+<img src="{{ section.settings.d_img | image_url }}" class="desk-content" width="100%" height="auto" alt="How SEO drives users from discovery to brand loyalty">
+<img src="{{ section.settings.m_img | image_url }}" class="mob-content" width="100%" height="auto" alt="How SEO drives users from discovery to brand loyalty">
+</div>
+{% schema %}
+  {
+    "name": "Seo Image",
+    "settings": [
+      {
+      "type": "image_picker",
+       "label": "Desktop Image",
+        "id":"d_img"
+      },
+      {
+      "type": "image_picker",
+       "label": "Mobile Image",
+        "id":"m_img"
+      }
+    ],
+    "presets": [
+      {
+      "name": "Seo Image"
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,508 @@
+<style>
+  {% if page.template_suffix == 'service-page' %}
+   body {
+      letter-spacing: 0;
+   }
+  {% endif %}
+  .num_speak_wrapper {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-image: url({{ section.settings.img | image_url }});
+  }
+  .num_speak_container #counter-container {
+    display: grid;
+  gap: 40px; /* Adjust spacing between cards */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .num_speak_container .counter {
+    flex: 0 0 calc(100% / 3 - 90px* 2 / 3);
+  }
+  .num_speak_container {
+    position: relative;
+    padding: 80px 0 80px 0;
+    text-align: center;
+  }
+  .num_speak_container .second_part {
+    padding: 0 2rem;
+  }
+  .num_speak_container .first_part {
+    padding: 0 23.7rem;
+  }
+  .num_speak_container .first_part h1 {
+    font-size: 4rem;
+    line-height: 5rem;
+    color: #16161A;
+    margin-bottom: 5.5rem;
+    margin-top: 0;
+    letter-spacing: 0;
+    padding-inline: 12rem;
+   }
+  .num_speak_container .first_part h2 {
+  font-size: 40px;
+  line-height: 1.25;
+  margin:0px;
+  color: #16161A;
+  font-weight: 400;
+  letter-spacing: 0;
+  }
+  .num_speak_container .count-value {
+    display: flex;
+    flex-direction: column;
+    height: 9rem;
+    position: relative;
+    transition: all 0.1s;
+  }
+  .num_speak_container .count-value.animate {
+    animation: moveUp 0.3s ease;
+  }
+  .num_speak_container .countdown-wrapper .h2 {
+    color: #16161A;
+    position: relative;
+    font-size: 64px;
+    line-height: 94px;
+    display: flex;
+    gap: 1rem;
+    overflow: hidden;
+    justify-content: center;
+    margin-bottom: 12px;
+    margin-top: 53px;
+    align-items: center;
+    letter-spacing: 0;
+  }
+  .num_speak_container .counter h5 {
+    font-size: 20px;
+    line-height: 24px;
+    color: #16161A;
+    text-align:left;
+    letter-spacing: 0;
+  }
+  .subtext-tile{
+    font-size: 24px;line-height:1.2;text-align:left;margin-top:25px;
+  }
+  .image-button {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      cursor:pointer;
+    }
+
+    .image-button span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .image-button::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -220% !important;  /* Hidden to the left */
+      width: 400px;
+      height: 100%;
+      background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/arrow.png?v=1742802358'); /* Your background image */
+      background-size: cover;
+      background-position: center;
+      background-repeat:no-repeat;
+      opacity: 0;
+      transition: transform 0.3s ease-in-out,opacity 0.4s ease-in-out;
+      z-index: 1;
+    }
+
+    .image-button:hover::before {
+      transform: translateX(100%);  /* Slides in fully behind text */
+      opacity: 1;
+    }
+
+    .image-button:hover {
+      /* Optional: slight overlay color blend */
+      color: #fff;
+    }
+  @media screen and (max-width:768px)
+  {
+    .subtext-tile{
+      font-size:20px;
+      margin-top:15px;
+    }
+  }
+  .num_speak_container a.btn {
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 14px 20px;
+    /* height: 48px; */
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    line-height: 110.00000000000001%;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 5.5rem;
+  }
+  .num_speak_container img.desk-content {
+    position: absolute;
+    bottom: 1%;
+    scale: 0.25;
+    rotate: -15deg;
+  }
+  @keyframes moveUp {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    50% {
+      top: -20px;
+      opacity: 1;
+    }
+    100% {
+      top: -30px;
+      opacity: 0.5;
+    }
+  }
+  .num_speak_container .counter-contain {
+    height: 9rem;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .num_speak_container .counter-contain .counter-child {
+    display: flex;
+    flex-direction: column;
+    transition: all 1.6s ease-out;
+  }
+  .num_speak_container .counter-contain::-webkit-scrollbar {
+    display: none;
+  }
+  .num_speak_container .counter-child-translate {
+    transform: translateY(-91%);
+  }
+  @media screen and (min-width: 640px) and (max-width: 1024px) {
+    .num_speak_container .countdown-wrapper {
+      padding: 1.6rem 0 1.4rem;
+    }
+    .num_speak_container .countdown-wrapper .count-value {
+      height: 2rem;
+    }
+    .num_speak_container .countdown-wrapper h1 {
+      gap: 0.5rem;
+    }
+    .num_speak_container .counter-contain {
+      height: 3rem;
+    }
+    .num_speak_container .counter-child-translate {
+      transform: translateY(-95%);
+    }
+    .num_speak_container .countdown-wrapper #counter-container {
+      gap: 0 2rem;
+    }
+  }
+  @media screen and (max-width: 640px) {
+    .num_speak_wrapper {
+     background-image: none;
+    }
+    .num_speak_container .first_part {
+     padding: 0 2.4rem;
+     text-align: left;
+    }
+    .num_speak_container .first_part h1 {
+    font-size: 2.4rem;
+    line-height: 3rem;
+    margin-bottom: 2.5rem;
+    padding-inline: 0;
+    }
+    .num_speak_container .first_part h2 {
+    text-align:center;
+    font-size: 32px;
+    line-height: 1.25;
+    }
+    .num_speak_container {
+    padding: 4rem 0;
+    }
+    .countdown-wrapper #counter-container {
+      flex-wrap: wrap;
+      gap: 38px;
+      padding:0 2rem;
+    }
+    .num_speak_container .countdown-wrapper .h2 {
+    font-size: 54px;
+    }
+    .num_speak_container .counter h5 {
+    font-size: 16px;
+    line-height: 22px;
+    margin-top: 0;
+    }
+    .num_speak_container a.btn {
+    font-size: 16px;
+    line-height: 100%;
+    margin-top: 2rem;
+    /* padding-inline: 2.2rem; */
+    }
+    .countdown-wrapper .counter {
+      flex: 0 0 calc(100%);
+    }
+    .countdown-wrapper h2 {
+      margin-bottom: 0;
+    }
+    .countdown-wrapper {
+      padding: 1.6rem 0 1.4rem;
+    }
+    .countdown-wrapper h3 {
+      margin-bottom: 1.5rem;
+    }
+    .countdown-wrapper h1 {
+      gap: 0.5rem;
+      margin-bottom: 8px;
+    }
+    .countdown-wrapper .heading6 {
+      margin-top: 8px;
+    }
+    .countdown-wrapper .count-value {
+      height: 3rem;
+    }
+    .counter-contain {
+      height: 4rem;
+    }
+    .num_speak_container .counter-child-translate {
+      transform: translateY(-96.5%);
+    }
+    .num_speak_container .countdown-wrapper .h2 {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+  }
+  .btn{
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 0.4rem 2.038rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 36px;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 5.5rem;
+  }
+</style>
+<div class="num_speak_wrapper">
+  <div class="num_speak_container page-width">
+    <div class="first_part">
+      {% if section.settings.title != blank %}
+      <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+      {% endif %}
+      {% if section.settings.subtitle != blank %}
+      <h2>{{ section.settings.subtitle }}</h2>
+      {% endif %}
+    </div>
+    {% if section.settings.mob-img %}
+    <img src="{{ section.settings.mob-img | image_url }}" class="mob-content" width="100%" height="auto">
+      
+    {% endif %}
+    <div class="second_part">
+      <div class="countdown-wrapper">
+        <div class="countdown-container">
+          <div class="countdown" id="counter-container">
+            <div class="counter" id="part1">
+              <div class="h2 heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                    <span>6</span>
+                    <span>7</span>
+                    <span>8</span>
+                    <span>9</span>
+                    <span>10</span>
+                    <span class="count-value mulish-black">{{ section.settings.num1 }}</span>
+                  </div>
+                </div>
+                <div class="subtext-tile">{{ page.metafields.custom.new_migration_content.value.number_speak_first_more_text.value }}
+                </div>
+              </div>
+              <h5 class="heading6">{{ section.settings.title1 }}</h5>
+            </div>
+            <div class="counter" id="part2">
+              <div class="h2 heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>10</span>
+                    <span>20</span>
+                    <span>30</span>
+                    <span>40</span>
+                    <span>50</span>
+                    <span>60</span>
+                    <span>70</span>
+                    <span>80</span>
+                    <span>90</span>
+                    <span class="count-value mulish-black">{{ section.settings.num2 }}</span>
+                  </div>
+                  
+                </div>
+                <div class="subtext-tile">{{  page.metafields.custom.new_migration_content.value.number_speak_second_more_text.value }}
+                  </div>
+                <span></span>
+              </div>
+              <h5 class="heading6">{{ section.settings.title2 }}</h5>
+            </div>
+            {% if section.settings.num3!=blank %}
+              <div class="counter" id="part3">
+              <div class="h2 heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                    <span>6</span>
+                    <span>7</span>
+                    <span>8</span>
+                    <span>9</span>
+                    <span class="count-value mulish-black">{{ section.settings.num3 }}</span>
+                  </div>
+                  
+                </div>
+                <div class="subtext-tile">{{ page.metafields.custom.new_migration_content.value.number_speak_third_more_text.value }}
+                  </div>
+                <span></span>
+              </div>
+              <h5 class="heading6">{{ section.settings.title3 }}</h5>
+            </div>
+            {% endif %}
+            
+          </div>
+        </div>
+      </div>
+      {% if section.settings.btn_txt != blank %}
+      <a class="btn image-button" href="{{ section.settings.btn_link }}">
+        <span>{{ section.settings.btn_txt }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20" fill="none" style="z-index:2">
+          <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.counter-contain');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.querySelector(".counter-child").classList.add("counter-child-translate");
+          } else {
+          }
+        });
+      }, {
+        threshold: 0.5
+      });
+      elements.forEach(element => {
+        observer.observe(element);
+      });
+      window.addEventListener("scroll", () => {
+          elements.forEach((item) => {
+            let rect = item.getBoundingClientRect();
+            if (rect.top > window.innerHeight) {
+              item.querySelector(".counter-child").classList.remove("counter-child-translate");
+            }
+          })
+      })
+  })
+</script>
+{% schema %}
+{
+  "name": "Number Speak Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Numbers speak louder than words"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+    },
+    {
+     "type": "image_picker",
+      "label":"Desktop Image",
+      "id":"img"
+    },
+    {
+     "type": "image_picker",
+      "label":"Mobile Image",
+      "id":"mob-img"
+    },
+    {
+      "type": "text",
+      "id": "num1",
+      "label": "First Title",
+      "default": "11"
+    },
+    {
+      "type": "richtext",
+      "id": "title1",
+      "label": "First Subtitle",
+    },
+    {
+      "type":"inline_richtext",
+      "id":"moreText1",
+      "label":"First more Text"
+    },
+    {
+      "type": "text",
+      "id": "num2",
+      "label": "Second Title",
+      "default": "100"
+    }, {
+      "type": "richtext",
+      "id": "title2",
+      "label": "Second Subtitle",
+    }, 
+    {
+      "type":"inline_richtext",
+      "id":"moreText2",
+      "label":"Second more Text"
+    },{
+      "type": "text",
+      "id": "num3",
+      "label": "Third Title",
+      "default": "10"
+    }, {
+      "type": "richtext",
+      "id": "title3",
+      "label": "Third Subtitle",
+    },
+    {
+      "type":"inline_richtext",
+      "id":"moreText3",
+      "label":"Third more Text"
+    },
+    {
+      "type": "text",
+      "id": "btn_txt",
+      "label": "Button Text",
+      "default": "View Our Work"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+     "name": "Number Speak Section 2"
+    }
+  ]
+}
+{% endschema %}

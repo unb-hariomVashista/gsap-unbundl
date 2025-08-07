@@ -1,0 +1,164 @@
+<style>
+  .work-with_text {
+    width: 50%;
+}
+  .work-with_text h2 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 26px;
+}
+  .work-with_text h4 {
+    font-weight: bold;
+    font-size: 18px;
+}
+  .work-with_icon_n_txt p {
+    font-size: 15px;
+    line-height: 25px;
+}
+  .work-with_text p {
+    font-size: 21px;
+    line-height: 30px;
+    font-weight: 300;
+}
+.work-with_icon_n_txt {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 50%;
+    padding: 20px 0;
+}
+  .work-with_icon{
+    flex: 0 0 20%;
+}
+  .work-with_icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+  .work-with_icon img {
+    width: 50%;
+}
+  .work-with_icon_n_txt_conatainer {
+    flex-wrap: wrap;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+  .work-with_icon_n_txt h4 {
+    margin: 0;
+}
+.work-with_icon_n_txt p {
+    font-size: 16px;
+    margin-top: 5px;
+    line-height: 25px;
+}
+  button.career_sec1_btn {
+    border: 0!important;
+}
+  @media(max-width:786px)
+  {
+    .banner__buttons .button {
+    font-size: 17px!important;
+}
+.button, .button-label, .shopify-challenge__button, .customer button {
+    font-size: 1.5rem;
+    letter-spacing: .1rem;
+    line-height: calc(1 + .2 / var(--font-body-scale));
+}
+    .work-with_icon_n_txt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+   width:100%;
+}
+    .work-with_text p {
+    font-size: 13px;
+    line-height: 30px;
+    font-weight: 300;
+}
+    .work-with_text {
+    width: 90%;
+}
+   .work-with_icon_n_txt p {
+    margin-top: 5px;
+    line-height:20px!important;
+}
+.work-with_text h4 {
+    margin-bottom: 0;
+}
+  }
+</style>
+<div class="main_work-with_contaier">
+<div class="page-width page-width-desktop desktop-padding mobile_padding">
+  <div class="work-with_container">
+    <div class="work-with_text">
+      <h2>{{ section.settings.h_txt }}</h2>
+      <p> {{ section.settings.r_txt }}</p>
+    </div>
+    <div class="work-with_icon_n_txt_conatainer">
+     {%for block in section.blocks%}
+    <div class="work-with_icon_n_txt">
+      <div class="work-with_icon">
+         <img src="{{ block.settings.w_logo |  img_url: 'master' }}" alt="{{ block.settings.alt-text }}">
+      </div>
+      <div class="work-with_text">
+        <h4>{{ block.settings.w_heading  }}</h4>
+        <p>{{ block.settings.w_desc  }}</p>
+      </div>
+    </div>
+       {% endfor %}
+    </div>
+  </div>
+</div>
+</div>
+{% schema %}
+  {
+    "name": "custom_work-with",
+    "settings": [
+      {
+        "type": "text",
+        "id": "h_txt",
+        "label": "Heading"
+      },
+      {
+        "type": "richtext",
+        "id": "r_txt",
+        "label": "Discription"
+      }
+    ],
+   "blocks": [
+    {
+      "type": "blogs",
+      "name": "Blog",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "w_logo",
+          "label": "icon"
+        },
+        {
+          "type": "text",
+          "id": "w_heading",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "w_desc",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "alt-text",
+          "label": "Img alt text"
+        }
+      ]
+    }
+  ],
+    "presets":[
+      {
+        "name":"custom_work-with",
+        "category":"txt"
+      }
+    ]
+  }
+{% endschema %}

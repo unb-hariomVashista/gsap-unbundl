@@ -1,0 +1,251 @@
+<style>
+  a{
+    text-decoration:none;
+  }
+  .btn{
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 12px 20px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 36px;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 0.5rem !important;
+    width:fit-content;
+  }
+  .desktop-content{
+    position:absolute; top: 4%; left: 5%; max-width: 750px; z-index: 2; padding: 20px;display:flex;flex-direction:column;gap:64px;
+  }
+  .mobile-content{
+    position:absolute; top: 5%; left: 50%; transform: translateX(-50%); width: 85%; z-index: 2;display:flex;flex-direction:column;gap:48px;
+  }
+  .mobile-content-text{
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .mobile-content-text h2{
+    color: white; font-size: 27px; margin:0px; line-height: 1.25; font-weight: 800;
+  }
+  .mobile-content-text p{
+    color: white; font-size: 20px; margin:0px; line-height: 1.25;max-width:350px;font-weight:400;
+  }
+  .desktop-content-text{
+    display:flex;flex-direction:column;gap:32px;
+  }
+  .desktop-content-text h2{
+    color: white; font-size: 56px; margin:0px; line-height: 1.25; font-weight: 800;
+  }
+  .desktop-content-text p{
+    color: white; font-size: 24px; margin:0px; line-height: 1.25;max-width:500px;font-weight:400;
+  }
+  .image-button {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      cursor:pointer;
+    }
+
+    .image-button span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .image-button::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140%;  /* Hidden to the left */
+      width: 400px;
+      height: 100%;
+      background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/arrow.png?v=1742802358'); /* Your background image */
+      background-size: cover;
+      background-position: center;
+      background-repeat:no-repeat;
+      opacity: 0;
+      transition: transform 0.3s ease-in-out,opacity 0.4s ease-in-out;
+      z-index: 1;
+    }
+
+    .image-button:hover::before {
+      transform: translateX(100%);  /* Slides in fully behind text */
+      opacity: 1;
+    }
+
+    .image-button:hover {
+      /* Optional: slight overlay color blend */
+      color: #fff;
+    }
+  @media screen and (max-width: 640px) {
+    .btn {
+        font-size: 18px;
+        line-height: 32px;
+        margin-top: 0.5rem !important;
+        padding-inline: 1.2rem;
+    }
+}
+  @media screen and (min-width:1200px){
+    .desktop-content{
+      left:3%;
+    }
+  }
+  @media screen and (min-width:1440px)
+  {
+    .desktop-content{
+      left:8%;
+    }
+  }
+}
+</style>
+<div class="service_main_banner">
+  <a class="service_main_bannerwrapper" href="{{ section.settings.link }}">
+    <!-- Mobile Banner with Text -->
+    {% assign mob_image = section.settings.banner_mob %}
+    {% assign desk_image = section.settings.banner_desk %}
+    {% if section.settings.banner_mob != blank %}
+      <div class="mobile-image mob-content" style="position:relative;width:100%;padding-bottom:{{ 100 | divided_by : section.settings.banner_mob.aspect_ratio }}%">
+        <img
+          style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
+          srcset="
+            {%- if mob_image.width >= 375 -%}{{ mob_image | image_url: width: 375 }} 350w,{%- endif -%}
+            {%- if mob_image.width >= 750 -%}{{ mob_image | image_url: width: 375 }} 450w,{%- endif -%}
+            {%- if mob_image.width >= 1100 -%}{{ mob_image | image_url: width: 400 }} 470w,{%- endif -%}
+            {%- if mob_image.width >= 1500 -%}{{ mob_image | image_url: width: 425 }} 490w,{%- endif -%}
+            {%- if mob_image.width >= 1780 -%}{{ mob_image | image_url: width: 450 }} 500w,{%- endif -%}
+            {%- if mob_image.width >= 2000 -%}{{ mob_image | image_url: width: 500}} 500w,{%- endif -%}
+            {%- if mob_image.width >= 3000 -%}{{ mob_image | image_url: width: 500 }} 500w,{%- endif -%}
+            {%- if mob_image.width >= 3840 -%}{{ mob_image | image_url: width: 500 }} 500w,{%- endif -%}
+            {{ mob_image | image_url }} {{ mob_image.width }}w
+          "
+          src="{{ mob_image | image_url: width: 400 }}"
+          alt="{{ mob_image.alt | escape }}"
+          width="{{ mob_image.width }}"
+          height="auto"
+          loading="lazy"
+        >        
+        <!-- Mobile Text Content -->
+        <div class="mobile-content">
+          <div class="mobile-content-text">
+              {% assign headline = page.metafields.custom.new_migration_content.value.service_banner_headline.value %}
+              <h2>
+                {{ headline }}
+              </h2>
+              <p>
+              {{  page.metafields.custom.new_migration_content.value.service_banner_subtext.value }}
+              </p>
+          </div>
+          <a class="btn image-button" href="{{ section.settings.link }}">
+            <span>{{ section.settings.button_text }}</span>
+              <svg  xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" style="z-index: 2;">
+              <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"></path>
+            </svg>
+            
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Desktop Banner with Text -->
+    <div class="desktop-image desk-content" style="position:relative;width:100%;padding-bottom:{{ 100 | divided_by : section.settings.banner_desk.aspect_ratio }}%">
+      <img
+        style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;"
+        srcset="
+          {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
+          {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
+          {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
+          {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+          {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+          {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+          {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+          {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+          {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+          {{ desk_image | image_url }} {{ desk_image.width }}w
+        "
+        src="{{ desk_image | image_url: width: 1500 }}"
+        alt="{{ desk_image.alt | escape }}"
+        width="{{ desk_image.width }}"
+        height="auto"
+        loading="lazy"
+      >
+      
+      <!-- Desktop Text Content -->
+      
+      <div id="content-left-shift" class="desktop-content">
+        <div class="desktop-content-text">
+            {% assign headline = page.metafields.custom.new_migration_content.value.service_banner_headline.value %}
+              <h2>
+                {{ headline }}
+              </h2>
+            <p>
+            {{  page.metafields.custom.new_migration_content.value.service_banner_subtext.value }}
+            </p>
+        </div>
+        <a class="btn image-button" href="{{ section.settings.link }}">
+          <span>{{ section.settings.button_text }}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" style="z-index: 2;">
+            <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </a>
+</div>
+<script>
+  function positionSection() {
+  const section = document.getElementById('content-left-shift'); // Modify selector if needed
+  const windowWidth = window.innerWidth;
+
+  if (windowWidth >= 1440) {
+    const leftPosition = (windowWidth - 1200) / 2;
+    section.style.left = `${leftPosition}px`;
+  } 
+}
+  window.addEventListener('load', positionSection);
+
+  window.addEventListener('resize', positionSection);
+
+</script>
+{% schema %}
+{
+  "name": "Service Main Banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner_desk",
+      "label": "Desktop Banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_mob",
+      "label": "Mobile Banner"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "headline",
+      "label": "Headline",
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subtext",
+      "label": "Subtext",
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Main Banner 2"
+    }
+  ]
+}
+{% endschema %}

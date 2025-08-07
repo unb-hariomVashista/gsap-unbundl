@@ -1,0 +1,86 @@
+<style>
+  .cs-video2 {
+    position: relative;
+  }
+  .cs-video2 .video1 {
+  border: 3px solid #050505;
+  border-radius: 28px;
+  overflow: hidden;
+  max-width: 1200px;
+  height: 635px;
+  }
+  .cs-video2 .video1 video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  }
+  .cs-video2  .video2 {
+  position: absolute;
+  width: 260px;
+  height: 535px;
+  top: 20%;
+  left: 2%;
+  border: 3px solid #050505;
+  border-radius: 20px;
+  overflow: hidden;
+  }
+  .cs-video2 .video2 video {
+  width: 100%;
+  height: auto;
+  }
+  @media (max-width: 749px) {
+  .cs-video2  .video2 {
+  position: static;
+  width: 100%;
+  height: auto;
+  }
+  .cs-video2 {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6rem;
+  }
+  .cs-video2 .video1 {
+  border: 2px solid #050505;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 185px;
+  }
+  .cs-video2 .video1 video {
+   object-fit: fill;
+  }
+  }
+</style>
+{% if section.settings.video1 != blank %}
+  <div class="cs-video2 custom-page-width">
+    <div class="video1">
+      {{ section.settings.video1 | video_tag: image_size: '1200x', autoplay: true, loop: true, muted: true }}
+    </div>
+    <div class="video2">
+      {{ section.settings.video2 | video_tag: autoplay: true, loop: true, muted: true }}
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "CS Video2",
+  "settings": [
+    {
+    "type": "video",
+    "label": "Video1",
+     "id": "video1"
+    },
+    {
+    "type": "video",
+    "label": "Video2",
+     "id": "video2"
+    }
+  ],
+  "presets": [
+    {
+     "name": "CS Video2"
+    }
+  ]
+}
+{% endschema %}

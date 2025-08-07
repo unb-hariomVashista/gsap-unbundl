@@ -1,0 +1,117 @@
+<style>
+  .cs_txt h4 {
+    font-size: 18px;
+    font-weight: bold;
+}
+  .cs_txt p {
+    font-size: 22px;
+    line-height: 30px;
+}
+  .cs_img-n-txt_container {
+    display: flex;
+    gap: 40px;
+}
+  .b_icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+ .b_icons img {
+    width: 15%;
+}
+  .cs_img img {
+    width: 100%;
+}
+.cs_img {
+    flex: 0 0 50%;
+}
+  @media(max-width:786px)
+  {
+       .cs_img-n-txt_container {
+               background: #f5f5f5;
+        display: flex;
+        gap: 0px;
+        flex-direction: column;
+        border-radius: 7px;
+    }.cs_txt {
+    padding: 20px;
+}
+    .b_icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+    .cs_txt p {
+    font-size: 18px;
+    line-height: 30px;
+}
+  }
+</style>
+<div class="main_cs_img-n-txt_contaier">
+<div class="page-width page-width-desktop desktop-padding mobile_padding">
+  <div class="cs_img-n-txt_container">
+    <div class="cs_img">
+      <img src="{{ section.settings.cs_img |  img_url: 'master' }}" alt="{{ section.settings.img_alt }}">
+    </div>
+    <div class="cs_txt">
+      <h4>{{ section.settings.b_name }}</h4>
+      <p>{{ section.settings.b_desc }}</p>
+      <div class="b_icons">
+     {% for block in section.blocks %}
+   <img src="{{ block.settings.b_icon |  img_url: 'master' }}" alt="{{ block.settings.blog_img_alt }}">
+       {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% schema %}
+{
+  "name": "custom_cs_img-and-txt",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "cs_img",
+      "label": "images"
+    },
+    {
+      "type": "text",
+      "id": "img_alt",
+      "label": "Image alt text"
+    },
+    {
+      "type": "text",
+      "id": "b_name",
+      "label": "brand_name"
+    },
+    {
+      "type": "richtext",
+      "id": "b_desc",
+      "label": "Description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "blogs",
+      "name": "blog",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "b_icon",
+          "label": "icon"
+        },
+        {
+          "type": "text",
+          "id": "blog_img_alt",
+          "label": "Image alt text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "custom_cs_img-and-txt"
+    }
+  ]
+}
+{% endschema %}

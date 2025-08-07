@@ -1,0 +1,195 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .chart2-container-wrapper {
+    width: 100%;
+    background-color: #1A1A1A;
+    padding-block: 100px;
+  }
+  .chart2-container {
+    height: auto;
+  }
+  @media (max-width: 749px) {
+   .chart2-container-wrapper {
+    padding-block: 28px 68px;
+   }
+   .chart2-container {
+    width: 95%;
+    padding: 0;
+   }
+  }
+</style>
+{% if section.settings.impression != blank %}
+  <div class="chart2-container-wrapper">
+    <div class="chart2-container custom-page-width">
+      <canvas id="resultsChart2"></canvas>
+    </div>
+  </div>
+{% endif %}
+<script>
+  const ctx = document.getElementById('resultsChart2').getContext('2d');
+
+  const data2 = {
+    labels: {% if request.path contains '/pages/saral-home' %}['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'July', 'Aug', 'Sep', 'Oct'] {% else %} ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'] {% endif %},
+    datasets: [
+      {
+        label: 'Revenue',
+        data: {{ section.settings.impression }},
+        borderColor: '#162FAA', // Use borderColor instead of backgroundColor for line chart
+        backgroundColor: 'rgba(22, 47, 170, 0.2)', // Optional: Add a fill color under the line
+        borderWidth: 2, // Set the line width
+        pointRadius: 5, // Customize the point radius
+        pointBackgroundColor: '#162FAA', // Customize the point color
+        fill: true, // Optional: Fill the area under the line
+      },
+    ],
+  };
+
+  const options = {
+    responsive: true,
+    aspectRatio: window.innerWidth < 768 ? 1/1.15 : 1/0.5,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+        align: window.innerWidth < 768 ? 'start': 'end',
+        labels: {
+          color: 'white',
+          boxWidth: 28,
+          boxHeight: 16,
+          borderRadius: 2,
+          padding: 16,
+          font: {
+          size: window.innerWidth < 768 ? 12 : 18,
+          family: "Nunito Sans",
+          weight: 400,
+          },
+          generateLabels: function(chart) {
+            const original = Chart.defaults.plugins.legend.labels.generateLabels;
+            const labels = original.call(this, chart);
+            labels.forEach(label => {
+              label.textAlign = 'left'; 
+            });
+            return labels;
+          },
+        },
+      },
+       title: {
+        display: true,
+        text: 'Revenue Tracker',
+        color: '#fff',
+        align: 'center',
+        font: {
+          size: window.innerWidth < 768 ? 20 : 24,
+          family: "Mulish-ExtraBold",
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: '#999999',
+           font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 10 : 16,
+          }
+        },
+        grid: {
+          display: false,
+        },
+        border: {
+          dash: [5, 5],
+          color: '#999999',
+          display: true
+        },
+      },
+      y: {
+        ticks: {
+          color: '#999999',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 10 : 16,
+          },
+          stepSize: 25000,
+          callback: function (value) {
+            return value === 0 ? '0' : `${value / 1000}K`;
+          },
+        },
+        grid: {
+          color: '#666666',
+        },
+        beginAtZero: true, 
+        border: {
+          dash: [5, 5],
+          color: '#999999',
+          display: true
+        },
+      },
+    },
+    animation: {
+      duration: 2000, 
+      easing: 'easeInOutQuad', 
+      onComplete: () => {
+        console.log('Chart animation completed!');
+      },
+    },
+  };
+
+  const legendMargin_ = {
+    id: 'legendMargin',
+    beforeInit(chart, legend, options) {
+      const fitValue = chart.legend.fit;
+
+      chart.legend.fit = function fit() {
+        fitValue.bind(chart.legend)();
+        return this.height += 15
+      }
+    }
+  };
+
+  let chart_; 
+
+  const observer_ = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        if (!chart_) {
+          chart_ = new Chart(ctx, {
+            type: 'line', // Change chart type to 'line'
+            data: data2,
+            options: options,
+            plugins: [legendMargin_],
+          });
+        } else {
+          chart_.update();
+        }
+        observer_.unobserve(entry.target); 
+      }
+    });
+  }, {
+    threshold: 0.9,
+  });
+
+  observer_.observe(document.querySelector('.chart2-container'));
+</script>
+
+{% schema %}
+{
+  "name": "Second Graph",
+  "settings": [
+     {
+     "type": "text",
+      "label":"Indent 1",
+      "id":"impression"
+    },
+    {
+     "type": "text",
+      "label":"Indent 2",
+      "id":"click"
+    }
+  ],
+  "presets": [
+    {
+     "name": "Second Graph"
+    }
+  ]
+}
+{% endschema %}

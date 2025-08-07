@@ -1,0 +1,304 @@
+<style>
+  .why-white-label-services {
+    overflow: auto;
+  }
+  .why-white-label-services .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 6rem;
+  }
+  .why-white-label-services h2 {
+    margin-top: 6rem;
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 6rem;
+  }
+  .why-white-label-services .content-block strong {
+    font-size: 2rem;
+    line-height: 3.2rem;
+    color: #000;
+  }
+  .why-white-label-services .row>.col1 {
+  width: 30.5%;
+  }
+  .why-white-label-services .row>.col2 {
+  width: 39%;
+  }
+  .why-white-label-services .row>.col3 {
+  width: 30.5%;
+  }
+  .why-white-label-services .col1 .content-block:first-child {
+  margin-right: -38%;
+  margin-left: -19%;
+  }
+  .why-white-label-services.grey-bg .content-block {
+  background-color: #fff;
+  }
+  .why-white-label-services .content-block {
+  padding: 20px 40px;
+  border: 3px solid #f2f2f2;
+  border-radius: 80px;
+  margin-bottom: 18%;
+  text-align: center;
+  }
+  @media (max-width: 1450px) {
+  .why-white-label-services .col1 .content-block:nth-child(2) {
+  margin-left: -25%;
+  }
+  }
+  .why-white-label-services .col1 .content-block:nth-child(2) {
+  margin-left: -20%;
+  margin-right: -11px;
+  }
+  .why-white-label-services .col1 .content-block:last-child {
+  margin-right: -29%;
+  margin-left: -19%;
+  }
+  .why-white-label-services .content-block:last-of-type {
+  margin-bottom: 0;
+  }
+  .why-white-label-services .img-block {
+  text-align: center;
+  position: relative;
+  }
+  .why-white-label-services .img-block figure {
+    margin: 0;
+  }
+  .why-white-label-services .img-block figure img {
+    max-width: 100%;
+  }
+  .why-white-label-services .col3 .content-block:first-child {
+  margin-left: -29%;
+  margin-right: -19%;
+  }
+  .why-white-label-services  .content-block p {
+    margin: 0;
+    color: #000;
+    font-size: 1.6rem;
+    line-height: 2.4rem;
+  }
+  @media (max-width: 1450px) {
+  .why-white-label-services .col3 .content-block:nth-child(2) {
+  margin-right: -75%;
+  }
+  }
+  .why-white-label-services .col3 .content-block:nth-child(2) {
+  margin-right: -17%;
+  margin-left: -17px;
+  }
+  .why-white-label-services .col3 .content-block:last-child {
+  margin-left: -29%;
+  margin-right: -19%;
+  }
+  .why-white-label-services .content-block:last-of-type {
+  margin-bottom: 0;
+  }
+  @media (max-width: 1199px) {
+  .why-white-label-services .row>.col2 {
+  display: none;
+  }
+  .why-white-label-services .row>.col1 {
+  width: 100%;
+  }
+  .why-white-label-services .row>.col3 {
+  width: 100%;
+  }
+  .why-white-label-services .col1 .content-block:first-child {
+  margin-right: 0;
+  margin-left: 0;
+  }
+  .why-white-label-services .col1 .content-block:nth-child(2) {
+  margin-left: 0;
+  margin-right: 0;
+  }
+  .why-white-label-services .col1 .content-block:last-child {
+  margin-right: 0;
+  margin-left: 0;
+  margin-bottom: 20px;
+  }
+  .why-white-label-services .col3 .content-block:first-child {
+  margin-left: 0;
+  margin-right: 0;
+  }
+  .why-white-label-services .col3 .content-block:nth-child(2) {
+  margin-right: 0;
+  margin-left: 0;
+  }
+  .why-white-label-services .col3 .content-block:last-child {
+  margin-left: 0;
+  margin-right: 0;
+  }
+  .why-white-label-services .content-block {
+  margin-bottom: 20px;
+  }
+  }
+  @media (max-width: 749px) {
+  .why-white-label-services h2 {
+    font-size: 2.4rem;
+    margin: 4rem 0;
+  }
+  .why-white-label-services .content-block strong {
+    font-size: 1.8rem;
+  }
+  .why-white-label-services .content-block {
+    padding: 20px;
+    border-radius: 20px;
+  }
+  }
+</style>
+<div class="why-white-label-services">
+  <div class="container page-width">
+    <h2>{{ section.settings.section_heading }}</h2>
+    <div class="row">
+      <div class="col1">
+        <div class="inner-block">
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col1_title1 }}</strong> <br>
+              {{ section.settings.col1_content1 }}
+            </p>
+          </div>
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col1_title2 }}</strong> <br>
+              {{ section.settings.col1_content2 }}
+            </p>
+          </div>
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col1_title3 }}</strong> <br>
+              {{ section.settings.col1_content3 }}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col2">
+        <div class="img-block">
+          <figure>
+            <img alt="why_white_label" src="{{ section.settings.col2_image | img_url:'master' }}">
+          </figure>
+        </div>
+      </div>
+      <div class="col3">
+        <div class="inner-block">
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col3_title1 }}</strong> <br>
+              {{ section.settings.col3_content1 }}
+            </p>
+          </div>
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col3_title2 }}</strong> <br>
+              {{ section.settings.col3_content2 }}
+            </p>
+          </div>
+          <div class="content-block">
+            <p>
+              <strong>{{ section.settings.col3_title3 }}</strong> <br>
+              {{ section.settings.col3_content3 }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+  "name": "why white label",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section Heading",
+      "default": "Why Choose Our White Label Website Design Services"
+    },
+    {
+      "type": "text",
+      "id": "col1_title1",
+      "label": "Column 1 Title 1",
+      "default": "Team of skilled professionals"
+    },
+    {
+      "type": "textarea",
+      "id": "col1_content1",
+      "label": "Column 1 Content 1",
+      "default": "Having served over 7000+ clients across the globe, our developers possess the requisite expertise and acumen to resolve any challenge that might come their way."
+    },
+    {
+      "type": "text",
+      "id": "col1_title2",
+      "label": "Column 1 Title 2",
+      "default": "Ahead of the Curve"
+    },
+    {
+      "type": "textarea",
+      "id": "col1_content2",
+      "label": "Column 1 Content 2",
+      "default": "Our developers always keep themselves up to speed with all the latest industry trends, updates, and best practices."
+    },
+    {
+      "type": "text",
+      "id": "col1_title3",
+      "label": "Column 1 Title 3",
+      "default": "Seamless Communication"
+    },
+    {
+      "type": "textarea",
+      "id": "col1_content3",
+      "label": "Column 1 Content 3",
+      "default": "We establish clear and transparent channels of communication with you to ensure the exchange of dialogue is as friction-less as possible."
+    },
+    {
+      "type": "image_picker",
+      "id": "col2_image",
+      "label": "Column 2 Image"
+    },
+    {
+      "type": "text",
+      "id": "col3_title1",
+      "label": "Column 3 Title 1",
+      "default": "Quick Turnaround Time"
+    },
+    {
+      "type": "textarea",
+      "id": "col3_content1",
+      "label": "Column 3 Content 1",
+      "default": "Adept at troubleshooting roadblocks and navigating complexities, our experienced team fulfills your requests swiftly and efficiently."
+    },
+    {
+      "type": "text",
+      "id": "col3_title2",
+      "label": "Column 3 Title 2",
+      "default": "Commitment to Data Security"
+    },
+    {
+      "type": "textarea",
+      "id": "col3_content2",
+      "label": "Column 3 Content 2",
+      "default": "We prioritize data security and work toward ensuring the safety and security of your sensitive information."
+    },
+    {
+      "type": "text",
+      "id": "col3_title3",
+      "label": "Column 3 Title 3",
+      "default": "Best-in-industry Pricing"
+    },
+    {
+      "type": "textarea",
+      "id": "col3_content3",
+      "label": "Column 3 Content 3",
+      "default": "We offer a wide range of curated pricing packages along with providing custom quotes."
+    }
+  ],
+  "presets": [
+    {
+      "name": "why white label"
+    }
+  ]
+}
+{% endschema %}

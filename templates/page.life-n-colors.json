@@ -1,0 +1,160 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "media_list_WAVdyz": {
+      "type": "media-list",
+      "blocks": {
+        "video_iNkgFc": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Untitled design (13).mp4",
+            "autoplay": false,
+            "muted": false,
+            "below-text": "earth",
+            "more-width": false
+          }
+        },
+        "video_bMkaq4": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Untitled design (14).mp4",
+            "autoplay": false,
+            "muted": false,
+            "below-text": "fire",
+            "more-width": false
+          }
+        },
+        "video_gj3rdr": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Untitled design (15).mp4",
+            "autoplay": false,
+            "muted": false,
+            "below-text": "water",
+            "more-width": false
+          }
+        }
+      },
+      "block_order": [
+        "video_iNkgFc",
+        "video_bMkaq4",
+        "video_gj3rdr"
+      ],
+      "settings": {
+        "videos-per-row": 3,
+        "vertical-padding": 3,
+        "horizontal-padding": 10
+      }
+    },
+    "service_banner_KQPbQW": {
+      "type": "service-banner",
+      "custom_css": [
+        ".banner-text {display: none;}",
+        ".desk-content img {width: 88% !important;}"
+      ],
+      "settings": {
+        "img": "shopify://shop_images/Untitled_design_11.svg",
+        "mob-img": "shopify://shop_images/Untitled_design_11.svg",
+        "img-alt-text": "",
+        "subtitle": "",
+        "title": "",
+        "url": "",
+        "btn-text": ""
+      }
+    },
+    "media_list_tnJBB6": {
+      "type": "media-list",
+      "blocks": {
+        "image_picker_yhTfeq": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_25.svg",
+            "more-width": false
+          }
+        },
+        "image_picker_mcQRjK": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_23.svg",
+            "more-width": false
+          }
+        },
+        "image_picker_wMeTKA": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_24.svg",
+            "more-width": false
+          }
+        }
+      },
+      "block_order": [
+        "image_picker_yhTfeq",
+        "image_picker_mcQRjK",
+        "image_picker_wMeTKA"
+      ],
+      "settings": {
+        "videos-per-row": 3,
+        "vertical-padding": 3,
+        "horizontal-padding": 10
+      }
+    },
+    "media_list_Qk474C": {
+      "type": "media-list",
+      "blocks": {
+        "image_picker_CURVKb": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_26.svg",
+            "more-width": false
+          }
+        },
+        "image_picker_dDHJf7": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_28.svg",
+            "more-width": false
+          }
+        },
+        "image_picker_AGeRnr": {
+          "type": "image_picker",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_29.svg",
+            "more-width": false
+          }
+        }
+      },
+      "block_order": [
+        "image_picker_CURVKb",
+        "image_picker_dDHJf7",
+        "image_picker_AGeRnr"
+      ],
+      "settings": {
+        "videos-per-row": 3,
+        "vertical-padding": 3,
+        "horizontal-padding": 10
+      }
+    }
+  },
+  "order": [
+    "main",
+    "media_list_WAVdyz",
+    "service_banner_KQPbQW",
+    "media_list_tnJBB6",
+    "media_list_Qk474C"
+  ]
+}

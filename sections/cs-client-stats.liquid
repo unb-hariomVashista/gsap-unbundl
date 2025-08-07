@@ -1,0 +1,159 @@
+<style>
+  .statistics-section {
+    text-align: center;
+    background-color: #F5F7FF;
+    margin-top: 4rem;
+  }
+  .statistics-container {
+    display: flex;
+    justify-content: space-around;
+    padding-block: 40px;
+    padding-inline: 40px;
+  }
+  .statistic-item {
+    flex: 0 0 calc(100% / 3);
+  }
+  .statistic-value {
+    font-size: 72px;
+    line-height: 86px;
+    color: #DEE4FF;
+    position: relative;
+  }
+  .statistic-value::before {
+  position: absolute;
+  content: attr(data-text);
+  top: 0;
+  left: 0;
+  color: #1A1A1A;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.5s ease;
+  }
+  .statistics-container.animate .statistic-value::before {
+  clip-path: inset(0 0 0 0);
+  }
+  .statistic-label {
+    font-size: 20px;
+    line-height: 28px;
+    color: #1A1A1A;
+    font-weight: 300;
+    margin-top: 8px;
+  }
+  @media (max-width: 749px) {
+    .statistics-section {
+    background-color: transparent;
+    margin-top: 3.2rem;
+    padding: 0;
+   }
+    .statistics-container {
+    padding-block: 24px;
+    background-color: #F5F7FF;
+    flex-direction: column;
+    gap: 40px;
+    margin-inline: 2rem;
+   }
+  .statistic-value {
+    font-size: 56px;
+    line-height: 67px;
+  }
+  .statistic-label {
+    font-size: 18px;
+    line-height: 25px;
+    margin-top: 4px;
+  }
+  }
+</style>
+{% if section.settings.stat1_value != blank %}
+  <div class="statistics-section custom-page-width">
+    <div class="statistics-container">
+      <div class="statistic-item">
+        <div class="statistic-value mulish-black" data-text="{{ section.settings.stat1_value }}">
+          {{ section.settings.stat1_value }}
+        </div>
+        <div class="statistic-label">{{ section.settings.stat1_label }}</div>
+      </div>
+      <div class="statistic-item">
+        <div class="statistic-value mulish-black" data-text="{{ section.settings.stat2_value }}">
+          {{ section.settings.stat2_value }}
+        </div>
+        <div class="statistic-label">{{ section.settings.stat2_label }}</div>
+      </div>
+      <div class="statistic-item">
+        <div class="statistic-value mulish-black" data-text="{{ section.settings.stat3_value }}">
+          {{ section.settings.stat3_value }}
+        </div>
+        <div class="statistic-label">{{ section.settings.stat3_label }}</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const statisticsContainer = document.querySelector('.statistics-container');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.9 }
+      );
+
+      if (statisticsContainer) {
+        observer.observe(statisticsContainer);
+      }
+    });
+  </script>
+{% endif %}
+{% schema %}
+{
+  "name": "Client Stats",
+   "settings": [
+    {
+      "type": "text",
+      "id": "stat1_value",
+      "label": "Statistic 1 Value",
+      "default": "457%"
+    },
+    {
+      "type": "text",
+      "id": "stat1_label",
+      "label": "Statistic 1 Label",
+      "default": "increase in revenue, reaching record-breaking sales figures"
+    },
+    {
+      "type": "text",
+      "id": "stat2_value",
+      "label": "Statistic 2 Value",
+      "default": "125%"
+    },
+    {
+      "type": "text",
+      "id": "stat2_label",
+      "label": "Statistic 2 Label",
+      "default": "surge in website traffic"
+    },
+    {
+      "type": "text",
+      "id": "stat3_value",
+      "label": "Statistic 3 Value",
+      "default": "94%"
+    },
+    {
+      "type": "text",
+      "id": "stat3_label",
+      "label": "Statistic 3 Label",
+      "default": "boost in conversion rate, rising to 1.49% in 2023"
+    },
+   ],
+  "presets": [
+    {
+     "name": "Client Stats"
+    }
+  ]
+}
+{% endschema %}

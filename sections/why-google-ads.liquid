@@ -1,0 +1,168 @@
+<style>
+  .why-google-ads {
+  padding: 80px 0 64px 0;
+  text-align: center;
+  }
+  
+  .why-google-ads h1 {
+  font-size: 40px;
+  line-height: 125%;
+  letter-spacing: 0;
+  margin-bottom: 40px;
+  }
+  
+  .why-google-ads .benefits-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  
+  & .benefit-card {
+  background: #F7F7F7;
+  border-radius: 4px;
+  padding: 20px 20px 52px;
+  flex: 0 0 calc(50% - 40px/2);
+  text-align: left;
+  }
+  
+  & .benefit-card h2 {
+  font-size: 24px;
+  margin-bottom: 24px;
+  margin-top: 0;
+  color: #050505;
+  line-height: 125%;
+  letter-spacing: 0;
+  }
+  & .benefit-card p {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 140%;
+  letter-spacing: 0;
+  color: #1A1A1A;
+  }
+  }
+  @media (max-width: 768px) {
+  .why-google-ads {
+  padding: 54px 0 54px 0;
+  }
+  .why-google-ads h1 {
+  font-size: 32px;
+  margin-bottom: 24px;
+  padding: 0 20px;
+  }
+  .why-google-ads .benefits-grid {
+  flex-wrap: nowrap;
+  padding: 0 20px;
+  overflow: auto;
+  gap: 16px;
+  justify-content: unset;
+    
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & .benefit-card {
+  padding: 20px;
+  flex: 0 0 calc(100% / 1.1 - 16px / 1.1);
+  }
+
+  & .benefit-card h3 {
+  font-size: 20px;
+  margin-bottom: 16px;
+  }
+
+  & .benefit-card p {
+    font-size: 18px;
+  }
+  }
+  }
+
+
+</style>
+
+<div class="why-google-ads">
+  <h1 class="mulish-regular">{{ section.settings.heading }}</h1>
+  <div class="benefits-grid">
+    {% for block in section.blocks %}
+      <div class="benefit-card">
+        <h2 class="mulish-bold">{{ block.settings.title }}</h2>
+        <p>{{ block.settings.description }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Why Google Ads",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Why Google Ads Is Essential for Growing Brands"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Benefit Title",
+          "default": "Intent-Driven Reach"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Benefit Description",
+          "default": "Capture users actively searching for your solutions with precision targeting."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Why Google Ads",
+      "category": "Custom",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Intent-Driven Reach",
+            "description": "Capture users actively searching for your solutions with precision targeting."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Scalable Budgets",
+            "description": "Flexible budgets ranging from INR 1 Lakh to INR 1Cr to meet your goals."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Measurable ROI",
+            "description": "Transparent analytics providing keyword-level conversion insights."
+          }
+        },
+        {
+          "type": "benefit",
+            "settings": {
+            "title": "Cross-Channel Synergy",
+            "description": "Integrate Search, Display, YouTube, and Shopping for full-funnel coverage."
+          }
+        }
+      ]
+    }
+  ]
+}
+
+{% endschema %}

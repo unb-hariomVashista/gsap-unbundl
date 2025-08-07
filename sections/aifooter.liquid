@@ -1,0 +1,390 @@
+{% comment %}
+  Section: Ubundl Premium Footer
+  Features: Accordions, Animations, Full Theme Customizer Control
+  Design System: Following Ubundl design standards
+{% endcomment %}
+
+{%- style -%}
+  .ubundl-footer {
+    /* palette */
+    --footer-bg: {{ section.settings.footer_bg_color }};
+    --footer-text: {{ section.settings.footer_text_color }};
+    --footer-accent: {{ section.settings.footer_accent_color }};
+    --footer-accent-hover: {{ section.settings.footer_accent_hover_color }};
+    --footer-border: {{ section.settings.footer_border_color }};
+    --footer-gutter: {{ section.settings.footer_gutter_space }}px;
+    --footer-margin: {{ section.settings.footer_vertical_margin }}px;
+    --footer-animation-speed: {{ section.settings.animation_speed }}s;
+
+    /* NEW variables */
+    --accordion-icon-color: {{ section.settings.accordion_icon_color }};
+    --social-icon-color: {{ section.settings.social_icon_color }};
+    --social-icon-hover-color: {{ section.settings.social_icon_hover_color }};
+
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    padding: {{ section.settings.footer_padding_top }}px 0 {{ section.settings.footer_padding_bottom }}px;
+    margin-top: var(--footer-margin);
+    position: relative;
+    overflow: hidden;
+  }
+  /* Animated Background Wave */
+  {% if section.settings.enable_wave_animation %}
+  .ubundl-footer::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    left: 0;
+    width: 200%;
+    height: 100px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,255,255,0.1) 25%,
+      rgba(255,255,255,0.15) 50%,
+      rgba(255,255,255,0.1) 75%,
+      transparent 100%);
+    animation: waveSlide var(--footer-animation-speed) infinite linear;
+    pointer-events: none;
+  }
+  @keyframes waveSlide { 0%{transform:translateX(-100%)} 100%{transform:translateX(0)} }
+  {% endif %}
+
+  .ubundl-footer__container{
+    max-width:{{ section.settings.footer_max_width }}px;
+    margin:0 auto;
+    padding:0 var(--footer-gutter);
+    position:relative;
+    z-index:2;
+  }
+
+  /* Newsletter Section with Glow Effect */
+  .ubundl-footer__newsletter{ text-align:center;margin-bottom:60px;padding:40px;
+    background:rgba(255,255,255,.05);border-radius:20px;backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.1);transition:all var(--footer-animation-speed) ease; }
+  .ubundl-footer__newsletter:hover{ transform:translateY(-5px);box-shadow:0 20px 40px rgba(0,0,0,.2);border-color:var(--footer-accent)}
+
+  .ubundl-footer__newsletter-title{ font-size:{{ section.settings.newsletter_title_size }}px;font-weight:700;margin-bottom:15px;
+    background:linear-gradient(135deg,var(--footer-accent),var(--footer-accent-hover));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+  .ubundl-footer__newsletter-form{ display:flex;max-width:400px;margin:0 auto;gap:10px;flex-wrap:wrap}
+  .ubundl-footer__newsletter-input{
+    flex:1;padding:15px 20px;border:2px solid transparent;border-radius:50px;
+    background:rgba(255,255,255,.1);color:var(--footer-text);font-size:16px;transition:.3s;backdrop-filter:blur(5px);}
+  .ubundl-footer__newsletter-input:focus{ outline:none;border-color:var(--footer-accent);background:rgba(255,255,255,.15);transform:scale(1.02)}
+  .ubundl-footer__newsletter-btn{
+    padding:15px 30px;border:none;border-radius:50px;font-weight:600;cursor:pointer;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,var(--footer-accent),var(--footer-accent-hover));color:#fff;transition:.3s}
+  .ubundl-footer__newsletter-btn::before{ content:'';position:absolute;top:50%;left:50%;width:0;height:0;
+    background:rgba(255,255,255,.3);border-radius:50%;transform:translate(-50%,-50%);transition:.6s;}
+  .ubundl-footer__newsletter-btn:hover::before{width:300px;height:300px}
+  .ubundl-footer__newsletter-btn:hover{ transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+
+  /* Accordion Grid Layout */
+  .ubundl-footer__accordion-grid{ display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:var(--footer-gutter);margin-bottom:50px;}
+
+  /* Accordion Styling (transparent / no stroke) */
+  .ubundl-footer__accordion-item{ background:transparent;border:none;border-radius:15px;overflow:hidden;
+    transition:all var(--footer-animation-speed) ease;}
+  .ubundl-footer__accordion-item:hover{ transform:translateY(-3px);background:rgba(255,255,255,.08);box-shadow:0 15px 30px rgba(0,0,0,.15)}
+
+  .ubundl-footer__accordion-header{ padding:25px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+    font-weight:600;font-size:{{ section.settings.accordion_header_size }}px;transition:.3s;}
+  .ubundl-footer__accordion-header:hover{ color:var(--footer-accent)}
+  .ubundl-footer__accordion-icon{ width:20px;height:20px;color:var(--accordion-icon-color);opacity:.7;transition:color .3s;}
+  .ubundl-footer__accordion-item.active .ubundl-footer__accordion-icon{ color:var(--footer-accent);opacity:1; } /* no rotate */
+
+  .ubundl-footer__accordion-content{ max-height:0;overflow:hidden;transition:max-height .4s ease,padding .4s ease;background:rgba(0,0,0,.1);}
+  .ubundl-footer__accordion-item.active .ubundl-footer__accordion-content{ max-height:500px;padding:0 20px 25px;}
+
+  .ubundl-footer__accordion-content ul{ list-style:none;padding:0;margin:15px 0 0}
+  .ubundl-footer__accordion-content li{ margin-bottom:12px}
+  .ubundl-footer__accordion-content a{ color:var(--footer-text);text-decoration:none;transition:.3s;position:relative;display:inline-block;padding:5px 0;}
+  .ubundl-footer__accordion-content a::after{ content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--footer-accent);transition:width .3s;}
+  .ubundl-footer__accordion-content a:hover{ color:var(--footer-accent);transform:translateX(5px)}
+  .ubundl-footer__accordion-content a:hover::after{ width:100%}
+
+  /* Social Media Icons */
+  .ubundl-footer__social{ text-align:center;margin-bottom:40px;}
+  .ubundl-footer__social-title{ font-size:{{ section.settings.social_title_size }}px;font-weight:600;margin-bottom:25px;color:var(--footer-text);opacity:.9}
+  .ubundl-footer__social-icons{ display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+  .ubundl-footer__social-icon{ width:{{ section.settings.social_icon_size }}px;height:{{ section.settings.social_icon_size }}px;border-radius:0;
+    background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+    color:var(--footer-text);text-decoration:none;transition:all .4s cubic-bezier(.68,-.55,.265,1.55);}
+  .ubundl-footer__social-icon::before{ content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:var(--footer-accent);
+    border-radius:0;transform:translate(-50%,-50%);transition:.4s;}
+  .ubundl-footer__social-icon:hover::before{ width:120%;height:120%}
+  .ubundl-footer__social-icon:hover{ transform:scale(1.2) rotate(10deg);box-shadow:0 10px 25px rgba(0,0,0,.3);}
+
+  /* Force SVG colour */
+  .ubundl-footer__social-icon svg,
+  .ubundl-footer__social-icon img{ fill:var(--social-icon-color) !important;width:{{ section.settings.social_icon_font_size }}px;
+    height:{{ section.settings.social_icon_font_size }}px;z-index:2;position:relative;transition:fill .3s;}
+  .ubundl-footer__social-icon:hover svg,
+  .ubundl-footer__social-icon:hover img{ fill:var(--social-icon-hover-color) !important;}
+
+  /* Bottom Bar */
+  .ubundl-footer__bottom{ text-align:center;padding-top:30px;border-top:1px solid var(--footer-border);position:relative}
+  .ubundl-footer__bottom::before{ content:'';position:absolute;top:0;left:50%;width:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--footer-accent),transparent);transform:translateX(-50%);transition:2s;}
+  .ubundl-footer:hover .ubundl-footer__bottom::before{ width:200px}
+
+  .ubundl-footer__copyright{ font-size:{{ section.settings.copyright_font_size }}px;opacity:.8;color:var(--footer-text);margin-bottom:15px}
+  .ubundl-footer__legal-links{ display:flex;justify-content:center;gap:30px;flex-wrap:wrap}
+  .ubundl-footer__legal-links a{ color:var(--footer-text);text-decoration:none;font-size:14px;transition:.3s}
+  .ubundl-footer__legal-links a:hover{ color:var(--footer-accent)}
+
+  /* Mobile */
+  @media(max-width:768px){
+    .ubundl-footer__newsletter-form{flex-direction:column}
+    .ubundl-footer__newsletter-input,.ubundl-footer__newsletter-btn{width:100%}
+    .ubundl-footer__accordion-grid{grid-template-columns:1fr}
+    .ubundl-footer__social-icons{gap:15px}
+    .ubundl-footer__legal-links{flex-direction:column;gap:15px}
+  }
+
+  /* Scroll fade animation */
+  @keyframes fadeInUp{ from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  .ubundl-footer.in-view .ubundl-footer__newsletter{ animation:fadeInUp .8s ease-out}
+  .ubundl-footer.in-view .ubundl-footer__accordion-item{ animation:fadeInUp .8s ease-out both}
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(2){ animation-delay:.1s}
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(3){ animation-delay:.2s}
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(4){ animation-delay:.3s}
+{%- endstyle -%}
+
+<footer class="ubundl-footer" id="ubundlFooter">
+  <div class="ubundl-footer__container">
+    
+    {% if section.settings.show_newsletter %}
+      <div class="ubundl-footer__newsletter">
+        <h3 class="ubundl-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+        <p class="ubundl-footer__newsletter-description">{{ section.settings.newsletter_description }}</p>
+        {%- form 'customer', id:'ubundl-newsletter', class:'ubundl-footer__newsletter-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input type="email" name="contact[email]" class="ubundl-footer__newsletter-input" placeholder="{{ section.settings.newsletter_placeholder }}" required>
+          <button type="submit" class="ubundl-footer__newsletter-btn"><span>{{ section.settings.newsletter_button_text }}</span></button>
+        {%- endform -%}
+      </div>
+    {% endif %}
+
+    <!-- Accordion Grid -->
+    <div class="ubundl-footer__accordion-grid">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'accordion_menu' %}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <span class="ubundl-footer__accordion-icon">+</span>
+              </div>
+              <div class="ubundl-footer__accordion-content">
+                {% if block.settings.menu %}
+                  <ul>
+                    {% for link in linklists[block.settings.menu].links %}
+                      <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+            </div>
+
+          {% when 'text_content' %}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <span class="ubundl-footer__accordion-icon">+</span>
+              </div>
+              <div class="ubundl-footer__accordion-content">{{ block.settings.content }}</div>
+            </div>
+
+          {% when 'contact_info' %}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <span class="ubundl-footer__accordion-icon">+</span>
+              </div>
+              <div class="ubundl-footer__accordion-content">
+                {% if block.settings.address %}<p><strong>Address:</strong><br>{{ block.settings.address }}</p>{% endif %}
+                {% if block.settings.phone %}<p><strong>Phone:</strong><br><a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></p>{% endif %}
+                {% if block.settings.email %}<p><strong>Email:</strong><br><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>{% endif %}
+                {% if block.settings.hours %}<p><strong>Hours:</strong><br>{{ block.settings.hours }}</p>{% endif %}
+              </div>
+            </div>
+        {% endcase %}
+      {% endfor %}
+    </div>
+
+    <!-- Social Media Section -->
+    {% if section.settings.show_social %}
+      <div class="ubundl-footer__social">
+        <h4 class="ubundl-footer__social-title">{{ section.settings.social_title }}</h4>
+        <div class="ubundl-footer__social-icons">
+
+          {% assign socials = "facebook,twitter,instagram,youtube,linkedin" | split: ',' %}
+          {% for s in socials %}
+            {% assign link_id  = s | append: '_link' %}
+            {% assign svg_id   = s | append: '_svg' %}
+            {% assign img_id   = s | append: '_icon_image' %}
+            {% assign link_val = section.settings[link_id] %}
+            {% if link_val %}
+              <a href="{{ link_val }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+                {% if section.settings[svg_id] != blank %}
+                  {{ section.settings[svg_id] }}
+                {% elsif section.settings[img_id] != blank %}
+                  <img src="{{ section.settings[img_id] | img_url: '60x' }}" loading="lazy" alt="{{ s | capitalize }}">
+                {% else %}
+                  {%- render 'ub-default-' | append: s -%}
+                {% endif %}
+              </a>
+            {% endif %}
+          {% endfor %}
+
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Bottom Bar -->
+    <div class="ubundl-footer__bottom">
+      <div class="ubundl-footer__copyright">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.copyright_text }}</div>
+      <div class="ubundl-footer__legal-links">
+        {% if section.settings.privacy_policy_url %}<a href="{{ section.settings.privacy_policy_url }}">Privacy Policy</a>{% endif %}
+        {% if section.settings.terms_of_service_url %}<a href="{{ section.settings.terms_of_service_url }}">Terms of Service</a>{% endif %}
+        {% if section.settings.shipping_policy_url %}<a href="{{ section.settings.shipping_policy_url }}">Shipping Policy</a>{% endif %}
+        {% if section.settings.refund_policy_url %}<a href="{{ section.settings.refund_policy_url }}">Refund Policy</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Accordion toggle (+ / –) */
+function toggleAccordion(header){
+  const item = header.parentNode;
+  const active = item.classList.contains('active');
+  document.querySelectorAll('#ubundlFooter .ubundl-footer__accordion-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('#ubundlFooter .ubundl-footer__accordion-icon').forEach(i=>i.textContent='+');
+  if(!active){
+    item.classList.add('active');
+    header.querySelector('.ubundl-footer__accordion-icon').textContent='–';
+  }
+}
+
+/* Scroll-trigger fade-in */
+const footer = document.getElementById('ubundlFooter');
+if(footer){
+  new IntersectionObserver((e)=>{ if(e[0].isIntersecting){ footer.classList.add('in-view'); } },{threshold:.1}).observe(footer);
+}
+
+/* Fake 'subscribing' text */
+const form = document.getElementById('ubundl-newsletter');
+if(form){
+  form.addEventListener('submit',e=>{
+    const btn=e.target.querySelector('.ubundl-footer__newsletter-btn span');
+    const txt=btn.textContent;btn.textContent='Subscribing…';
+    setTimeout(()=>btn.textContent=txt,2000);
+  });
+}
+</script>
+
+{% schema %}
+{
+  "name": "Ubundl Premium Footer",
+  "settings": [
+    { "type":"header","content":"Design & Layout" },
+    { "type":"color","id":"footer_bg_color","label":"Background","default":"#1a1a2e" },
+    { "type":"color","id":"footer_text_color","label":"Text","default":"#ffffff" },
+    { "type":"color","id":"footer_accent_color","label":"Accent","default":"#ff6b6b" },
+    { "type":"color","id":"footer_accent_hover_color","label":"Accent Hover","default":"#ff5252" },
+    { "type":"color","id":"footer_border_color","label":"Border","default":"#333333" },
+
+    { "type":"range","id":"footer_max_width","label":"Max width (px)","min":800,"max":1600,"step":50,"default":1200 },
+    { "type":"range","id":"footer_gutter_space","label":"Gutter (px)","min":10,"max":60,"step":5,"default":20 },
+    { "type":"range","id":"footer_vertical_margin","label":"Top margin (px)","min":0,"max":200,"step":10,"default":60 },
+    { "type":"range","id":"footer_padding_top","label":"Padding top (px)","min":20,"max":150,"step":10,"default":80 },
+    { "type":"range","id":"footer_padding_bottom","label":"Padding bottom (px)","min":20,"max":150,"step":10,"default":60 },
+
+    { "type":"header","content":"Animation" },
+    { "type":"checkbox","id":"enable_wave_animation","label":"Wave animation","default":true },
+    { "type":"range","id":"animation_speed","label":"Wave speed (s)","min":1,"max":10,"step":0.5,"default":3 },
+
+    { "type":"header","content":"Newsletter" },
+    { "type":"checkbox","id":"show_newsletter","label":"Show newsletter","default":true },
+    { "type":"text","id":"newsletter_title","label":"Title","default":"Stay in the Loop" },
+    { "type":"textarea","id":"newsletter_description","label":"Description","default":"Get the latest updates, exclusive offers, and insider news delivered straight to your inbox." },
+    { "type":"text","id":"newsletter_placeholder","label":"Placeholder","default":"Enter your email address" },
+    { "type":"text","id":"newsletter_button_text","label":"Button text","default":"Subscribe" },
+    { "type":"range","id":"newsletter_title_size","label":"Title size (px)","min":16,"max":48,"step":2,"default":32 },
+
+    { "type":"header","content":"Accordions" },
+    { "type":"range","id":"accordion_header_size","label":"Header font size (px)","min":14,"max":24,"step":1,"default":18 },
+    { "type":"color","id":"accordion_icon_color","label":"Toggle icon colour","default":"#ffffff" },
+
+    { "type":"header","content":"Social Bar" },
+    { "type":"checkbox","id":"show_social","label":"Show social icons","default":true },
+    { "type":"text","id":"social_title","label":"Title","default":"Follow Us" },
+    { "type":"range","id":"social_title_size","label":"Title size (px)","min":14,"max":28,"step":1,"default":20 },
+    { "type":"range","id":"social_icon_size","label":"Icon bubble size (px)","min":30,"max":80,"step":5,"default":50 },
+    { "type":"range","id":"social_icon_font_size","label":"SVG size (px)","min":16,"max":32,"step":2,"default":20 },
+    { "type":"color","id":"social_icon_color","label":"SVG colour","default":"#ffffff" },
+    { "type":"color","id":"social_icon_hover_color","label":"SVG hover colour","default":"#ffffff" },
+
+    /* Per-network link, SVG or image */
+    { "type":"url","id":"facebook_link","label":"Facebook URL" },
+    { "type":"image_picker","id":"facebook_icon_image","label":"Facebook SVG image" },
+    { "type":"textarea","id":"facebook_svg","label":"Facebook SVG markup" },
+
+    { "type":"url","id":"twitter_link","label":"Twitter URL" },
+    { "type":"image_picker","id":"twitter_icon_image","label":"Twitter SVG image" },
+    { "type":"textarea","id":"twitter_svg","label":"Twitter SVG markup" },
+
+    { "type":"url","id":"instagram_link","label":"Instagram URL" },
+    { "type":"image_picker","id":"instagram_icon_image","label":"Instagram SVG image" },
+    { "type":"textarea","id":"instagram_svg","label":"Instagram SVG markup" },
+
+    { "type":"url","id":"youtube_link","label":"YouTube URL" },
+    { "type":"image_picker","id":"youtube_icon_image","label":"YouTube SVG image" },
+    { "type":"textarea","id":"youtube_svg","label":"YouTube SVG markup" },
+
+    { "type":"url","id":"linkedin_link","label":"LinkedIn URL" },
+    { "type":"image_picker","id":"linkedin_icon_image","label":"LinkedIn SVG image" },
+    { "type":"textarea","id":"linkedin_svg","label":"LinkedIn SVG markup" },
+
+    { "type":"header","content":"Legal & Copyright" },
+    { "type":"text","id":"copyright_text","label":"Copyright line","default":"All rights reserved." },
+    { "type":"range","id":"copyright_font_size","label":"Font size (px)","min":10,"max":18,"step":1,"default":14 },
+    { "type":"url","id":"privacy_policy_url","label":"Privacy Policy URL" },
+    { "type":"url","id":"terms_of_service_url","label":"Terms of Service URL" },
+    { "type":"url","id":"shipping_policy_url","label":"Shipping Policy URL" },
+    { "type":"url","id":"refund_policy_url","label":"Refund Policy URL" }
+  ],
+
+  "blocks":[
+    { "type":"accordion_menu","name":"Accordion – Menu",
+      "settings":[
+        { "type":"text","id":"title","label":"Title","default":"Quick Links" },
+        { "type":"link_list","id":"menu","label":"Menu","default":"footer" }
+      ]
+    },
+    { "type":"text_content","name":"Accordion – Text",
+      "settings":[
+        { "type":"text","id":"title","label":"Title","default":"About Us" },
+        { "type":"richtext","id":"content","label":"Content","default":"<p>Add your custom text here.</p>" }
+      ]
+    },
+    { "type":"contact_info","name":"Accordion – Contact",
+      "settings":[
+        { "type":"text","id":"title","label":"Title","default":"Contact Info" },
+        { "type":"textarea","id":"address","label":"Address" },
+        { "type":"text","id":"phone","label":"Phone" },
+        { "type":"text","id":"email","label":"Email" },
+        { "type":"textarea","id":"hours","label":"Hours" }
+      ]
+    }
+  ],
+
+  "presets":[
+    { "name":"Ubundl Premium Footer","category":"Footer" }
+  ]
+}
+{% endschema %}

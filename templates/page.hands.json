@@ -1,0 +1,502 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "custom_img_with_txt_mrrjHf": {
+      "type": "custom_img-with-txt",
+      "blocks": {
+        "heading_yewmqU": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ page.metafields.custom.brands_information.value.brand_title.value }}",
+            "heading_size": "h1"
+          }
+        },
+        "text_PYQakF": {
+          "type": "text",
+          "settings": {
+            "text": "<p>{{ page.metafields.custom.brands_information.value.brand_subtitle.value }}</p>",
+            "text_style": "subtitle"
+          }
+        },
+        "button_mqg6Lf": {
+          "type": "button",
+          "settings": {
+            "button_label": "{{ page.metafields.custom.brands_information.value.service_title_1.value }}",
+            "icon": "{{ page.metafields.custom.brands_information.value.service_img_1.value }}",
+            "button_link": "",
+            "button_style_secondary": false
+          }
+        },
+        "button_GJ9Ltx": {
+          "type": "button",
+          "settings": {
+            "button_label": "{{ page.metafields.custom.brands_information.value.service_title_2.value }}",
+            "icon": "{{ page.metafields.custom.brands_information.value.service_img_2.value }}",
+            "button_link": "",
+            "button_style_secondary": false
+          }
+        },
+        "button_BDJ4rp": {
+          "type": "button",
+          "settings": {
+            "button_label": "{{ page.metafields.custom.brands_information.value.service_title_3.value }}",
+            "icon": "{{ page.metafields.custom.brands_information.value.service_img_3.value }}",
+            "button_link": "",
+            "button_style_secondary": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_yewmqU",
+        "text_PYQakF",
+        "button_mqg6Lf",
+        "button_GJ9Ltx",
+        "button_BDJ4rp"
+      ],
+      "settings": {
+        "section_class": "page_section2 page_section4 img-top-padding page_section1",
+        "image": "{{ page.metafields.custom.brands_information.value.main_img.value }}",
+        "image-alt-text": "",
+        "b_logo": "{{ page.metafields.custom.brands_information.value.brand_logo.value }}",
+        "logo-alt-text": "",
+        "height": "large",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_tznEX6": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "image_with_text_xJXLtd": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_GbVKqw": {
+          "type": "heading",
+          "settings": {
+            "heading": "Overview",
+            "heading_size": "h1"
+          }
+        },
+        "text_bmiQ7A": {
+          "type": "text",
+          "settings": {
+            "text": "<p>{{ page.metafields.custom.brands_information.value.overview_subtitle | metafield_tag }}</p>",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "heading_GbVKqw",
+        "text_bmiQ7A"
+      ],
+      "settings": {
+        "section_class": "page_section2 mob_img sec_size",
+        "image": "{{ page.metafields.custom.brands_information.value.overview_img.value }}",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_teFa9N": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "image_with_text_thHWc4": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_7kAQT6": {
+          "type": "heading",
+          "settings": {
+            "heading": "Objective",
+            "heading_size": "h1"
+          }
+        },
+        "text_w4Xmm8": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.custom.brands_information.value.objective_subtitle | metafield_tag }}",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "heading_7kAQT6",
+        "text_w4Xmm8"
+      ],
+      "settings": {
+        "section_class": "page_section2 page_section3",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_T8iGnJ": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "image_with_text_qK76zz": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_xqiyF9": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Challenges",
+            "heading_size": "h1"
+          }
+        },
+        "text_9U3q8J": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.custom.brands_information.value.challanges_subtitle | metafield_tag }}",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "heading_xqiyF9",
+        "text_9U3q8J"
+      ],
+      "settings": {
+        "section_class": "page_section2 page_section4 img-top-padding",
+        "image": "{{ page.metafields.custom.brands_information.value.main_img_2.value }}",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_n74Q9q": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "image_with_text_PAQrBg": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_nYJtTM": {
+          "type": "heading",
+          "settings": {
+            "heading": "Our Solution",
+            "heading_size": "h1"
+          }
+        },
+        "text_m3E9z8": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.custom.brands_information.value.solutions_subtitle | metafield_tag }}",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "heading_nYJtTM",
+        "text_m3E9z8"
+      ],
+      "settings": {
+        "section_class": "page_section2 page_section4 img-top-padding",
+        "image": "{{ page.metafields.custom.brands_information.value.main_img_3.value }}",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_4knAXz": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "custom_number_count_XHjmMk": {
+      "type": "custom_number_count",
+      "disabled": true,
+      "settings": {
+        "sec_class": "page_section2",
+        "sec_head": "Performance Enhancements",
+        "vlu1": "{{ page.metafields.custom.brands_information.value.performance_percentage_1.value }}",
+        "txt1": "{{ page.metafields.custom.brands_information.value.performance_title_1.value }}",
+        "vlu2": "{{ page.metafields.custom.brands_information.value.performance_percentage_2.value }}",
+        "txt2": "{{ page.metafields.custom.brands_information.value.performance_title_2.value }}",
+        "vlu3": "{{ page.metafields.custom.brands_information.value.performance_percentage_3.value }}",
+        "txt3": "{{ page.metafields.custom.brands_information.value.performance_title_3.value }}",
+        "rtxt1": "{{ page.metafields.custom.brands_information.value.performance_subtitle | metafield_tag }}"
+      }
+    },
+    "custom_boreder_line_A3GMBQ": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "image_with_text_nngXAh": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_hwBXgK": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Conclusion",
+            "heading_size": "h1"
+          }
+        },
+        "text_ckjrzR": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.custom.brands_information.value.conclusion_subtitle | metafield_tag }}",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "heading_hwBXgK",
+        "text_ckjrzR"
+      ],
+      "settings": {
+        "section_class": "page_section2 page_section3",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "custom_boreder_line_VjMDAF": {
+      "type": "custom_boreder-line",
+      "settings": {}
+    },
+    "custom_case_study_7cBm6D": {
+      "type": "Custom_case_study",
+      "blocks": {
+        "column_6VyJQL": {
+          "type": "column",
+          "settings": {
+            "bg_image": "shopify://shop_images/larisa_db550256-a20f-465c-b42f-7a8d7dba6d28.webp",
+            "title": "<strong>Larisa </strong>",
+            "text": "",
+            "link_label": "",
+            "link": "shopify://pages/larisa-case-study"
+          }
+        },
+        "column_L4wnFJ": {
+          "type": "column",
+          "settings": {
+            "bg_image": "shopify://shop_images/saral.jpg",
+            "title": "<strong>Sarl Homes</strong>",
+            "text": "",
+            "link_label": "",
+            "link": "shopify://pages/saral-homes-case-study"
+          }
+        },
+        "column_RrR3ir": {
+          "type": "column",
+          "settings": {
+            "bg_image": "shopify://shop_images/lifencolors.webp",
+            "title": "<strong>Life and Color</strong>",
+            "text": "",
+            "link_label": "",
+            "link": "shopify://pages/life-n-colors-case-study"
+          }
+        }
+      },
+      "block_order": [
+        "column_6VyJQL",
+        "column_L4wnFJ",
+        "column_RrR3ir"
+      ],
+      "disabled": true,
+      "settings": {
+        "sec_id": "",
+        "title": "More Case Studies",
+        "heading_size": "h1",
+        "image_width": "full",
+        "image_ratio": "adapt",
+        "columns_desktop": 3,
+        "column_alignment": "left",
+        "background_style": "primary",
+        "button_label": "",
+        "button_link": "",
+        "color_scheme": "",
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "slider_case_study_DxPBTB": {
+      "type": "slider-case-study",
+      "blocks": {
+        "cards_hFP4Pb": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/faber_81c11c40-4950-4382-bd23-f3c8b0ea4db3.webp",
+            "title": "Faber Spa",
+            "url": "shopify://pages/faber-spa-case"
+          }
+        },
+        "cards_dLEfr9": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/jpeg-optimizer_C682_2024-02-16_285P.webp",
+            "title": "Hands Carpets",
+            "url": "shopify://pages/hands-case-study"
+          }
+        },
+        "cards_ntBWp3": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/larisa_db550256-a20f-465c-b42f-7a8d7dba6d28.webp",
+            "title": "Lasira Resort",
+            "url": "shopify://pages/larisa-case-study"
+          }
+        },
+        "cards_9FwnTG": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/saral.jpg",
+            "title": "Saral Home",
+            "url": "shopify://pages/saral-homes-case-study"
+          }
+        },
+        "cards_7EUgGy": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/lifencolors.webp",
+            "title": "Life n colors",
+            "url": "shopify://pages/life-n-colors-case-study"
+          }
+        },
+        "cards_TWCaL6": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/bruno_95546bfd-4d5a-4932-a7ae-73eeb57ee59d.webp",
+            "title": "Bruno",
+            "url": "shopify://pages/bruno-wild-essentials-case-study"
+          }
+        },
+        "cards_PtcFBK": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/hampa.webp",
+            "title": "Hampa Wellness",
+            "url": "shopify://pages/hampa-case-study"
+          }
+        },
+        "cards_dp7Req": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/astroscience.webp",
+            "title": "AstroScience",
+            "url": "shopify://pages/astroscience-case-study"
+          }
+        },
+        "cards_bTVtYD": {
+          "type": "cards",
+          "settings": {
+            "image": "shopify://shop_images/hummel_600ba5b4-19de-48d6-a6e8-0682a72f3707.webp",
+            "title": "Hummel India",
+            "url": "shopify://pages/hummel-case-study"
+          }
+        }
+      },
+      "block_order": [
+        "cards_hFP4Pb",
+        "cards_dLEfr9",
+        "cards_ntBWp3",
+        "cards_9FwnTG",
+        "cards_7EUgGy",
+        "cards_TWCaL6",
+        "cards_PtcFBK",
+        "cards_dp7Req",
+        "cards_bTVtYD"
+      ],
+      "settings": {
+        "heading": "More Case Studies"
+      }
+    }
+  },
+  "order": [
+    "custom_img_with_txt_mrrjHf",
+    "custom_boreder_line_tznEX6",
+    "main",
+    "image_with_text_xJXLtd",
+    "custom_boreder_line_teFa9N",
+    "image_with_text_thHWc4",
+    "custom_boreder_line_T8iGnJ",
+    "image_with_text_qK76zz",
+    "custom_boreder_line_n74Q9q",
+    "image_with_text_PAQrBg",
+    "custom_boreder_line_4knAXz",
+    "custom_number_count_XHjmMk",
+    "custom_boreder_line_A3GMBQ",
+    "image_with_text_nngXAh",
+    "custom_boreder_line_VjMDAF",
+    "custom_case_study_7cBm6D",
+    "slider_case_study_DxPBTB"
+  ]
+}

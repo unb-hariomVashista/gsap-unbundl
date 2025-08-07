@@ -1,0 +1,107 @@
+<style>
+  .bg1 {
+    background: radial-gradient(40.47% 131.11% at 50% 50%, rgba(33, 70, 255, 0.2) 0%, rgba(0, 37, 220, 0) 100%), linear-gradient(0deg, #111111, #111111);
+    padding: 6rem 8rem 8rem 8rem;
+  }
+  .bg1 .page-wrapper {
+    margin: 0;
+    width: 100%;
+  }
+  .approach-box p.box-type {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 400;
+  }
+  .approach-box .box-title {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 36px;
+    margin-bottom: 20px;
+    color: #C4C4C4;
+  }
+  .box-content p {
+    font-size: 18px;
+    line-height: 27px;
+    font-weight: 300;
+    color: #C4C4C4;
+  }
+  .bg1 h2,
+  .bg1 h3,
+  .bg1 p {
+    color: #F9F9F9;
+  }
+  .boxes-container {
+    display: flex;
+    gap: 3rem;
+  }
+  .approach-box {
+    border: 2px solid #FFFFFF4D;
+    background-color: rgba(255, 255, 255, 0.1);
+    flex: 0 0 calc(100% / 3 - 3rem*2/3);
+    padding: 2rem 3rem;
+    border-radius: 12px;
+  }
+  @media (max-width: 768px) {
+  .boxes-container {
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .bg1 {
+    padding: 4rem 2rem;
+  }
+  .approach-box {
+    flex: 0 0 100%;
+    padding: 0.6rem 1.6rem 1.6rem 1.6rem;
+  }
+  .approach-box .box-title {
+    font-size: 24px;
+    line-height: 31px;
+  }
+  .approach-box p.box-type {
+    font-size: 16px;
+    line-height: 16px;
+ }
+  }
+</style>
+
+<div class="bg1">
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <div class="approach-box">
+        <p class="box-title">{{ block.settings.title }}</p>
+        <div class="box-content">{{ block.settings.content }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Migeration Cards",
+    "settings": [
+    ],
+    "max_blocks": 3,
+    "blocks": [
+      {
+        "name": "card",
+        "type": "card",
+        "settings": [
+           {
+            "type": "text",
+            "id": "title",
+            "label": "Box Title"
+          }, {
+            "type": "richtext",
+            "id": "content",
+            "label": "Content"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Migeration Cards"
+      }
+    ]
+  }
+{% endschema %}

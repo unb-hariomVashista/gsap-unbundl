@@ -1,0 +1,248 @@
+<style>
+  /* CSS */
+.counter {
+  font-size: 36px;
+  text-align: center;
+}
+
+.count {
+  display: block;
+  font-weight: bold;
+  color: #333;
+  transition: 0.5s ease-in-out;
+}
+  .number_box
+  {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+.numb_parent {
+    display: flex;
+    gap: 40px;
+}
+  
+  .singe_numb_box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+.counter img {
+    width: 100%;
+}
+.counter {
+    flex: 0 0 40%;
+    position: relative;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+}
+  .counter_txt {
+    flex: 0 0 60%;
+}
+  span.count {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+  .numb_box {
+    flex: 0 0 45%;
+    display: flex;
+    flex-direction: column;
+    postion: relative;
+    background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/Frame_7790.png?v=1715521614');
+    background-size: 75%;
+    background-repeat: no-repeat;
+   background-position-x: right;
+    padding: 50px 0;
+        gap: 40px;
+
+}
+  .txt_box
+  {
+    flex: 0 0 60%;
+  }
+  .numb_child {
+    position: relative;
+    height: auto;
+    flex: 0 0 35%;
+}
+  .numb_box {
+    position: absolute;
+    background: #f3f5fd;
+    border-radius: 10px;
+    left: 16%;
+    flex: 0 0 35%;
+}
+  .singe_numb_box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    left: -16%;
+}
+  .number_text_box {
+    flex: 0 0 60%;
+}
+  .sec_hed h2 {
+    margin-top: 0;
+    margin-bottom: 35px;
+}
+  @media(max-width:786px)
+  {
+    .number_box {
+    flex-direction: column!important;
+    gap: 20px!important;
+}
+    .numb_parent {
+   flex-direction: column!important;
+    gap: 0px!important;
+}
+    .numb_box {
+    background-position-x: unset;
+    background-position: right;
+}
+    .numb_child {
+    position: relative;
+    height: 55vh;
+    flex: none;
+}
+  }
+</style>
+<!-- HTML -->
+<!-- HTML -->
+  <div class="number_box {{ section.settings.sec_class }}" >
+    <div class="page-width " >
+  <div class="sec_hed">
+  <h2 class="image-with-text__heading inline-richtext h1">{{ section.settings.sec_head }}</h2>
+  </div>
+  <div class="numb_parent">
+    <div class="numb_child">
+  <div class="numb_box">
+    <div class="singe_numb_box">
+    <div class="counter">
+        <img src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/Component_27.png?v=1715520298">
+        <span class="count" data-target="{{ section.settings.vlu1 }}">0 </span>
+      </div>
+      <div class="counter_txt">
+      {{ section.settings.txt1 }} 
+      </div>
+    </div>
+    <div class="singe_numb_box">
+    <div class="counter">
+        <img src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/Component_27.png?v=1715520298">
+        <span class="count" data-target="{{ section.settings.vlu2 }}">0 </span>
+      </div>
+    <div class="counter_txt">
+   {{ section.settings.txt2 }}
+    </div>
+    </div>
+    <div class="singe_numb_box">
+     <div class="counter">
+        <img src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/Component_27.png?v=1715520298">
+        <span class="count" data-target="{{ section.settings.vlu3 }}">0</span>
+      </div>
+      <div class="counter_txt">
+      {{ section.settings.txt3 }} 
+      </div>
+    </div>
+  </div>
+    </div>
+  <div class="number_text_box">
+    {{ section.settings.rtxt1 }}
+  </div>
+  </div>
+  </div>
+</div>
+
+
+<script>
+// JavaScript
+function countUp(target, element) {
+  var count = 0;
+  var speed = 300; // Adjust the speed as needed
+  var increment = target / speed;
+  
+  var updateCount = function() {
+    count += increment;
+    element.innerText = Math.floor(count) + "%";
+    
+    if (count < target) {
+      requestAnimationFrame(updateCount);
+    } else {
+      element.innerText = target + "%";
+    }
+  };
+  
+  updateCount();
+}
+
+// Usage
+var countElements = document.querySelectorAll('.count');
+
+countElements.forEach(function(countElement) {
+  var targetCount = parseInt(countElement.getAttribute('data-target'));
+  countUp(targetCount, countElement);
+});
+
+</script>
+{% schema %}
+  {
+    "name": "custom_number_count",
+    "settings": [
+      {
+        "type": "text",
+        "id": "sec_class",
+        "label": "Section class"
+      },
+      {
+        "type": "text",
+        "id": "sec_head",
+        "label": "Section Head"
+      },
+      {
+        "type": "text",
+        "id": "vlu1",
+        "label": "Value-1"
+      },
+      {
+        "type": "text",
+        "id": "txt1",
+        "label": "text-1"
+      },
+      {
+        "type": "text",
+        "id": "vlu2",
+        "label": "Value-2"
+      },
+      {
+        "type": "text",
+        "id": "txt2",
+        "label": "text-2"
+      },
+      {
+        "type": "text",
+        "id": "vlu3",
+        "label": "Value-3"
+      },
+      {
+        "type": "text",
+        "id": "txt3",
+        "label": "text-3"
+      },
+       {
+        "type": "richtext",
+        "id": "rtxt1",
+        "label": "Description"
+      }
+      
+    ],
+    "presets": [{
+      "name":"custom_number_count"
+    }]
+  }
+{% endschema %}

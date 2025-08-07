@@ -1,0 +1,64 @@
+<style>
+  .cs-img-grid-container {
+  /* background-color: {{ section.settings.bg }}; */
+  margin-top: 8rem;
+  }
+  /* .cs-img-grid-container .cs-img-grid {
+  display: flex;
+  gap: 4rem;
+  flex-wrap: wrap;
+  padding-block: 8rem;
+  }
+  .cs-img-grid-container .cs-img-grid .img_card {
+  flex: 0 0 calc(100% / 3 - 4rem* 2 / 3);
+  } */
+
+  @media (max-width: 749px) {
+  .cs-img-grid-container {
+    margin-top: 6rem;
+  }
+  /* .cs-img-grid-container .cs-img-grid {
+  gap: 1.08rem;
+  flex-wrap: wrap;
+  padding-block: 2.16rem ;
+  }
+  .cs-img-grid-container .cs-img-grid .img_card {
+  flex: 0 0 calc(100% / 3 - 1.08rem* 2 / 3);
+  } */
+  }
+</style>
+{% if section.settings.img != blank %}
+  <div class="cs-img-grid-container">
+    {% comment %}
+      <div class="cs-img-grid custom-page-width">
+        {% for block in section.blocks %}
+          <div class="img_card">
+            <img src="{{ block.settings.img | image_url }}" width="100%" height="auto">
+            <div class="txt">
+              <p class="title">{{ block.settings.title }}</p>
+              <p class="link">{{ block.settings.url }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endcomment %}
+    <img src="{{ section.settings.img | image_url }}" width="100%" height="auto">
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "CS Image Grid",
+  "settings": [
+    {
+    "type": "image_picker",
+    "label": "Image",
+    "id":"img"
+    }
+  ],
+  "presets": [
+    {
+     "name": "CS Image Grid"
+    }
+  ]
+}
+{% endschema %}

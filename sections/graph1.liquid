@@ -1,0 +1,263 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .chart-container-wrapper {
+    width: 100%;
+    background-color: #1A1A1A;
+    padding-block: 100px;
+  }
+  .chart-container {
+    height: auto;
+  }
+  .chart-container canvas {
+    letter-spacing: 0;
+  }
+  @media (max-width:749px ) {
+  .chart-container-wrapper {
+    width: 100%;
+    background-color: #1A1A1A;
+    padding-block: 28px;
+  }
+  .chart-container {
+    width: 95%;
+    padding: 0;
+  }
+  }
+</style>
+{% if section.settings.impression != blank %}
+  <div class="chart-container-wrapper">
+    <div class="chart-container custom-page-width">
+      <canvas id="resultsChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+const data = {
+  labels: [{{ section.settings.months }}] ,
+  datasets: [
+    {
+      label: 'Clicks',
+      data: {{ section.settings.impression }},
+      borderColor: '#0ABB92',
+      backgroundColor: '#0ABB92',
+      tension: 0.8,
+      yAxisID: 'y1', 
+    },
+    {
+      label: 'Impressions',
+      data: {{ section.settings.click }},
+      borderColor: '#2146FF',
+      backgroundColor: '#2146FF',
+      tension: 0.8,
+      yAxisID: 'y2', 
+    },
+  ],
+};
+
+const legendMargin = {
+  id: 'legendMargin',
+  beforeInit(chart, legend, options) {
+    const fitValue = chart.legend.fit;
+    chart.legend.fit = function fit() {
+      fitValue.bind(chart.legend)();
+      return this.height += 15;
+    };
+  }
+};
+
+const config = {
+  type: 'line',
+  data: data,
+  options: {
+    responsive: true,
+    aspectRatio: window.innerWidth < 768 ? 1 / 1.2 : 1 / 0.5,
+    plugins: {
+      legend: {
+        position: 'top',
+        align: window.innerWidth < 768 ? 'start' : 'end',
+        labels: {
+          color: 'white',
+          boxWidth: 40,
+          boxHeight: 3,
+          padding: 16,
+          align: 'end',
+          font: {
+            size: window.innerWidth < 768 ? 12 : 16,
+            weight: 400,
+          },
+        },
+      },
+      title: {
+        display: true,
+        text: 'Results Overview',
+        color: '#fff',
+        align: 'center',
+        font: {
+          size: window.innerWidth < 768 ? 20 : 24,
+          family: "Mulish-ExtraBold",
+        },
+      },
+      tooltip: {
+        enabled: false 
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: '#999999',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 10 : 16,
+          },
+          maxRotation: window.innerWidth < 768 ? 45 : 0,
+          minRotation: window.innerWidth < 768 ? 45 : 0,
+        },
+        grid: {
+          display: false,
+          color: '#999999',
+        },
+        border: {
+          dash: [5, 5],
+          color: '#999999',
+          display: true
+        },
+      },
+      y1: {
+        type: 'linear',
+        display: true,
+        position: 'left',
+        title: {
+          display: true,
+          text: 'Clicks', 
+          color: 'white',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 12 : 14,
+            weight: '500',
+          },
+        },
+        ticks: {
+           display: false,
+          color: '#999999',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 10 : 16,
+          },
+          stepSize: {% if request.path contains '/pages/saral-home' %}2000{% else %}7000{% endif %},
+          callback: function (value) {
+            return value === 0 ? '0' : `${value / 1000}K`;
+          },
+        },
+        grid: {
+          color: '#666666',
+        },
+        beginAtZero: true,
+        border: {
+          dash: [5, 5],
+          color: '#999999',
+          display: true
+        }
+      },
+      y2: {
+        type: 'linear',
+        display: true,
+        position: 'right',
+        title: {
+          display: true,
+          text: 'Impressions',
+          color: 'white',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 12 : 14,
+            weight: '500',
+          },
+        },
+        ticks: {
+           display: false,
+          color: '#999999',
+          font: {
+            family: 'Nunito Sans',
+            size: window.innerWidth < 768 ? 10 : 16,
+          },
+          stepSize: 200000,
+          callback: function (value) {
+            return value === 0 ? '0' : `${value / 1000}K`;
+          },
+        },
+        grid: {
+          display: false,
+        },
+        beginAtZero: true,
+        border: {
+          dash: [5, 5],
+          color: '#999999',
+          display: true
+        }
+      },
+    },
+    animation: {
+      duration: 3000,
+    },
+    interaction: {
+      mode: 'nearest',
+      intersect: true,
+    },
+  },
+  plugins: [legendMargin]
+};
+
+let chart;
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      if (!chart) {
+        const ctx = document.getElementById('resultsChart').getContext('2d');
+        chart = new Chart(ctx, config);
+      }
+      chart.update();
+    }
+  });
+}, {
+  threshold: 0.9,
+});
+
+const chartContainer = document.querySelector('.chart-container');
+if (chartContainer) {
+  observer.observe(chartContainer);
+}
+
+window.addEventListener('resize', () => {
+  if (chart) {
+    chart.resize();
+  }
+});
+  </script>
+{% endif %}
+{% schema %}
+{
+  "name": "Graph1",
+  "settings": [
+     {
+     "type": "text",
+      "label":"Indent 1",
+      "id":"impression"
+    },
+    {
+     "type": "text",
+      "label":"Indent 2",
+      "id":"click"
+    },
+    {
+     "type": "text",
+      "label":"Months",
+      "id":"months"
+    },
+  ],
+  "presets": [
+    {
+     "name": "Graph1"
+    }
+  ]
+}
+{% endschema %}

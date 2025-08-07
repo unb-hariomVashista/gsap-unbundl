@@ -1,0 +1,146 @@
+<style>
+  .bg1 {
+    background: radial-gradient(40.47% 131.11% at 50% 50%, rgba(33, 70, 255, 0.2) 0%, rgba(0, 37, 220, 0) 100%), linear-gradient(0deg, #111111, #111111);
+    padding: 6rem 8rem 8rem 8rem;
+  }
+  .bg1 .page-wrapper {
+    margin: 0;
+    width: 100%;
+  }
+  .bg1 .page-wrapper  {
+    margin-bottom: 60px;
+  }
+  .approach-box p.box-type {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 400;
+  }
+  .approach-box .box-title {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 36px;
+    margin-bottom: 20px;
+    color: #C4C4C4;
+  }
+  .box-content p {
+    font-size: 18px;
+    line-height: 27px;
+    font-weight: 300;
+    color: #C4C4C4;
+  }
+  .bg1 h2,
+  .bg1 h3,
+  .bg1 p {
+    color: #F9F9F9;
+  }
+  .boxes-container {
+    display: flex;
+    gap: 3rem;
+  }
+  .approach-box {
+    border: 2px solid #FFFFFF4D;
+    background-color: rgba(255, 255, 255, 0.1);
+    flex: 0 0 calc(100% / 3 - 3rem*2/3);
+    padding: 2rem 3rem;
+    border-radius: 12px;
+  }
+ .bg1 .normal-title {
+    font-size: 30px;
+  }
+  @media (max-width: 768px) {
+  .boxes-container {
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .bg1 {
+    padding: 4rem 2rem;
+  }
+  .approach-box {
+    flex: 0 0 100%;
+    padding: 0.6rem 1.6rem 1.6rem 1.6rem;
+  }
+  .bg1 .bold-para p {
+      margin-bottom: 40px;
+  }
+  .bg1 .normal-title {
+    font-size: 16px;
+  }
+  
+  .approach-box .box-title {
+    font-size: 24px;
+    line-height: 31px;
+  }
+  .approach-box p.box-type {
+    font-size: 16px;
+    line-height: 16px;
+ }
+  .bg1 .page-wrapper  {
+    margin-bottom: 10px;
+  }
+  }
+</style>
+
+<div class="bg1">
+  <div class="page-wrapper">
+    <div class="first-part">
+      <h2 class="normal-title">{{ section.settings.head }}</h2>
+    </div>
+    <div class="second-part">
+      <div class="bold-para">{{ section.settings.subtext }}</div>
+    </div>
+  </div>
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <div class="approach-box">
+        <p class="box-type">{{ block.settings.box_head }}</p>
+        <p class="box-title">{{ block.settings.title }}</p>
+        <div class="box-content">{{ block.settings.content }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "our approach",
+    "settings": [
+      {
+        "type": "text",
+        "id": "head",
+        "label": "Section Heading",
+        "default": "Our Approach"
+      }, {
+        "type": "richtext",
+        "id": "subtext",
+        "label": "Sub heading"
+      }
+    ],
+    "max_blocks": 3,
+    "blocks": [
+      {
+        "name": "Approach Box",
+        "type": "approach_box",
+        "settings": [
+          {
+            "type": "text",
+            "id": "box_head",
+            "label": "Box Type"
+          }, {
+            "type": "text",
+            "id": "title",
+            "label": "Box Title"
+          }, {
+            "type": "richtext",
+            "id": "content",
+            "label": "Content"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "our approach"
+      }
+    ]
+  }
+{% endschema %}

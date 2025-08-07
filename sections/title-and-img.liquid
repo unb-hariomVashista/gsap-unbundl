@@ -1,0 +1,107 @@
+<style>
+  .brand-list {
+    display: none;
+    /* width: calc(80%* 2);
+    transform: translateX(-41%); */
+}
+  .list-container {
+    display: flex;
+    gap: 6rem;
+    flex-wrap: wrap;
+  }
+  .list-container a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+  .brand-box-{{ section.id }} {
+    flex: 0 0 calc(100% / {{ section.settings.items_per_row }} - 6rem *({{ section.settings.items_per_row }} - 1) / {{ section.settings.items_per_row }});
+  }
+  .title-and-image .bold-para p {
+    margin-bottom: 60px;
+  }
+  @media (max-width: 768px) {
+    .list-container {
+      column-gap: 2rem;
+      justify-content: center;
+    }
+    .brand-box-{{ section.id }} {
+      flex: 0 0 calc(100% / {{ section.settings.items_per_row_mob }} - 2rem *({{ section.settings.items_per_row_mob }} - 1) / {{ section.settings.items_per_row_mob }});
+    }
+    .brand-list {
+      width: unset; 
+      transform: unset;
+    }
+  }
+</style>
+<div class="title-and-image page-wrapper">
+  <div class="first-part">
+    <h2 class="normal-title">{{ section.settings.title }}</h2>
+  </div>
+  <div class="second-part">
+    <div class="subtitle-box">
+      <div class="bold-para">{{ section.settings.subtitle }}</div>
+    </div>
+    <div class="brand-list">
+      <div class="list-container">
+        {% for block in section.blocks %}
+          <a href="{{ block.settings.link }}" class="brand-box-{{ section.id }}">
+            <img
+              src="{{ block.settings.img | image_url }}"
+              alt="{{ block.settings.img.alt }}"
+              width="100%"
+              height="auto">
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+  {
+    "name": "Title and Image",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Title",
+        "id": "title"
+      }, {
+        "type": "richtext",
+        "label": "SubTitle",
+        "id": "subtitle"
+      }, {
+        "type": "number",
+        "label": "Items per row",
+        "id": "items_per_row",
+        "default": 5
+      }, {
+        "type": "number",
+        "label": "Items per row mobile",
+        "id": "items_per_row_mob",
+        "default": 4
+      }
+    ],
+    "blocks": [
+      {
+        "type": "slide",
+        "name": "slide",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "img",
+            "label": "Image"
+          }, {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Title and Image"
+      }
+    ]
+  }
+{% endschema %}

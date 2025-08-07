@@ -1,0 +1,163 @@
+<style>
+.stats-section {
+  background-image: url({{ section.settings.background_image | image_url }});
+  background-size: cover;
+  background-position: center;
+  padding: 72px 0px;
+  color: white;
+  text-align: center;
+}
+
+.stats-section .stats-wrapper {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 40px;
+}
+
+.stats-section .stats-item {
+  flex: 0 0 calc(100%/3 - 40px*2/3);
+  /* min-width: 200px; */
+}
+
+.stats-section .stats-item p.mulish-extraBold {
+  font-size: 64px;
+  margin-bottom: 8px;
+  margin-top: 0px;
+  color: #fff;
+  line-height: 140%;
+  letter-spacing: 0;
+}
+
+.stats-section .stats-item p {
+font-size: 20px;
+line-height: 140%;
+letter-spacing: 0;
+font-weight: 300;
+margin: 0;
+}
+
+.stats-section .partner-badge {
+  margin-bottom: 80px;
+}
+
+.stats-section .partner-badge img {
+  max-width: 220px;
+  margin: 0 auto;
+}
+@media (max-width: 768px) {
+.stats-section {
+  background-image: url({{ section.settings.mob_background_image | image_url }});
+  padding:39px 0px;
+}
+.stats-section .partner-badge img {
+  max-width: 135px;
+}  
+.stats-section .partner-badge {
+  margin-bottom: 40px;
+}
+.stats-section .stats-wrapper {
+  flex-direction: column;
+  padding: 0 20px;
+}
+.stats-section .stats-item p.mulish-extraBold {
+    font-size: 56px;
+    line-height: 120%;
+    margin-bottom: 4px;
+}
+.stats-section .stats-item p {
+    font-size: 18px;
+}
+}
+</style>
+
+<div class="stats-section">
+  <div class="partner-badge">
+    <img src="{{ section.settings.partner_badge | image_url }}" alt="Google Partner Badge" />
+  </div>
+
+  <div class="stats-wrapper">
+    <div class="stats-item">
+      <p class="mulish-extraBold">{{ section.settings.stat1_number }}</p>
+      <p>{{ section.settings.stat1_text }}</p>
+    </div>
+    <div class="stats-item">
+      <p class="mulish-extraBold">{{ section.settings.stat2_number }}</p>
+      <p>{{ section.settings.stat2_text }}</p>
+    </div>
+    <div class="stats-item">
+      <p class="mulish-extraBold">{{ section.settings.stat3_number }}</p>
+      <p>{{ section.settings.stat3_text }}</p>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+ {
+  "name": "Ads Stats Section",
+  "settings": [
+    {
+    "type": "image_picker",
+    "id": "background_image",
+    "label": "Background Image"
+    },
+    {
+    "type": "image_picker",
+    "id": "mob_background_image",
+    "label": "Mobile Background Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "partner_badge",
+      "label": "Partner Badge Image"
+    },
+    {
+      "type": "text",
+      "id": "stat1_number",
+      "label": "Stat 1 Number",
+      "default": "$55 Mn+"
+    },
+    {
+      "type": "text",
+      "id": "stat1_text",
+      "label": "Stat 1 Text",
+      "default": "Ad spend managed annually"
+    },
+    {
+      "type": "text",
+      "id": "stat2_number",
+      "label": "Stat 2 Number",
+      "default": "50+"
+    },
+    {
+      "type": "text",
+      "id": "stat2_text",
+      "label": "Stat 2 Text",
+      "default": "Brands scaled end-to-end through our expert performance marketing services"
+    },
+    {
+      "type": "text",
+      "id": "stat3_number",
+      "label": "Stat 3 Number",
+      "default": "2 Mn+"
+    },
+    {
+      "type": "text",
+      "id": "stat3_text",
+      "label": "Stat 3 Text",
+      "default": "High-quality leads generated through Google Ads"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ads Stats Section",
+      "category": "Custom"
+    }
+  ]
+}
+
+{% endschema %}

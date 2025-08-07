@@ -1,0 +1,264 @@
+<style>
+  .more-case-studies {
+    padding-block: 2rem;
+    background-color:#07081D;
+    padding-bottom:100px;
+  }
+  .more-case-studies h2 {
+    margin: 0;
+    letter-spacing: 0;
+    color: #050505;
+    font-size: 4rem;
+    line-height: 5rem;
+    padding-bottom: 2.8rem;
+  }
+  .more-case-studies .boxes-container {
+    display: flex;
+    gap: 2.4rem;
+    /* overflow-x: scroll; */
+    /* padding-left: 148px; */
+    /* padding-top: 4rem; */
+    /* padding-right: 2rem; */
+    flex-wrap:wrap;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .more-case-studies .boxes-container::-webkit-scrollbar {
+    display: none;
+  }
+  .more-case-studies .card {
+    flex: 0 0 calc(100% / 2 - 2.4rem / 2);
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .more-case-studies .main_img {
+    transition: all 0.5s linear;
+  }
+  .more-case-studies .card:hover .main_img,
+  .more-case-studies .card:hover .logo-img {
+    transform: scale(1.2);
+  }
+  .more-case-studies .btns {
+    display: flex;
+    gap: 2rem;
+  }
+  .more-case-studies .btns .left-arrow,
+  .more-case-studies .btns .right-arrow {
+    cursor: pointer;
+  }
+  .more-case-studies .card:hover .card-desc {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+  }
+  .more-case-studies .first-part {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 0.5px solid #999999;
+  }
+  .more-case-studies .card-desc .logo-img {
+    width: 8.4rem;
+    transition: all 0.5s linear;
+  }
+  .more-case-studies .services img {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .more-case-studies .card-desc {
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+    padding-bottom: 2rem;
+    padding-inline: 4rem;
+  }
+  .more-case-studies .services {
+    display: flex;
+    /* justify-content: space-between; */
+    padding-top: 2.4rem;
+    gap:3.2rem;
+    align-items:center;
+  }
+  .more-case-studies .service1,
+  .more-case-studies .service2,
+  .more-case-studies .service3 {
+    display: flex;
+    gap: 1.2rem;
+    /* align-self: end; */
+    align-items: center;
+  }
+  .more-case-studies .services p {
+    font-size: 2rem;
+    line-height: 2.8rem;
+    color: #fff;
+    letter-spacing: 0;
+    margin: 0;
+  }
+  @media (max-width: 1285px) {
+    .more-case-studies {
+        padding: 0px 80px 100px 80px;
+    }
+  }
+  @media (max-width: 1024px) {
+    .more-case-studies {
+        padding: 0px 60px 100px 60px;
+    }
+  }
+  @media (max-width: 768px) {
+   .more-case-studies {
+     padding:0px 20px 60px 20px;
+   }
+   .more-case-studies h2 {
+    font-size: 3.2rem;
+    line-height: 4rem;
+    padding-bottom: 0.8rem;
+   }
+   .more-case-studies .btns {
+    display: none;
+   }
+   .more-case-studies .boxes-container {
+    gap: 1.6rem;
+    
+   }
+   .more-case-studies .card {
+    flex: 0 0 calc(100% / 1);
+   }
+   .more-case-studies .first-part {
+    padding: 0;
+    margin: 0 2rem;
+   }
+   .more-case-studies .card-desc {
+    padding-bottom: 1.6rem;
+    padding-inline: 1.6rem;
+   }
+   .more-case-studies .services {
+    gap: 2rem;
+    row-gap: 0;
+    flex-wrap: wrap;
+    padding-top: 1.6rem;
+   }
+   .more-case-studies .service1, .more-case-studies .service2, .more-case-studies .service3 {
+    gap: 0.8rem;
+    flex: 0 0 calc(100% / 2 - 2rem);
+   }
+   .more-case-studies .service3 {
+    gap: 0.8rem;
+    flex: 0 0 calc(100%);
+   }
+   .more-case-studies .services p {
+    font-size: 1.6rem;
+   }
+   .more-case-studies .card-desc .logo-img {
+    width: 7.4rem;
+   }
+    .more-case-studies .main_img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+   .more-case-studies .card .card-desc {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+  }
+  }
+</style>
+
+<div class="more-case-studies">
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <a class="card" href={{ block.settings.link }} >
+      <img class="main_img" alt="{{ block.settings.img.alt | escape }}"  src="{{ block.settings.img | image_url }}" width="100%" height="100%" />
+      <div class="card-desc">
+      <img class="logo-img" src="{{ block.settings.logo | image_url }}" width="100%" height="auto" />
+      <div class="services">
+       <div class="service1">
+        <img  alt="{{ block.settings.service_img1.alt | escape }}"  src="{{ block.settings.service_img1 | image_url }}" width="100%" height="auto" />
+        <p>{{ block.settings.service_title1  }}</p>
+       </div>
+      {% if block.settings.service_img2 != blank %}
+       <div class="service2">
+        <img  alt="{{ block.settings.service_img2.alt | escape }}"  src="{{ block.settings.service_img2 | image_url }}" width="100%" height="auto" />
+        <p>{{ block.settings.service_title2  }}</p>
+       </div>
+      {% endif %}
+      {% if block.settings.service_img3 != blank %}
+       <div class="service3">
+        <img  alt="{{ block.settings.service_img3.alt | escape }}"  src="{{ block.settings.service_img3 | image_url }}" width="100%" height="auto" />
+        <p>{{ block.settings.service_title3  }}</p>
+       </div> 
+      {% endif %}
+      </div>
+      </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "More Case Studies Grid",
+    "settings": [
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "More Case Studies"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "card",
+        "type": "card",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "img",
+            "label": "Image"
+          },
+          {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+          },
+          {
+           "type": "image_picker",
+            "id":"logo",
+            "label":"Logo"
+          },
+          {
+           "type": "image_picker",
+            "id":"service_img1",
+            "label":"Service Image1"
+          },
+          {
+           "type": "text",
+            "id": "service_title1",
+            "label": "Service Title1"
+          },
+          {
+           "type": "image_picker",
+            "id":"service_img2",
+            "label":"Service Image2"
+          },
+          {
+           "type": "text",
+            "id": "service_title2",
+            "label": "Service Title2"
+          },
+          {
+           "type": "image_picker",
+            "id":"service_img3",
+            "label":"Service Image3"
+          },
+          {
+           "type": "text",
+            "id": "service_title3",
+            "label": "Service Title3"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "More Case Studies Grid"
+      }
+    ]
+  }
+{% endschema %}

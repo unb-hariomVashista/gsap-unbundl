@@ -1,0 +1,130 @@
+<style>
+    .main_partner_contaier {
+      background: #f8f9fe;
+  }
+    .partner_container {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+
+  }
+    .partner_icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 20%;
+  }
+    .partner_icon img {
+      width: 50%;
+      text-align: center;
+  }
+
+    @media(max-width:786px)
+    {
+      .border-width {
+      background: #e6e6e6;
+      width: 10vw;
+      height: 2px;
+      border-radius: 10px;
+      width: 40%;
+  }
+    .border-height
+    {
+      background: #e6e6e6;
+      width: 2px;
+      height: 10vh;
+      border-radius: 10px;
+    }
+      .partner_icon {
+      width: 45%;
+  }
+      .partner_container {
+      gap: 15px;
+  }
+    }
+</style>
+<div class="main_partner_contaier">
+  <div class="page-width page-width-desktop desktop-padding  mobile_padding">
+    <div class="partner_container">
+      {% if section.settings.image1 != blank %}
+        <div class="partner_icon">
+          <img src="{{ section.settings.image1 |  img_url: 'master' }}" alt="{{ section.settings.alt_image1 }}">
+        </div>
+        <div class="border-height"></div>
+      {% endif %}
+      {% if section.settings.image2 != blank %}
+        <div class="partner_icon">
+          <img src="{{ section.settings.image2 |  img_url: 'master'}}" alt="{{ section.settings.alt_image2 }}">
+        </div>
+        <div class="border-width"></div>
+      {% endif %}
+      <div class="border-width"></div>
+      {% if section.settings.image3 != blank %}
+        <div class="partner_icon">
+          <img src="{{ section.settings.image3 |  img_url: 'master'}}" alt="{{ section.settings.alt_image3 }}">
+        </div>
+      {% endif %}
+      <div class="border-height"></div>
+      {% if section.settings.image4 != blank %}
+        <div class="partner_icon">
+          <img src="{{ section.settings.image4 |  img_url: 'master' }}" alt="{{ section.settings.alt_image4 }}">
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "custom_partner-banner",
+  "settings": [
+    {
+    "type": "image_picker",
+    "id": "image1",
+    "label": "Logo1"
+  },
+    {
+    "type": "text",
+    "id": "alt_image1",
+    "label": "alt_Logo1"
+  },
+    {
+    "type": "image_picker",
+    "id": "image2",
+    "label": "Logo2"
+  },
+     {
+    "type": "text",
+    "id": "alt_image2",
+    "label": "alt_Logo2"
+  },
+    {
+    "type": "image_picker",
+    "id": "image3",
+    "label": "Logo3"
+  },
+     {
+    "type": "text",
+    "id": "alt_image3",
+    "label": "alt_Logo3"
+  },
+    {
+    "type": "image_picker",
+    "id": "image4",
+    "label": "Logo4"
+  },
+     {
+    "type": "text",
+    "id": "alt_image4",
+    "label": "alt_Logo4"
+  }
+  ]
+,
+"presets": [
+  {
+    "name": "custom_partner-banner",
+    "category":"img"
+  }
+]
+}
+{% endschema %}

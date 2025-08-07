@@ -1,0 +1,306 @@
+<style>
+   .service_slider {
+     position: relative;
+   }
+   .service_slider h2 {
+     font-size: 4rem;
+     line-height: 4.8rem;
+     text-align: center;
+     color: #16161A;
+     margin-bottom: 25px;
+     letter-spacing: 0;
+   }
+   .service_slider p.subtitle {
+    text-align: center;
+    margin-top: 0.5rem;
+    margin-bottom: 6.4rem;
+    font-size: 2rem;
+    line-height: 3.2rem;
+    color: #16161A;
+    letter-spacing: 0;
+   }
+   .service_slider .card .box-title {
+     font-size: 28px;
+     line-height: 34px;
+     margin-top: 0;
+     margin-bottom: 24px;
+     color: #16161A;
+     letter-spacing: 0;
+     text-align: left;
+   }
+   .service_slider .box-content p {
+     font-size: 18px;
+     line-height: 24px;
+     font-weight: 400;
+     color: #16161A;
+     margin: 0;
+     letter-spacing: 0;
+   }
+   .service_slider .boxes-container{
+   gap: 4rem;
+   display: flex;
+   overflow-x:scroll;
+   padding-left: 11rem;
+   padding-bottom: 6.4rem;
+   }
+  .service_slider .boxes-container::-webkit-scrollbar {
+   display: none;
+   }
+   .service_slider .boxes-container img {
+   width:5rem;
+   }
+   .service_slider .card {
+   padding: 2rem;
+   border-radius: 4px;
+   text-align: left;
+   background-color: #F7F7F7;
+   flex: 0 0 calc(100%/3.2 - 4rem*2/3.2);
+   }
+   .service_slider .right-arrow {
+   position: absolute;
+   right: 5%;
+   bottom: 1%;
+   cursor: pointer;
+   width: max-content;
+   }
+   .service_slider .left-arrow {
+   position: absolute;
+   right: 8%;
+   bottom: 1%;
+   cursor: pointer;
+   width: max-content;
+   }
+   .service_slider .submit_btn {
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 1.4rem 3.4rem;
+    font-size: 2rem;
+    line-height: 3.6rem;
+    font-weight: 600;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #fff;
+    width: max-content;
+   }
+   @media (min-width: 750px) and (max-width: 990px) {
+   .service_slider .card {
+   flex: 0 0 calc(100% / 2 - 3rem* 1 / 2);
+   }
+   }
+   @media (max-width: 749px) {
+   .boxes-container {
+   gap: 1.6rem;
+   scroll-snap-type: x mandatory;
+   scroll-behavior: smooth;
+   -webkit-overflow-scrolling: touch;
+   }
+   .service_slider h2 {
+    font-size: 2.8rem;
+    line-height: 3.4rem;
+   }
+   .service_slider p.subtitle {
+    margin-bottom: 4rem;
+    font-size: 1.6rem;
+    line-height: 2.1rem;
+   }
+   .service_slider .right-arrow,
+   .service_slider .left-arrow {
+     display: none;
+   }
+   .service_slider .card {
+   flex: 0 0 calc(100%/1.2 - 1.6rem/1.2);
+   padding: 2rem;
+   scroll-snap-align: center;
+   }
+   .service_slider .boxes-container {
+    gap: 1.6rem;
+    padding-left: 2rem;
+    padding-bottom: 4rem;
+   }
+   .service_slider .card .box-title {
+    font-size: 24px;
+    line-height: 28px;
+   }
+   .service_slider .box-content p {
+    font-size: 16px;
+    line-height: 21px;
+   }
+   .service_slider .submit_btn {
+     width: 90%;
+     padding: 1.2rem 3.4rem;
+     font-size: 1.8rem;
+     line-height: 3.2rem;
+     justify-content: center;
+    }
+   }
+
+{% if page.template_suffix == 'ads-service-page' or page.template_suffix == 'quick-commerce-page' or page.template_suffix == 'zepto-ads-page' or page.template_suffix == 'blinkit-ad-page' %}
+.service_slider > h2 {
+  font-size: 4rem;
+  line-height: 125%;
+  font-family: var(--mulish-bold);
+  font-weight: 700;
+  color: #0a0a0a;
+  margin-bottom: 4rem;
+}
+.service_slider .card {
+  background-color: #edf0ff;
+}
+.service_slider .card > p {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 125%;
+  font-weight: 700;
+  color: #2146ff;
+  text-transform: uppercase;
+}
+.service_slider .card .box-title {
+  font-size: 24px;
+  line-height: 125%;
+}
+.service_slider .box-content p {
+  font-size: 20px;
+  line-height: 140%;
+  font-weight: 300;
+  color: #242424;
+}
+@media (max-width: 749px) {
+.service_slider > h2 {
+font-size: 3.2rem;
+line-height: 125%;
+}
+.card > p {
+margin: 0 0 10px;
+font-size: 16px;
+}
+.service_slider .card .box-title{
+font-size: 20px;
+line-height: 125%;
+}
+.service_slider .box-content p {
+font-size: 18px;
+line-height: 140%;
+}
+}
+{% endif %}
+</style>
+
+<div class="service_slider">
+  <h2 class="page-width mulish-regular">{{ section.settings.head }}</h2>
+  <p class="subtitle page-width">{{ section.settings.subtitle }}</p>
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <div class="card">
+        {% if block.settings.step != blank %}
+        <p>{{ block.settings.step }}</p>
+        {% endif %}
+        <h3 class="box-title mulish-bold">{{ block.settings.title }}</h3>
+        <div class="box-content">{{ block.settings.content }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="left-arrow">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="21" viewBox="0 0 14 21" fill="none">
+      <path d="M12 1.90918L3 10.9092L12 19.9092" stroke="#050505" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="right-arrow">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="21" viewBox="0 0 14 21" fill="none">
+      <path d="M2 1.90918L11 10.9092L2 19.9092" stroke="#050505" stroke-width="3"/>
+    </svg>
+  </div>
+  {% if section.settings.btn_txt != blank %}
+  <a class="submit_btn" href="{{ section.settings.btn_link }}">
+    {{ section.settings.btn_txt }}
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+      <path d="M10 20.5098C15.5228 20.5098 20 16.0326 20 10.5098L20 0.509766L10 0.509766C4.47715 0.509766 -6.78525e-07 4.98692 -4.37114e-07 10.5098C-1.95703e-07 16.0326 4.47715 20.5098 10 20.5098Z" fill="white"/>
+    </svg>
+  </a>
+  {% endif %}
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const boxesContainer = document.querySelector('.boxes-container');
+    const leftArrow = document.querySelector('.left-arrow');
+    const rightArrow = document.querySelector('.right-arrow');
+
+
+    const boxWidth = document.querySelector('.service_slider .card').offsetWidth + 40;
+
+    rightArrow.addEventListener('click', function() {
+      boxesContainer.scrollBy({
+        left: boxWidth,
+        behavior: 'smooth'
+      });
+    });
+
+    leftArrow.addEventListener('click', function() {
+      boxesContainer.scrollBy({
+        left: -boxWidth,
+        behavior: 'smooth'
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Service Slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "head",
+      "label": "Title",
+      "default": "Our approach focuses on aligning design and development with your business goals."
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "On Aligning Design & Development with Your Business Goals"
+    },
+    {
+     "type": "text",
+      "label": "Button Text",
+      "id":"btn_txt",
+      "default": "Let’s Connect"
+    },
+    {
+     "type": "url",
+      "label": "Button Link",
+      "id":"btn_link"
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "name": "card",
+      "type": "card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step",
+          "label": "Step"
+        },
+         {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        }, {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Slider"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,100 @@
+<style>
+  .ht50-20 {
+    background: #191e67;
+    height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+  .career_sec1 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+  h2.career_sec1_hed {
+    color: white;
+    font-size: 45px;
+    width: 80%;
+    text-align: center;
+    font-weight: bold;
+}
+
+  button.career_sec1_btn {
+    width: 16%;
+    padding: 15px;
+    font-size: 19px;
+    border-radius: 10px;
+    background: #2146ff;
+    color: white;
+}
+  button.career_sec1_btn a {
+    color: white;
+    list-style: none;
+    text-decoration: none;
+}
+  @media(max-width:786px)
+  {
+    .ht50-20 {
+    background: #191e67;
+    height: 50vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+    h2.career_sec1_hed {
+    color: white;
+    font-size: 26px;
+    width: 80%;
+    text-align: center;
+    font-weight: bold;
+}
+    button.career_sec1_btn {
+    width: 40%;
+    padding: 15px 0px;
+    font-size: 18px;
+    border-radius: 10px;
+    background: #2146ff;
+    color: white;
+}
+  }
+</style>
+<div class="main_case_studies_img_contaier ht50-20">
+<div class="page-width page-width-desktop desktop-padding mobile_padding ">
+  <div class="career_sec1" >
+    <h2 class="career_sec1_hed"> {{ section.settings.txt }}</h2>
+    <div class="career_form_button">
+    <a href="{{ section.settings.url }}"><button>{{ section.settings.btn1 }}</button></a>
+    </div>
+  </div>
+</div>
+</div>
+{% schema %}
+  {
+    "name": "career_sec1",
+    "settings": [
+      {
+        "type": "text",
+        "id": "txt",
+        "label": "Heading"
+      },
+      {
+        "type": "text",
+        "id": "btn1",
+        "label": "Button"
+      },
+      {
+        "type": "url",
+        "id": "url",
+        "label": "URL"
+      }
+    ],
+    "presets": [
+      {
+        "name":"career_sec1"
+      }
+    ]
+  }
+{% endschema %}

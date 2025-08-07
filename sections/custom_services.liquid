@@ -1,0 +1,422 @@
+<style>
+  .s_desc p {
+  font-size: 26px;
+  color: black;
+  font-weight: 300;
+  line-height: 35px;
+  }
+  .s_txt h3 {
+  font-size: 16px;
+  font-weight: bold;
+  }
+  .s_txt ul li {
+  font-size: 14px;
+  line-height: 30px;
+  text-align: left;
+  }
+  .s_txt ul {
+  padding: 0px 0 0 15px;
+  }
+  .main_custom_services_contaier {
+  background: #f8f9fe;
+  }
+  .serv {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  }
+  .s_logo img {
+  text-align: center;
+  width: 50%;
+  }
+  .s_logo {
+  width: 20%;
+  }
+  .s_desc {
+  flex: 0 0 70%;
+  }
+  .s_logo {
+  flex: 0 0 20%;
+  display: flex;
+  justify-content: center;
+  }
+
+  .s_img{
+  width:40%;
+  }
+  .right-arrow svg{
+  width:5rem;
+  }
+  .serv_list::-webkit-scrollbar {
+  display: none;
+  }
+  .serv_list {
+  display: flex;
+  gap: 3rem;
+  padding-top: 50px;
+  overflow: auto;
+  width: 100%;
+  }
+
+  .s_img{
+  width:100%;
+  }
+  .serv_list::-webkit-scrollbar {
+  display: none;
+  }
+  .s_list{
+  border-radius:10px;
+  background:white;
+  flex-direction: column;
+  display: flex;
+  min-width:34rem;
+  text-align: center;
+  align-items: center;
+  }
+  .s_txt ul {
+  padding: 0px 0px 0px 20px;
+  }
+  .main_custom_services_contaier {
+  /* positon:relative; */
+  background: #f8f9fe;
+  padding: 50px 0px;
+  }
+  .s_txt {
+  padding: 0px 20px 0px 20px;
+  }
+  .s_img img {
+  padding: 20px;
+  padding-bottom: 0px;
+  width: 100%;
+  }
+  .left-arrow svg{
+  width:5rem;
+  }
+  .left{
+  fill:blue;
+  }
+  .custom_services_container .right-arrow {
+  fill: #2146ff;
+  position: absolute;
+  right: -4%;
+  top: 60%;
+  cursor: pointer;
+  }
+  .custom_services_container .left-arrow {
+  position: absolute;
+  fill: #2146ff;
+  left: -6%;
+  top: 60%;
+  cursor: pointer;
+  }
+  @media(max-width:786px){
+  .custom_services_container .right-arrow {
+  right: 4%;
+  top: 30%;
+  }
+  .custom_services_container .left-arrow {
+  left: auto;
+  top: 30%;
+  right: 16%
+  }
+  .custom_services_container .right-arrow svg,
+  .custom_services_container .left-arrow svg {
+  width: 3.5rem;
+  }
+  .s_img{
+  width: 100%;
+  }
+  .serv {
+  flex-direction: column;
+  }
+  .s_logo img {
+  text-align: center;
+  width: 100%;
+  }
+  .s_list {
+  flex: 0 0 100%;
+  background: white;
+  border-radius: 10px;
+  }
+  .s_desc p {
+  font-size: 18px;
+  color: black;
+  font-weight: 300;
+  line-height: 35px;
+  }
+  }
+  {% if page.template_suffix == 'white-label-seo' %}
+  .custom_services_container h2 {
+  text-align: center;
+  }
+  .custom_services_container .s_img img {
+  padding: 0;
+  padding-top: 20px;
+  width: 5rem;
+  }
+  @media (max-width: 749px) {
+  .custom_services_container .right-arrow {
+  right: 4%;
+  top: 18%;
+  }
+  .custom_services_container .left-arrow {
+  left: auto;
+  top: 18%;
+  right: 16%
+  }
+  }
+  {% endif %}
+  {% if page.template_suffix == 'white-label' %}
+  .custom_services_container h2 {
+  font-size: 3rem;
+  }
+  .s_img img {
+  padding: 0;
+  padding-top: 20px;
+  width: 5rem;
+  }
+  .s_list {
+  flex: 0 0 calc(100%/4 - 20px*3/4);
+  text-align: center;
+  }
+  .s_list p {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 300;
+  color: #000;
+  }
+  .s_txt h3 {
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 36px;
+  margin-bottom: 20px;
+  }
+  .main_custom_services_contaier {
+  padding: 12px 0px 24px 0px;
+  }
+  .custom_service_btn {
+  display: flex;
+  justify-content: center;
+  margin-top: 6rem;
+  }
+  .custom_service_btn a {
+  background: #2146ff;
+  border: 0px !important;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 20px;
+  letter-spacing: .1rem;
+  line-height: calc(1 + .2 / var(--font-body-scale));
+  font-weight: 700;
+  text-decoration: none;
+  padding: 1.2rem 3rem;
+  }
+  .custom_services_container .right-arrow {
+  fill: #2146ff;
+  position: absolute;
+  right: -6%;
+  top: 60%;
+  cursor: pointer;
+  }
+  .custom_services_container .left-arrow {
+  position: absolute;
+  fill: #2146ff;
+  left: -6%;
+  top: 60%;
+  cursor: pointer;
+  }
+  .left-arrow svg{
+  width:5rem;
+  }
+  @media (min-width: 750px) and (max-width: 990px) {
+  .s_list {
+  flex: 0 0 calc(100% / 2.3 - 20px* 2 / 2.3);
+  text-align: center;
+  }
+  }
+  @media (max-width: 749px) {
+  .custom_services_container .right-arrow {
+  right: 4%;
+  top: 20%;
+  }
+  .custom_services_container .left-arrow {
+  left: auto;
+  top: 20%;
+  right: 16%
+  }
+  .custom_services_container .right-arrow svg,
+  .custom_services_container .left-arrow svg {
+  width: 3.5rem;
+  }
+  .serv_list {
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  .s_list {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  }
+  .custom_service_btn {
+  margin-top: 3rem;
+  }
+  .custom_service_btn a {
+  padding: 1.2rem 1rem;
+  }
+  .custom_services_container h2 {
+  font-size: 2.4rem;
+  }
+  .main_custom_services_contaier {
+  padding: 12px 0px 10px 0px;
+  }
+  .s_txt h3 {
+  font-size: 24px;
+  }
+  }
+  {% endif %}
+
+  .custom_services_container {
+  position: relative;
+
+  }
+</style>
+<div class="main_custom_services_contaier">
+  <div class="page-width page-width-desktop desktop-padding mobile_padding">
+    <div class="custom_services_container">
+      <div class="serv">
+        {% unless page.template_suffix == 'white-label' %}
+          {% if section.settings.services_logo != blank %}
+            <div class="s_logo">
+              <img
+                src="{{ section.settings.services_logo |  img_url: 'master' }}"
+                alt="{{ section.settings.logo_alt_txt }}"
+              >
+            </div>
+          {% endif %}
+        {% endunless %}
+        <div class="s_desc">
+          {{ section.settings.services_txt }}
+        </div>
+      </div>
+      <div class="serv_list">
+        {% for block in section.blocks %}
+          <div class="s_list">
+            <div class="s_img">
+              <img src="{{ block.settings.s_img |  img_url: 'master' }}" alt="{{ block.settings.cs_alt_txt }}">
+            </div>
+            <div class="s_txt">
+              <h3>{{ block.settings.s_txt }}</h3>
+              <p>{{ block.settings.s_desc }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="left-arrow">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+          <title>92-Arrow Left</title><g id="_92-Arrow_Left" data-name="92-Arrow Left"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M18.29,24.71l1.41-1.41L12.41,16l7.29-7.29-1.41-1.41-8,8a1,1,0,0,0,0,1.41Z"/></g>
+        </svg>
+      </div>
+      <div class="right-arrow">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+          <title>92-Arrow Right</title><g id="_92-Arrow_Right" data-name="92-Arrow Right"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M13.71,24.71l-1.41-1.41L19.59,16,12.29,8.71l1.41-1.41,8,8a1,1,0,0,1,0,1.41Z"/></g>
+        </svg>
+      </div>
+    </div>
+    {% if page.template_suffix == 'white-label' %}
+      <div class="custom_service_btn">
+        <a href="#unbundl-from">{{ section.settings['btn-txt'] }}</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const customContainer = document.querySelector('.serv_list');
+    const leftArrow = document.querySelector('.custom_services_container .left-arrow');
+    const rightArrow = document.querySelector('.custom_services_container .right-arrow');
+
+
+    // Get the width of each box including margins
+    const boxWidth = document.querySelector('.s_list').offsetWidth + 30; // Adjust margin size if necessary
+
+    // Scroll right function
+    rightArrow.addEventListener('click', function() {
+      customContainer.scrollBy({
+        left: boxWidth,
+        behavior: 'smooth'
+      });
+    });
+
+    // Scroll left function
+    leftArrow.addEventListener('click', function() {
+      customContainer.scrollBy({
+        left: -boxWidth,
+        behavior: 'smooth'
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "custom_services",
+  "settings": [
+    {
+      "type":"image_picker",
+      "id":"services_logo",
+      "label":"logo"
+    },
+    {
+      "type":"richtext",
+      "id":"services_txt",
+      "label":"Description"
+    },
+    {
+      "type": "text",
+      "id": "logo_alt_txt",
+      "label": "Logo alt text"
+    },
+    {
+    "type":"text",
+    "label": "Button Text",
+    "id":"btn-txt",
+    "default":"Get A Custom Quote"
+    }
+  ],
+   "blocks": [
+  {
+    "type": "blogs",
+    "name": "Blog",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "s_img",
+        "label": "image"
+      },
+      {
+        "type": "text",
+        "id": "s_txt",
+        "label": "heading"
+      },
+      {
+        "type": "richtext",
+        "id": "s_desc",
+        "label": "description "
+      },
+      {
+        "type": "text",
+        "id": "cs_alt_txt",
+        "label": "Alt text"
+      }
+    ]
+  }
+],
+  "presets":[
+    {
+      "name":"custom_services"
+    }
+  ]
+}
+{% endschema %}

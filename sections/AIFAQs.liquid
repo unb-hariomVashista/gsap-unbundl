@@ -1,0 +1,239 @@
+{% comment %}
+  Section: faq-accordion
+  Purpose: Fully customizable FAQ accordion with mobile-first auto-layout
+{% endcomment %}
+
+<style>
+  .faq-accordion {
+    background-color: var(--bg-color);
+    padding-block: var(--padding-vertical-mobile);
+    padding-inline: var(--padding-horizontal-mobile);
+  }
+  @media (min-width: 600px) {
+    .faq-accordion {
+      padding-block: var(--padding-vertical-tablet);
+      padding-inline: var(--padding-horizontal-tablet);
+    }
+  }
+  @media (min-width: 900px) {
+    .faq-accordion {
+      padding-block: var(--padding-vertical-desktop);
+      padding-inline: var(--padding-horizontal-desktop);
+    }
+  }
+
+  .faq-accordion__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+  }
+
+  .faq-accordion__eyebrow {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: var(--question-active-color);
+    letter-spacing: .08em;
+    margin-bottom: var(--item-gap);
+  }
+
+  .faq-accordion__heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(24px,4vw,36px);
+    margin: 0 0 var(--item-gap);
+    color: var(--question-color);
+  }
+
+  .faq-accordion__subhead {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(16px,2.5vw,20px);
+    margin: 0 0 var(--item-gap);
+    color: var(--answer-color);
+  }
+
+  .faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--item-gap);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .faq__item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: none;
+    border: none;
+    width: 100%;
+    padding: var(--item-gap) 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(var(--question-min), var(--question-fluid), var(--question-max));
+    color: var(--question-color);
+    cursor: pointer;
+    transition: color .3s ease;
+  }
+  .faq__item-header.active {
+    color: var(--question-active-color);
+  }
+
+  .faq__arrow {
+    font-size: var(--arrow-size);
+    color: var(--arrow-color);
+    line-height: 1;
+    transition: color .3s ease;
+  }
+
+  .faq__item-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .4s ease, padding .3s ease;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(var(--answer-min), var(--answer-fluid), var(--answer-max));
+    color: var(--answer-color);
+    line-height: 1.5;
+    padding-bottom: 0;
+  }
+  .faq__item.open .faq__item-content {
+    padding-bottom: var(--item-gap);
+  }
+</style>
+
+<section
+  id="faq-accordion-{{ section.id }}"
+  class="faq-accordion"
+  role="region"
+  aria-labelledby="faq-accordion-title-{{ section.id }}"
+  style="
+    --bg-color: {{ section.settings.bg_color }};
+    --padding-vertical-mobile: {{ section.settings.padding_mobile }}px;
+    --padding-vertical-tablet: {{ section.settings.padding_tablet }}px;
+    --padding-vertical-desktop: {{ section.settings.padding_desktop }}px;
+    --padding-horizontal-mobile: {{ section.settings.horizontal_mobile }}px;
+    --padding-horizontal-tablet: {{ section.settings.horizontal_tablet }}px;
+    --padding-horizontal-desktop: {{ section.settings.horizontal_desktop }}px;
+    --container-max: {{ section.settings.container_max }}px;
+    --item-gap: {{ section.settings.item_gap }}px;
+    --border-color: {{ section.settings.border_color }};
+    --question-color: {{ section.settings.question_color }};
+    --question-active-color: {{ section.settings.question_active_color }};
+    --answer-color: {{ section.settings.answer_color }};
+    --question-min: {{ section.settings.question_min }}px;
+    --question-fluid: {{ section.settings.question_fluid }};
+    --question-max: {{ section.settings.question_max }}px;
+    --answer-min: {{ section.settings.answer_min }}px;
+    --answer-fluid: {{ section.settings.answer_fluid }};
+    --answer-max: {{ section.settings.answer_max }}px;
+    --arrow-size: {{ section.settings.arrow_size }}px;
+    --arrow-color: {{ section.settings.arrow_color }};
+  ">
+  <div class="faq-accordion__inner">
+    {% if section.settings.eyebrow %}
+      <div class="faq-accordion__eyebrow">{{ section.settings.eyebrow }}</div>
+    {% endif %}
+    {% if section.settings.heading %}
+      <h2 id="faq-accordion-title-{{ section.id }}" class="faq-accordion__heading">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+    {% if section.settings.subheading %}
+      <p class="faq-accordion__subhead">{{ section.settings.subheading }}</p>
+    {% endif %}
+
+    <div class="faq__list">
+      {% for block in section.blocks %}
+        <div class="faq__item">
+          <button
+            class="faq__item-header"
+            aria-expanded="false"
+            aria-controls="faq-answer-{{ section.id }}-{{ forloop.index }}"
+            id="faq-question-{{ section.id }}-{{ forloop.index }}">
+            {{ block.settings.question }}
+            <span class="faq__arrow" aria-hidden="true">+</span>
+          </button>
+          <div
+            id="faq-answer-{{ section.id }}-{{ forloop.index }}"
+            class="faq__item-content"
+            role="region"
+            aria-labelledby="faq-question-{{ section.id }}-{{ forloop.index }}">
+            {{ block.settings.answer_html }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('faq-accordion-{{ section.id }}');
+    if (!container) return;
+    container.querySelectorAll('.faq__item').forEach(item => {
+      const btn     = item.querySelector('.faq__item-header');
+      const content = item.querySelector('.faq__item-content');
+      const arrow   = item.querySelector('.faq__arrow');
+      btn.addEventListener('click', () => {
+        const open = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open);
+        btn.classList.toggle('active', open);
+        if (open) {
+          content.style.maxHeight = content.scrollHeight + 'px';
+          arrow.textContent = '−';
+        } else {
+          content.style.maxHeight = 0;
+          arrow.textContent = '+';
+        }
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "FAQ Accordion",
+  "settings": [
+    { "type":"text",    "id":"eyebrow",               "label":"Eyebrow",                        "default":"FAQs" },
+    { "type":"text",    "id":"heading",               "label":"Heading",                        "default":"Frequently asked questions" },
+    { "type":"textarea","id":"subheading",            "label":"Subheading",                     "default":"[[ Subheading ]]" },
+    { "type":"color",   "id":"bg_color",              "label":"Background color",               "default":"#F2F2F2" },
+    { "type":"range",   "id":"padding_mobile",        "label":"Vertical padding (mobile px)",   "min":40,  "max":200, "step":4,  "unit":"px","default":80 },
+    { "type":"range",   "id":"padding_tablet",        "label":"Vertical padding (tablet px)",   "min":60,  "max":300, "step":4,  "unit":"px","default":100 },
+    { "type":"range",   "id":"padding_desktop",       "label":"Vertical padding (desktop px)",  "min":80,  "max":400, "step":4,  "unit":"px","default":120 },
+    { "type":"range",   "id":"horizontal_mobile",     "label":"Horizontal padding (mobile px)", "min":8,   "max":200, "step":4,  "unit":"px","default":20 },
+    { "type":"range",   "id":"horizontal_tablet",     "label":"Horizontal padding (tablet px)", "min":8,   "max":200, "step":4,  "unit":"px","default":56 },
+    { "type":"range",   "id":"horizontal_desktop",    "label":"Horizontal padding (desktop px)","min":8,   "max":200, "step":4,  "unit":"px","default":120 },
+    { "type":"range",   "id":"container_max",         "label":"Max content width (px)",         "min":600, "max":1920,"step":60, "unit":"px","default":1200 },
+    { "type":"range",   "id":"item_gap",              "label":"Gap between items (px)",         "min":8,   "max":64,  "step":4,  "unit":"px","default":24 },
+    { "type":"color",   "id":"border_color",          "label":"Divider color",                  "default":"#CCCCCC" },
+    { "type":"color",   "id":"question_color",        "label":"Question text color",            "default":"#07081D" },
+    { "type":"color",   "id":"question_active_color", "label":"Active question color",          "default":"#2146FF" },
+    { "type":"range",   "id":"question_min",          "label":"Question min font size (px)",    "min":18,  "max":32,  "step":2,  "unit":"px","default":24 },
+    { "type":"text",    "id":"question_fluid",        "label":"Question fluid font size",       "default":"4vw" },
+    { "type":"range",   "id":"question_max",          "label":"Question max font size (px)",    "min":24,  "max":64,  "step":4,  "unit":"px","default":32 },
+    { "type":"color",   "id":"answer_color",          "label":"Answer text color",              "default":"#5A5D7F" },
+    { "type":"range",   "id":"answer_min",            "label":"Answer min font size (px)",      "min":14,  "max":24,  "step":2,  "unit":"px","default":16 },
+    { "type":"text",    "id":"answer_fluid",          "label":"Answer fluid font size",         "default":"2.5vw" },
+    { "type":"range",   "id":"answer_max",            "label":"Answer max font size (px)",      "min":18,  "max":32,  "step":2,  "unit":"px","default":18 },
+    { "type":"range",   "id":"arrow_size",            "label":"Toggle icon size (px)",          "min":12,  "max":32,  "step":4,  "unit":"px","default":24 },
+    { "type":"color",   "id":"arrow_color",           "label":"Toggle icon color",              "default":"#07081D" }
+  ],
+  "blocks": [
+    {
+      "type":"faq",
+      "name":"FAQ Item",
+      "settings":[
+        { "type":"text",     "id":"question",   "label":"Question", "default":"[[ Question ]]" },
+        { "type":"textarea","id":"answer_html","label":"Answer",   "default":"[[ Answer ]]" }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets":[{"name":"FAQ Accordion"}]
+}
+{% endschema %}

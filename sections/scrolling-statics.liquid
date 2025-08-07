@@ -1,0 +1,179 @@
+{% comment %}
+  sections/scrolling-statics.liquid
+  Endless marquee of images – matches Unbundl design-system spacing/colours
+{% endcomment %}
+
+{%- assign top_pad    = section.settings.pad_top    | default: 80 -%}
+{%- assign bottom_pad = section.settings.pad_bottom | default: 80 -%}
+
+<style>
+  /* Container */
+  #scrolling-statics-{{ section.id }} {
+    --bg-light: #FFFFFF;
+    background: var(--bg-light);
+    padding: {{ top_pad }}px 20px {{ bottom_pad }}px;
+    overflow: hidden;
+  }
+
+  /* Track */
+  .ss-track {
+    display: flex;
+    width: max-content;
+    animation: ss-scroll linear {{ section.settings.speed }}s infinite;
+  }
+
+  /* Reduced motion fallback */
+  @media (prefers-reduced-motion: reduce) {
+    .ss-track { animation: none; }
+  }
+
+  /* Item & Image */
+  .ss-item {
+    flex: 0 0 auto;
+    margin-right: {{ section.settings.gap }}px;
+  }
+  .ss-item img {
+    display: block;
+    width: auto;
+    height: {{ section.settings.img_height }}px;
+    object-fit: cover;
+    border-radius: {{ section.settings.radius }}px;
+  }
+
+  /* Pause on hover (desktop) */
+  @media (hover: hover) {
+    #scrolling-statics-{{ section.id }}:hover .ss-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Animation */
+  @keyframes ss-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* Mobile tweak: fluid height */
+  @media (max-width: 768px) {
+    .ss-item img {
+      height: auto;
+      max-height: {{ section.settings.img_height | divided_by: 1.5 }}px;
+      width: 100%;
+      object-fit: contain;
+    }
+  }
+</style>
+
+<section id="scrolling-statics-{{ section.id }}">
+  <div class="ss-track">
+    {%- for block in section.blocks %}
+      {% if block.settings.image %}
+        <div class="ss-item">
+          <img
+            src="{{ block.settings.image | image_url: width: 800 }}"
+            alt="{{ block.settings.alt | escape }}"
+            loading="lazy"
+          >
+        </div>
+      {% endif %}
+    {%- endfor %}
+    {%- for block in section.blocks %}
+      {% if block.settings.image %}
+        <div class="ss-item" aria-hidden="true">
+          <img
+            src="{{ block.settings.image | image_url: width: 800 }}"
+            alt=""
+            loading="lazy"
+          >
+        </div>
+      {% endif %}
+    {%- endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Scrolling Statics",
+  "settings": [
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top (px)",
+      "min": 40,
+      "max": 140,
+      "step": 4,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom (px)",
+      "min": 40,
+      "max": 140,
+      "step": 4,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between images (px)",
+      "min": 16,
+      "max": 96,
+      "step": 8,
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "img_height",
+      "label": "Image height (px)",
+      "min": 120,
+      "max": 400,
+      "step": 20,
+      "default": 260
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius (px)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll speed (seconds for full loop)",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "default": 30
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text",
+          "default": "Scrolling image"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Scrolling Statics"
+    }
+  ]
+}
+{% endschema %}

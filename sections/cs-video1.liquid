@@ -1,0 +1,56 @@
+<style>
+  .cs-media {
+    padding-block: 8rem 4rem;
+    text-align: center;
+  }
+  .cs-media video {
+    max-width: 1200px;
+    width: 100%;
+    display: block;
+    margin: 0 auto;
+  }
+  .cs-media img {
+    display: block;
+    margin: 0 auto;
+    height: auto;
+    max-width: 100%; /* Ensures responsiveness */
+  }
+  @media (max-width: 749px) {
+    .cs-media {
+      padding-block: 6rem 0rem;
+    }
+  }
+</style>
+
+{% if section.settings.video != blank %}
+  <div class="cs-media custom-page-width">
+    {{ section.settings.video | video_tag: image_size: '1200x', autoplay: true, loop: true, muted: true }}
+  </div>
+{% elsif section.settings.image != blank %}
+  <div class="cs-media custom-page-width">
+    <img src="{{ section.settings.image | img_url: 'master' }}" alt="Banner Image">
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "CS Video/Image",
+  "settings": [
+    {
+      "type": "video",
+      "label": "Video",
+      "id": "video"
+    },
+    {
+      "type": "image_picker",
+      "label": "Image Banner",
+      "id": "image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CS Media"
+    }
+  ]
+}
+{% endschema %}

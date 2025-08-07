@@ -1,0 +1,170 @@
+<style>
+  .logos-grid-section-heading{
+    padding: 4rem 15rem 2rem 15rem;
+    text-align: center;
+  }
+  .logos-grid-section-heading h1 {
+    font-size: 3.2rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin: 0;
+}
+  .logos-grid-section {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    padding: 2rem 15rem;
+}
+  .logos-grid-section a{
+    text-decoration: none;
+    color: #24211D
+  }
+  .grid-blocks {
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid #8080803b;
+}
+  .grid-blocks:hover {
+    box-shadow: 5px 5px 20px 5px #0000003d;
+    border: 1px solid #808080b5;
+}
+  .logo-text-conatainer {
+    padding: 0 2rem 2rem;
+}
+ 
+  .image-container{
+    height: 30rem;
+    margin-bottom: 2rem;
+}
+  .logo-text-conatainer .logo-container{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 8ch;
+}
+   .logo-container .logo-image {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+     margin-block-end: 2rem;
+}
+  .logo-text-conatainer .logo-container img {
+        width: 50%;
+}
+  .logo-text-conatainer h4 {
+    font-size: 2.1rem;
+    font-weight: 400;
+    letter-spacing: 0px;
+    margin: 0;
+    line-height: 2.5rem;
+}
+   @media screen and (max-width: 1224px){
+    .logos-grid-section {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 8rem;
+    }
+  }
+
+  @media screen and (max-width: 1024px){
+    .logos-grid-section {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 6rem;
+    }
+  }
+  @media screen and (max-width: 630px){
+    .logos-grid-section {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      padding: 4rem 2rem;
+    }
+    .image-container {
+      height: 24rem;
+      margin-bottom: 1rem;
+    }
+    .logo-text-conatainer {
+      padding: 0 1rem 2rem;
+    }
+    .logo-text-conatainer .logo-container {
+      min-height: 5ch;
+      padding: 0 0 1rem 0;
+    }
+    .logo-text-conatainer h4 {
+      font-size: 1.8rem;
+      line-height: 2rem;
+    }
+    .logos-grid-section-heading {
+      padding: 4rem 2rem;
+    }
+  }
+  
+</style>
+<div class='logos-grid-section-heading'>
+   <h1>Case Studies</h1>
+</div>
+<section class='logos-grid-section'>
+    {% for card in section.blocks %}
+        <div class='grid-blocks'>
+          <a href='{{ card.settings.href-url }}'>
+              <div class='image-container' 
+                style='background: url({{ card.settings.card-image | image_url}}) no-repeat;
+                        background-size: cover;
+                        background-position: center;
+                        -webkit-background-size: cover;'>
+              </div>
+              <div class='logo-text-conatainer'>
+                <div class='logo-container'>
+                  <div class='logo-image'>
+                      <img src='{{  card.settings.card-logo | image_url }}' alt="{{ card.settings.img_alt }}"/>
+                    </div>
+                </div>   
+                <h4>{{  card.settings.card-text }}</h4>
+              </div>
+          </a>
+        </div>
+      {% endfor %}
+</section>
+
+
+{% schema %}
+  {
+    "name": "Logos Listing Section",
+    "settings": [],
+    "blocks": [
+      {
+        "type": "logo-card",
+        "name": "logo-card",
+        "settings":[
+          {
+            "type": "url",
+            "id": "href-url",
+            "label": "URL",
+            "default": "/"
+          },
+          {
+            "type": "image_picker",
+            "label": "card image",
+            "id": "card-image"
+          },
+          {
+            "type": "text",
+            "label": "Image Alt Text",
+            "id": "img_alt"
+          },
+          {
+            "type": "image_picker",
+            "label": "card logo",
+            "id": "card-logo"
+          },
+          {
+            "type": "text",
+            "label": "card text",
+            "id": "card-text"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Logos Listing Section"
+      }
+    ]
+  }
+{% endschema %}

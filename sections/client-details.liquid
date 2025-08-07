@@ -1,0 +1,254 @@
+<style>
+  .client-details-container .txt-part {
+  display: flex;
+  gap: 16rem;
+  padding-block: 8rem;
+  }
+  .client-details-container .txt-part .first-part {
+  flex: 0 0 calc(70% - 16rem / 2);
+  }
+  .client-details-container .txt-part .second-part {
+  flex: 0 0 calc(30% - 16rem / 2);
+  display: flex;
+  flex-direction: column;
+  gap: 8rem;
+  }
+  .client-details-container .what_we_did img {
+  width: 1.9rem;
+  margin-top: 0.4rem;
+  }
+  .client-details-container h1 {
+  font-size: 4rem;
+  line-height: 5rem;
+  letter-spacing: 0;
+  color: #050505;
+  margin-block: 0 8rem;
+  }
+  .client-details-container .txt-part p {
+  font-size: 2rem;
+  line-height: 2.8rem;
+  color: #1A1A1A;
+  font-weight: 300;
+  letter-spacing: 0;
+  margin: 0;
+  }
+  .client-details-container .second-part p {
+  color: #666666;
+  }
+  .client-details-container h4 {
+  margin-block: 0;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  color: #1A1A1A;
+  letter-spacing: 0;
+  }
+  .what_we_did .box {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+  align-items: flex-start;
+  }
+  .client-details-container .img_part {
+  display: flex;
+  gap: 2.4rem;
+  }
+  .client-details-container .img_part img {
+    flex: 0 0 calc(100% / 2 - 2.4rem / 2);
+    max-width: calc(100% / 2 - 2.4rem / 2);
+    border-radius: 4px;
+  }
+  @media (max-width: 749px) {
+  .client-details-container .txt-part .second-part.desk-content {
+  display: none;
+  }
+  .client-details-container .img_part {
+  flex-direction: column;
+  }
+  .client-details-container .img_part img {
+    flex: 0 0 calc(100%);
+    max-width: calc(100% );
+  }
+  .client-details-container .what_we_did img {
+    margin-top: 0.2rem;
+  }
+  .client-details-container .txt-part .first-part {
+  flex: 0 0 calc(100%);
+  }
+  .client-details-container .txt-part {
+  gap: 0;
+  padding-block: 6rem;
+  }
+  .client-details-container h1 {
+  font-size: 3.2rem;
+  line-height: 4rem;
+  margin-block: 0 4rem;
+  }
+  .client-details-container .mob-content {
+  display: flex;
+  column-gap: 1.6rem;
+  row-gap: 3.2rem;
+  flex-wrap: wrap;
+  margin-bottom: 4rem;
+  }
+  .client-details-container .mob-content .client_name,
+  .client-details-container .mob-content .industry{
+  flex: 0 0 calc(100% / 2 - 1.6rem / 2);
+  }
+  .client-details-container h4 {
+  margin-block: 0;
+  font-size: 1.8rem;
+  line-height: 2.2rem;
+  }
+  .client-details-container .txt-part p {
+  font-size: 1.8rem;
+  line-height: 2.5rem;
+  }
+  .client-details-container .txt-part .mob-content p {
+   color: #666666;
+  }
+  .what_we_did .box {
+    margin-top: 0.4rem;
+  }
+  }
+</style>
+
+<div class="client-details-container custom-page-width">
+  <div class="txt-part">
+    <div class="first-part">
+      <h1 class="mulish-extraBold">{{ section.settings.title }}</h1>
+      <div class="mob-content">
+        <div class="client_name">
+          <p>{{ section.settings.client_title }}</p>
+          <h4 class="mulish-bold">{{ section.settings.client_name }}</h4>
+        </div>
+        <div class="industry">
+          <p>{{ section.settings.industry_title }}</p>
+          <h4 class="mulish-bold">{{ section.settings.industry_name }}</h4>
+        </div>
+        <div class="what_we_did">
+          <p>{{ section.settings.what_we_did_title }}</p>
+          {% for block in section.blocks %}
+            {% if block.settings.title != blank %}
+              <div class="box">
+                <img src="{{ block.settings.img | image_url }}" width="100%" height="auto">
+                <h4 class="mulish-bold">{{ block.settings.title }}</h4>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <p>{{ section.settings.subtitle }}</p>
+    </div>
+    <div class="second-part desk-content">
+      <div class="client_name">
+        <p>{{ section.settings.client_title }}</p>
+        <h4 class="mulish-bold">{{ section.settings.client_name }}</h4>
+      </div>
+      <div class="industry">
+        <p>{{ section.settings.industry_title }}</p>
+        <h4 class="mulish-bold">{{ section.settings.industry_name }}</h4>
+      </div>
+      <div class="what_we_did">
+        <p>{{ section.settings.what_we_did_title }}</p>
+        {% for block in section.blocks %}
+          {% if block.settings.title != blank %}
+            <div class="box">
+              <img src="{{ block.settings.img | image_url }}" width="100%" height="auto">
+              <h4 class="mulish-bold">{{ block.settings.title }}</h4>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="img_part">
+    {% if section.settings.img1 != blank %}
+    <img src="{{ section.settings.img1 | image_url }}" width="100%" height="auto">
+    {% endif %}
+    {% if section.settings.img2 != blank %}
+    <img src="{{ section.settings.img2 | image_url }}" width="100%" height="auto">
+    {% endif %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Client Details",
+  "settings": [
+    {
+    "type": "text",
+    "label": "Title",
+    "id": "title",
+    "default": "Enhancing eCommerce and Brand Presence for FaberSpa"
+    },
+    {
+    "type": "text",
+    "label": "Subtitle",
+    "id": "subtitle",
+    },
+    {
+    "type": "text",
+    "label": "Client Title",
+    "id": "client_title",
+     "default":"Client"
+    },
+    {
+    "type": "text",
+    "label": "Client Name",
+    "id": "client_name",
+     "default":"FaberSpa"
+    },
+    {
+    "type": "text",
+    "label": "Industry Title",
+    "id": "industry_title",
+     "default":"Industry"
+    },
+    {
+    "type": "text",
+    "label": "Industry Name",
+    "id": "industry_name",
+     "default":"Home Appliances"
+    },
+    {
+    "type": "text",
+    "label": "What we did Title",
+    "id": "what_we_did_title",
+     "default":"What we did"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image1",
+    "id": "img1",
+    },
+    {
+    "type": "image_picker",
+    "label": "Image2",
+    "id": "img2",
+    }
+  ],
+  "blocks": [
+    {
+    "type": "what_we_did",
+    "name": "What We did",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "img",
+        "label": "Image"
+      },
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title"
+      },
+    ]
+  }
+],
+  "presets": [
+    {
+    "name": "Client Details"
+    }
+  ],
+"max_blocks": 6
+}
+{% endschema %}

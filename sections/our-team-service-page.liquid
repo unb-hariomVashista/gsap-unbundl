@@ -1,0 +1,160 @@
+<style>
+  .team-wrapper {
+  width: 100%;
+  overflow: hidden;
+  background-color: #07081D;
+  color: #fff;
+}
+.team-container {
+  max-width: 1440px;
+  margin: auto;
+  padding: 92px 120px;
+}
+.team-heading {
+  color: white;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 125%;
+  letter-spacing: 0%;
+  text-align: center;
+  margin: 0;
+  margin-bottom: 40px;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  justify-items: center;
+}
+.team-card {
+  border-radius: 12px;
+  width: 100%;
+}
+.team-card img {
+  width: 100%;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+  .team-card-info{
+    text-align: center;
+}
+.team-card-info h3 {
+font-weight: 700;
+font-size: 20px;
+line-height: 125%;
+letter-spacing: 0%;
+text-align: center;
+  color: #E6E6E6;
+  margin: 0;
+}
+.team-card-info p {
+font-weight: 400;
+font-size: 16px;
+line-height: 125%;
+letter-spacing: 0%;
+text-align: center;
+color: #E6E6E6;
+  margin-top: 4px;
+}
+
+
+  @media (max-width: 1285px){
+        .team-container{
+          padding: 100px 80px;
+        }
+      }
+
+      @media (max-width: 1024px){
+        .team-container{
+          padding: 100px 60px;
+        }
+      }
+
+@media (max-width: 768px) {
+  .team-container{
+      padding: 72px 20px;
+    }
+  
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .team-heading {
+    font-size: 32px;
+    margin-bottom: 26px;
+  }
+  
+  .team-card-info h3 {
+    font-size: 18px;
+  }
+  .team-card-info p {
+    font-size: 14px;
+  }
+}
+</style>
+<section class="team-wrapper">
+  <div class="team-container">
+    <h2 class="team-heading">{{ section.settings.heading }}</h2>
+    <div class="team-grid">
+      {% for block in section.blocks %}
+        {% if block.type == 'member' %}
+          <div class="team-card">
+            {% if block.settings.image %}
+              <img src="{{ block.settings.image | image_url: width: 400 }}" alt="{{ block.settings.name }}">
+            {% endif %}
+
+            <div class="team-card-info">
+            <h3>{{ block.settings.name }}</h3>
+            <p>{{ block.settings.role }}</p>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+
+{% schema %}
+  {
+    "name": "Our team service page",
+    "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "You’re in good hands"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "member",
+      "name": "Team Member",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Member Image"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Member Name",
+          "default": "John Doe"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Role",
+          "default": "UI/UX Designer"
+        }
+      ]
+    }
+  ],
+    
+    "presets": [
+      {
+        "name": "our team service page"
+      }
+    ]
+  }
+{% endschema %}

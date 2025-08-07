@@ -1,0 +1,242 @@
+<style>
+  .graph-with-text {
+  margin-bottom: 40px;
+  }
+  .graph-with-text .content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  position: relative;
+  margin-top: 40px;
+  }
+  .graph-with-text .content-wrapper2 {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  position: relative;
+  margin-top: 40px;
+  }
+  .graph-with-text h2 {
+  padding-bottom: 12px;
+  margin-block: 0;
+  border-bottom: 0.5px solid #A3A3A3;
+  font-size: 40px;
+  line-height: 50px;
+  color: #000;
+  }
+  .graph-with-text .img-conatiner,
+  .graph-with-text .text-container{
+  flex: 0 0 calc(100%/2 - 36px/2);
+  }
+  .graph-with-text .text-container{
+  padding-right: 24px;
+  }
+  .graph-with-text .img-conatiner {
+  height: max-content;
+  }
+  .graph-with-text .content-wrapper::before {
+  position: absolute;
+  content: '';
+  width: 82%;
+  top: 1px;
+  height: -webkit-fill-available;
+  right: 1px;
+  background-color: #EDF0FF;
+  z-index: -1;
+  border-radius: 4px;
+  }
+  .graph-with-text .content-wrapper2::before {
+  position: absolute;
+  content: '';
+  width: 82%;
+  top: 1px;
+  height: -webkit-fill-available;
+  left: 1px;
+  background-color: #EDF0FF;
+  z-index: -1;
+  border-radius: 4px;
+  }
+  .graph-with-text ul li {
+  font-size: 20px;
+  line-height: 28px;
+  color: #000;
+  margin-bottom: 12px;
+  }
+  .graph-with-text ul {
+  margin-block: 40px;
+  }
+  .graph-with-text .text-container, .graph-with-text .text-container2{
+        letter-spacing: 0;
+  }
+  .graph-with-text .text-container2{
+        padding-left: 50px;
+  }
+  @media (max-width: 749px) {
+  .content-wrapper{
+  gap: 28px;
+  flex-direction: column;
+  margin-bottom: 28px;
+  margin-top: 32px;
+  }
+  .content-wrapper2 {
+  gap: 28px;
+  flex-direction: column-reverse;
+  margin-bottom: 28px;
+  margin-top: 32px;
+  }
+  .graph-with-text .img-conatiner,
+  .graph-with-text .img-conatiner2 {
+    padding-inline: 12px;
+  }
+  .graph-with-text .text-container,
+  .graph-with-text .text-container2 {
+    padding-right: 16px;
+    padding-bottom: 20px;
+    padding-left: 30px;
+  }
+  .graph-with-text ul {
+  margin-block: 0;
+  }
+  .graph-with-text ul li {
+  font-size: 18px;
+  line-height: 25px;
+  margin-bottom: 8px;
+  }
+  .graph-with-text .content-wrapper::before {
+  width: 100%;
+  top: 14%;
+  right: auto;
+  }
+  .graph-with-text .content-wrapper2::before {
+  width: 100%;
+  top: 14%;
+  left: auto;
+  }
+  .graph-with-text h2 {
+  padding-bottom: 8px;
+  font-size: 32px;
+  line-height: 40px;
+  }
+  }
+</style>
+{% if section.settings.img != blank %}
+  <div class="graph-with-text custom-page-width">
+    <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+    <div class="content-wrapper">
+      <div class="img-conatiner">
+        <img
+          src="{{ section.settings.img | image_url }}"
+          alt="Graph Image"
+          width="100%"
+          height="auto"
+        >
+      </div>
+      <div class="text-container">
+        <p>{{ section.settings.text }}</p>
+      </div>
+    </div>
+    {% if section.settings.img2 != blank %}
+      <div class="content-wrapper2">
+        <div class="text-container2">
+          <p>{{ section.settings.text2 }}</p>
+        </div>
+        <div class="img-conatiner2">
+          <img
+            src="{{ section.settings.img2 | image_url }}"
+            alt="Graph Image"
+            width="100%"
+            height="auto"
+          >
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.img3 != blank %}
+      <div class="content-wrapper">
+      <div class="img-conatiner">
+        <img
+          src="{{ section.settings.img3 | image_url }}"
+          alt="Graph Image"
+          width="100%"
+          height="auto"
+        >
+      </div>
+      <div class="text-container">
+        <p>{{ section.settings.text3 }}</p>
+      </div>
+    </div>
+    {% endif %}
+    {% if section.settings.img4 != blank %}
+      <div class="content-wrapper2">
+        <div class="text-container2">
+          <p>{{ section.settings.text4 }}</p>
+        </div>
+        <div class="img-conatiner2">
+          <img
+            src="{{ section.settings.img4 | image_url }}"
+            alt="Graph Image"
+            width="100%"
+            height="auto"
+          >
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "Graph With Text",
+  "settings": [
+    {
+    "type": "text",
+    "label": "Title",
+    "id":"title",
+    "default":"Results"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image",
+    "id":"img"
+    },
+    {
+    "type": "richtext",
+    "label": "Text",
+    "id":"text"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image2",
+    "id":"img2"
+    },
+    {
+    "type": "richtext",
+    "label": "Text2",
+    "id":"text2"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image3",
+    "id":"img3"
+    },
+    {
+    "type": "richtext",
+    "label": "Text3",
+    "id":"text3"
+    },
+    {
+    "type": "image_picker",
+    "label": "Image4",
+    "id":"img4"
+    },
+    {
+    "type": "richtext",
+    "label": "Text4",
+    "id":"text4"
+    },
+  ],
+  "presets": [
+    {
+     "name": "Graph With Text"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,128 @@
+<style>
+  .cs_ttxt p {
+    font-size: 16px;
+    line-height: 25px;
+}
+.cs_ttxt h2 {
+    font-size: 26px;
+}
+.cs_ttxt h4 {
+    font-size: 18px;
+    font-weight: bold;
+}
+.cs_full_img_container {
+    background-image: url(https://cdn.shopify.com/s/files/1/0569/9570/9022/files/frame-5491-6629574fa4f2e.webp?v=1713987674);
+    background-repeat: no-repeat;
+    background-position: center;
+    padding: 100px 100px;
+    background-size: contain;
+}
+  .cs_full_img_container h2 {
+    color: white;
+}
+   .cs_full_img_container h4 {
+    color: white;
+}
+   .cs_full_img_container p {
+    color: white;
+}
+  .cs_ttxt {
+    width: 35%;
+}
+  .c_study_img img {
+    width: 100%;
+}
+  @media(max-width:786px)
+  {
+        .cs_full_img_container {
+        background-image: url(https://cdn.shopify.com/s/files/1/0569/9570/9022/files/dbvg-6629f66a019a8.webp?v=1714026109);
+        background-repeat: no-repeat;
+        background-position: top;
+        padding: 0;
+        height: 74vh;
+        background-size: contain;
+        width: 100%;
+        padding: 10px 45px;
+    }
+    .cs_ttxt {
+    width: 70%;
+}
+   .case_study_to_sectoin {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .case_section1 {
+    display: flex;
+    width: 100%;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+    .case_section2 {
+    background: whitesmoke;
+    border-radius: 10px;
+    width: 100%;
+}
+    .case_section1 {
+    display: flex;
+    width: 100%;
+    background: #f5f5f5;
+    border-radius: 10px;
+    flex-direction: column;
+}
+    .case_img img {
+    width: 100%;
+    border-radius: 10px 10px 0px 0px;
+}
+  }
+</style>
+<div class="main_cs_full_img_contaier">
+<div class="page-width page-width-desktop desktop-padding mobile_padding">
+  <div class="cs_full_img_container">
+    <div class="cs_ttxt">
+    <h4>Luxor Group</h4>
+    <h2>Parker, Luxor,
+Waterman, Pilot,
+Luxor Nano</h2>
+    <p>Setting the foundation for scale
+optimising marketing on Amazon
+scaling big on Amazon & Flipkart</p>
+    </div>
+  </div>
+</div>
+</div>
+{% schema %}
+  {
+    "name": "custom_cs_full_img_n_txt",
+    "settings": [
+      {
+      "type": "text",
+      "id": "b_hed",
+      "label": "brand_name"
+    },
+    {
+      "type": "richtext",
+      "id": "b_det",
+      "label": "text"
+    }
+      ,
+    {
+      "type": "richtext",
+      "id": "b_desc",
+      "label": "Desc"
+    },
+      {
+        "type": "image_picker",
+        "id":"bg_img",
+        "label":"background_img"
+      }
+    ],
+    "presets": [
+      {
+        "name": "custom_cs_full_img_n_txt"
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,255 @@
+<style>
+   section.case-studies-section {
+   background-color: #16161A;
+   padding-bottom: 4rem;
+   }
+   .case-studies-section .case-study {
+   display: flex;
+   gap: 44px;
+   padding: 8rem 0;
+   }
+   .case-studies-section .case-study-content {
+   flex: 0 0 calc(32% - 22px);
+   }
+   .case-studies-section .case-study-content img {
+   width: 17.1rem;
+   }
+   .case-studies-section .case-study-content p {
+   font-size: 18px;
+   line-height: 25px;
+   color: #fff;
+   letter-spacing: 0;
+   font-weight: 400;
+   }
+   .case-studies-section .case-study-services ul {
+   padding: 0;
+   }
+   .case-studies-section .case-study-services li img {
+   width: 1.52rem;
+   }
+   .case-studies-section .case-study-image {
+   flex: 0 0 calc(68% - 22px);
+   }
+   .case-studies-section .case-study-content a {
+   border: 2px solid #2146FF;
+   border-radius: 54px;
+   text-decoration: none;
+   color: #fff;
+   padding: 1.1rem 5.1rem;
+   font-size: 18px;
+   line-height: 32px;
+   margin-top: 0.5rem;
+   display: inline-block;
+   }
+   .case-studies-section .case-study-services h2 {
+   font-size: 16px;
+   line-height: 22px;
+   font-weight: 700;
+   color: #fff;
+   letter-spacing: 0;
+   }
+   .case-studies-section .case-study-services li h3 {
+   font-size: 18px;
+   line-height: 26px;
+   font-weight: 400;
+   color: #fff;
+   letter-spacing: 0;
+   margin-left: 6.4px;
+   margin-block: 0;
+   display: inline-block;
+   }
+
+  .case-studies-section .submit_btn {
+    background-color: #2146FF;
+    border-radius: 4px;
+    padding: 1.4rem 3.4rem;
+    font-size: 2rem;
+    line-height: 3.6rem;
+    font-weight: 600;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #fff;
+    width: max-content;
+  }
+
+   @media (max-width: 749px) {
+   .case-studies-section .case-study {
+     flex-direction: column-reverse;
+     gap: 24px;
+     padding: 4rem 0;
+   }
+   .case-study-image img.mob-content {
+     max-width: 15.5rem;
+     margin-bottom: 3rem;
+   }
+   .case-studies-section .case-study-content p {
+     font-size: 16px;
+     line-height: 22px;
+   }
+   .case-studies-section .case-study-services h2 {
+     margin-top: 3.2rem;
+     margin-bottom: 0rem;
+   }
+   .case-studies-section .case-study-services ul {
+     margin-top: 0.8rem;
+   }
+   .case-studies-section .case-study-services li h3 {
+     font-size: 16px;
+     line-height: 22px;
+   }
+   .case-studies-section .case-study-content a {
+     padding: 0.6rem 3.2rem;
+     font-size: 16px;
+     line-height: 28px;
+     margin-top: 1.6rem;
+    }
+    .case-studies-section .submit_btn {
+     width: 100%;
+     padding: 1.2rem 3.4rem;
+     font-size: 1.8rem;
+     line-height: 3.2rem;
+     justify-content: center;
+    }
+    section.case-studies-section {
+    padding-bottom: 2.5rem;
+   }
+   }
+</style>
+<section class="case-studies-section">
+  <div class="case-studies-container page-width">
+    {% for block in section.blocks %}
+      <div class="case-study">
+        <div class="case-study-content">
+          <img src="{{ block.settings.title_img | image_url }}" class="desk-content" width="100%" height="auto">
+          <p>{{ block.settings.description }}</p>
+          <div class="case-study-services">
+            <h2>{{ block.settings.service_title }}</h2>
+            <ul>
+              <li>
+                <img src="{{ block.settings.serv_img1 | image_url }}" width="100%" height="auto">
+                <h3>{{- block.settings.service1 }}</h3>
+              </li>
+              <li>
+                <img src="{{ block.settings.serv_img2 | image_url }}" width="100%" height="auto">
+                <h3>{{ block.settings.service2 }}</h3>
+              </li>
+              <li>
+                {% if block.settings.serv_img3 != blank %}
+                  <img src="{{ block.settings.serv_img3 | image_url }}" width="100%" height="auto">
+                {% endif %}
+                <h3>{{- block.settings.service3 }}</h3>
+              </li>
+            </ul>
+          </div>
+          <a href="{{ block.settings.link }}" class="btn">{{ block.settings.btn_txt }}</a>
+        </div>
+        <div class="case-study-image">
+          <img src="{{ block.settings.title_img | image_url }}" class="mob-content" width="100%" height="auto">
+          <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.title }}" width="100%" height="auto">
+        </div>
+      </div>
+    {% endfor %}
+    <a class="submit_btn" href="{{ section.settings.btn_link }}">
+      {{ section.settings.btn_txt }}
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+        <path d="M10 20.5098C15.5228 20.5098 20 16.0326 20 10.5098L20 0.509766L10 0.509766C4.47715 0.509766 -6.78525e-07 4.98692 -4.37114e-07 10.5098C-1.95703e-07 16.0326 4.47715 20.5098 10 20.5098Z" fill="white"/>
+      </svg>
+    </a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Service Case Study",
+  "settings": [
+    {
+     "type": "text",
+      "label": "Button Text",
+      "id":"btn_txt",
+      "default": "Let’s Connect"
+    },
+    {
+     "type": "url",
+      "label": "Button Link",
+      "id":"btn_link"
+    }
+  ],
+  "blocks": [
+  {
+    "type": "case_study",
+    "name": "Case Study",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "image",
+        "label": "Image"
+      },
+      {
+        "type": "image_picker",
+        "id": "title_img",
+        "label": "Title Image"
+      },
+      {
+        "type": "richtext",
+        "id": "description",
+        "label": "Description"
+      },
+      {
+        "type": "text",
+        "id": "service_title",
+        "label": "Service Title"
+      },
+      {
+       "type": "image_picker",
+        "label": "Service Tmage1",
+        "id": "serv_img1"
+      },
+      {
+        "type": "text",
+        "id": "service1",
+        "label": "Service Text1"
+      },
+      {
+       "type": "image_picker",
+        "label": "Service Tmage2",
+        "id": "serv_img2"
+      },
+      {
+        "type": "text",
+        "id": "service2",
+        "label": "Service Text2"
+      },
+      {
+       "type": "image_picker",
+        "label": "Service Tmage3",
+        "id": "serv_img3"
+      },
+      {
+        "type": "text",
+        "id": "service3",
+        "label": "Service Text3"
+      },
+      {
+        "type": "text",
+        "id": "btn_txt",
+        "label": "Button Text1"
+      },
+      {
+        "type": "url",
+        "id": "link",
+        "label": "Button Link"
+      }
+    ]
+  }
+],
+  "presets": [
+    {
+    "name": "Service Case Study Section",
+    }
+  ],
+  "max_blocks": 4
+
+}
+{% endschema %}

@@ -1,0 +1,279 @@
+<style>
+     .our_service  {
+        position: relative;
+       /* background: radial-gradient(40.47% 131.11% at 50% 50%, rgba(33, 70, 255, 0.2) 0%, rgba(0, 37, 220, 0) 100%), linear-gradient(0deg, #111111, #111111); */
+     }
+     .our_service .page-wrapper {
+       margin: 0;
+       width: 100%;
+     }
+     .our_service .page-wrapper  {
+       margin: 6rem 0;
+     }
+     .approach-box p.box-type {
+       font-size: 18px;
+       line-height: 24px;
+       font-weight: 400;
+     }
+     .approach-box .box-title {
+       font-size: 27px;
+       font-weight: 600;
+       line-height: 36px;
+       margin-bottom: 20px;
+       color: #000;
+     }
+     .our_service .box-content p {
+       font-size: 16px;
+       line-height: 24px;
+       font-weight: 300;
+       color: #000;
+       margin: 0;
+     }
+     .our_service h2,
+     .our_service h3,
+     .our_service p {
+       color: #000;
+     }
+       .boxes-container{
+       padding:2rem;
+      gap: 3rem;
+      /* margin-bottom: 6rem; */
+      display: flex;
+      overflow-x:scroll;
+     }
+    .boxes-container::-webkit-scrollbar {
+    display: none;
+    }
+  .boxes-container img {
+    width:5rem;
+  }
+  .s_list{
+    flex-direction: column;
+    display: flex;
+    min-width:34rem;
+    text-align: center;
+    align-items: center;
+  }
+  .s_img{
+    width:40%;
+  }
+  .serv_list::-webkit-scrollbar {
+  display: none;
+  }
+
+     .our_service .approach-box {
+       border: 2px solid #FFFFFF4D;
+       box-shadow: 2.487px 1.678px 15px 0px rgba(0, 0, 0, .15);
+       padding: 2rem 3rem;
+       border-radius: 12px;
+       text-align: center;
+       flex: 0 0 calc(100%/3 - 3rem*2/3);
+     }
+    .our_service .normal-title {
+      margin: 0 auto;
+      font-size: 3rem;
+      font-weight: 700;
+     }
+      .service_btn {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6rem;
+      margin-top: 4rem;
+      }
+      .service_btn a {
+      background: #2146ff;
+      border: 0px !important;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 20px;
+      letter-spacing: .1rem;
+      line-height: calc(1 + .2 / var(--font-body-scale));
+      font-weight: 700;
+      text-decoration: none;
+      padding: 1.2rem 3rem;
+      }
+      .our_service .right-arrow {
+      position: absolute;
+      fill:#2146ff;
+      right: 0%;
+      top: 50%;
+      cursor: pointer;
+      }
+      .our_service .left-arrow {
+      fill:#2146ff;
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      cursor: pointer;
+      }
+      .custom_services_container{
+      position:reative;
+      }
+     @media (min-width: 750px) and (max-width: 990px) {
+      .our_service .approach-box {
+      flex: 0 0 calc(100% / 2 - 3rem* 1 / 2);
+     }
+     }
+     @media (max-width: 749px) {
+     .boxes-container {
+       gap: 3rem;
+       grid-template-columns: 1fr;
+       /* margin-bottom: 3rem; */
+       scroll-snap-type: x mandatory;
+       scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+     }
+      .service_btn a {
+      padding: 1.2rem 1rem;
+      }
+     .our_service {
+       padding: 1rem 2rem;
+     }
+      .service_btn {
+      margin-bottom: 3rem;
+      margin-top: 2rem;
+      }
+     .our_service .approach-box {
+       flex: 0 0 100%;
+       padding: 0.6rem 1.6rem 1.6rem 1.6rem;
+     }
+     .our_service .bold-para p {
+         margin-bottom: 40px;
+     }
+     .our_service .normal-title {
+       font-size: 2.4rem;
+     }
+     .our_service .approach-box {
+       padding: 2rem 1.5rem;
+     }
+     .our_service .approach-box .box-title {
+       font-size: 24px;
+       line-height: 31px;
+     }
+     .our_service .approach-box p.box-type {
+       font-size: 16px;
+       line-height: 16px;
+    }
+     .our_service .page-wrapper  {
+       margin: 3rem 0 0 0;
+     }
+      .boxes-container {
+      padding: 6rem 0 2rem 0;
+      }
+      .our_service .right-arrow {
+      right:7%;
+      top: 14%;
+      }
+      .our_service .left-arrow {
+      right: 18%;
+      left: auto;
+      top: 14%;
+      }
+      .our_service .right-arrow svg,
+      .our_service .left-arrow svg {
+      width: 3.5rem;
+      }
+     }
+</style>
+
+<div class="bg1 our_service page-width">
+  <div class="page-wrapper">
+    <h2 class="normal-title">{{ section.settings.head }}</h2>
+  </div>
+  <div class="boxes-container">
+    {% for block in section.blocks %}
+      <div class="approach-box">
+        <img src="{{ block.settings.img | image_url }}" alt="service_img" width="auto" height="auto">
+        <p class="box-title">{{ block.settings.title }}</p>
+        <div class="box-content">{{ block.settings.content }}</div>
+      </div>
+    {% endfor %}
+    <div class="left-arrow">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+        <title>92-Arrow Left</title><g id="_92-Arrow_Left" data-name="92-Arrow Left"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M18.29,24.71l1.41-1.41L12.41,16l7.29-7.29-1.41-1.41-8,8a1,1,0,0,0,0,1.41Z"/></g>
+      </svg>
+    </div>
+    <div class="right-arrow">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+        <title>92-Arrow Right</title><g id="_92-Arrow_Right" data-name="92-Arrow Right"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M13.71,24.71l-1.41-1.41L19.59,16,12.29,8.71l1.41-1.41,8,8a1,1,0,0,1,0,1.41Z"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="service_btn">
+    <a href="#unbundl-from">{{ section.settings['btn-txt'] }}</a>
+  </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const boxesContainer = document.querySelector('.boxes-container');
+    const leftArrow = boxesContainer.querySelector('.left-arrow');
+    const rightArrow = boxesContainer.querySelector('.right-arrow');
+
+
+    // Get the width of each box including margins
+    const boxWidth = document.querySelector('.approach-box').offsetWidth + 30; // Adjust margin size if necessary
+
+    // Scroll right function
+    rightArrow.addEventListener('click', function() {
+      boxesContainer.scrollBy({
+        left: boxWidth,
+        behavior: 'smooth'
+      });
+    });
+
+    // Scroll left function
+    leftArrow.addEventListener('click', function() {
+      boxesContainer.scrollBy({
+        left: -boxWidth,
+        behavior: 'smooth'
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "white label service",
+  "settings": [
+    {
+      "type": "text",
+      "id": "head",
+      "label": "Section Heading",
+      "default": "Our Approach"
+    },
+    {
+    "type":"text",
+    "label": "Button Text",
+    "id":"btn-txt",
+    "default":"Get A Custom Quote"
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "name": "Approach Box",
+      "type": "approach_box",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "img",
+          "label": "Box image"
+        }, {
+          "type": "text",
+          "id": "title",
+          "label": "Box Title"
+        }, {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "white label service section"
+    }
+  ]
+}
+{% endschema %}

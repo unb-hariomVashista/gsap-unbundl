@@ -1,0 +1,123 @@
+<style>
+    .cs-txts-container {
+    padding-top: 8rem;
+    }
+    .cs-txts-container h2 {
+    margin: 0;
+    letter-spacing: 0;
+    color: #050505;
+    font-size: 4rem;
+    line-height: 5rem;
+    border-bottom: 0.5px solid #999999;
+    padding-bottom: 2.8rem;
+    }
+    .cs-txts-container .cards {
+    display: flex;
+    column-gap: 10rem;
+    row-gap: 4rem;
+    flex-wrap: wrap;
+    margin-top: 4rem;
+    }
+    .cs-txts-container .card {
+    flex: 0 0 calc(100% / 2 - 10rem / 2);
+    }
+    .cs-txts-container h3.mulish-bold {
+    font-size: 2.4rem;
+    line-height: 3rem;
+    margin: 0;
+    letter-spacing: 0;
+    color: #050505;
+    }
+    .cs-txts-container p {
+    font-size: 2rem;
+    line-height: 2.8rem;
+    color: #1A1A1A;
+    letter-spacing: 0;
+    margin-block: 1.6rem 0;
+    font-weight: 300;
+    }
+    @media (max-width: 749px) {
+    .cs-txts-container {
+    padding-top: 6rem;
+    }
+    .cs-txts-container h2 {
+    font-size: 3.2rem;
+    line-height: 4rem;
+    padding-bottom: 0.8rem;
+    }
+    .cs-txts-container .cards {
+    column-gap: 0;
+    row-gap: 2.4rem;
+    margin-top: 3.2rem;
+    }
+    .cs-txts-container .card {
+    flex: 0 0 100%;
+    }
+    .cs-txts-container h3.mulish-bold {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    }
+    .cs-txts-container p {
+    font-size: 1.8rem;
+    line-height: 2.5rem;
+    margin-block: 1.2rem 0;
+    }
+    }
+</style>
+{%- assign should_display_section = false -%}
+{%- for block in section.blocks -%}
+  {%- if block.settings.title != blank -%}
+    {%- assign should_display_section = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if should_display_section -%}
+<div class="cs-txts-container custom-page-width" data-m="{{ should_display_section }}">
+ <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+ <div class="cards">
+ {% for block in section.blocks %}
+  <div class="card">
+   <h3 class="mulish-bold">{{ block.settings.title }}</h3>
+   <p>{{ block.settings.subtitle }}</p>
+  </div>
+ {% endfor %}
+ </div>
+</div>
+{% endif %}
+{% schema %}
+  {
+    "name": "Case Study Texts",
+    "settings": [
+    {
+    "type": "text",
+    "label": "Title",
+    "id": "title",
+    "default": "Challenges"
+    },
+    ],
+    "blocks": [
+    {
+    "type": "card",
+    "name": "Card",
+    "settings": [
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title"
+      },
+      {
+        "type": "richtext",
+        "id": "subtitle",
+        "label": "Subtitle"
+      }
+    ]
+   }
+   ],
+    "presets": [
+      {
+          "name": "Case Study Texts"
+      }
+    ]
+  }
+{% endschema %}

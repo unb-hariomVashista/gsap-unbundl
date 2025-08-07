@@ -1,0 +1,225 @@
+{% schema %}
+{
+  "name": "Hero - UIUX",
+  "tag": "section",
+  "class": "hero-uiux-section shopify-section--uiux-hero",
+  "settings": [
+    { "type": "text", "id": "headline", "label": "Headline", "default": "Design That Converts\nGrowth That Lasts" },
+    { "type": "text", "id": "subtext", "label": "Subtext", "default": "Top-Rated UI/UX Design Services in India" },
+    { "type": "image_picker", "id": "background", "label": "Background Image" }
+  ],
+  "presets": [{ "name": "hero-ui-ux", "category": "Unbundl UIUX" }]
+}
+{% endschema %}
+
+<section id="uiux-hero" class="hero-section">
+  
+  <!-- Background Image -->
+  {% if section.settings.background != blank %}
+    <div class="hero-bg">
+      <img src="{{ section.settings.background | image_url: width: 2400 }}"
+           alt=""
+           class="hero-bg-image" />
+    </div>
+  {% else %}
+    <div class="hero-bg-fallback"></div>
+  {% endif %}
+  
+  <!-- Dark Overlay -->
+  <div class="hero-overlay"></div>
+  
+  <!-- Content -->
+  <div class="hero-content">
+    <h1 class="hero-headline">
+      {%- assign lines = section.settings.headline | split: "\n" -%}
+      {%- for line in lines -%}
+        <span class="headline-line">
+          <span class="line">{{ line }}</span>
+        </span>
+      {%- endfor -%}
+    </h1>
+    <p class="hero-subtext">{{ section.settings.subtext }}</p>
+  </div>
+</section>
+
+{% style %}
+  /* Remove theme padding for this hero section */
+  .shopify-section--uiux-hero {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
+  /* Hero Section Container */
+  .hero-section {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    z-index: 1;
+  }
+  
+  /* Background Image */
+  .hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  
+  .hero-bg-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: zoomOut 2s ease-out forwards;
+    transform: scale(1.1);
+  }
+  
+  /* Fallback Background */
+  .hero-bg-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #0B0E1C, #0B0E1C);
+    z-index: 1;
+  }
+  
+  /* Dark Overlay */
+  .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(11, 14, 28, 0.82);
+    z-index: 2;
+  }
+  
+  /* Content Container */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    padding: 0 1.5rem;
+    max-width: 80rem;
+    width: 100%;
+  }
+  
+  /* Headline Styles */
+  .hero-headline {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: bold;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: white !important;
+    margin: 0;
+    position: relative;
+    z-index: 10;
+  }
+  
+  .headline-line {
+    display: block;
+    overflow: hidden;
+  }
+  
+  .line {
+    display: inline-block;
+    color: white !important;
+    animation: slideUp 1s ease-out forwards;
+    transform: translateY(100px);
+    opacity: 0;
+  }
+  
+  /* Stagger animation delays for each line */
+  .line:nth-child(1) {
+    animation-delay: 0.3s;
+  }
+  
+  .headline-line:nth-child(2) .line {
+    animation-delay: 0.5s;
+  }
+  
+  .headline-line:nth-child(3) .line {
+    animation-delay: 0.7s;
+  }
+  
+  /* Subtext Styles */
+  .hero-subtext {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+    color: white !important;
+    position: relative;
+    z-index: 10;
+    animation: fadeInUp 1s ease-out forwards;
+    animation-delay: 0.8s;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  
+  /* CSS Animations */
+  @keyframes zoomOut {
+    from {
+      transform: scale(1.1);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  
+  @keyframes slideUp {
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  @keyframes fadeInUp {
+    to {
+      opacity: 0.85;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Respect reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg-image,
+    .line,
+    .hero-subtext {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    
+    .hero-subtext {
+      opacity: 0.85 !important;
+    }
+  }
+  
+  /* Responsive Design */
+  @media (min-width: 640px) {
+    .hero-subtext {
+      font-size: 1.25rem;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .hero-content {
+      padding: 0 1rem;
+    }
+    
+    .hero-headline {
+      font-size: clamp(1.8rem, 8vw, 3rem);
+    }
+    
+    .hero-subtext {
+      font-size: 1rem;
+    }
+  }
+{% endstyle %}

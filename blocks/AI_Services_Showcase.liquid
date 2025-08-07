@@ -1,0 +1,894 @@
+{% comment %} sections/ai-showcase-slider.liquid – Final Fixed Version {% endcomment %}
+
+<style>
+  :root {
+    /* Unbundl Design System Tokens */
+    --u-deep-500: #111145;
+    --u-deep-700: #0C0A31;
+    --u-deep-900: #07081D;
+    --u-blue-100: #BAC6FF;
+    --u-blue-300: #6A83FF;
+    --u-blue-500: #2146FF;
+    --u-blue-700: #1735B8;
+    --u-blue-900: #0E1D6B;
+    --u-grey-50: #F8F9FA;
+    --u-grey-100: #F1F3F4;
+    --u-grey-700: #5F6368;
+    --u-grey-900: #202124;
+
+    --font-heading: 'Mulish', sans-serif;
+    --font-body: 'Nunito Sans', sans-serif;
+
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 16px;
+    --space-l: 24极
+    --space-xl: 32px;
+    --space-xxl: 48px;
+    --space-xxxl: 64px;
+
+    --container-d: 1440px;
+    --gutter-d: 120px;
+    --gutter-t: 56px;
+    --gutter-m: 20px;
+  }
+
+  /* ═══ FIXED SCROLL CONTAINER SETUP ═══ */
+  .ai-showcase-{{ section.id }} {
+    position: relative;
+    height: 400vh; /* Extended for proper dwelling control */
+    overflow: hidden;
+  }
+
+  .ai-showcase__sticky-container {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--u-deep-900) 0%, var(--u-deep-700) 100%);
+    z-index: 1;
+  }
+
+  /* ═══ SPECTACULAR BACKGROUND EFFECTS ═══ */
+  .ai-showcase__background-effects {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    background:
+      radial-gradient(circle at 20% 80%, var(--u-blue-500) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, var(--u-blue-300) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, var(--u-blue-700) 0%, transparent 70%);
+    background-size: 300% 300%, 400% 400%, 200% 200%;
+    animation: backgroundFlow 20s ease-in-out infinite alternate;
+    z-index: 2;
+  }
+
+  @keyframes backgroundFlow {
+    0%   { background-position: 0% 0%, 100% 100%, 0% 50%; }
+    50%  { background-position: 50% 50%, 50% 50%, 75% 25%; }
+    100% { background-position: 100% 100%, 0% 0%, 50% 100%; }
+  }
+
+  .ai-showcase__particles {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle 1px at 15% 25%, var(--u-blue-500), transparent),
+      radial-gradient(circle 1px at 85% 15%, var(--u-blue-300), transparent),
+      radial-gradient(circle 1px at 25% 75%, var(--u-blue-100), transparent),
+      radial-gradient(circle 1极 at 75% 85%, var(--u-blue-500), transparent),
+      radial-gradient(circle 1px at 45% 35%, var(--u-blue-300), transparent),
+      radial-gradient(circle 1px at 65% 65%, var(--u-blue-100), transparent);
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: particleDrift 30s linear infinite;
+    opacity: 0.6;
+    z-index: 3;
+  }
+
+  @keyframes particleDrift {
+    to { transform: translate(-200px, -200px) rotate(180deg); }
+  }
+
+  /* ═══ HORIZONTAL SLIDES WRAPPER ═══ */
+  .ai-showcase__slides-wrapper {
+    display: flex;
+    width: 300%; /* 3 slides × 100% each */
+    height: 100%;
+    z-index: 10;
+    position: relative;
+  }
+
+  /* ═══ INDIVIDUAL SLIDE STRUCTURE ═══ */
+  .ai-showcase__slide {
+    width: 33.333%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .ai-showcase__slide--white { 
+    background: linear-gradient(135deg, #fff 0%, var(--u-grey-50) 100%); 
+    color: var(--u-grey-900); 
+  }
+
+  .ai-showcase__slide--black { 
+    background: linear-gradient(135deg, var(--u-deep-900) 0%, var(--u-deep-700) 100%); 
+    color: #fff; 
+  }
+
+  .ai-showcase__slide--blue { 
+    background: linear-gradient(135deg, var(--u-blue-500) 0%, var(--u-blue-700) 100%); 
+    color: #fff; 
+  }
+
+  /* ═══ RESPONSIVE SLIDE CONTENT ═══ */
+  .ai-showcase__slide-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    max-width: var(--container-d);
+    margin: 0 auto;
+    padding: var(--space-xl) var(--gutter-m);
+    width: 100%;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .ai-showcase__slide-content {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xxxl);
+      padding: 0 var(--gutter-d);
+      text-align: left;
+    }
+  }
+
+  .ai-showcase__content-side { 
+    z-index: 4; 
+    order: 2;
+  }
+
+  @media (min-width: 768px) {
+    .ai-showcase__content-side { 
+      order: 1; 
+    }
+  }
+
+  /* ═══ FIXED: PREMIUM MOBILE IMAGES (FULL WIDTH) ═══ */
+  .ai-showcase__visual-side {
+    position: relative;
+    width: 100%;
+    height: 50vh;
+    /* MOBILE: Full width, no border radius, no shadow for premium edge-to-edge look */
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+    order: 1;
+    /* Extend to screen edges on mobile */
+    margin: 0 calc(-1 * var(--gutter-m));
+  }
+
+  @media (min-width: 768px) {
+    .ai-showcase__visual-side { 
+      height: 80vh; 
+      order: 2;
+      /* DESKTOP: 4px border radius and shadow for premium look */
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      /* Reset margin on desktop */
+      margin: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ai-showcase__visual-side { 
+      height: 85vh; 
+    }
+  }
+
+  .ai-showcase__visual-overlay {
+    position: absolute; 
+    inset: 0;
+    background: linear-gradient(45deg, rgba(0,0,0,0.2) 0%, transparent 50%, rgba(0,0,0,0.1) 100%);
+    z-index: 3;
+  }
+
+  .ai-showcase__image {
+    width: 100%; 
+    height: 100%;
+    object-fit: cover; 
+    transition: transform .6s ease;
+  }
+
+  .ai-showcase__slide:hover .ai-showcase__image { 
+    transform: scale(1.05); 
+  }
+
+  /* ═══ ENHANCED TYPOGRAPHY ═══ */
+  .ai-showcase__headline {
+    font: 800 clamp(28px, 6vw, 72px)/1.1 var(--font-heading);
+    margin: 0 0 var(--space-l);
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, currentColor 0%, var(--u-blue-500) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ai-showcase__slide--white .ai-showcase__head极 {
+    background: linear-gradient(135deg, var(--u-grey-900) 0%, var(--u-blue-500) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ai-showcase__subheadline {
+    font: 600 clamp(16px, 2.5vw, 24px)/1.4 var(--font-body);
+    margin: 0 0 var(--space-xl); 
+    opacity: 0.9;
+  }
+
+  .ai-showcase__description {
+    font: 400 clamp(14px, 1.5vw, 18px)/1.6 var(--font-body);
+    margin: 0 0 var(--space-xl); 
+    opacity: 0.8;
+  }
+
+  /* ═══ ENHANCED METRICS GRID ═══ */
+  .ai-showcase__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--space-l);
+    margin-top: var(--space-xl);
+  }
+
+  .ai-showcase__metric {
+    text-align: center;
+    padding: var(--space-m);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-showcase__metric:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(33, 70, 255, 0.3);
+  }
+
+  .ai-showcase__metric-value {
+    font: 700 clamp(20px, 4vw, 36px)/1 var(--font-heading);
+    display: block;
+    margin-bottom: var(--space-s);
+    color: var(--u-blue-300);
+  }
+
+  .ai-showcase__metric-label {
+    font: 500 12px/1.2 var(--font-body);
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ═══ PROGRESS INDICATORS ═══ */
+  .ai-showcase__progress {
+    position: fixed;
+    bottom: var(--space-xl);
+    left: 50%; 
+    transform: translateX(-50%);
+    display: flex; 
+    gap: var(--space-s);
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(20px);
+    padding: var(--space-m) var(--space-l);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .ai-showcase__progress-dot {
+    width: 12px; 
+    height: 12px; 
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    position: relative; 
+    overflow: hidden;
+    transition: all .3s ease;
+  }
+
+  .ai-showcase__progress-dot::before {
+    content: '';
+    position: absolute; 
+    inset: 0;
+    background: var(--u-blue-500);
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform .3s ease;
+  }
+
+  .ai-showcase__progress-dot.is-active::before { 
+    transform: scale(1); 
+  }
+
+  .ai-showcase__progress-dot.is-active {
+    transform: scale(1.3);
+    box-shadow: 0 0 15px var(--u-blue-500);
+  }
+
+  /* ═══ SCROLL CUE ═══ */
+  .ai-showcase__scroll-cue {
+    position: fixed;
+    bottom: var(--space-l);
+    right: var(--space-xl);
+    z-index: 100;
+    background: linear-gradient(135deg, var(--u-blue-500), var(--u-blue-700));
+    width: 56px; 
+    height: 56px;
+    border-radius: 50%;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    box-shadow: 0 8px 25px rgba(33, 70, 255, 0.4);
+    cursor: pointer;
+    animation: scrollBounce 2s ease-in-out infinite;
+    transition: transform .3s ease, opacity .3极 ease;
+  }
+
+  .ai-showcase__scroll-cue:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 35px rgba(33, 70, 255, 0.6);
+  }
+
+  .ai-showcase__scroll-cue.is-hidden {
+    opacity: 0; 
+    pointer-events: none; 
+    transform: scale(.8);
+  }
+
+  .ai-showcase__scroll-arrow {
+    width: 24px; 
+    height: 24px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  @keyframes scrollBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ═══ MOBILE RESPONSIVE ═══ */
+  @media (max-width: 767px) {
+    .ai-showcase__scroll-cue { 
+      bottom: var(--space-m); 
+      right: var(--space-m); 
+      width: 48px; 
+      height: 48px; 
+    }
+    .ai-showcase__progress { 
+      bottom: var(--space-m); 
+      padding: var(--space-s) var(--space-m); 
+    }
+    .ai-showcase__visual-side { 
+      height: 40vh; 
+      margin-bottom: var(--space-l); 
+    }
+    
+    /* FIXED: Mobile image full-width edge-to-edge */
+    .ai-showcase__visual-side {
+      margin-left: calc(-1 * var(--gutter-m));
+      margin-right: calc(-1 * var(--gutter-m));
+      width: calc(100% + (2 * var(--gutter-m)));
+      border-radius: 0;
+    }
+    
+    .ai-showcase__image {
+      border-radius: 0;
+    }
+  }
+
+  /* ═══ ACCESSIBILITY ═══ */
+  @media (prefers-reduced-motion: reduce) {
+    .ai-showcase__background-effects,
+    .ai-showcase__particles,
+    .ai-showcase__scroll-cue { 
+      animation: none !important; 
+    }
+  }
+</style>
+
+<section class="ai-showcase-{{ section.id }}">
+  <div class="ai-showcase__background-effects"></div>
+  <div class="ai-showcase__particles"></div>
+
+  <div class="ai-showcase__sticky-container">
+    <div class="ai-showcase__slides-wrapper" id="slidesWrapper-{{ section.id }}">
+      
+      <!-- Slide 1: White Background -->
+      <div class="ai-showcase__slide ai-showcase__slide--white" data-slide-index="0">
+        <div class="ai-showcase__slide-content">
+          <div class="ai-showcase__content-side">
+            <h2 class="ai-showcase__headline">{{ section.settings.slide1_headline }}</h2>
+            <h3 class="ai-showcase__subheadline">{{ section.settings.slide1_subheadline }}</h3>
+            <p class="ai-showcase__description">{{ section.settings.slide1_description }}</p>
+            
+            <div class="ai-showcase__metrics">
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide1_metric1_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide1_metric1_label }}</span>
+              </div>
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide1_metric2_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide1_metric2_label }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="ai-showcase__visual-side">
+            <div class="ai-showcase__visual-overlay"></div>
+            {% if section.settings.slide1_image != blank %}
+              <img src="{{ section.settings.slide1_image | image_url: width: 800 }}" 
+                   alt="{{ section.settings.slide1_image_alt }}" 
+                   class="ai-showcase__image"
+                   loading="lazy">
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Black Background -->
+      <div class="ai-showcase__slide ai-showcase__slide--black" data-slide-index="1">
+        <div class="ai-showcase__slide-content">
+          <div class="ai-showcase__content-side">
+            <h2 class="ai-showcase__headline">{{ section.settings.slide2_headline }}</h2>
+            <h3 class="ai-showcase__subheadline">{{ section.settings.slide2_subheadline }}</h3>
+            <p class="ai-showcase__description">{{ section.settings.slide2_description }}</p>
+            
+            <div class="ai-showcase__metrics">
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide2_metric1_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide2_metric1_label }}</span>
+              </div>
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide2_metric2_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide2_metric2_label }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="ai-showcase__visual-side">
+            <div class="ai-showcase__visual-overlay"></div>
+            {% if section.settings.slide2_image != blank %}
+              <img src="{{ section.settings.slide2_image | image_url: width: 800 }}" 
+                   alt="{{ section.settings.slide2_image_alt }}" 
+                   class="ai-showcase__image"
+                   loading="lazy">
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Blue Background -->
+      <div class="ai-showcase__slide ai-showcase__slide--blue" data-slide-index="2">
+        <div class="ai-showcase__slide-content">
+          <div class="ai-showcase__content-side">
+            <h2 class="ai-showcase__headline">{{ section.settings.slide3_headline }}</h2>
+            <h3 class="ai-showcase__subheadline">{{ section.settings.slide3_subheadline }}</h3>
+            <p class="ai-showcase__description">{{ section.settings.slide3_description }}</p>
+            
+            <div class="ai-showcase__metrics">
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide3_metric1_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide3_metric1_label }}</span>
+              </div>
+              <div class="ai-showcase__metric">
+                <span class="ai-showcase__metric-value">{{ section.settings.slide3_metric2_value }}</span>
+                <span class="ai-showcase__metric-label">{{ section.settings.slide3_metric2_label }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="ai-showcase__visual-side">
+            <div class="ai-showcase__visual-overlay"></div>
+            {% if section.settings.slide3_image != blank %}
+              <img src="{{ section.settings.slide3_image | image_url: width: 800 }}" 
+                   alt="{{ section.settings.slide3_image_alt }}" 
+                   class="ai-showcase__image"
+                   loading="lazy">
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="ai-showcase__progress" id="progress-{{ section.id }}">
+    <div class="ai-showcase__progress-dot" data-index="0"></div>
+    <div class="ai-showcase__progress-dot" data-index极="1"></div>
+    <div class="ai-showcase__progress-dot" data-index="2"></div>
+  </div>
+
+  <div class="ai-showcase__scroll-cue" id="scrollCue-{{ section.id }}">
+    <div class="ai-showcase__scroll-arrow"></div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Check if GSAP is available
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      console.warn('GSAP or ScrollTrigger not loaded - section will fallback gracefully');
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const wrapper = document.getElementById("slidesWrapper-{{ section.id }}");
+    const slides = gsap.utils.toArray(".ai-showcase__slide[data-slide-index]");
+    const dots = gsap.utils.toArray("#progress-{{ section.id }} .ai-showcase__progress-dot");
+    const cue = document.getElementById("scrollCue-{{ section.id }}");
+
+    if (!wrapper || slides.length === 0) return;
+
+    // FIXED: Device-specific timing for desktop performance issues
+    const isMobile = window.innerWidth < 768;
+    const isDesktop = window.innerWidth >= 768;
+
+    // FIXED: Much slower timing for desktop seamless entry/exit
+    const DWELL_TIME = isMobile ? 1500 : 4500; // Desktop: 4.5s (3x longer)
+    const ENTRANCE_DELAY = isMobile ? 0.3 : 1.2; // Desktop: 1.2s (4x longer)
+    const ANIMATION_DURATION = isMobile ? 1.0 : 2.4; // Desktop: 2.4s (much slower)
+
+    // State management
+    let hasDwelled = false;
+    let dwellTimer = null;
+    
+    // Initialize first slide as visible and active
+    gsap.set(wrapper, { x: "0%" });
+    update(0);
+    
+    // FIXED: Much slower, more controlled dwelling entrance for desktop
+    function initializeDwelling() {
+      const firstSlide = slides[0];
+      const visual = firstSlide.querySelector('.ai-showcase__visual-side');
+      const headline = firstSlide.querySelector('.ai-showcase__headline');
+      const subheadline = firstSlide.querySelector('.ai-showcase__subheadline');
+      const description = firstSlide.querySelector('.ai-showcase__description');
+      const metrics = firstSlide.querySelectorAll('.ai-showcase__metric');
+
+      // Set initial hidden states with larger movements on desktop
+      gsap.set([headline, subheadline, description], { 
+        opacity: 0, 
+        y: isDesktop ? 60 : 30 // Much larger movement on desktop
+      });
+      gsap.set(metrics, { 
+        opacity: 0, 
+        y: isDesktop ? 40 : 20, 
+        scale: isDesktop ? 0.8 : 0.9 
+      });
+      gsap.set(visual, { 
+        opacity: 0, 
+        scale: isDesktop ? 0.7 : 0.9, // Much more dramatic scale on desktop
+        rotationY: isDesktop ? 25 : 10 // Larger rotation on desktop
+      });
+
+      // FIXED: Much slower, more dramatic entrance timeline for desktop
+      const entranceTimeline = gsap.timeline({ 
+        delay: ENTRANCE_DELAY,
+        onComplete: () => {
+          // Start dwelling timer after entrance animation
+          dwellTimer = setTimeout(() => {
+            hasDwelled = true;
+            console.log('Dwelling complete - navigation enabled');
+          }, DWELL_TIME);
+        }
+      });
+      
+      entranceTimeline
+        .to(visual, {
+          opacity: 1,
+          scale: 1,
+          rotationY: 0,
+          duration: isDesktop ? 2.4 : 1.2, // Much slower on desktop
+          ease: isDesktop ? "elastic.out(1, 0.4)" : "elastic.out(1, 0.8)" // Much gentler easing on desktop
+        })
+        .to([headline, subheadline, description], {
+          opacity: 1,
+          y: 0,
+          duration: isDesktop ? 1.8 : 0.8, // Much slower on desktop
+          stagger: isDesktop ? 0.5 : 0.2, // Much more stagger on desktop
+          ease: "back.out(1.7)"
+        }, isDesktop ? 0.8 : 0.3) // Much later start on desktop
+        .to(metrics, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: isDesktop ? 1.4 : 0.6, // Much slower on desktop
+          stagger: isDesktop ? 0.25 : 0.1, // Much more stagger on desktop
+          ease: "elastic.out(1, 0.7)"
+        }, isDesktop ? 1.8 : 0.8); // Much later start on desktop
+    }
+
+    // FIXED: ScrollTrigger with dwelling respect
+    ScrollTrigger.create({
+      trigger: ".ai-showcase-{{ section.id }}",
+      start: "top top",
+      end: () => "+=" + (slides.length - 1) * window.innerHeight,
+      pin: ".ai-showcase__sticky-container",
+      scrub: 1,
+      onUpdate: (self) => {
+        // Only allow navigation after dwelling
+        if (!hasDwelled) {
+          // Lock at first slide during dwelling
+          gsap.set(wrapper, { x: "0%" });
+          return;
+        }
+        
+        // Normal horizontal movement after dwelling
+        const progress = self.progress;
+        const x = progress * -(100 * (slides.length - 1));
+        gsap.set(wrapper, { x: x + "%" });
+      }
+    });
+
+    // Individual slide triggers for progress dots
+    slides.forEach((slide, i) => {
+      ScrollTrigger.create({
+        trigger: slide,
+        containerAnimation: gsap.getTweensOf(wrapper)[0],
+        start: "left center",
+        end: "right center",
+        onEnter: () => {
+          if (hasDwelled) update(i);
+        },
+        onEnterBack: () => {
+          if (hasDwelled) update(i);
+        }
+      });
+    });
+
+    // Update progress and scroll cue
+    function update(active) {
+      dots.forEach((d, idx) => d.classList.toggle("is-active", idx === active));
+      if (cue) {
+        cue.classList.toggle("is-hidden", active >= slides.length - 1);
+      }
+    }
+
+    // Scroll cue click handler
+    if (cue) {
+      cue.addEventListener("click", () => {
+        if (hasDwelled) {
+          const activeIndex = dots.findIndex(d => d.classList.contains("is-active"));
+          if (activeIndex < slides.length - 1) {
+            window.scrollBy({ 
+              top: window.innerHeight, 
+              behavior: "smooth" 
+            });
+          }
+        }
+      });
+    }
+
+    // Progress dot click handlers
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        if (hasDwelled) {
+          const targetScroll = index * window.innerHeight;
+          window.scrollTo({
+            top: targetScroll,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Initialize dwelling sequence
+    initializeDwelling();
+
+    // Cleanup timer on page unload
+    window.addEventListener('beforeunload', () => {
+      if (dwellTimer) clearTimeout(dwellTimer);
+    });
+
+    // Refresh on window resize and image load
+    window.addEventListener('resize', () => {
+      ScrollTrigger.refresh();
+    });
+
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "AI Showcase Slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Slide 1 - White Background"
+    },
+    {
+      "id": "slide1_headline",
+      "type": "text",
+      "label": "Headline",
+      "default": "AI-Powered Creative Revolution"
+    },
+    {
+      "id": "slide1_subheadline",
+      "type": "text",
+      "label": "Subheadline",
+      "default": "Transforming brand experiences through intelligent automation"
+    },
+    {
+      "id": "slide1_description",
+      "type": "textarea",
+      "label": "Description",
+      "default": "Our AI-driven creative pipeline reduces production time by 75% while maintaining brand consistency across all touchpoints."
+    },
+    {
+      "id": "slide1_image",
+      "type": "image_picker",
+      "label": "Showcase Image"
+    },
+    {
+      "id": "slide1_image_alt",
+      "type": "text",
+      "label": "Image Alt Text",
+      "default": "AI creative workflow demonstration"
+    },
+    {
+      "id": "slide1_metric1_value",
+      "type": "text",
+      "label": "Metric 1 Value",
+      "default": "75%"
+    },
+    {
+      "id": "slide1_metric1_label",
+      "type": "text",
+      "label": "Metric 1 Label",
+      "default": "Time Saved"
+    },
+    {
+      "id": "slide1_metric2_value",
+      "type": "text",
+      "label": "Metric 2 Value",
+      "default": "500+"
+    },
+    {
+      "id": "slide1_metric2_label",
+      "type": "text",
+      "label": "Metric 2 Label",
+      "default": "Assets Created"
+    },
+
+    {
+      "type": "header",
+      "content": "Slide 2 - Black Background"
+    },
+    {
+      "id": "slide2_headline",
+      "type": "text",
+      "label": "Headline",
+      "default": "Virtual Production Studio"
+    },
+    {
+      "id": "slide2_subheadline",
+      "type": "text",
+      "label": "Subheadline",
+      "default": "Studio-quality visuals without the studio costs"
+    },
+    {
+      "id": "slide2_description",
+      "type": "textarea",
+      "label": "Description",
+      "default": "Generate photorealistic product shots, lifestyle imagery, and campaign visuals using advanced AI models trained on premium photography."
+    },
+    {
+      "id": "slide2_image",
+      "type": "image_picker",
+      "label": "Showcase Image"
+    },
+    {
+      "id": "slide2_image_alt",
+      "type": "text",
+      "label": "Image Alt Text",
+      "default": "Virtual photography studio setup"
+    },
+    {
+      "id": "slide2_metric1_value",
+      "type": "text",
+      "label": "Metric 1 Value",
+      "default": "$50K+"
+    },
+    {
+      "id": "slide2_metric1_label",
+      "type": "text",
+      "label": "Metric 1 Label",
+      "default": "Production Savings"
+    },
+    {
+      "id": "slide2_metric2_value",
+      "type": "text",
+      "label": "Metric 2 Value",
+      "default": "2.5x"
+    },
+    {
+      "id": "slide2_metric2_label",
+      "type": "text",
+      "label": "Metric 2 Label",
+      "default": "Faster Delivery"
+    },
+
+    {
+      "type": "header",
+      "content": "Slide 3 - Blue Background"
+    },
+    {
+      "id": "slide3_headline",
+      "type": "text",
+      "label": "Headline",
+      "default": "Intelligent Media Optimization"
+    },
+    {
+      "id": "slide3_subheadline",
+      "type": "text",
+      "label": "Subheadline",
+      "default": "AI that learns and optimizes your campaigns in real-time"
+    },
+    {
+      "id": "slide3_description",
+      "type": "textarea",
+      "label": "Description",
+      "default": "Our machine learning algorithms continuously analyze performance data to optimize creative elements, bidding strategies, and audience targeting."
+    },
+    {
+      "id": "slide3_image",
+      "type": "image_picker",
+      "label": "Showcase Image"
+    },
+    {
+      "id": "slide3_image_alt",
+      "type": "text",
+      "label": "Image Alt Text",
+      "default": "AI optimization dashboard"
+    },
+    {
+      "id": "slide3_metric1_value",
+      "type": "text",
+      "label": "Metric 1 Value",
+      "default": "+34%"
+    },
+    {
+      "id": "slide3_metric1_label",
+      "type": "text",
+      "label": "Metric 1 Label",
+      "default": "ROAS Improvement"
+    },
+    {
+      "id": "slide3_metric2_value",
+      "type": "text",
+      "label": "Metric 2 Value",
+      "default": "24/7"
+    },
+    {
+      "id": "slide3_metric2_label",
+      "type": "text",
+      "label": "Metric 2 Label",
+      "default": "Optimization"
+    }
+  ],
+  "presets": [
+    {
+      "name": "AI Showcase Slider"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,257 @@
+<style>
+  .case_study_title {
+    width: 50%;
+}
+  .case_study_title h2 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 26px;
+}
+  .case_study_title p {
+    font-size: 21px;
+    line-height: 30px;
+    font-weight: 300;
+}
+  .case_text h4 {
+    font-size: 18px;
+    font-weight: bold;
+}
+  .c_study_txt h4
+  {
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .case_text p {
+    font-size: 22px;
+    font-weight: 100;
+}
+  .case_study_desc p {
+    font-size: 16px;
+}
+  .case_study_icons img {
+    width: 16%;
+    padding-bottom: 10px;
+}
+.case_study_icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+  .case_section2 {
+    width: 36%;
+}
+  .c_study_txt p {
+    font-size: 20px;
+}
+  .case_study_to_sectoin {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+ .case_section1 {
+    display: flex;
+    width: 59%;
+    background: #f5f5f5;
+}
+  
+ .case_img {
+    flex: 0 0 40%;
+    display: flex;
+}
+  .case_img img {
+     width: 100%;
+    border-radius: 10px 0px 0px 10px;
+}
+  .case_text {
+    padding: 20px;
+}
+  .case_section2 {
+    background: whitesmoke;
+}
+  .c_study_txt {
+    padding: 0px 20px;
+}
+  .case_section1 {
+    display: flex;
+    width: 59%;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+  .case_section2 {
+    background: whitesmoke;
+    border-radius: 10px;
+}
+  .c_study_img img {
+    border-radius: 10px 10px 0px 0px;
+}
+ @media(max-width:786px)
+  {
+    .case_study_title {
+    width: 90%;
+}
+    .case_study_title p {
+    font-size: 16px;
+    line-height: 30px;
+    font-weight: 300;
+}
+  }
+</style>
+<div class="main_case_studies_contaier">
+<div class="page-width page-width-desktop desktop-padding mobile_padding">
+  <div class="case_studies_container">
+    <div class="case_study_title">
+      <h2>{{ section.settings.cs_heding }}</h2>
+      <p>{{ section.settings.cs_descp }} </p>
+    </div>
+    <div class="case_study_to_sectoin">
+      <div class="case_section1">
+        <div class="case_img">
+          <img src="{{ section.settings.cs_ip1 |  img_url: 'master' }}" alt="{{ section.settings.case-img-alt-text }}">
+        </div>
+        <div class="case_text">
+      <h4>{{ section.settings.csb_heding }}</h4>
+      <p>{{ section.settings.sub_cs_heding }}</p>
+      <div class="case_study_icons">
+        <img src="{{ section.settings.icon1 |  img_url: 'master' }}" alt="{{ section.settings.icon1-alt-text }}">
+        <img src="{{ section.settings.icon2 |  img_url: 'master' }}" alt="{{ section.settings.icon2-alt-text }}">
+        <img src="{{ section.settings.icon3 |  img_url: 'master' }}" alt="{{ section.settings.icon3-alt-text }}">
+        <img src="{{ section.settings.icon4 |  img_url: 'master' }}" alt="{{ section.settings.icon4-alt-text }}">
+        <img src="{{ section.settings.icon5 |  img_url: 'master' }}" alt="{{ section.settings.icon5-alt-text }}">      
+        </div>
+        <div class="case_study_desc">
+          <p>{{ section.settings.bcs_desd }}</p>
+        </div>
+      </div>
+     
+    </div>
+       <div class="case_section2">
+        <div class="c_study_img">
+          <img src="{{ section.settings.cs_ip2 |  img_url: 'master' }}" alt="{{ section.settings.case-img-alt-text-2 }}">
+        </div>
+        <div class="c_study_txt">
+        <h4>{{ section.settings.csb_heding2 }}</h4>
+      <p>{{ section.settings.sub_cs_heding2 }}</p>
+        </div>
+      </div>
+  </div>
+</div>
+</div>
+</div>
+{% schema %}
+  {
+    "name": "custom_case_study",
+    "settings": [
+      {
+        "type":"text",
+        "id":"cs_heding",
+        "label":"heading"
+      },
+      {
+        "type":"richtext",
+        "id":"cs_descp",
+        "label":"Description"
+      },
+      {
+        "type":"image_picker",
+        "id":"cs_ip1",
+        "label":"images"
+      },
+      {
+        "type": "text",
+        "id": "case-img-alt-text",
+        "label": "First case study alt text"
+      },
+      {
+        "type":"text",
+        "id":"csb_heding",
+        "label":"heading1"
+      },
+      {
+        "type":"richtext",
+        "id":"sub_cs_heding",
+        "label":"sub_heading1"
+      },
+      {
+        "type":"richtext",
+        "id":"bcs_desd",
+        "label":"Description1"
+      },
+      {
+        "type":"image_picker",
+        "id":"cs_ip2",
+        "label":"images"
+      },
+      {
+        "type": "text",
+        "id": "case-img-alt-text-2",
+        "label": "Second case study alt text"
+      },
+      {
+        "type":"text",
+        "id":"csb_heding2",
+        "label":"heading2"
+      },
+      {
+        "type":"richtext",
+        "id":"sub_cs_heding2",
+        "label":"sub_heading2"
+      },
+       {
+        "type":"image_picker",
+        "id":"icon1",
+        "label":"icon"
+      },
+      {
+        "type": "text",
+        "id": "icon1-alt-text",
+        "label": "Icon1 alt text"
+      },
+       {
+        "type":"image_picker",
+        "id":"icon2",
+        "label":"icon"
+      },
+      {
+        "type": "text",
+        "id": "icon2-alt-text",
+        "label": "Icon2 alt text"
+      },
+       {
+        "type":"image_picker",
+        "id":"icon3",
+        "label":"icon"
+      },
+      {
+        "type": "text",
+        "id": "icon3-alt-text",
+        "label": "Icon3 alt text"
+      },
+       {
+        "type":"image_picker",
+        "id":"icon4",
+        "label":"icon"
+      },
+      {
+        "type": "text",
+        "id": "icon4-alt-text",
+        "label": "Icon4 alt text"
+      },
+       {
+        "type":"image_picker",
+        "id":"icon5",
+        "label":"icon"
+      },
+      {
+        "type": "text",
+        "id": "icon5-alt-text",
+        "label": "Icon5 alt text"
+      }
+      
+    ],
+    "presets":[
+      {
+        "name":"custom_case_study"
+      }
+    ]
+  }
+{% endschema %}

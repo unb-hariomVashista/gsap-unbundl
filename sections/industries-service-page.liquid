@@ -1,0 +1,232 @@
+{% comment %}
+  sections/industries-service.liquid
+  Industries Service page — improved spacing, padding, and hover styles
+{% endcomment %}
+
+<style>
+  /* Reset sideways scroll & box-sizing */
+  html, body { margin:0; padding:0; overflow-x:hidden; box-sizing:border-box; }
+  *, *::before, *::after { box-sizing:inherit; }
+
+  /* Wrapper & container */
+  .ind-wrapper {
+    width: 100%;
+    background-color: #07081D;
+  }
+  .ind-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+
+  /* Intro text */
+  .ind-first-part h5 {
+    margin: 0; font-size: 14px; font-weight: 400; line-height: 1.25;
+    color: #6A83FF;
+  }
+  .ind-first-part h2 {
+    margin: 4px 0 12px; font-size: 32px; font-weight: 700; line-height: 1.25;
+    color: #FFFFFF;
+  }
+  .ind-first-part p {
+    margin: 0; font-size: 16px; font-weight: 300; line-height: 1.4;
+    color: #D6D6D6;
+  }
+
+  /* Industry boxes */
+  .ind-second-part { margin-top: 48px; }
+  .ind-box {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 2px solid #444;
+  }
+  .ind-left-content {
+    flex: 1;
+  }
+  .ind-left-content h4 {
+    margin: 0 0 8px 16px;
+    font-size: 24px; font-weight: 400; line-height: 1.25;
+    color: #EFEFEF;
+  }
+
+  /* Client list */
+  .ind-left-content ul {
+    margin: 0;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .ind-left-content ul li {
+    margin: 0;
+  }
+  .ind-left-content ul li a {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: #AAA;
+    font-size: 14px; font-weight: 400; line-height: 1.4;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+    cursor: default;
+  }
+  .ind-left-content ul li a.has-link {
+    cursor: pointer;
+  }
+  .ind-left-content ul li a.has-link:hover {
+    background: #6A83FF;
+    color: #FFF;
+  }
+
+  /* Hover image */
+  .ind-right-image {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .ind-box:hover .ind-right-image {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .ind-right-image img {
+    height: 88%;
+    width: auto;
+    border-radius: 8px;
+    display: block;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 1024px) {
+    .ind-container { padding: 60px 16px; }
+    .ind-first-part h2 { font-size: 28px; }
+    .ind-box { padding: 14px 0; }
+    .ind-left-content h4 { font-size: 20px; margin-left: 8px; }
+    .ind-left-content ul { gap: 6px; padding: 0 8px; }
+    .ind-left-content ul li a { font-size: 13px; padding: 3px 10px; }
+  }
+  @media (max-width: 768px) {
+    .ind-container { padding: 40px 12px; }
+    .ind-first-part h5 { font-size: 12px; }
+    .ind-first-part h2 { font-size: 24px; }
+    .ind-first-part p  { font-size: 14px; }
+    .ind-box { flex-direction: column; align-items: flex-start; padding: 12px 0; }
+    .ind-left-content h4 { font-size: 18px; margin-left: 0; }
+    .ind-left-content ul { margin-top: 8px; padding: 0; }
+    .ind-left-content ul li a { font-size: 12px; padding: 3px 8px; }
+    .ind-right-image { display: none; }
+  }
+</style>
+
+<section class="ind-wrapper">
+  <div class="ind-container">
+    <!-- Intro -->
+    <div class="ind-first-part">
+      <h5>{{ section.settings.heading1 }}</h5>
+      <h2>{{ section.settings.heading2 }}</h2>
+      <p>{{ section.settings.para }}</p>
+    </div>
+    <!-- Industries -->
+    <div class="ind-second-part">
+      {% for block in section.blocks %}
+        <div class="ind-box">
+          <div class="ind-left-content">
+            <h4>{{ block.settings.industry-heading }}</h4>
+            <ul>
+              {% assign items  = block.settings.bottom-clients | split: ',' %}
+              {% assign links  = block.settings.bottom-client-links | split: ',' %}
+              {% for item in items %}
+                {% assign url = links[forloop.index0] | strip %}
+                <li>
+                  <a
+                    href="{% if url != '' and url != '#' %}{{ url }}{% else %}javascript:void(0){% endif %}"
+                    {% if url != '' and url != '#' %}class="has-link"{% endif %}
+                  >
+                    {{ item | strip }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% if block.settings.hover-image %}
+            <div class="ind-right-image">
+              <img src="{{ block.settings.hover-image | image_url }}" alt="">
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Industries Service page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading1",
+      "label": "Top small heading",
+      "default": "INDUSTRIES WE HAVE WORKED WITH"
+    },
+    {
+      "type": "text",
+      "id": "heading2",
+      "label": "Main heading",
+      "default": "Proven Success Across Industries"
+    },
+    {
+      "type": "text",
+      "id": "para",
+      "label": "Description",
+      "default": "We've empowered businesses across diverse industries to meet and exceed their digital goals. By transforming challenges into opportunities, we've consistently delivered measurable success."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "add-industry",
+      "name": "Industry",
+      "settings": [
+        {
+          "type": "text",
+          "id": "industry-heading",
+          "label": "Industry Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "bottom-clients",
+          "label": "Client Names (comma-separated)",
+          "default": "Client A, Client B, Client C"
+        },
+        {
+          "type": "textarea",
+          "id": "bottom-client-links",
+          "label": "Client Links (comma-separated)",
+          "default": "#, #, #"
+        },
+        {
+          "type": "image_picker",
+          "id": "hover-image",
+          "label": "Hover Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Industries Service page",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

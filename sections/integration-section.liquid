@@ -1,0 +1,220 @@
+<style>
+  .integrations-section {
+    margin-block: 8rem;
+  }
+  .integrations-section h2 {
+    font-size: 4rem;
+    line-height: 5rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid #999999;
+  }
+  .scroller__inner {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 64px;
+    padding: 0;
+    align-items: center;
+  }
+  .scroller__inner li {
+    flex: 0 0 calc(100%/5 - 64px*4/5);
+    list-style: none;
+  }
+  .integrations-section .scroller1 {
+    margin-bottom: 4rem;
+  }
+  @media (max-width: 749px) {
+  .integrations-section {
+    margin-block: 6rem;
+    padding: 0;
+   }
+   .integrations-section h2 {
+    font-size: 3.2rem;
+    line-height: 4rem;
+    margin-inline: 2rem;
+    padding-bottom: 0.8rem;
+   }
+   .scroller__inner li {
+    flex: 0 0 auto;
+    list-style: none;
+   }
+   .scroller__inner {
+    flex-wrap: nowrap;
+    column-gap: 20px;
+    overflow: auto;
+   }
+  .scroller__inner li {
+  max-width: 150px;
+  }
+   .integrations-section .scroller1 {
+    margin-bottom: 2.4rem;
+   }
+  .scroller[data-animated="true"] {
+  overflow: hidden;
+  -webkit-mask: linear-gradient(
+      90deg,
+      transparent,
+      white 20%,
+      white 80%,
+      transparent
+    );
+    mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+  }
+
+  .scroller[data-animated="true"] .scroller__inner {
+  width: max-content;
+  flex-wrap: nowrap;
+  margin: 0;
+  animation: scroll 40s linear infinite;
+  }
+
+  .scroller[data-direction="right"] {
+  --_animation-direction: reverse;
+  }
+
+  .scroller[data-direction="left"] {
+  --_animation-direction: forwards;
+  }
+
+  .scroller[data-speed="fast"] {
+  --_animation-duration: 20s;
+  }
+
+  .scroller[data-speed="slow"] {
+  --_animation-duration: 40s;
+  }
+
+  @keyframes scroll {
+  to {
+  transform: translate(calc(-50% - 10px));
+  }
+  }
+  }
+</style>
+{% assign current_url = request.path %}
+
+{% unless current_url contains '/pages/faber-spa' %}
+  <div class="integrations-section custom-page-width">
+    <h2 class="mulish-extraBold">{{ section.settings.section_title }}</h2>
+
+    <div class="scroller scroller1" data-speed="slow">
+      <ul class="scroller__inner scroller__inner1">
+        {% for block in section.blocks limit: 5 %}
+          <li>
+            <img
+              src="{{ block.settings.logo | image_url }}"
+              alt="{{ block.settings.name | default: 'Integration Logo' }}"
+              loading="lazy"
+              width="100%"
+              height="auto"
+            >
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="scroller scroller2" data-speed="slow">
+      <ul class="scroller__inner scroller__inner2">
+        {% for block in section.blocks offset: 5 %}
+          <li>
+            <img
+              src="{{ block.settings.logo | image_url }}"
+              alt="{{ block.settings.name | default: 'Integration Logo' }}"
+              loading="lazy"
+              width="100%"
+              height="auto"
+            >
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.innerWidth < 750) {
+      const scrollers = document.querySelectorAll(".scroller1");
+
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      addAnimation();
+      }
+
+      function addAnimation() {
+      scrollers.forEach((scroller) => {
+      scroller.setAttribute("data-animated", true);
+      const scrollerInner = scroller.querySelector(".scroller__inner1");
+      const scrollerContent = Array.from(scrollerInner.children);
+
+      const clonedItems = scrollerContent.map(item => item.cloneNode(true));
+      for (let i = 0; i < 3; i++) {
+      clonedItems.forEach((clonedItem) => {
+      const duplicatedItem = clonedItem.cloneNode(true);
+      duplicatedItem.setAttribute("aria-hidden", true);
+      scrollerInner.appendChild(duplicatedItem);
+      });
+      }
+      });
+      }
+      }
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.innerWidth < 750) {
+        const scrollers = document.querySelectorAll(".scroller2");
+
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        addAnimation();
+        }
+
+        function addAnimation() {
+        scrollers.forEach((scroller) => {
+        scroller.setAttribute("data-animated", true);
+        const scrollerInner = scroller.querySelector(".scroller__inner2");
+        const scrollerContent = Array.from(scrollerInner.children);
+
+        const clonedItems = scrollerContent.map(item => item.cloneNode(true));
+        for (let i = 0; i < 3; i++) {
+        clonedItems.forEach((clonedItem) => {
+        const duplicatedItem = clonedItem.cloneNode(true);
+        duplicatedItem.setAttribute("aria-hidden", true);
+        scrollerInner.appendChild(duplicatedItem);
+        });
+        }
+        });
+        }
+        }
+      });
+  </script>
+{% endunless %}
+{% schema %}
+{
+  "name": "Integrations Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Integrations"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "integration",
+      "name": "Integration",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Integration Logo"
+        },
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Integrations Section",
+    }
+  ]
+}
+{% endschema %}

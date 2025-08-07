@@ -1,0 +1,156 @@
+<style>
+  .clinet_txt h2 {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 35px;
+}
+  .main_client_contaier {
+    padding: 100px 0px;
+}
+  .client_container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+  .clinet_txt {
+    flex: 0 0 35%;
+}
+  .client_list_icons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+  .client_icons img {
+    width: 75%;
+}
+.client_icons {
+    width: 20%;
+      text-align: center;
+}
+  .client_border {
+    width: 5vw;
+    height: 2px;
+    background: #fcd000;
+}
+  .client_desktop
+{
+  display:flex;
+}
+  .client_mobile
+{
+  display:none;
+}
+  
+  @media(max-width:786px)
+  {
+    .client_container {
+    flex-direction: column;
+}
+    .client_icons {
+    width: 32%;
+      text-align: center;
+}
+    .client_container {
+    gap: 0px;
+}
+ 
+     .client_desktop
+{
+  display:none;
+}
+    .client_mobile
+{
+  display:flex;
+}
+        .clinet_txt p {
+        width: 80%;
+    }
+    .clinet_txt h2 {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 35px;
+}
+  }
+</style>
+<div class="main_client_contaier">
+<div class="page-width page-width-desktop desktop-padding mobile_padding">
+  <div class="client_container">
+    <div class="clinet_txt">
+     <h2> {{ section.settings.client_txt }} </h2>
+    </div>
+    <div class="client_list_icons client_desktop">
+  {% for block in section.blocks limit:15 %}
+    <div class="client_icons">
+      {% assign alt_text = block.settings.image-alt-text | downcase %}
+      <img 
+        src="{{ block.settings.client_logo | img_url: 'master' }}" 
+        alt="{{ block.settings.image-alt-text }}"
+        {% if alt_text == 'onitsuka' %}
+          style="width: 50%;"
+        {% endif %}
+      >
+    </div>
+  {% endfor %}
+  <div class="client_border">
+    
+  </div>
+</div>
+    </div>
+     <div class="client_list_icons client_mobile">
+       {% for block in section.blocks limit:12 %}
+    <div class="client_icons">
+      {% assign alt_text = block.settings.image-alt-text | downcase %}
+      <img 
+        src="{{ block.settings.client_logo | img_url: 'master' }}" 
+        alt="{{ block.settings.image-alt-text }}"
+        {% if alt_text == 'onitsuka' %}
+          style="width: 50%;"
+        {% endif %}
+      >
+    </div>
+  {% endfor %}
+      <div class="client_border">
+
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% schema %}
+{
+  "name": "custom_clients_list",
+  "settings": [
+    {
+      "type": "text",
+      "id": "client_txt",
+      "label": "Description"  
+    }
+  ],
+  "blocks": [
+    {
+      "type": "blogs",
+      "name": "Blog",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "client_logo",
+          "label": "Client Logo"
+        },
+        {
+          "type": "text",
+          "id": "image-alt-text",
+          "label": "Image alt text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "custom_clients_list",
+      "category": "image"
+    }
+  ]
+}
+{% endschema %}

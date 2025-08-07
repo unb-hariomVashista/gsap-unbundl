@@ -1,0 +1,94 @@
+<style>
+  .scroller {
+    max-width: 100%;
+    display: flex;
+    justify-content: center; /* center the inner content horizontally */
+  }
+
+  .scroller img {
+    width: 100px;
+    height: auto;
+    display: block;
+    margin: 0px 25px; /* center image inside li */
+  }
+
+  .scroller__inner {
+    padding-block: 0.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* center the image list */
+    gap: 16px;
+  }
+
+  .tag-list {
+    margin: 0;
+    padding-inline: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* make sure items are centered */
+    gap: 16px;
+  }
+
+  .tag-list li {
+    margin-bottom: 0;
+   
+  }
+
+  @media(max-width: 768px) {
+    .scroller__inner {
+    gap: 20px;
+    padding: 0 20px;
+    display: flex;  
+      
+    }
+    .tag-list li {
+    margin-bottom: 0;
+    max-width: calc(100% / 3 - 20px * 2 / 3);
+    flex: 0 0 calc(100% / 3 - 20px * 2 / 3);
+  }
+    .scroller img {
+    margin: 0px ;
+  }
+  }
+</style>
+
+<div class="scroller custom-announcement-bar">
+  <ul class="tag-list scroller__inner">
+    {% for block in section.blocks %}
+      <li>
+        <img
+          src="{{ block.settings.title | image_url }}"
+          alt="{{ block.settings.title.alt }}"
+          width="100%"
+          height="auto"
+        >
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "Static Service Marquee",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "title",
+          "label": "Title"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Static Service Marquee"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,257 @@
+<style>
+  .ind-wrapper {
+    width: 100%;
+    overflow: hidden;
+    cursor: default;
+    background-color: white;
+    transition: background-color 0.3s ease-in-out;
+  }
+  .ind-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: auto;
+    padding: 100px 120px;
+    overflow: hidden;
+  }
+
+  .ind-first-part h5 {
+    margin: 0;
+    color: #1732B5;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 125%;
+    letter-spacing: 0%;
+  }
+  .ind-first-part h2 {
+    margin: 8px 0 20px 0;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 125%;
+    letter-spacing: 0%;
+  }
+  .ind-first-part p {
+    margin: 0;
+    color: #575757;
+    font-weight: 300;
+    font-size: 20px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  .ind-second-part {
+    margin-top: 72px;
+  }
+  .ind-box {
+    display: flex;
+    justify-content: space-between;
+    align-items:center;
+    border-bottom: 1px solid #D6D6D6;
+    padding: 20px 0;
+    position: relative;
+  }
+  .ind-left-content h4 {
+    margin: 0;
+    padding-left: 15px;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 125%;
+    letter-spacing: 0;
+  }
+  .ind-left-content ul {
+    margin-top: 16px;
+    margin-bottom:0px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding-left: 0;
+    /* max-width: 650px; */
+  }
+  .ind-left-content ul li {
+    margin: 0;
+  }
+  .ind-left-content ul li a {
+    display: inline-block;
+    padding: 2px 15px;
+    border-radius: 5px;
+    color: #707070;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-decoration: none;
+    transition: all 0.3s ease-in-out;
+    cursor:default;
+  }
+  .ind-left-content ul li a.has-link {
+    cursor: pointer;
+  }
+  .ind-left-content ul li a.has-link:hover {
+    background: #6A83FF;
+    color: #FFFFFF;
+  }
+  .ind-right-image {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform:translateY(-50%);
+    transition: opacity 0.3s ease-in-out;
+    display:flex;
+    align-items:center;
+  }
+  .ind-box:hover .ind-right-image {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Responsive */
+  @media (max-width: 1285px) {
+    .ind-container { padding: 100px 80px; }
+  }
+  @media (max-width: 1024px) {
+    .ind-container { padding: 100px 60px; }
+  }
+  @media (max-width: 768px) {
+    .ind-container { padding: 72px 20px; }
+    .ind-box { padding: 16px 0; }
+    .ind-first-part h5 { font-size: 14px; }
+    .ind-first-part h2 { margin: 8px 0 20px 0; font-size: 32px; }
+    .ind-first-part p { font-size: 18px; }
+    .ind-second-part { margin-top: 56px; }
+    .ind-left-content h4 { font-size: 20px; padding-left: 5px; }
+    .ind-left-content ul li a {
+      font-size: 18px;
+          padding: 2px 6px;
+    }
+    .ind-left-content ul li a.has-link { cursor: pointer; }
+    .ind-left-content ul li a.has-link:hover { background: #6A83FF; color: #FFFFFF; }
+    .ind-box:hover .ind-right-image {
+        opacity: 0;
+        pointer-events: auto;
+    }
+  }
+</style>
+
+<div class="ind-wrapper">
+  <div class="ind-container">
+    <div class="ind-first-part">
+      <h5>{{ section.settings.heading1 }}</h5>
+      <h2>{{ section.settings.heading2 }}</h2>
+      <p>{{ section.settings.para }}</p>
+    </div>
+    <div class="ind-second-part">
+      {% for block in section.blocks %}
+        <div class="ind-box">
+          <div class="ind-left-content">
+            <h4>{{ block.settings['industry-heading'] }}</h4>
+
+            {% assign bottom_points = block.settings['bottom-clients'] | split: ',' %}
+            {% assign bottom_links  = block.settings['bottom-client-links'] | split: ',' %}
+            <ul>
+              {% for point in bottom_points %}
+                {% assign idx = forloop.index0 %}
+                {% assign link = bottom_links[idx] | strip %}
+                <li>
+                  <a href="{% if link != '' and link != '#' %}{{ link }}{% else %}javascript:void(0){% endif %}"
+                     {% if link != '' and link != '#' %}class="has-link"{% endif %}>
+                    {{ point | strip }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="ind-right-image">
+            <img src="{{ block.settings.hover-image | image_url }}" alt="image">
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const adjustListWidths = () => {
+    document.querySelectorAll('.ind-box').forEach(box => {
+      const ul = box.querySelector('.ind-left-content ul');
+      if (!ul) return;
+
+      if (window.innerWidth > 768) {
+        // Desktop/tablet: enforce boxWidth - 311px
+        const boxWidth = box.clientWidth;
+        const targetWidth = Math.max(0, boxWidth - 335);
+        ul.style.maxWidth = targetWidth + 'px';
+      } else {
+        // Mobile: let it fill parent
+        ul.style.maxWidth = '100%';
+      }
+    });
+  };
+
+  // initial sizing
+  adjustListWidths();
+
+  // re-check on every resize
+  window.addEventListener('resize', adjustListWidths);
+});
+
+</script>
+
+{% schema %}
+{
+  "name": "Industries Service page2",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading1",
+      "label": "heading1",
+      "default": "INDUSTRIES WE HAVE WORKED WITH"
+    },
+    {
+      "type": "text",
+      "id": "heading2",
+      "label": "heading2",
+      "default": "Proven Success Across Industries"
+    },
+    {
+      "type": "text",
+      "id": "para",
+      "label": "para",
+      "default": "We've empowered businesses across diverse industries to meet and exceed their digital goals. By transforming challenges into opportunities, we've consistently delivered measurable success."
+    },
+  ],
+  "blocks": [
+    {
+      "type": "add-industry",
+      "name":"add-industry",
+      "settings": [
+        {
+          "type": "text",
+          "id": "industry-heading",
+          "label": "industry-heading",
+        },
+        {
+          "type": "textarea",
+          "id": "bottom-clients",
+          "label": "Bottom Clients (comma-separated)",
+          "default": "Point 1, Point 2, Point 3"
+        },
+        { "type": "textarea",  "id": "bottom-client-links", "label": "Bottom Client Links (comma-separated)", "default": "#, #, #" },
+        {
+          "type": "image_picker",
+          "id": "hover-image",
+          "label": "hover-image",
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name":"Industries Service page2"
+    }
+  ]
+}
+{% endschema %}

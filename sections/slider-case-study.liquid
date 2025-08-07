@@ -1,0 +1,169 @@
+<style>
+  .case-study-section{
+     padding: 0;
+     position: relative;
+}
+  .case-study-heading{
+    font-size: 4rem;
+    color: #2146ff;
+}
+  .case-study-container{
+     display: flex;
+     align-items: center;
+     overflow-x: scroll;
+     gap: 2rem;
+}
+.case-study-container::-webkit-scrollbar {
+    display: none; 
+}
+  .case-study-cards {
+    flex: 0 0 calc(100% / 3 - 4rem/3);
+    text-decoration: none;
+}
+  .case-study-cards .c-s-img{
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding: 2rem;
+    height: 40rem;
+}
+  .case-study-cards .c-s-img h4{
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: #FFFDFA;
+    margin: 0;
+}
+  .case-button-container {
+    position: absolute;
+    top: 55%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 0.5rem;
+    padding-right: 0.75rem;
+}
+  .case-button-container .left, .case-button-container .right {
+    background: #2146ff;
+    border: none;
+    border-radius: 50%;
+    width: 5rem;
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+  .case-button-container .left {
+    transform: rotate(180deg);
+}
+  @media screen and (max-width: 1024px){
+    .case-study-heading{
+      margin-left: 2rem;
+    }
+    .case-study-container {
+      padding: 0 2rem;
+    }
+    .case-study-cards {
+      flex: 0 0 calc(100% / 2 - 1rem);
+    }
+  }
+  @media screen and (max-width: 630px){
+    .case-study-heading{
+      font-size: 3rem;
+    }
+    .case-study-cards {
+      flex: 0 0 calc(100%);
+    }
+    .case-study-cards .c-s-img {
+      height: 35rem;
+    }
+  }
+</style>
+
+<section class='case-study-section page-width'>
+  <h2 class=case-study-heading>{{ section.settings.heading }}</h2>
+  <div class='case-study-container'>
+    {% for card in section.blocks %}
+      <a class='case-study-cards' href='{{ card.settings.url }}'>
+          <div >
+          <div class='c-s-img' 
+               style='background: url({{ card.settings.image | image_url }}) no-repeat;
+                      background-position: center;
+                      background-size: cover;
+                     -webkit-background-size: cover;'
+            >
+            <h4>{{ card.settings.title }}</h4>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+  </div>
+  <div class='case-button-container'>
+    <button class='left'> {% render 'arrow-icon' %} </button>
+    <button class='right'> {% render 'arrow-icon' %} </button>
+  </div>
+</section>
+
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const container = document.querySelector('.case-study-container');
+    const cards = document.querySelector('.case-study-cards');
+    const leftButton = document.querySelector('.case-button-container .left');
+    const rightButton = document.querySelector('.case-button-container .right');
+    
+    leftButton.addEventListener('click', function() {
+      container.scrollLeft -= cards.offsetWidth - 2;
+    });
+
+    rightButton.addEventListener('click', function() {
+      container.scrollLeft += cards.offsetWidth + 2;
+    });
+  });
+</script>
+
+
+
+
+
+{% schema %}
+  {
+    "name": "Case Study Slider",
+    "settings": [
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Section Heading",
+        "default": "More Case Studies"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "case study cards",
+        "type": "cards",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Card Image"
+          },
+          {
+            "type": "text",
+            "id": "title",
+            "label": "card name",
+            "default": "card name"
+          },
+          {
+            "type": "url",
+            "id": "url",
+            "label": "Case study page url",
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Case Study Slider"
+      }
+    ]
+  }
+{% endschema %}
