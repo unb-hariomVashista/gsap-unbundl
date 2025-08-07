@@ -13,6 +13,7 @@
   "sections": {
     "header": {
       "type": "header",
+      "disabled": true,
       "settings": {
         "logo_position": "top-center",
         "menu": "main-menu",
@@ -29,9 +30,56 @@
         "padding_bottom": 20,
         "alt": ""
       }
+    },
+    "aiheader_WYh9NY": {
+      "type": "aiheader",
+      "name": "AI Modern Header",
+      "settings": {
+        "logo_alt": "",
+        "logo_size": 140,
+        "horizontal_padding": 40,
+        "vertical_padding": 20,
+        "max_width": 1400,
+        "mobile_breakpoint": 950,
+        "z_index": 1000,
+        "menu": "",
+        "link_font_size": 16,
+        "link_font_weight": 600,
+        "link_padding": 8,
+        "link_radius": 8,
+        "link_gap": 30,
+        "show_cta": true,
+        "cta_text": "Book Now",
+        "cta_link": "",
+        "cta_style": "solid",
+        "cta_font_size": 16,
+        "cta_font_weight": 700,
+        "cta_padding_horizontal": 30,
+        "cta_padding_vertical": 12,
+        "cta_radius": 28,
+        "cta_bg_color": "#ffffff",
+        "cta_text_color": "#1a1a1a",
+        "cta_bg_hover": "#f0f0f0",
+        "cta_text_hover": "#1a1a1a",
+        "button_hover_from": "#4CAF50",
+        "button_hover_to": "#45a049",
+        "button_hover_speed": 0.4,
+        "hamburger_size": 32,
+        "hamburger_line_height": 3,
+        "hamburger_light_color": "#1a1a1a",
+        "hamburger_dark_color": "#ffffff",
+        "trans_text_color": "#ffffff",
+        "light_bg_color": "#ffffff",
+        "light_text_color": "#1a1a1a",
+        "dark_bg_color": "#0f172a",
+        "dark_text_color": "#ffffff",
+        "transition_speed": 0.4,
+        "scroll_threshold": 200
+      }
     }
   },
   "order": [
-    "header"
+    "header",
+    "aiheader_WYh9NY"
   ]
 }
