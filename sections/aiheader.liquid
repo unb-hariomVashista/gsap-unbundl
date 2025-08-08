@@ -1,833 +1,394 @@
 {% comment %}
- Section: AI Modern Header - Enhanced Version
- Purpose: Fully-customisable transparent→light→dark header with hide-on-scroll,
-          auto-detecting underlying section background with mega menus and improved mobile UX.
- Version: Enhanced by AI with Fresh Consulting-style features
+  Section: Fresh-Style Dynamic Header (stable build)
+  - Transparent at top → light/dark after scroll
+  - Center nav, outline CTA
+  - Services = wide mega menu
+  - Mobile = full-screen sheet with chevrons
 {% endcomment %}
 
 {%- style -%}
- :root {
-   /* ——— Colors ——— */
-   --header-trans-bg: transparent;
-   --header-trans-text: {{ section.settings.trans_text_color }};
-   --header-light-bg:   rgba({{ section.settings.light_bg_color.red }}, {{ section.settings.light_bg_color.green }}, {{ section.settings.light_bg_color.blue }}, 0.95);
-   --header-light-text: {{ section.settings.light_text_color }};
-   --header-dark-bg:    rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.9);
-   --header-dark-text:  {{ section.settings.dark_text_color }};
+:root{
+  --t: {{ section.settings.transition_speed | default: 1 }}s;
+  --pad-x: {{ section.settings.horizontal_padding | default: 32 }}px;
+  --pad-y: {{ section.settings.vertical_padding | default: 18 }}px;
+  --gap: {{ section.settings.link_gap | default: 32 }}px;
+  --logo-size: {{ section.settings.logo_size | default: 120 }}px;
+  --bp: {{ section.settings.mobile_breakpoint | default: 960 }};
+  --z: {{ section.settings.z_index | default: 1000 }};
 
-   /* ——— Layout ——— */
-   --header-padding:      {{ section.settings.vertical_padding }}px {{ section.settings.horizontal_padding }}px;
-   --header-gap:          {{ section.settings.link_gap }}px;
-   --logo-size:           {{ section.settings.logo_size }}px;
-   --transition-speed:    {{ section.settings.transition_speed }}s;
-   --z-index-header:      {{ section.settings.z_index }};
-   --header-height:       auto; /* set in JS */
-   
-   /* ——— Hamburger Menu ——— */
-   --hamburger-light-color: {{ section.settings.hamburger_light_color }};
-   --hamburger-dark-color:  {{ section.settings.hamburger_dark_color }};
-   --hamburger-size:        {{ section.settings.hamburger_size }}px;
-   --hamburger-line-height: {{ section.settings.hamburger_line_height }}px;
-   
-   /* ——— Button Hover Animation ——— */
-   --button-hover-from:     {{ section.settings.button_hover_from }};
-   --button-hover-to:       {{ section.settings.button_hover_to }};
-   --button-hover-speed:    {{ section.settings.button_hover_speed }}s;
- }
+  --txt-trans: {{ section.settings.trans_text_color | default: '#ffffff' }};
+  --bg-light: rgba({{ section.settings.light_bg_color.red }}, {{ section.settings.light_bg_color.green }}, {{ section.settings.light_bg_color.blue }}, 0.96);
+  --txt-light: {{ section.settings.light_text_color | default: '#111827' }};
+  --bg-dark:  rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.9);
+  --txt-dark: {{ section.settings.dark_text_color | default: '#ffffff' }};
 
- .dynamic-header-placeholder {
-   height: var(--header-height);
- }
+  --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#ffffff' }};
+  --ham-light: {{ section.settings.hamburger_light_color | default: '#0f172a' }};
+}
 
- .dynamic-header {
-   position: fixed; top: 0; left: 0; right: 0;
-   display: flex; align-items: center; justify-content: center;
-   padding: var(--header-padding);
-   width: 100%; z-index: var(--z-index-header);
-   color: var(--header-trans-text);
-   transition:
-     background-color var(--transition-speed) ease,
-     color var(--transition-speed) ease,
-     transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1),
-     backdrop-filter var(--transition-speed) ease,
-     box-shadow var(--transition-speed) ease;
-   transform: translateY(0);
- }
- .dynamic-header.header-hidden {
-   transform: translateY(-110%);
- }
+/* space holder to stop layout jump */
+.header-spacer{height:var(--header-h,80px);}
 
- .dynamic-header.header-theme-transparent {
-   background-color: var(--header-trans-bg);
-   color: var(--header-trans-text);
-   box-shadow: none;
-   backdrop-filter: none; -webkit-backdrop-filter: none;
- }
+.header{
+  position:fixed; inset:0 0 auto 0;
+  z-index:var(--z);
+  display:flex;
+  align-items:center;
+  transition:background-color var(--t), color var(--t), transform var(--t), backdrop-filter var(--t), box-shadow var(--t);
+  transform:translateY(0);
+  padding:var(--pad-y) var(--pad-x);
+  width:100%;
+}
+.header--hide{ transform:translateY(-110%); }
 
- .dynamic-header.scrolled.header-theme-light {
-   background-color: var(--header-light-bg);
-   color: var(--header-light-text);
-   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-   box-shadow: 0 2px 20px rgba(0,0,0,0.08);
- }
+.header--transparent{
+  background:transparent; color:var(--txt-trans);
+}
+.header--light{
+  background:var(--bg-light); color:var(--txt-light);
+  backdrop-filter:saturate(120%) blur(12px);
+  box-shadow:0 2px 20px rgba(0,0,0,.08);
+}
+.header--dark{
+  background:var(--bg-dark); color:var(--txt-dark);
+  backdrop-filter:saturate(120%) blur(12px);
+  box-shadow:0 2px 20px rgba(0,0,0,.2);
+}
 
- .dynamic-header.scrolled.header-theme-dark {
-   background-color: var(--header-dark-bg);
-   color: var(--header-dark-text);
-   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-   box-shadow: 0 2px 20px rgba(0,0,0,0.2);
- }
+.header__inner{
+  width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
+}
 
- .header-content {
-   width: 100%;
-   max-width: {{ section.settings.max_width }}px;
-   margin: 0 auto;
-   display: flex; align-items: center; justify-content: space-between;
-   gap: var(--header-gap);
- }
+.header__logo img{
+  width:var(--logo-size); height:auto; display:block; transition:filter var(--t);
+}
+.header--transparent .header__logo img,
+.header--dark .header__logo img{ filter:brightness(0) invert(1); }
+.header--light .header__logo img{ filter:none; }
 
- .header-logo img {
-   width: var(--logo-size);
-   height: auto;
-   display: block;
-   transition: filter var(--transition-speed) ease;
- }
- .header-theme-transparent img,
- .header-theme-dark img {
-   filter: brightness(0) invert(1);
- }
- .header-theme-light img {
-   filter: none;
- }
+.nav{ flex:1; display:flex; justify-content:center; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
+  .nav{ display:none; }
+}
 
- .header-nav { 
-   flex: 1; 
-   display: flex; 
-   justify-content: center; 
-   gap: var(--header-gap); 
- }
- 
- @media (max-width: {{ section.settings.mobile_breakpoint }}px) {
-   .header-nav { display: none; }
-   .mobile-menu-toggle { display: flex !important; }
- }
- 
- .nav-menu { 
-   display: flex; 
-   list-style: none; 
-   margin: 0; 
-   padding: 0; 
-   gap: var(--header-gap); 
-   position: relative;
- }
- 
- .nav-item {
-   position: relative;
- }
- 
- .nav-link { 
-   color: inherit; 
-   text-decoration: none; 
-   font-size: {{ section.settings.link_font_size }}px; 
-   font-weight: {{ section.settings.link_font_weight }}; 
-   padding: {{ section.settings.link_padding }}px; 
-   border-radius: {{ section.settings.link_radius }}px; 
-   transition: opacity .2s ease;
-   display: block;
- }
- .nav-link:hover { opacity: .7; }
+.nav ul{ display:flex; gap:var(--gap); list-style:none; margin:0; padding:0; }
+.nav a{
+  color:inherit; text-decoration:none;
+  font-size:{{ section.settings.link_font_size | default: 16 }}px;
+  font-weight:{{ section.settings.link_font_weight | default: 600 }};
+  padding:{{ section.settings.link_padding | default: 6 }}px 2px;
+  border-radius:{{ section.settings.link_radius | default: 8 }}px;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.nav a:hover{ opacity:.75; transform:translateY(-1px); }
 
- /* ——— Mega Menu Styles ——— */
- .mega-menu {
-   position: absolute;
-   top: 100%;
-   left: 50%;
-   transform: translateX(-50%);
-   width: 100vw;
-   max-width: 1400px;
-   background: var(--header-light-bg);
-   backdrop-filter: blur(15px);
-   -webkit-backdrop-filter: blur(15px);
-   box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-   border-radius: 0 0 16px 16px;
-   padding: 40px;
-   display: none;
-   opacity: 0;
-   visibility: hidden;
-   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-   z-index: 9999;
- }
+/* Mega */
+.mega{ position:absolute; left:50%; top:100%; transform:translateX(-50%);
+  width:100vw; max-width:1400px; padding:40px; display:none; opacity:0; visibility:hidden;
+  border-radius:0 0 16px 16px; transition:opacity var(--t), visibility var(--t);
+  background:var(--bg-light); color:var(--txt-light);
+  box-shadow:0 10px 40px rgba(0,0,0,.12); backdrop-filter:blur(14px);
+}
+.header--dark .mega{ background:var(--bg-dark); color:var(--txt-dark); }
+.nav li{ position:relative; }
+.nav li:hover > .mega{ display:block; opacity:1; visibility:visible; }
 
- .mega-menu.active {
-   display: grid;
-   opacity: 1;
-   visibility: visible;
- }
+.mega__grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:32px; max-width:1200px; margin:0 auto; }
+.mega h4{ margin:0 0 12px; font-size:15px; font-weight:800; letter-spacing:.02em; }
+.mega ul{ list-style:none; margin:0; padding:0; }
+.mega li+li{ margin-top:10px; }
+.mega a{ font-size:14px; opacity:.85; }
+.mega a:hover{ opacity:1; transform:translateX(4px); }
 
- .header-theme-dark .mega-menu {
-   background: var(--header-dark-bg);
- }
+/* CTA */
+.cta{
+  display:inline-block; text-decoration:none; border:1px solid currentColor;
+  font-weight:{{ section.settings.cta_font_weight | default: 700 }};
+  font-size:{{ section.settings.cta_font_size | default: 14 }}px;
+  padding:{{ section.settings.cta_padding_vertical | default: 10 }}px {{ section.settings.cta_padding_horizontal | default: 18 }}px;
+  border-radius:{{ section.settings.cta_radius | default: 8 }}px;
+  line-height:1; letter-spacing:.08em; text-transform:uppercase;
+  transition:transform var(--t), background-color var(--t), color var(--t), border-color var(--t);
+  background:transparent;
+}
+.header--transparent .cta, .header--dark .cta{ color:#fff; border-color:#fff; }
+.header--light .cta{ color:var(--txt-light); border-color:var(--txt-light); }
+.cta:hover{ transform:translateY(-1px); }
 
- .mega-menu-content {
-   display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-   gap: 40px;
-   max-width: 1200px;
-   margin: 0 auto;
- }
+/* Mobile */
+.ham{ display:none; -webkit-tap-highlight-color:transparent; position:relative; width:{{ section.settings.hamburger_size | default: 32 }}px; height:{{ section.settings.hamburger_size | default: 32 }}px; border:none; background:none; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
+  .ham{ display:block; }
+  .cta{ display:none; }
+}
+.ham span{ position:absolute; left:50%; width:70%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
+.ham span:nth-child(1){ top:30%; }
+.ham span:nth-child(2){ top:50%; }
+.ham span:nth-child(3){ top:70%; }
+.header--transparent .ham span, .header--dark .ham span{ background:var(--ham-dark); }
+.header--light .ham span{ background:var(--ham-light); }
+.ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
+.ham--open span:nth-child(2){ opacity:0; }
+.ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
 
- .mega-menu-section h4 {
-   font-size: 18px;
-   font-weight: 700;
-   margin-bottom: 20px;
-   color: inherit;
-   border-bottom: 2px solid currentColor;
-   padding-bottom: 8px;
- }
-
- .mega-menu-section ul {
-   list-style: none;
-   padding: 0;
-   margin: 0;
- }
-
- .mega-menu-section li {
-   margin-bottom: 12px;
- }
-
- .mega-menu-section a {
-   color: inherit;
-   text-decoration: none;
-   font-size: 14px;
-   opacity: 0.8;
-   transition: opacity 0.2s ease, transform 0.2s ease;
-   display: block;
-   padding: 4px 0;
- }
-
- .mega-menu-section a:hover {
-   opacity: 1;
-   transform: translateX(4px);
- }
-
- /* ——— CTA Button with Left-to-Right Hover Animation ——— */
- .header-cta { 
-   display: inline-block; 
-   background: {{ section.settings.cta_bg_color }}; 
-   color: {{ section.settings.cta_text_color }}; 
-   font-size: {{ section.settings.cta_font_size }}px; 
-   font-weight: {{ section.settings.cta_font_weight }}; 
-   padding: {{ section.settings.cta_padding_vertical }}px {{ section.settings.cta_padding_horizontal }}px; 
-   border-radius: {{ section.settings.cta_radius }}px; 
-   text-decoration: none; 
-   border: 1px solid transparent;
-   position: relative;
-   overflow: hidden;
-   z-index: 1;
-   transition: color var(--button-hover-speed) ease;
- }
-
- .header-cta::before {
-   content: '';
-   position: absolute;
-   top: 0;
-   left: -100%;
-   width: 100%;
-   height: 100%;
-   background: linear-gradient(90deg, var(--button-hover-from), var(--button-hover-to));
-   transition: left var(--button-hover-speed) ease;
-   z-index: -1;
- }
-
- .header-cta:hover::before {
-   left: 0;
- }
-
- .header-cta:hover {
-   color: {{ section.settings.cta_text_hover }};
-   transform: translateY(-2px);
- }
-
- {% if section.settings.cta_style == 'outline' %}
-   .header-cta { 
-     background: transparent; 
-     border-color: {{ section.settings.cta_text_color }}; 
-   }
-   .header-cta:hover { 
-     border-color: {{ section.settings.cta_text_hover }}; 
-   }
- {% endif %}
-
- /* ——— Enhanced Mobile Menu Toggle ——— */
- .mobile-menu-toggle { 
-   display: none; 
-   flex-direction: column; 
-   border: none; 
-   background: none; 
-   cursor: pointer; 
-   padding: 8px; 
-   gap: 4px;
-   border-radius: 6px;
-   transition: background-color 0.2s ease;
-   position: relative;
-   width: var(--hamburger-size);
-   height: var(--hamburger-size);
-   align-items: center;
-   justify-content: center;
- }
-
- .mobile-menu-toggle:hover {
-   background-color: rgba(255,255,255,0.1);
- }
-
- .hamburger-line { 
-   background: currentColor; 
-   width: calc(var(--hamburger-size) * 0.6);
-   height: var(--hamburger-line-height);
-   border-radius: 2px; 
-   transition: all .3s ease;
-   transform-origin: center;
- }
-
- /* Hamburger Animation */
- .mobile-menu-toggle.active .hamburger-line:nth-child(1) {
-   transform: rotate(45deg) translate(5px, 5px);
- }
- .mobile-menu-toggle.active .hamburger-line:nth-child(2) {
-   opacity: 0;
- }
- .mobile-menu-toggle.active .hamburger-line:nth-child(3) {
-   transform: rotate(-45deg) translate(7px, -6px);
- }
-
- /* Theme-based Hamburger Colors */
- .header-theme-transparent .hamburger-line,
- .header-theme-dark .hamburger-line {
-   color: var(--hamburger-dark-color);
- }
- .header-theme-light .hamburger-line {
-   color: var(--hamburger-light-color);
- }
-
- /* ——— Mobile Menu Overlay ——— */
- .mobile-menu-overlay {
-   position: fixed;
-   top: 0;
-   left: 0;
-   width: 100%;
-   height: 100vh;
-   background: var(--header-light-bg);
-   backdrop-filter: blur(20px);
-   -webkit-backdrop-filter: blur(20px);
-   z-index: 9998;
-   transform: translateX(-100%);
-   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-   display: flex;
-   flex-direction: column;
-   padding: 80px 40px 40px;
- }
-
- .header-theme-dark .mobile-menu-overlay {
-   background: var(--header-dark-bg);
- }
-
- .mobile-menu-overlay.active {
-   transform: translateX(0);
- }
-
- .mobile-nav-menu {
-   list-style: none;
-   padding: 0;
-   margin: 0;
-   flex: 1;
- }
-
- .mobile-nav-menu li {
-   margin-bottom: 24px;
- }
-
- .mobile-nav-menu a {
-   color: inherit;
-   text-decoration: none;
-   font-size: 24px;
-   font-weight: 600;
-   display: block;
-   padding: 12px 0;
-   border-bottom: 1px solid rgba(255,255,255,0.1);
-   transition: all 0.2s ease;
- }
-
- .mobile-nav-menu a:hover {
-   transform: translateX(8px);
-   opacity: 0.7;
- }
-
- .mobile-cta-container {
-   margin-top: 40px;
-   padding-top: 40px;
-   border-top: 1px solid rgba(255,255,255,0.1);
- }
-
- .mobile-cta {
-   width: 100%;
-   text-align: center;
-   padding: 16px 24px;
-   font-size: 18px;
-   font-weight: 700;
- }
-
- /* ——— Overlay Background ——— */
- .menu-overlay-bg {
-   position: fixed;
-   top: 0;
-   left: 0;
-   width: 100%;
-   height: 100vh;
-   background: rgba(0,0,0,0.5);
-   z-index: 9997;
-   opacity: 0;
-   visibility: hidden;
-   transition: all 0.3s ease;
- }
-
- .menu-overlay-bg.active {
-   opacity: 1;
-   visibility: visible;
- }
-
- /* ——— Mobile Responsive ——— */
- @media (max-width: {{ section.settings.mobile_breakpoint }}px) {
-   .header-content {
-     gap: 16px;
-   }
-   
-   .header-cta {
-     display: none;
-   }
-   
-   .mobile-menu-toggle {
-     order: 3;
-   }
- }
-
- @media (max-width: 480px) {
-   .mobile-menu-overlay {
-     padding: 60px 24px 24px;
-   }
-   
-   .mobile-nav-menu a {
-     font-size: 20px;
-   }
- }
+/* Mobile Sheet */
+.sheet{ position:fixed; inset:0; background:var(--bg-dark); color:var(--txt-dark); transform:translateX(-100%); transition:transform var(--t); z-index:calc(var(--z) - 1); padding:84px 28px 28px; }
+.header--light + .sheet{ background:var(--bg-light); color:var(--txt-light); }
+.sheet--open{ transform:translateX(0); }
+.sheet ul{ list-style:none; margin:0; padding:0; }
+.sheet li{ border-bottom:1px solid rgba(255,255,255,.08); }
+.header--light + .sheet li{ border-bottom:1px solid rgba(0,0,0,.08); }
+.sheet a{ display:flex; align-items:center; justify-content:space-between; padding:20px 4px; text-decoration:none; color:inherit; font-size:26px; font-weight:700; }
+.sheet a svg{ width:20px; height:20px; flex:0 0 auto; }
+.overlay{ position:fixed; inset:0; background:rgba(0,0,0,.5); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 2); }
+.overlay--show{ opacity:1; visibility:visible; }
 {%- endstyle -%}
 
-<div class="dynamic-header-placeholder"></div>
+<div class="header-spacer"></div>
 
-<header id="dynamic-header" class="dynamic-header header-theme-transparent">
- <div class="header-content">
-   <a href="{{ routes.root_url }}" class="header-logo">
-     {%- if section.settings.logo -%}
-       {%- assign alt = section.settings.logo_alt | default: shop.name -%}
-       {%- assign h = section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio -%}
-       <img src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}" alt="{{ alt }}" width="{{ section.settings.logo_size }}" height="{{ h }}" loading="eager">
-     {%- else -%}
-       <span style="font-weight:800; font-size:24px;">{{ shop.name }}</span>
-     {%- endif -%}
-   </a>
-   
-   <nav class="header-nav">
-     {%- if section.settings.menu -%}
-       <ul class="nav-menu">
-         {%- for link in linklists[section.settings.menu].links -%}
-           <li class="nav-item">
-             <a href="{{ link.url }}" class="nav-link"{% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
-             
-             {%- if link.links != blank and link.title == 'Services' -%}
-               <div class="mega-menu">
-                 <div class="mega-menu-content">
-                   <div class="mega-menu-section">
-                     <h4>Strategy & Innovation</h4>
-                     <ul>
-                       <li><a href="#">Digital Transformation</a></li>
-                       <li><a href="#">Innovation Consulting</a></li>
-                       <li><a href="#">Technology Strategy</a></li>
-                       <li><a href="#">Product Strategy</a></li>
-                       <li><a href="#">Business Model Innovation</a></li>
-                     </ul>
-                   </div>
-                   <div class="mega-menu-section">
-                     <h4>Design & Experience</h4>
-                     <ul>
-                       <li><a href="#">UX/UI Design</a></li>
-                       <li><a href="#">Brand Strategy</a></li>
-                       <li><a href="#">Customer Experience</a></li>
-                       <li><a href="#">Service Design</a></li>
-                       <li><a href="#">Design Systems</a></li>
-                     </ul>
-                   </div>
-                   <div class="mega-menu-section">
-                     <h4>Technology & Development</h4>
-                     <ul>
-                       <li><a href="#">Custom Software Development</a></li>
-                       <li><a href="#">Mobile App Development</a></li>
-                       <li><a href="#">Web Development</a></li>
-                       <li><a href="#">Cloud Architecture</a></li>
-                       <li><a href="#">AI & Machine Learning</a></li>
-                     </ul>
-                   </div>
-                   <div class="mega-menu-section">
-                     <h4>Engineering & Hardware</h4>
-                     <ul>
-                       <li><a href="#">Industrial Design</a></li>
-                       <li><a href="#">Mechanical Engineering</a></li>
-                       <li><a href="#">Electrical Engineering</a></li>
-                       <li><a href="#">IoT Development</a></li>
-                       <li><a href="#">Robotics Engineering</a></li>
-                     </ul>
-                   </div>
-                 </div>
-               </div>
-             {%- elsif link.links != blank -%}
-               <div class="mega-menu">
-                 <div class="mega-menu-content">
-                   <div class="mega-menu-section">
-                     <h4>{{ link.title }}</h4>
-                     <ul>
-                       {%- for child_link in link.links -%}
-                         <li><a href="{{ child_link.url }}">{{ child_link.title }}</a></li>
-                       {%- endfor -%}
-                     </ul>
-                   </div>
-                 </div>
-               </div>
-             {%- endif -%}
-           </li>
-         {%- endfor -%}
-       </ul>
-     {%- endif -%}
-   </nav>
-   
-   {%- if section.settings.show_cta -%}
-     <a href="{{ section.settings.cta_link }}" class="header-cta">{{ section.settings.cta_text }}</a>
-   {%- endif -%}
-   
-   <button class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
-     <span class="hamburger-line"></span>
-     <span class="hamburger-line"></span>
-     <span class="hamburger-line"></span>
-   </button>
- </div>
+<header id="freshHeader" class="header header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50">
+  <div class="header__inner">
+    <a href="{{ routes.root_url }}" class="header__logo">
+      {% if section.settings.logo %}
+        {% assign h = section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio %}
+        <img src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}" alt="{{ section.settings.logo_alt | default: shop.name }}" width="{{ section.settings.logo_size }}" height="{{ h | round }}">
+      {% else %}
+        <span style="font-weight:800; font-size:20px;">{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      {% if section.settings.menu %}
+      <ul>
+        {% for link in section.settings.menu.links %}
+          <li>
+            <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
+
+            {% if link.links != blank and link.title == 'Services' %}
+              <div class="mega">
+                <div class="mega__grid">
+                  <div>
+                    <h4>Strategy & Innovation</h4>
+                    <ul>
+                      <li><a href="#">Digital Transformation</a></li>
+                      <li><a href="#">Innovation Consulting</a></li>
+                      <li><a href="#">Technology Strategy</a></li>
+                      <li><a href="#">Product Strategy</a></li>
+                      <li><a href="#">Business Model Innovation</a></li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>Design & Experience</h4>
+                    <ul>
+                      <li><a href="#">UX/UI Design</a></li>
+                      <li><a href="#">Brand Strategy</a></li>
+                      <li><a href="#">Customer Experience</a></li>
+                      <li><a href="#">Service Design</a></li>
+                      <li><a href="#">Design Systems</a></li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>Technology & Development</h4>
+                    <ul>
+                      <li><a href="#">Custom Software</a></li>
+                      <li><a href="#">Mobile Apps</a></li>
+                      <li><a href="#">Web Platforms</a></li>
+                      <li><a href="#">Cloud Architecture</a></li>
+                      <li><a href="#">AI & ML</a></li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>Engineering & Hardware</h4>
+                    <ul>
+                      <li><a href="#">Industrial Design</a></li>
+                      <li><a href="#">Mechanical</a></li>
+                      <li><a href="#">Electrical</a></li>
+                      <li><a href="#">IoT</a></li>
+                      <li><a href="#">Robotics</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            {% elsif link.links != blank %}
+              <div class="mega">
+                <div class="mega__grid">
+                  <div>
+                    <h4>{{ link.title }}</h4>
+                    <ul>
+                      {% for child in link.links %}
+                        <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </nav>
+
+    {% if section.settings.show_cta %}
+      <a href="{{ section.settings.cta_link | default: routes.cart_url }}" class="cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
+    {% endif %}
+
+    <button class="ham" aria-label="Open menu" aria-expanded="false" id="hamBtn">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </header>
 
-<!-- Mobile Menu Overlay -->
-<div class="mobile-menu-overlay">
-  <nav>
-    <ul class="mobile-nav-menu">
-      {%- if section.settings.menu -%}
-        {%- for link in linklists[section.settings.menu].links -%}
-          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-        {%- endfor -%}
-      {%- endif -%}
+<div class="sheet" id="mobileSheet" aria-hidden="true">
+  {% if section.settings.show_cta %}
+    <a href="{{ section.settings.cta_link | default: routes.cart_url }}" class="cta" style="margin:0 0 28px 0; display:inline-block;">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
+  {% endif %}
+  <nav aria-label="Mobile">
+    <ul>
+      {% if section.settings.menu %}
+        {% for link in section.settings.menu.links %}
+          <li>
+            <a href="{{ link.url }}">
+              <span>{{ link.title }}</span>
+              <!-- chevron -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+        {% endfor %}
+      {% endif %}
     </ul>
   </nav>
-  {%- if section.settings.show_cta -%}
-    <div class="mobile-cta-container">
-      <a href="{{ section.settings.cta_link }}" class="header-cta mobile-cta">{{ section.settings.cta_text }}</a>
-    </div>
-  {%- endif -%}
 </div>
-
-<!-- Overlay Background -->
-<div class="menu-overlay-bg"></div>
+<div class="overlay" id="sheetOverlay"></div>
 
 <script>
- class EnhancedStandaloneHeader {
-   constructor() {
-     this.header = document.getElementById('dynamic-header');
-     this.placeholder = document.querySelector('.dynamic-header-placeholder');
-     this.mobileToggle = document.querySelector('.mobile-menu-toggle');
-     this.mobileOverlay = document.querySelector('.mobile-menu-overlay');
-     this.overlayBg = document.querySelector('.menu-overlay-bg');
-     this.megaMenus = document.querySelectorAll('.mega-menu');
-     this.navItems = document.querySelectorAll('.nav-item');
-     
-     if (!this.header || !this.placeholder) return;
+(() => {
+  const el = document.getElementById('freshHeader');
+  const spacer = document.querySelector('.header-spacer');
+  const ham = document.getElementById('hamBtn');
+  const sheet = document.getElementById('mobileSheet');
+  const overlay = document.getElementById('sheetOverlay');
 
-     this.lastY = window.scrollY;
-     this.currentTheme = null;
-     this.ticking = false;
-     this.hideThreshold = {{ section.settings.scroll_threshold }};
-     this.topThreshold = 50;
-     this.headerHeight = this.header.offsetHeight;
-     this.isMobileMenuOpen = false;
+  if(!el || !spacer) return;
 
-     this.init();
-   }
+  /* set spacer height */
+  const setH = () => {
+    const h = el.offsetHeight || 80;
+    spacer.style.height = `${h}px`;
+    document.documentElement.style.setProperty('--header-h', `${h}px`);
+  };
+  setH(); setTimeout(setH, 200); window.addEventListener('resize', setH);
 
-   init() {
-     this.updatePlaceholder();
-     this.onScroll();
-     this.setupMobileMenu();
-     this.setupMegaMenus();
-    
-     window.addEventListener('scroll', () => {
-       if (!this.ticking) {
-         window.requestAnimationFrame(() => {
-           this.onScroll();
-           this.ticking = false;
-         });
-         this.ticking = true;
-       }
-     }, { passive: true });
+  let lastY = window.scrollY;
+  const hideTh = Number(el.dataset.hideThreshold || 200);
+  const topTh = Number(el.dataset.topThreshold || 50);
+  let currentTheme = 'transparent';
 
-     window.addEventListener('resize', () => this.updatePlaceholder());
-     setTimeout(() => this.updatePlaceholder(), 500);
-   }
+  const themeForPoint = () => {
+    if (window.scrollY < topTh) return 'transparent';
+    // sample element beneath header center
+    const elem = document.elementFromPoint(window.innerWidth/2, (el.offsetHeight||80) + 4);
+    if (!elem) return 'light';
+    const cs = getComputedStyle(elem);
+    const bg = cs.backgroundColor;
+    if (!bg || bg === 'transparent' || bg.startsWith('rgba(0, 0, 0, 0)')) return 'light';
+    const m = bg.match(/\d+/g); if (!m) return 'light';
+    const lum = (0.299*m[0] + 0.587*m[1] + 0.114*m[2]) / 255;
+    return lum > 0.6 ? 'light' : 'dark';
+  };
 
-   updatePlaceholder() {
-     this.headerHeight = this.header.offsetHeight;
-     if (this.headerHeight > 0) {
-       this.placeholder.style.height = `${this.headerHeight}px`;
-       document.documentElement.style.setProperty('--header-height', `${this.headerHeight}px`);
-     }
-   }
+  const applyTheme = (t) => {
+    if (t === currentTheme) return;
+    el.classList.remove('header--transparent','header--light','header--dark');
+    el.classList.add(`header--${t}`);
+    currentTheme = t;
+  };
 
-   setupMobileMenu() {
-     if (this.mobileToggle) {
-       this.mobileToggle.addEventListener('click', () => {
-         this.toggleMobileMenu();
-       });
-     }
+  const onScroll = () => {
+    const y = window.scrollY;
+    // hide on scroll
+    if (y > hideTh && y > lastY && !sheet.classList.contains('sheet--open')) {
+      el.classList.add('header--hide');
+    } else {
+      el.classList.remove('header--hide');
+    }
+    applyTheme(themeForPoint());
+    lastY = y;
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive:true });
 
-     if (this.overlayBg) {
-       this.overlayBg.addEventListener('click', () => {
-         this.closeMobileMenu();
-       });
-     }
+  // Mega overlay management: show dim when any mega is open (desktop hover)
+  const megas = document.querySelectorAll('.mega');
+  megas.forEach(m => {
+    ['mouseenter','mouseleave'].forEach(evt => {
+      m.addEventListener(evt, () => {
+        const anyOpen = [...megas].some(x => getComputedStyle(x).display !== 'none');
+        overlay.classList.toggle('overlay--show', anyOpen || sheet.classList.contains('sheet--open'));
+      });
+    });
+  });
 
-     // Close mobile menu on escape key
-     document.addEventListener('keydown', (e) => {
-       if (e.key === 'Escape' && this.isMobileMenuOpen) {
-         this.closeMobileMenu();
-       }
-     });
-   }
-
-   setupMegaMenus() {
-     this.navItems.forEach(item => {
-       const megaMenu = item.querySelector('.mega-menu');
-       if (megaMenu) {
-         let hoverTimeout;
-
-         item.addEventListener('mouseenter', () => {
-           clearTimeout(hoverTimeout);
-           this.showMegaMenu(megaMenu);
-         });
-
-         item.addEventListener('mouseleave', () => {
-           hoverTimeout = setTimeout(() => {
-             this.hideMegaMenu(megaMenu);
-           }, 100);
-         });
-
-         megaMenu.addEventListener('mouseenter', () => {
-           clearTimeout(hoverTimeout);
-         });
-
-         megaMenu.addEventListener('mouseleave', () => {
-           this.hideMegaMenu(megaMenu);
-         });
-       }
-     });
-   }
-
-   showMegaMenu(megaMenu) {
-     // Hide all other mega menus first
-     this.megaMenus.forEach(menu => {
-       if (menu !== megaMenu) {
-         this.hideMegaMenu(menu);
-       }
-     });
-     
-     megaMenu.classList.add('active');
-     this.overlayBg.classList.add('active');
-   }
-
-   hideMegaMenu(megaMenu) {
-     megaMenu.classList.remove('active');
-     
-     // Check if any mega menu is still active
-     const activeMegaMenus = document.querySelectorAll('.mega-menu.active');
-     if (activeMegaMenus.length === 0) {
-       this.overlayBg.classList.remove('active');
-     }
-   }
-
-   toggleMobileMenu() {
-     if (this.isMobileMenuOpen) {
-       this.closeMobileMenu();
-     } else {
-       this.openMobileMenu();
-     }
-   }
-
-   openMobileMenu() {
-     this.isMobileMenuOpen = true;
-     this.mobileToggle.classList.add('active');
-     this.mobileToggle.setAttribute('aria-expanded', 'true');
-     this.mobileOverlay.classList.add('active');
-     this.overlayBg.classList.add('active');
-     document.body.style.overflow = 'hidden';
-   }
-
-   closeMobileMenu() {
-     this.isMobileMenuOpen = false;
-     this.mobileToggle.classList.remove('active');
-     this.mobileToggle.setAttribute('aria-expanded', 'false');
-     this.mobileOverlay.classList.remove('active');
-     
-     // Only hide overlay if no mega menus are active
-     const activeMegaMenus = document.querySelectorAll('.mega-menu.active');
-     if (activeMegaMenus.length === 0) {
-       this.overlayBg.classList.remove('active');
-     }
-     
-     document.body.style.overflow = '';
-   }
-
-   getThemeFromElement(element) {
-     let current = element;
-     while (current && current !== document.body) {
-       const style = getComputedStyle(current);
-       const bgColor = style.backgroundColor;
-      
-       if (bgColor && bgColor !== 'transparent' && !bgColor.startsWith('rgba(0, 0, 0, 0)')) {
-         const rgb = bgColor.match(/\d+/g);
-         if (rgb && rgb.length >= 3) {
-           const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-           return lum > 0.6 ? 'light' : 'dark';
-         }
-       }
-       current = current.parentElement;
-     }
-     return 'light';
-   }
-
-   detectAndApplyTheme() {
-     const y = window.scrollY;
-     let newTheme;
-
-     if (y < this.topThreshold) {
-       newTheme = 'transparent';
-     } else {
-       const sampleY = this.headerHeight + 5;
-       const sampleX = window.innerWidth / 2;
-       const elementAtPoint = document.elementFromPoint(sampleX, sampleY);
-
-       if (elementAtPoint) {
-         const section = elementAtPoint.closest('.shopify-section');
-         if (section && section.dataset.headerTheme) {
-           newTheme = section.dataset.headerTheme;
-         } else {
-           newTheme = this.getThemeFromElement(elementAtPoint);
-         }
-       } else {
-         newTheme = 'light';
-       }
-     }
-
-     if (newTheme !== this.currentTheme) {
-       this.header.classList.remove('header-theme-transparent', 'header-theme-light', 'header-theme-dark');
-       this.header.classList.add(`header-theme-${newTheme}`);
-       this.currentTheme = newTheme;
-     }
-   }
-
-   onScroll() {
-     const y = window.scrollY;
-     const isScrollingDown = y > this.lastY;
-    
-     this.header.classList.toggle('scrolled', y >= this.topThreshold);
-
-     if (isScrollingDown && y > this.hideThreshold && !this.isMobileMenuOpen) {
-       this.header.classList.add('header-hidden');
-     } else {
-       this.header.classList.remove('header-hidden');
-     }
-
-     this.detectAndApplyTheme();
-     this.lastY = y;
-   }
- }
-
- document.addEventListener('DOMContentLoaded', () => {
-   setTimeout(() => {
-       new EnhancedStandaloneHeader();
-   }, 100);
- });
+  // Mobile sheet
+  const openSheet = () => {
+    sheet.classList.add('sheet--open');
+    overlay.classList.add('overlay--show');
+    ham.classList.add('ham--open');
+    ham.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+  };
+  const closeSheet = () => {
+    sheet.classList.remove('sheet--open');
+    overlay.classList.remove('overlay--show');
+    ham.classList.remove('ham--open');
+    ham.setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+  };
+  ham?.addEventListener('click', () => sheet.classList.contains('sheet--open') ? closeSheet() : openSheet());
+  overlay?.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeSheet(); });
+})();
 </script>
 
 {% schema %}
 {
- "name": "AI Modern Header",
- "settings": [
-   { "type":"header","content":"Logo & Layout" },
-   { "type":"image_picker","id":"logo","label":"Logo Image" },
-   { "type":"text","id":"logo_alt","label":"Logo Alt Text" },
-   { "type":"range","id":"logo_size","label":"Logo Width (px)","min":50,"max":300,"step":10,"default":140 },
-   { "type":"range","id":"horizontal_padding","label":"Horizontal Padding (px)","min":10,"max":100,"step":5,"default":40 },
-   { "type":"range","id":"vertical_padding","label":"Vertical Padding (px)","min":10,"max":100,"step":5,"default":20 },
-   { "type":"range","id":"max_width","label":"Content Max Width (px)","min":800,"max":1600,"step":50,"default":1400 },
-   { "type":"range","id":"mobile_breakpoint","label":"Mobile Breakpoint (px)","min":700,"max":1200,"step":50,"default":950 },
-   { "type":"range","id":"z_index","label":"Header Z-Index","min":900,"max":1900,"step":10,"default":1000 },
+  "name": "Fresh-Style Header",
+  "settings": [
+    { "type":"header", "content":"Logo & Layout" },
+    { "type":"image_picker","id":"logo","label":"Logo" },
+    { "type":"text","id":"logo_alt","label":"Logo alt" },
+    { "type":"range","id":"logo_size","min":60,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
+    { "type":"range","id":"horizontal_padding","min":16,"max":96,"step":4,"default":32,"label":"Horizontal padding" },
+    { "type":"range","id":"vertical_padding","min":8,"max":64,"step":2,"default":18,"label":"Vertical padding" },
+    { "type":"range","id":"max_width","min":900,"max":1600,"step":50,"default":1400,"label":"Max width" },
+    { "type":"range","id":"mobile_breakpoint","min":720,"max":1200,"step":20,"default":960,"label":"Mobile breakpoint" },
+    { "type":"range","id":"z_index","min":900,"max":1900,"step":10,"default":1000,"label":"Z-index" },
 
-   { "type":"header","content":"Navigation" },
-   { "type":"link_list","id":"menu","label":"Primary Menu" },
-   { "type":"range","id":"link_font_size","label":"Link Font Size (px)","min":12,"max":24,"step":1,"default":16 },
-   { "type":"range","id":"link_font_weight","label":"Link Font Weight","min":300,"max":900,"step":100,"default":600 },
-   { "type":"range","id":"link_padding","label":"Link Padding (px)","min":4,"max":20,"step":1,"default":8 },
-   { "type":"range","id":"link_radius","label":"Link Border Radius (px)","min":0,"max":20,"step":1,"default":8 },
-   { "type":"range","id":"link_gap","label":"Nav Gap (px)","min":5,"max":60,"step":5,"default":30 },
+    { "type":"header","content":"Menu" },
+    { "type":"link_list","id":"menu","label":"Primary menu" },
+    { "type":"range","id":"link_font_size","min":12,"max":22,"step":1,"default":16,"label":"Link font size" },
+    { "type":"range","id":"link_font_weight","min":400,"max":900,"step":100,"default":600,"label":"Link weight" },
+    { "type":"range","id":"link_padding","min":0,"max":16,"step":1,"default":6,"label":"Link padding (y)" },
+    { "type":"range","id":"link_radius","min":0,"max":16,"step":1,"default":8,"label":"Link radius" },
+    { "type":"range","id":"link_gap","min":8,"max":80,"step":4,"default":32,"label":"Gap between links" },
 
-   { "type":"header","content":"CTA Button" },
-   { "type":"checkbox","id":"show_cta","label":"Enable CTA Button","default":true },
-   { "type":"text","id":"cta_text","label":"CTA Text","default":"Book Now" },
-   { "type":"url","id":"cta_link","label":"CTA URL" },
-   { "type":"select","id":"cta_style","label":"CTA Style","options":[{"value":"solid","label":"Solid"},{"value":"outline","label":"Outline"}],"default":"solid"},
-   { "type":"range","id":"cta_font_size","label":"CTA Font Size (px)","min":12,"max":24,"step":1,"default":16 },
-   { "type":"range","id":"cta_font_weight","label":"CTA Font Weight","min":300,"max":900,"step":100,"default":700 },
-   { "type":"range","id":"cta_padding_horizontal","label":"CTA Horizontal Padding (px)","min":10,"max":50,"step":5,"default":30 },
-   { "type":"range","id":"cta_padding_vertical","label":"CTA Vertical Padding (px)","min":5,"max":30,"step":1,"default":12 },
-   { "type":"range","id":"cta_radius","label":"CTA Border Radius (px)","min":0,"max":50,"step":2,"default":28 },
-   { "type":"color","id":"cta_bg_color","label":"CTA Background","default":"#ffffff" },
-   { "type":"color","id":"cta_text_color","label":"CTA Text","default":"#1a1a1a" },
-   { "type":"color","id":"cta_bg_hover","label":"CTA Hover BG","default":"#f0f0f0" },
-   { "type":"color","id":"cta_text_hover","label":"CTA Hover Text","default":"#1a1a1a" },
+    { "type":"header","content":"CTA" },
+    { "type":"checkbox","id":"show_cta","default":true,"label":"Show CTA" },
+    { "type":"text","id":"cta_text","default":"CONTACT US","label":"CTA text" },
+    { "type":"url","id":"cta_link","label":"CTA link" },
 
-   { "type":"header","content":"Button Hover Animation" },
-   { "type":"color","id":"button_hover_from","label":"Animation Start Color","default":"#4CAF50" },
-   { "type":"color","id":"button_hover_to","label":"Animation End Color","default":"#45a049" },
-   { "type":"range","id":"button_hover_speed","label":"Animation Speed (s)","min":0.1,"max":2,"step":0.1,"default":0.4 },
-
-   { "type":"header","content":"Hamburger Menu" },
-   { "type":"range","id":"hamburger_size","label":"Hamburger Size (px)","min":24,"max":48,"step":2,"default":32 },
-   { "type":"range","id":"hamburger_line_height","label":"Line Height (px)","min":1,"max":5,"step":1,"default":3 },
-   { "type":"color","id":"hamburger_light_color","label":"Light Theme Color","default":"#1a1a1a" },
-   { "type":"color","id":"hamburger_dark_color","label":"Dark/Transparent Theme Color","default":"#ffffff" },
-
-   { "type":"header","content":"Header States & Colors" },
-   { "type":"color","id":"trans_text_color","label":"Transparent Text","default":"#ffffff" },
-   { "type":"color","id":"light_bg_color","label":"Light BG","default":"#ffffff" },
-   { "type":"color","id":"light_text_color","label":"Light Text","default":"#1a1a1a" },
-   { "type":"color","id":"dark_bg_color","label":"Dark BG","default":"#0f172a" },
-   { "type":"color","id":"dark_text_color","label":"Dark Text","default":"#ffffff" },
-
-   { "type":"header","content":"Behavior" },
-   { "type":"range","id":"transition_speed","label":"Transition Speed (s)","min":0.1,"max":1,"step":0.1,"default":0.4 },
-   { "type":"range","id":"scroll_threshold","label":"Scroll Hide Threshold (px)","min":50,"max":500,"step":10,"default":200 }
- ],
- "presets":[
-   { "name":"AI Modern Header","category":"Header" }
- ]
+    { "type":"header","content":"Colors & Behavior" },
+    { "type":"color","id":"trans_text_color","default":"#ffffff","label":"Transparent text color" },
+    { "type":"color","id":"light_bg_color","default":"#ffffff","label":"Light background" },
+    { "type":"color","id":"light_text_color","default":"#111827","label":"Light text" },
+    { "type":"color","id":"dark_bg_color","default":"#0f1519","label":"Dark background" },
+    { "type":"color","id":"dark_text_color","default":"#ffffff","label":"Dark text" },
+    { "type":"color","id":"hamburger_light_color","default":"#0f172a","label":"Hamburger (light)" },
+    { "type":"color","id":"hamburger_dark_color","default":"#ffffff","label":"Hamburger (dark/transparent)" },
+    { "type":"range","id":"transition_speed","min":0.1,"max":0.7,"step":0.1,"default":0.3,"label":"Transition speed" },
+    { "type":"range","id":"scroll_threshold","min":50,"max":500,"step":10,"default":200,"label":"Hide-on-scroll threshold" }
+  ],
+  "presets": [{ "name":"Fresh-Style Header" }]
 }
 {% endschema %}
