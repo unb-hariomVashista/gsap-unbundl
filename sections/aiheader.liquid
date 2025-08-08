@@ -166,6 +166,12 @@
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
 .ub-mega__sheet{ height:100%; background:var(--bg-light); color:var(--txt-light); }
 html[data-ub-theme="dark"] .ub-mega__sheet{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:none; }
+.ub-mega__close{
+  appearance:none; border:1px solid currentColor; background:transparent;
+  color:inherit; width:36px; height:36px; border-radius:10px; cursor:pointer;
+}
+.ub-mega__close:hover{ transform:translateY(-1px); }
+
 
 /* Top bar and grid remain as-is */
 
@@ -439,28 +445,50 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   }, { passive:true });
 
   /* -------- Mega menus (hover/click, persistent) -------- */
-  const openMega = (m) => {
-    megas.forEach(x=>x.classList.remove('ub-mega--open'));
-    m.classList.add('ub-mega--open');
-    scrim.classList.add('ub-scrim--show');
-  };
-  const closeMegas = () => {
-    megas.forEach(x=>x.classList.remove('ub-mega--open'));
-    scrim.classList.remove('ub-scrim--show');
-  };
+  /* -------- Mega menus (open + close) -------- */
+const openMega = (m) => {
+  megas.forEach(x => x.classList.remove('ub-mega--open'));
+  m.classList.add('ub-mega--open');
+  scrim.classList.add('ub-scrim--show');
+};
 
-  megas.forEach(m => {
-    const li = m.closest('li');
-    const trigger = li?.querySelector(':scope > a');
+const closeMegas = () => {
+  megas.forEach(x => x.classList.remove('ub-mega--open'));
+  scrim.classList.remove('ub-scrim--show');
+};
 
-    // Hover open (desktop)
-    li?.addEventListener('mouseenter', ()=>openMega(m));
+megas.forEach(m => {
+  const li = m.closest('li');
+  const trigger = li?.querySelector(':scope > a');
+  const closeBtn = m.querySelector('.ub-mega__close');
+  let leaveTimer;
 
-    // First click opens, second click navigates
-    trigger?.addEventListener('click', (e)=>{
-      if (!m.classList.contains('ub-mega--open')) { e.preventDefault(); openMega(m); }
-    });
+  // Hover opens
+  li?.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); openMega(m); });
+
+  // If you leave the MEGA itself, close (with a slight grace)
+  m.addEventListener('mouseleave', () => { leaveTimer = setTimeout(closeMegas, 120); });
+  m.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); });
+
+  // Keyboard focus opens
+  li?.addEventListener('focusin', () => openMega(m));
+
+  // Desktop click: first click opens, second click follows link
+  trigger?.addEventListener('click', (e) => {
+    if (!m.classList.contains('ub-mega--open')) { e.preventDefault(); openMega(m); }
   });
+
+  // Close button
+  closeBtn?.addEventListener('click', closeMegas);
+});
+
+// Global closers
+scrim.addEventListener('click', () => { closeMegas(); closeDrawer(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMegas(); closeDrawer(); } });
+
+// Optional: close if user scrolls the page
+addEventListener('wheel', () => closeMegas(), { passive:true });
+
 
   scrim.addEventListener('click', () => { closeMegas(); closeDrawer(); });
   addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeMegas(); closeDrawer(); }});
