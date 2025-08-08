@@ -1,9 +1,9 @@
 {% comment %}
-  Section: Fresh-Style Header (v2 stable)
-  – Transparent at top → light/dark after scroll
-  – Centered nav, outline CTA
-  – Wide Services mega menu
-  – Mobile: full-screen sheet with chevrons, elegant overlay
+  Section: Fresh-Style Header (v3)
+  - Top transparent → switches to light/dark based on underlying section
+  - Clean 4-col mega menu (auto from Services > Groups > Links)
+  - Drawer-style mobile nav with accordions, subtle animations
+  - Polished overlay + CTA shimmer
 {% endcomment %}
 
 {%- style -%}
@@ -16,101 +16,170 @@
   --bp: {{ section.settings.mobile_breakpoint | default: 960 }};
   --z: {{ section.settings.z_index | default: 1000 }};
 
-  --trans-txt: {{ section.settings.trans_text_color | default: '#fff' }};
-  --light-bg: rgba({{ section.settings.light_bg_color.red }}, {{ section.settings.light_bg_color.green }}, {{ section.settings.light_bg_color.blue }}, 0.96);
-  --light-txt: {{ section.settings.light_text_color | default: '#111827' }};
-  --dark-bg:  rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.9);
-  --dark-txt: {{ section.settings.dark_text_color | default: '#fff' }};
-  --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#fff' }};
+  --txt-trans: {{ section.settings.trans_text_color | default: '#ffffff' }};
+  --bg-light: rgba({{ section.settings.light_bg_color.red }}, {{ section.settings.light_bg_color.green }}, {{ section.settings.light_bg_color.blue }}, 0.96);
+  --txt-light: {{ section.settings.light_text_color | default: '#111827' }};
+  --bg-dark:  rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.92);
+  --txt-dark: {{ section.settings.dark_text_color | default: '#ffffff' }};
+
+  --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#ffffff' }};
   --ham-light: {{ section.settings.hamburger_light_color | default: '#0f172a' }};
 }
 
-/* spacer prevents jump */
+/* spacer to stop layout jump */
 .header-spacer{height:var(--header-h,80px);}
 
-.header{position:fixed;inset:0 0 auto 0;z-index:var(--z);display:flex;align-items:center;
-  padding:var(--py) var(--px);width:100%;
-  transition:background-color var(--t),color var(--t),transform var(--t),backdrop-filter var(--t),box-shadow var(--t);
+/* ===== HEADER ===== */
+.header{
+  position:fixed; inset:0 0 auto 0; z-index:var(--z);
+  display:flex; align-items:center; width:100%;
+  padding:var(--py) var(--px);
+  transition:background-color var(--t), color var(--t), transform var(--t), box-shadow var(--t), backdrop-filter var(--t);
 }
-.header--hide{transform:translateY(-110%);}
-.header--transparent{background:transparent;color:var(--trans-txt);}
-.header--light{background:var(--light-bg);color:var(--light-txt);backdrop-filter:saturate(120%) blur(12px);box-shadow:0 2px 20px rgba(0,0,0,.08);}
-.header--dark{background:var(--dark-bg);color:var(--dark-txt);backdrop-filter:saturate(120%) blur(12px);box-shadow:0 2px 20px rgba(0,0,0,.22);}
+.header--hide{ transform:translateY(-110%); }
 
-.header__inner{width:100%;max-width:{{ section.settings.max_width | default: 1400 }}px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--gap);}
-.header__logo img{width:var(--logo);height:auto;display:block;transition:filter var(--t);}
-.header--transparent .header__logo img,.header--dark .header__logo img{filter:brightness(0) invert(1);}
-.header--light .header__logo img{filter:none;}
+.header--transparent{ background:transparent; color:var(--txt-trans); }
+.header--light{
+  background:var(--bg-light); color:var(--txt-light);
+  backdrop-filter:saturate(120%) blur(10px);
+  box-shadow:0 2px 18px rgba(0,0,0,.08);
+}
+.header--dark{
+  background:var(--bg-dark); color:var(--txt-dark);
+  backdrop-filter:saturate(120%) blur(10px);
+  box-shadow:0 2px 18px rgba(0,0,0,.24);
+}
 
-.nav{flex:1;display:flex;justify-content:center;}
-@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){.nav{display:none;}}
-.nav ul{display:flex;gap:var(--gap);list-style:none;margin:0;padding:0;}
-.nav a{color:inherit;text-decoration:none;font-size:{{ section.settings.link_font_size | default: 16 }}px;font-weight:{{ section.settings.link_font_weight | default: 600 }};
-  padding:{{ section.settings.link_padding | default: 6 }}px 2px;border-radius:{{ section.settings.link_radius | default: 8 }}px;transition:opacity .18s,transform .18s;}
-.nav a:hover,.nav a:focus-visible{opacity:.75;transform:translateY(-1px);}
+.header__inner{
+  width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
+}
 
-/* Mega menu */
-.nav li{position:relative}
-.mega{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:100vw;max-width:1400px;padding:36px 36px 26px;border-radius:0 0 18px 18px;
-  display:none;opacity:0;visibility:hidden;transition:opacity var(--t),visibility var(--t);
-  background:var(--light-bg);color:var(--light-txt);box-shadow:0 18px 48px rgba(0,0,0,.14);backdrop-filter:blur(16px);z-index:calc(var(--z) + 2);}
-.header--dark .mega{background:var(--dark-bg);color:var(--dark-txt);}
-.nav li:hover>.mega,.nav li:focus-within>.mega,.mega--open{display:block;opacity:1;visibility:visible;}
-.mega__grid{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:28px;max-width:1200px;margin:0 auto;}
-@media(max-width:1280px){.mega__grid{grid-template-columns:repeat(3,minmax(220px,1fr));}}
-.mega h4{margin:0 0 12px;font-size:16px;font-weight:800;letter-spacing:.02em;}
-.mega ul{margin:0;padding:0;list-style:none;}
-.mega li+li{margin-top:10px;}
-.mega a{font-size:14px;opacity:.88;display:block;padding:3px 0;transition:opacity .16s,transform .16s;}
-.mega a:hover{opacity:1;transform:translateX(4px);}
+.header__logo img{ width:var(--logo); height:auto; display:block; transition:filter var(--t); }
+.header--transparent .header__logo img,
+.header--dark .header__logo img{ filter:brightness(0) invert(1); }
+.header--light .header__logo img{ filter:none; }
 
-/* CTA with iOS-like glide */
-.cta{display:inline-block;text-decoration:none;border:1px solid currentColor;border-radius:10px;line-height:1;
-  font-weight:{{ section.settings.cta_font_weight | default: 700 }};font-size:{{ section.settings.cta_font_size | default: 14 }}px;
+/* ===== NAV (desktop) ===== */
+.nav{ flex:1; display:flex; justify-content:center; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .nav{ display:none; } }
+
+.nav ul{ list-style:none; margin:0; padding:0; display:flex; gap:var(--gap); }
+.nav a{
+  color:inherit; text-decoration:none;
+  font-size:{{ section.settings.link_font_size | default: 16 }}px;
+  font-weight:{{ section.settings.link_font_weight | default: 600 }};
+  padding:{{ section.settings.link_padding | default: 6 }}px 2px;
+  border-radius:{{ section.settings.link_radius | default: 8 }}px;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.nav a:hover,.nav a:focus-visible{ opacity:.78; transform:translateY(-1px); }
+.nav li{ position:relative; }
+
+/* ===== MEGA MENU ===== */
+.mega{
+  position:absolute; left:50%; top:100%; transform:translateX(-50%) translateY(10px);
+  width:100vw; max-width:1360px;
+  padding:28px 32px; border-radius:0 0 18px 18px;
+  display:none; opacity:0; visibility:hidden;
+  transition:opacity var(--t), visibility var(--t), transform var(--t);
+  background:var(--bg-light); color:var(--txt-light);
+  box-shadow:0 18px 48px rgba(0,0,0,.14); backdrop-filter:blur(12px);
+  z-index:calc(var(--z) + 2);
+}
+.header--dark .mega{ background:var(--bg-dark); color:var(--txt-dark); }
+.nav li:hover>.mega, .nav li:focus-within>.mega, .mega--open{
+  display:block; opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);
+}
+
+.mega__grid{
+  display:grid; grid-template-columns:repeat(4, minmax(220px,1fr)); gap:28px; max-width:1200px; margin:0 auto;
+}
+@media(max-width:1280px){ .mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
+.mega__col h4{ margin:0 0 10px; font-size:16px; font-weight:800; letter-spacing:.02em; }
+.mega__col ul{ list-style:none; margin:0; padding:0; }
+.mega__col li+li{ margin-top:8px; }
+.mega__col a{ font-size:14px; opacity:.9; display:block; padding:2px 0; transition:opacity .16s, transform .16s; }
+.mega__col a:hover{ opacity:1; transform:translateX(4px); }
+
+/* ===== CTA with shimmer ===== */
+.cta{
+  display:inline-block; text-decoration:none; border:1px solid currentColor; border-radius:12px;
+  font-weight:{{ section.settings.cta_font_weight | default: 700 }};
+  font-size:{{ section.settings.cta_font_size | default: 14 }}px;
   padding:{{ section.settings.cta_padding_vertical | default: 10 }}px {{ section.settings.cta_padding_horizontal | default: 18 }}px;
-  letter-spacing:.08em;text-transform:uppercase;position:relative;overflow:hidden;transition:transform var(--t),color var(--t),border-color var(--t);}
-.header--transparent .cta,.header--dark .cta{color:#fff;border-color:#fff;}
-.header--light .cta{color:var(--light-txt);border-color:var(--light-txt);}
-.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);
-  transition:transform .6s;pointer-events:none;}
-.cta:hover::after,.cta:focus-visible::after{transform:translateX(120%);}
-.cta:active{transform:translateY(0);}
+  letter-spacing:.08em; text-transform:uppercase; line-height:1; position:relative; overflow:hidden;
+  transition:transform var(--t), color var(--t), border-color var(--t);
+}
+.header--transparent .cta, .header--dark .cta{ color:#fff; border-color:#fff; }
+.header--light .cta{ color:var(--txt-light); border-color:var(--txt-light); }
+.cta::after{
+  content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:translateX(-120%); transition:transform .6s ease; pointer-events:none;
+}
+.cta:hover::after, .cta:focus-visible::after{ transform:translateX(120%); }
 
-/* Mobile */
-.ham{display:none;position:relative;width:{{ section.settings.hamburger_size | default: 32 }}px;height:{{ section.settings.hamburger_size | default: 32 }}px;border:none;background:none;-webkit-tap-highlight-color:transparent;}
-@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){.ham{display:block}.cta{display:none}}
-.ham span{position:absolute;left:50%;width:72%;height:{{ section.settings.hamburger_line_height | default: 2 }}px;border-radius:2px;transform:translateX(-50%);transition:transform var(--t),opacity var(--t),background var(--t);}
-.ham span:nth-child(1){top:30%} .ham span:nth-child(2){top:50%} .ham span:nth-child(3){top:70%}
-.header--transparent .ham span,.header--dark .ham span{background:var(--ham-dark)} .header--light .ham span{background:var(--ham-light)}
-.ham--open span:nth-child(1){transform:translate(-50%,10%) rotate(45deg)} .ham--open span:nth-child(2){opacity:0} .ham--open span:nth-child(3){transform:translate(-50%,-10%) rotate(-45deg)}
+/* ===== MOBILE ===== */
+.ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 32 }}px; height:{{ section.settings.hamburger_size | default: 32 }}px; border:none; background:none; -webkit-tap-highlight-color:transparent; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .ham{ display:block; } .cta{ display:none; } }
+.ham span{ position:absolute; left:50%; width:72%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
+.ham span:nth-child(1){ top:30%; } .ham span:nth-child(2){ top:50%; } .ham span:nth-child(3){ top:70%; }
+.header--transparent .ham span, .header--dark .ham span{ background:var(--ham-dark); }
+.header--light .ham span{ background:var(--ham-light); }
+.ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
+.ham--open span:nth-child(2){ opacity:0; }
+.ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
 
-.sheet{position:fixed;inset:0;background:var(--dark-bg);color:var(--dark-txt);transform:translateX(-100%);transition:transform var(--t);z-index:calc(var(--z) + 1);
-  padding:84px 24px 28px;}
-.sheet--open{transform:translateX(0)}
-.header--light + .sheet{background:var(--light-bg);color:var(--light-txt);}
-.sheet .m-cta{display:inline-block;margin:0 0 20px 4px}
-.sheet nav ul{list-style:none;margin:0;padding:0}
-.sheet li{border-bottom:1px solid rgba(255,255,255,.08)} .header--light + .sheet li{border-bottom:1px solid rgba(0,0,0,.08)}
-.sheet a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:inherit;padding:16px 2px;
-  font-weight:700;font-size:22px;line-height:1.2}
-.sheet a .sub{font-size:18px;font-weight:600;opacity:.8}
-.sheet a svg{width:18px;height:18px;flex:0 0 auto}
-.close-btn{position:absolute;right:22px;top:22px;width:36px;height:36px;border-radius:10px;border:1px solid currentColor;background:transparent;display:grid;place-items:center}
-.close-btn svg{width:18px;height:18px}
+/* Drawer */
+.drawer{
+  position:fixed; inset:0; transform:translateX(-100%); transition:transform var(--t);
+  background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 1);
+  padding:84px 22px 24px;
+}
+.drawer--open{ transform:translateX(0); }
+.header--light + .drawer{ background:var(--bg-light); color:var(--txt-light); }
 
-.overlay{position:fixed;inset:0;background:rgba(15,18,24,.42);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity var(--t),visibility var(--t);z-index:var(--z)}
-.overlay--show{opacity:1;visibility:visible}
+.drawer .m-cta{ display:inline-block; margin:0 0 16px 4px; }
+.drawer nav ul{ list-style:none; margin:0; padding:0; }
+.drawer li{ border-bottom:1px solid rgba(255,255,255,.08); }
+.header--light + .drawer li{ border-bottom:1px solid rgba(0,0,0,.08); }
+
+/* mobile rows */
+.m-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 2px; text-decoration:none; color:inherit;
+  font-weight:700; font-size:20px; line-height:1.25;
+}
+.m-sub{ font-size:16px; font-weight:600; opacity:.85; }
+
+/* mobile accordion */
+.m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
+.m-acc ul{ padding:8px 0 14px; }
+.m-acc a{ display:block; padding:10px 2px; font-size:16px; font-weight:600; opacity:.9; }
+
+/* close button */
+.close-btn{ position:absolute; right:18px; top:18px; width:36px; height:36px; border-radius:12px; border:1px solid currentColor; background:transparent; display:grid; place-items:center; }
+.close-btn svg{ width:18px; height:18px; }
+
+/* overlay */
+.scrim{
+  position:fixed; inset:0; background:rgba(15,18,24,.42); backdrop-filter:blur(2px);
+  opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:var(--z);
+}
+.scrim--show{ opacity:1; visibility:visible; }
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
 
-<header id="freshHeader" class="header header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50">
+<header id="fxHeader" class="header header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50">
   <div class="header__inner">
     <a href="{{ routes.root_url }}" class="header__logo">
       {% if section.settings.logo %}
         {% assign h = section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio %}
         <img src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}" alt="{{ section.settings.logo_alt | default: shop.name }}" width="{{ section.settings.logo_size }}" height="{{ h | round }}">
-      {% else %}<span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>{% endif %}
+      {% else %}
+        <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
+      {% endif %}
     </a>
 
     <nav class="nav" aria-label="Main">
@@ -120,45 +189,39 @@
           <li>
             <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
 
-            {% if link.links != blank and link.title == 'Services' %}
+            {%- comment -%}
+              MEGA MENU (auto):
+              If top-level = "Services" and it has children, we treat each child as a column header
+              and grandchildren as items. (Fresh-style grouped columns)
+            {%- endcomment -%}
+            {% if link.title == 'Services' and link.links != blank %}
               <div class="mega" role="dialog" aria-label="Services">
                 <div class="mega__grid">
-                  <div><h4>Strategy & Innovation</h4><ul>
-                    <li><a href="#">Digital Transformation</a></li>
-                    <li><a href="#">Innovation Consulting</a></li>
-                    <li><a href="#">Technology Strategy</a></li>
-                    <li><a href="#">Product Strategy</a></li>
-                    <li><a href="#">Business Model Innovation</a></li>
-                  </ul></div>
-                  <div><h4>Design & Experience</h4><ul>
-                    <li><a href="#">UX/UI Design</a></li>
-                    <li><a href="#">Brand Strategy</a></li>
-                    <li><a href="#">Customer Experience</a></li>
-                    <li><a href="#">Service Design</a></li>
-                    <li><a href="#">Design Systems</a></li>
-                  </ul></div>
-                  <div><h4>Technology & Development</h4><ul>
-                    <li><a href="#">Custom Software</a></li>
-                    <li><a href="#">Mobile Apps</a></li>
-                    <li><a href="#">Web Platforms</a></li>
-                    <li><a href="#">Cloud Architecture</a></li>
-                    <li><a href="#">AI & ML</a></li>
-                  </ul></div>
-                  <div><h4>Engineering & Hardware</h4><ul>
-                    <li><a href="#">Industrial Design</a></li>
-                    <li><a href="#">Mechanical</a></li>
-                    <li><a href="#">Electrical</a></li>
-                    <li><a href="#">IoT</a></li>
-                    <li><a href="#">Robotics</a></li>
-                  </ul></div>
+                  {% for group in link.links %}
+                    <div class="mega__col">
+                      <h4>{{ group.title }}</h4>
+                      {% if group.links != blank %}
+                        <ul>
+                          {% for item in group.links %}
+                            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
                 </div>
               </div>
             {% elsif link.links != blank %}
-              <div class="mega">
+              <div class="mega" role="dialog" aria-label="{{ link.title }}">
                 <div class="mega__grid">
-                  <div><h4>{{ link.title }}</h4><ul>
-                    {% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{% endfor %}
-                  </ul></div>
+                  <div class="mega__col">
+                    <h4>{{ link.title }}</h4>
+                    <ul>
+                      {% for child in link.links %}
+                        <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  </div>
                 </div>
               </div>
             {% endif %}
@@ -176,8 +239,9 @@
   </div>
 </header>
 
-<div class="sheet" id="mobileSheet" aria-hidden="true">
-  <button class="close-btn" id="closeSheet" aria-label="Close menu">
+<!-- Drawer -->
+<div class="drawer" id="mDrawer" aria-hidden="true">
+  <button class="close-btn" id="mClose" aria-label="Close menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   {% if section.settings.show_cta %}
@@ -188,29 +252,43 @@
       {% if section.settings.menu %}
         {% for link in section.settings.menu.links %}
           <li>
-            <a href="{{ link.url }}">
-              <span>{{ link.title }}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-            </a>
+            {% if link.links != blank %}
+              <a href="{{ link.url }}" class="m-row" data-acc="true">
+                <span>{{ link.title }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+              <div class="m-acc">
+                <ul>
+                  {% for child in link.links %}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% else %}
+              <a href="{{ link.url }}" class="m-row">
+                <span>{{ link.title }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            {% endif %}
           </li>
         {% endfor %}
       {% endif %}
     </ul>
   </nav>
 </div>
-<div class="overlay" id="sheetOverlay"></div>
+<div class="scrim" id="scrim"></div>
 
 <script>
 (() => {
-  const header = document.getElementById('freshHeader');
+  const header = document.getElementById('fxHeader');
   const spacer = document.querySelector('.header-spacer');
   const ham = document.getElementById('hamBtn');
-  const sheet = document.getElementById('mobileSheet');
-  const closeSheetBtn = document.getElementById('closeSheet');
-  const overlay = document.getElementById('sheetOverlay');
+  const drawer = document.getElementById('mDrawer');
+  const closeBtn = document.getElementById('mClose');
+  const scrim = document.getElementById('scrim');
   const megas = document.querySelectorAll('.mega');
 
-  if(!header||!spacer) return;
+  if(!header || !spacer) return;
 
   const setH = () => {
     const h = header.offsetHeight || 80;
@@ -221,13 +299,15 @@
 
   let lastY = window.scrollY;
   const hideTh = Number(header.dataset.hideThreshold || 200);
-  const topTh  = Number(header.dataset.topThreshold || 50);
-  let currentTheme = 'transparent';
+  const topTh = Number(header.dataset.topThreshold || 50);
+  let theme = 'transparent';
 
-  const getThemeFromElement = (el) => {
-    // Prefer explicit data attribute on the section under header
+  const getThemeFromPoint = () => {
+    if (window.scrollY < topTh) return 'transparent';
+    const el = document.elementFromPoint(window.innerWidth/2, (header.offsetHeight||80)+2);
+    if (!el) return 'light';
     const sec = el.closest?.('.shopify-section');
-    if (sec && sec.dataset.headerTheme) return sec.dataset.headerTheme;
+    if (sec && sec.dataset.headerTheme) return sec.dataset.headerTheme; // hard override
     const bg = getComputedStyle(el).backgroundColor;
     if (!bg || bg === 'transparent' || bg.startsWith('rgba(0, 0, 0, 0)')) return 'light';
     const m = bg.match(/\d+/g); if (!m) return 'light';
@@ -235,48 +315,64 @@
     return lum > 0.6 ? 'light' : 'dark';
   };
 
-  const detectTheme = () => {
-    if (window.scrollY < topTh) return 'transparent';
-    const el = document.elementFromPoint(window.innerWidth/2, (header.offsetHeight||80) + 4);
-    return el ? getThemeFromElement(el) : 'light';
-  };
-
   const applyTheme = (t) => {
-    if (t === currentTheme) return;
+    if (t === theme) return;
     header.classList.remove('header--transparent','header--light','header--dark');
     header.classList.add(`header--${t}`);
-    currentTheme = t;
+    theme = t;
   };
 
   const onScroll = () => {
     const y = window.scrollY;
-    if (y > hideTh && y > lastY && !sheet.classList.contains('sheet--open')) header.classList.add('header--hide');
-    else header.classList.remove('header--hide');
-    applyTheme(detectTheme());
+    if (y > hideTh && y > lastY && !drawer.classList.contains('drawer--open')) {
+      header.classList.add('header--hide');
+    } else {
+      header.classList.remove('header--hide');
+    }
+    applyTheme(getThemeFromPoint());
     lastY = y;
   };
-  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive:true });
 
-  // Desktop mega: open on hover/focus; keep overlay behind it (no flicker)
+  /* Desktop megas: hover/focus + touch tap-to-open */
   megas.forEach(m => {
     const parent = m.parentElement;
-    parent.addEventListener('mouseenter', () => { m.classList.add('mega--open'); overlay.classList.add('overlay--show'); });
-    parent.addEventListener('mouseleave', () => { m.classList.remove('mega--open'); overlay.classList.remove('overlay--show'); });
-    parent.addEventListener('focusin',   () => { m.classList.add('mega--open'); overlay.classList.add('overlay--show'); });
-    parent.addEventListener('focusout',  () => { m.classList.remove('mega--open'); overlay.classList.remove('overlay--show'); });
-    // Touch: tap to toggle
-    parent.querySelector('a')?.addEventListener('touchend', (e) => {
-      if (!m.classList.contains('mega--open')) { e.preventDefault(); m.classList.add('mega--open'); overlay.classList.add('overlay--show'); }
-    }, {passive:false});
+    parent.addEventListener('mouseenter', () => { m.classList.add('mega--open'); scrim.classList.add('scrim--show'); });
+    parent.addEventListener('mouseleave', () => { m.classList.remove('mega--open'); scrim.classList.remove('scrim--show'); });
+    parent.addEventListener('focusin', () => { m.classList.add('mega--open'); scrim.classList.add('scrim--show'); });
+    parent.addEventListener('focusout', () => { m.classList.remove('mega--open'); scrim.classList.remove('scrim--show'); });
+    // touch: first tap opens, second tap follows link
+    const trigger = parent.querySelector('a');
+    trigger?.addEventListener('touchend', (e) => {
+      if (!m.classList.contains('mega--open')) { e.preventDefault(); m.classList.add('mega--open'); scrim.classList.add('scrim--show'); }
+    }, { passive:false });
   });
 
-  // Mobile sheet
-  const openSheet = () => { sheet.classList.add('sheet--open'); overlay.classList.add('overlay--show'); ham.classList.add('ham--open'); ham.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
-  const closeSheet = () => { sheet.classList.remove('sheet--open'); overlay.classList.remove('overlay--show'); ham.classList.remove('ham--open'); ham.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
-  ham?.addEventListener('click', () => sheet.classList.contains('sheet--open') ? closeSheet() : openSheet());
-  overlay?.addEventListener('click', () => { closeSheet(); document.querySelectorAll('.mega--open').forEach(m=>m.classList.remove('mega--open')); });
-  closeSheetBtn?.addEventListener('click', closeSheet);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  /* Drawer handlers */
+  const openDrawer = () => {
+    drawer.classList.add('drawer--open'); scrim.classList.add('scrim--show');
+    ham.classList.add('ham--open'); ham.setAttribute('aria-expanded', 'true'); document.body.style.overflow='hidden';
+  };
+  const closeDrawer = () => {
+    drawer.classList.remove('drawer--open'); scrim.classList.remove('scrim--show');
+    ham.classList.remove('ham--open'); ham.setAttribute('aria-expanded', 'false'); document.body.style.overflow='';
+  };
+  ham?.addEventListener('click', () => drawer.classList.contains('drawer--open') ? closeDrawer() : openDrawer());
+  closeBtn?.addEventListener('click', closeDrawer);
+  scrim?.addEventListener('click', () => { closeDrawer(); document.querySelectorAll('.mega--open').forEach(m => m.classList.remove('mega--open')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  /* Mobile accordion */
+  drawer.addEventListener('click', (e) => {
+    const row = e.target.closest('.m-row[data-acc="true"]');
+    if (!row) return;
+    e.preventDefault();
+    const panel = row.parentElement.querySelector('.m-acc');
+    if (!panel) return;
+    const open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
+    panel.style.maxHeight = open ? '0px' : panel.scrollHeight + 'px';
+  });
 })();
 </script>
 
@@ -290,7 +386,7 @@
     { "type":"range","id":"logo_size","min":60,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
     { "type":"range","id":"horizontal_padding","min":16,"max":96,"step":4,"default":32,"label":"Horizontal padding" },
     { "type":"range","id":"vertical_padding","min":8,"max":64,"step":2,"default":18,"label":"Vertical padding" },
-    { "type":"range","id":"max_width","min":900,"max":1600,"step":50,"default":1400,"label":"Max width" },
+    { "type":"range","id":"max_width","min":900,"max":1600,"step":10,"default":1360,"label":"Max width" },
     { "type":"range","id":"mobile_breakpoint","min":720,"max":1200,"step":20,"default":960,"label":"Mobile breakpoint" },
     { "type":"range","id":"z_index","min":900,"max":1900,"step":10,"default":1000,"label":"Z-index" },
 
@@ -311,7 +407,7 @@
     { "type":"color","id":"trans_text_color","default":"#ffffff","label":"Transparent text color" },
     { "type":"color","id":"light_bg_color","default":"#ffffff","label":"Light background" },
     { "type":"color","id":"light_text_color","default":"#111827","label":"Light text" },
-    { "type":"color","id":"dark_bg_color","default":"#0f1519","label":"Dark background" },
+    { "type":"color","id":"dark_bg_color","default":"#0b1116","label":"Dark background" },
     { "type":"color","id":"dark_text_color","default":"#ffffff","label":"Dark text" },
     { "type":"color","id":"hamburger_light_color","default":"#0f172a","label":"Hamburger (light)" },
     { "type":"color","id":"hamburger_dark_color","default":"#ffffff","label":"Hamburger (dark/transparent)" },
