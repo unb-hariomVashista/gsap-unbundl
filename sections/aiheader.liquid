@@ -99,17 +99,43 @@
 
 /* ===== CTA – solid, subtle lift ===== */
 /* ===== CTA: outline → color fill (wipe) ===== */
+./* CTA: outline → fills with color on hover */
 .ub-cta{
-  position:relative;
-  display:inline-block;
-  text-decoration:none;
-  border-radius:var(--cta-radius);
+  position:relative; display:inline-block; overflow:hidden;
+  text-decoration:none; border-radius:var(--cta-radius);
   font:var(--cta-weight) var(--cta-size)/1 'Mulish',sans-serif;
   padding:var(--cta-pad-y) var(--cta-pad-x);
   letter-spacing:var(--cta-ls);
+  border:2px solid currentColor; background:transparent;
   transition:transform .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
-  overflow:hidden; /* keeps the fill inside */
 }
+.ub-cta::before{ content:none !important; }  /* kill any legacy overlay */
+.ub-cta>span{ position:relative; z-index:1; }
+
+.ub-cta::after{
+  content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+  transform:scaleX(0); transform-origin:left center; transition:transform .28s ease;
+}
+
+/* light header → blue fill, dark ink becomes white on fill */
+.ub-header--light .ub-cta{ color:var(--u-deep-900); box-shadow:0 6px 20px rgba(33,70,255,.12); }
+.ub-header--light .ub-cta::after{ background:var(--u-blue-500); }
+.ub-header--light .ub-cta:hover{ color:#fff; border-color:transparent; transform:translateY(-1px); }
+.ub-header--light .ub-cta:hover::after{ transform:scaleX(1); }
+
+/* dark or transparent header → white fill, dark ink after fill */
+.ub-header--dark .ub-cta,
+.ub-header--transparent .ub-cta{ color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.30); }
+.ub-header--dark .ub-cta::after,
+.ub-header--transparent .ub-cta::after{ background:#fff; }
+.ub-header--dark .ub-cta:hover,
+.ub-header--transparent .ub-cta:hover{ color:#0b0f1c; border-color:transparent; transform:translateY(-1px); }
+.ub-header--dark .ub-cta:hover::after,
+.ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
+
+/* drawer CTA = full width, same animation */
+.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
+
 
 /* Put label above the fill layer */
 .ub-cta > span{ position:relative; z-index:1; }
