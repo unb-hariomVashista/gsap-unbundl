@@ -153,15 +153,22 @@
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
 
 /* Dropdown (3/4 screen) */
-.ub-mega--dropdown{
+/* Mega: fixed dropdown, tall enough to reach scrim */
+.ub-mega{
   position:fixed;
   left:0; right:0;
   top:var(--header-h,80px);
-  height:75vh;               /* ← change this */
+  height:72vh;              /* 👈 key: big target to leave/close */
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity var(--t), visibility var(--t);
+  z-index:calc(var(--z) - 2);
 }
-.ub-mega--dropdown .ub-mega__sheet{
-  height:70%;
-}
+.ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
+.ub-mega__sheet{ height:100%; background:var(--bg-light); color:var(--txt-light); }
+html[data-ub-theme="dark"] .ub-mega__sheet{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:none; }
+
+/* Top bar and grid remain as-is */
+
 
 /* Fullscreen (optional) */
 .ub-mega--fullscreen{ position:fixed; left:0; right:0; top:var(--header-h,80px); bottom:0; }
