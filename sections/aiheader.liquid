@@ -1,9 +1,15 @@
 {% comment %}
-  Section: Fresh-Style Header (v3)
-  - Top transparent → switches to light/dark based on underlying section
-  - Clean 4-col mega menu (auto from Services > Groups > Links)
-  - Drawer-style mobile nav with accordions, subtle animations
-  - Polished overlay + CTA shimmer
+  Section: Fresh-Style Header (stable)
+  Behaviors:
+  - Transparent at top -> auto light/dark as page scrolls (IO-based)
+  - Fixed full-width mega menu
+  - Mobile drawer w/ accordions
+  - CTA shimmer
+  Notes:
+  - For tricky heroes (image/video), add on the section wrapper:
+      data-header-theme="dark"  (or "light")
+    or a helper class:
+      surface--dark / surface--light
 {% endcomment %}
 
 {%- style -%}
@@ -21,12 +27,11 @@
   --txt-light: {{ section.settings.light_text_color | default: '#111827' }};
   --bg-dark:  rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.92);
   --txt-dark: {{ section.settings.dark_text_color | default: '#ffffff' }};
-
   --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#ffffff' }};
   --ham-light: {{ section.settings.hamburger_light_color | default: '#0f172a' }};
 }
 
-/* spacer to stop layout jump */
+/* spacer prevents layout jump */
 .header-spacer{height:var(--header-h,80px);}
 
 /* ===== HEADER ===== */
@@ -76,33 +81,34 @@
 .nav a:hover,.nav a:focus-visible{ opacity:.78; transform:translateY(-1px); }
 .nav li{ position:relative; }
 
-/* ===== MEGA MENU ===== */
+/* ===== FIXED MEGA ===== */
 .mega{
-  position:absolute; left:50%; top:100%; transform:translateX(-50%) translateY(10px);
-  width:100vw; max-width:1360px;
-  padding:28px 32px; border-radius:0 0 18px 18px;
-  display:none; opacity:0; visibility:hidden;
-  transition:opacity var(--t), visibility var(--t), transform var(--t);
-  background:var(--bg-light); color:var(--txt-light);
-  box-shadow:0 18px 48px rgba(0,0,0,.14); backdrop-filter:blur(12px);
+  position:fixed; left:0; right:0; top:var(--header-h,80px);
+  padding:36px 0 28px;
+  display:block; opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity var(--t), visibility var(--t);
   z-index:calc(var(--z) + 2);
 }
-.header--dark .mega{ background:var(--bg-dark); color:var(--txt-dark); }
-.nav li:hover>.mega, .nav li:focus-within>.mega, .mega--open{
-  display:block; opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);
+.mega__inner{
+  max-width:{{ section.settings.max_width | default: 1400 }}px;
+  margin:0 auto; padding:0 32px;
+  background:var(--bg-light); color:var(--txt-light);
+  box-shadow:0 18px 48px rgba(0,0,0,.14); backdrop-filter:blur(12px);
+  border-radius:0 0 18px 18px;
 }
+.header--dark .mega__inner{ background:var(--bg-dark); color:var(--txt-dark); }
 
-.mega__grid{
-  display:grid; grid-template-columns:repeat(4, minmax(220px,1fr)); gap:28px; max-width:1200px; margin:0 auto;
-}
-@media(max-width:1280px){ .mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
-.mega__col h4{ margin:0 0 10px; font-size:16px; font-weight:800; letter-spacing:.02em; }
+.mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
+
+.mega__grid{ display:grid; grid-template-columns:repeat(4, minmax(220px,1fr)); gap:28px; padding:28px 32px; }
+@media(max-width:1280px){ .mega__grid{ grid-template-columns:repeat(3, minmax(220px,1fr)); } }
+.mega__col h4{ margin:0 0 12px; font-size:16px; font-weight:800; }
 .mega__col ul{ list-style:none; margin:0; padding:0; }
 .mega__col li+li{ margin-top:8px; }
-.mega__col a{ font-size:14px; opacity:.9; display:block; padding:2px 0; transition:opacity .16s, transform .16s; }
+.mega__col a{ display:block; font-size:14px; opacity:.9; padding:3px 0; transition:opacity .16s, transform .16s; }
 .mega__col a:hover{ opacity:1; transform:translateX(4px); }
 
-/* ===== CTA with shimmer ===== */
+/* ===== CTA (shimmer) ===== */
 .cta{
   display:inline-block; text-decoration:none; border:1px solid currentColor; border-radius:12px;
   font-weight:{{ section.settings.cta_font_weight | default: 700 }};
@@ -143,25 +149,16 @@
 .drawer nav ul{ list-style:none; margin:0; padding:0; }
 .drawer li{ border-bottom:1px solid rgba(255,255,255,.08); }
 .header--light + .drawer li{ border-bottom:1px solid rgba(0,0,0,.08); }
-
-/* mobile rows */
 .m-row{
   display:flex; align-items:center; justify-content:space-between;
   padding:16px 2px; text-decoration:none; color:inherit;
   font-weight:700; font-size:20px; line-height:1.25;
 }
-.m-sub{ font-size:16px; font-weight:600; opacity:.85; }
-
-/* mobile accordion */
 .m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
 .m-acc ul{ padding:8px 0 14px; }
 .m-acc a{ display:block; padding:10px 2px; font-size:16px; font-weight:600; opacity:.9; }
 
-/* close button */
-.close-btn{ position:absolute; right:18px; top:18px; width:36px; height:36px; border-radius:12px; border:1px solid currentColor; background:transparent; display:grid; place-items:center; }
-.close-btn svg{ width:18px; height:18px; }
-
-/* overlay */
+/* Overlay (used by mega + drawer) */
 .scrim{
   position:fixed; inset:0; background:rgba(15,18,24,.42); backdrop-filter:blur(2px);
   opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:var(--z);
@@ -189,38 +186,40 @@
           <li>
             <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
 
-            {%- comment -%}
-              MEGA MENU (auto):
-              If top-level = "Services" and it has children, we treat each child as a column header
-              and grandchildren as items. (Fresh-style grouped columns)
-            {%- endcomment -%}
             {% if link.title == 'Services' and link.links != blank %}
               <div class="mega" role="dialog" aria-label="Services">
-                <div class="mega__grid">
-                  {% for group in link.links %}
-                    <div class="mega__col">
-                      <h4>{{ group.title }}</h4>
-                      {% if group.links != blank %}
-                        <ul>
-                          {% for item in group.links %}
-                            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
-                          {% endfor %}
-                        </ul>
-                      {% endif %}
-                    </div>
-                  {% endfor %}
+                <div class="mega__inner">
+                  <div class="mega__grid">
+                    {%- comment -%}
+                      Auto: first child level = columns, grandchildren = links
+                    {%- endcomment -%}
+                    {% for group in link.links %}
+                      <div class="mega__col">
+                        <h4>{{ group.title }}</h4>
+                        {% if group.links != blank %}
+                          <ul>
+                            {% for item in group.links %}
+                              <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
                 </div>
               </div>
             {% elsif link.links != blank %}
               <div class="mega" role="dialog" aria-label="{{ link.title }}">
-                <div class="mega__grid">
-                  <div class="mega__col">
-                    <h4>{{ link.title }}</h4>
-                    <ul>
-                      {% for child in link.links %}
-                        <li><a href="{{ child.url }}">{{ child.title }}</a></li>
-                      {% endfor %}
-                    </ul>
+                <div class="mega__inner">
+                  <div class="mega__grid">
+                    <div class="mega__col">
+                      <h4>{{ link.title }}</h4>
+                      <ul>
+                        {% for child in link.links %}
+                          <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                        {% endfor %}
+                      </ul>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -239,11 +238,9 @@
   </div>
 </header>
 
-<!-- Drawer -->
+<!-- Mobile drawer + global scrim -->
 <div class="drawer" id="mDrawer" aria-hidden="true">
-  <button class="close-btn" id="mClose" aria-label="Close menu">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
+  <button class="cta" style="border-radius:12px; padding:10px 14px; position:absolute; right:18px; top:18px;" id="mClose" aria-label="Close">✕</button>
   {% if section.settings.show_cta %}
     <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="cta m-cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
   {% endif %}
@@ -255,7 +252,7 @@
             {% if link.links != blank %}
               <a href="{{ link.url }}" class="m-row" data-acc="true">
                 <span>{{ link.title }}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
               </a>
               <div class="m-acc">
                 <ul>
@@ -267,7 +264,7 @@
             {% else %}
               <a href="{{ link.url }}" class="m-row">
                 <span>{{ link.title }}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
               </a>
             {% endif %}
           </li>
@@ -280,91 +277,107 @@
 
 <script>
 (() => {
-  const header = document.getElementById('fxHeader');
-  const spacer = document.querySelector('.header-spacer');
-  const ham = document.getElementById('hamBtn');
-  const drawer = document.getElementById('mDrawer');
-  const closeBtn = document.getElementById('mClose');
-  const scrim = document.getElementById('scrim');
-  const megas = document.querySelectorAll('.mega');
+  const header  = document.getElementById('fxHeader');
+  const spacer  = document.querySelector('.header-spacer');
+  const scrim   = document.getElementById('scrim');
+  const drawer  = document.getElementById('mDrawer');
+  const ham     = document.getElementById('hamBtn');
+  const closeBtn= document.getElementById('mClose');
+  const megas   = document.querySelectorAll('.mega');
 
-  if(!header || !spacer) return;
+  if(!header||!spacer) return;
 
-  const setH = () => {
+  // maintain spacer
+  const syncH = () => {
     const h = header.offsetHeight || 80;
     spacer.style.height = `${h}px`;
     document.documentElement.style.setProperty('--header-h', `${h}px`);
   };
-  setH(); setTimeout(setH, 200); window.addEventListener('resize', setH);
+  syncH(); setTimeout(syncH, 200); addEventListener('resize', syncH);
 
-  let lastY = window.scrollY;
-  const hideTh = Number(header.dataset.hideThreshold || 200);
-  const topTh = Number(header.dataset.topThreshold || 50);
-  let theme = 'transparent';
+  // === Auto theme detection ===
+  let currentTheme = 'transparent';
+  const topThreshold = Number(header.dataset.topThreshold || 50);
 
-  const getThemeFromPoint = () => {
-    if (window.scrollY < topTh) return 'transparent';
-    const el = document.elementFromPoint(window.innerWidth/2, (header.offsetHeight||80)+2);
-    if (!el) return 'light';
-    const sec = el.closest?.('.shopify-section');
-    if (sec && sec.dataset.headerTheme) return sec.dataset.headerTheme; // hard override
-    const bg = getComputedStyle(el).backgroundColor;
-    if (!bg || bg === 'transparent' || bg.startsWith('rgba(0, 0, 0, 0)')) return 'light';
-    const m = bg.match(/\d+/g); if (!m) return 'light';
-    const lum = (0.299*m[0] + 0.587*m[1] + 0.114*m[2]) / 255;
-    return lum > 0.6 ? 'light' : 'dark';
+  const guessTheme = (el) => {
+    // explicit override on ancestor section
+    const s = el.closest?.('.shopify-section');
+    if (s && s.dataset.headerTheme) return s.dataset.headerTheme;
+    // helper classes
+    if (el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark')) return 'dark';
+    if (el.closest('.surface--light, .bg-white, .on-light')) return 'light';
+    // walk up for non-transparent bg
+    let cur = el;
+    while (cur && cur !== document.body) {
+      const bg = getComputedStyle(cur).backgroundColor;
+      if (bg && bg !== 'transparent' && !bg.startsWith('rgba(0, 0, 0, 0)')) {
+        const m = bg.match(/\d+/g); if (!m) break;
+        const lum = (0.299*m[0] + 0.587*m[1] + 0.114*m[2]) / 255;
+        return lum > 0.6 ? 'light' : 'dark';
+      }
+      cur = cur.parentElement;
+    }
+    // default: dark (most hero imagery is dark)
+    return 'dark';
   };
 
   const applyTheme = (t) => {
-    if (t === theme) return;
+    if (scrollY < topThreshold) t = 'transparent';
+    if (t === currentTheme) return;
     header.classList.remove('header--transparent','header--light','header--dark');
     header.classList.add(`header--${t}`);
-    theme = t;
+    currentTheme = t;
   };
 
-  const onScroll = () => {
-    const y = window.scrollY;
-    if (y > hideTh && y > lastY && !drawer.classList.contains('drawer--open')) {
-      header.classList.add('header--hide');
-    } else {
-      header.classList.remove('header--hide');
-    }
-    applyTheme(getThemeFromPoint());
+  // Observe sections under header line
+  const sections = [...document.querySelectorAll('.shopify-section')];
+  const io = new IntersectionObserver((entries)=>{
+    for (const e of entries) if (e.isIntersecting){ applyTheme(guessTheme(e.target)); break; }
+  }, { rootMargin: `-${(header.offsetHeight||80)+1}px 0px 0px 0px`, threshold: 0 });
+  sections.forEach(sec => io.observe(sec));
+
+  // Fallback on scroll for pages without section wrappers
+  addEventListener('scroll', () => {
+    const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+    applyTheme(guessTheme(el));
+  }, { passive:true });
+
+  // hide on scroll down
+  let lastY = scrollY; const hideTh = Number(header.dataset.hideThreshold || 200);
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    const openingDrawer = drawer?.classList.contains('drawer--open');
+    if (y > hideTh && y > lastY && !openingDrawer) header.classList.add('header--hide');
+    else header.classList.remove('header--hide');
     lastY = y;
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive:true });
+  }, { passive:true });
 
-  /* Desktop megas: hover/focus + touch tap-to-open */
+  // === Mega control (fixed, no jitter) ===
+  const openMega = (m) => { m.classList.add('mega--open'); scrim?.classList.add('scrim--show'); };
+  const closeAllMegas = () => { megas.forEach(x=>x.classList.remove('mega--open')); scrim?.classList.remove('scrim--show'); };
+
   megas.forEach(m => {
-    const parent = m.parentElement;
-    parent.addEventListener('mouseenter', () => { m.classList.add('mega--open'); scrim.classList.add('scrim--show'); });
-    parent.addEventListener('mouseleave', () => { m.classList.remove('mega--open'); scrim.classList.remove('scrim--show'); });
-    parent.addEventListener('focusin', () => { m.classList.add('mega--open'); scrim.classList.add('scrim--show'); });
-    parent.addEventListener('focusout', () => { m.classList.remove('mega--open'); scrim.classList.remove('scrim--show'); });
-    // touch: first tap opens, second tap follows link
-    const trigger = parent.querySelector('a');
-    trigger?.addEventListener('touchend', (e) => {
-      if (!m.classList.contains('mega--open')) { e.preventDefault(); m.classList.add('mega--open'); scrim.classList.add('scrim--show'); }
+    const li = m.closest('li'); const trigger = li?.querySelector('a');
+    li?.addEventListener('mouseenter', ()=>openMega(m));
+    li?.addEventListener('mouseleave', closeAllMegas);
+    li?.addEventListener('focusin',   ()=>openMega(m));
+    li?.addEventListener('focusout',  closeAllMegas);
+    // touch: first tap opens, second follows
+    trigger?.addEventListener('touchend', (e)=>{
+      if (!m.classList.contains('mega--open')) { e.preventDefault(); openMega(m); }
     }, { passive:false });
   });
+  scrim?.addEventListener('click', () => { closeAllMegas(); closeDrawer(); });
 
-  /* Drawer handlers */
-  const openDrawer = () => {
-    drawer.classList.add('drawer--open'); scrim.classList.add('scrim--show');
-    ham.classList.add('ham--open'); ham.setAttribute('aria-expanded', 'true'); document.body.style.overflow='hidden';
-  };
-  const closeDrawer = () => {
-    drawer.classList.remove('drawer--open'); scrim.classList.remove('scrim--show');
-    ham.classList.remove('ham--open'); ham.setAttribute('aria-expanded', 'false'); document.body.style.overflow='';
-  };
+  // === Mobile drawer ===
+  const openDrawer = () => { drawer.classList.add('drawer--open'); scrim?.classList.add('scrim--show'); ham?.classList.add('ham--open'); ham?.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
+  const closeDrawer = () => { drawer.classList.remove('drawer--open'); scrim?.classList.remove('scrim--show'); ham?.classList.remove('ham--open'); ham?.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
   ham?.addEventListener('click', () => drawer.classList.contains('drawer--open') ? closeDrawer() : openDrawer());
   closeBtn?.addEventListener('click', closeDrawer);
-  scrim?.addEventListener('click', () => { closeDrawer(); document.querySelectorAll('.mega--open').forEach(m => m.classList.remove('mega--open')); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeDrawer(); closeAllMegas(); }});
 
-  /* Mobile accordion */
-  drawer.addEventListener('click', (e) => {
+  // mobile accordion
+  drawer?.addEventListener('click', (e) => {
     const row = e.target.closest('.m-row[data-acc="true"]');
     if (!row) return;
     e.preventDefault();
@@ -386,7 +399,7 @@
     { "type":"range","id":"logo_size","min":60,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
     { "type":"range","id":"horizontal_padding","min":16,"max":96,"step":4,"default":32,"label":"Horizontal padding" },
     { "type":"range","id":"vertical_padding","min":8,"max":64,"step":2,"default":18,"label":"Vertical padding" },
-    { "type":"range","id":"max_width","min":900,"max":1600,"step":10,"default":1360,"label":"Max width" },
+    { "type":"range","id":"max_width","min":900,"max":1600,"step":50,"default":1400,"label":"Max width" },
     { "type":"range","id":"mobile_breakpoint","min":720,"max":1200,"step":20,"default":960,"label":"Mobile breakpoint" },
     { "type":"range","id":"z_index","min":900,"max":1900,"step":10,"default":1000,"label":"Z-index" },
 
