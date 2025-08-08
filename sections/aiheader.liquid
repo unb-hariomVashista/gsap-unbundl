@@ -561,12 +561,13 @@ addEventListener('wheel', () => closeMegas(), { passive:true });
   addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeMegas(); closeDrawer(); }});
 
   /* Drawer */
-  const drawerMode = "{{ section.settings.drawer_theme | default: 'dark' }}"; // 'dark' | 'light' | 'auto'
-  const applyDrawerTheme = () => {
-    drawer.classList.toggle('ub-drawer--light',
-      drawerMode === 'light' || (drawerMode === 'auto' && header.classList.contains('ub-header--light'))
-    );
-  };
+  cconst drawerMode = "{{ section.settings.drawer_theme | default: 'dark' }}"; // 'dark' | 'light' | 'auto'
+const applyDrawerTheme = () => {
+  const docTheme = document.documentElement.getAttribute('data-ub-theme') || 'dark';
+  const shouldLight = (drawerMode === 'light') || (drawerMode === 'auto' && docTheme === 'light');
+  drawer.classList.toggle('ub-drawer--light', shouldLight);
+};
+
 
   const openDrawer = () => { applyDrawerTheme(); drawer.classList.add('ub-drawer--open'); scrim.classList.add('ub-scrim--show'); ham.classList.add('ub-ham--open'); ham.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
   const closeDrawer = () => { drawer.classList.remove('ub-drawer--open'); scrim.classList.remove('ub-scrim--show'); ham.classList.remove('ub-ham--open'); ham.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
