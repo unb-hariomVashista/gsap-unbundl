@@ -1,19 +1,25 @@
 {% comment %}
-  Section: Fresh-Style Header (stable)
-  Behaviors:
-  - Transparent at top -> auto light/dark as page scrolls (IO-based)
-  - Fixed full-width mega menu
-  - Mobile drawer w/ accordions
-  - CTA shimmer
-  Notes:
-  - For tricky heroes (image/video), add on the section wrapper:
-      data-header-theme="dark"  (or "light")
-    or a helper class:
-      surface--dark / surface--light
+  AI Modern Header · Unbundl DS v2 · Fresh-style
+  - Auto theme: transparent → light/dark using IntersectionObserver + bootstrap for white pages
+  - Full-screen mega (below header), stable & responsive
+  - Mobile drawer with accordions and on-brand tokens
+  - Opaque dark state (no blur), crisp light state
+  - Hamburger swaps color by theme
+  - Honors per-section overrides via data-header-theme="dark|light"
+  - Helper classes: .surface--dark / .surface--light
 {% endcomment %}
 
 {%- style -%}
+/* ===== Unbundl tokens ===== */
 :root{
+  --u-blue-500:#2146FF; --u-blue-700:#1735B8;
+  --u-grey-50:#F8F9FA;
+  --u-deep-900:#07081D;
+
+  --radius:8px;
+  --shadow-light:0 2px 12px rgba(33,70,255,0.04),0 8px 32px rgba(33,70,255,0.08);
+  --shadow-dark:0 4px 12px rgba(0,0,0,.32);
+
   --t: {{ section.settings.transition_speed | default: 0.3 }}s;
   --px: {{ section.settings.horizontal_padding | default: 32 }}px;
   --py: {{ section.settings.vertical_padding | default: 18 }}px;
@@ -22,155 +28,159 @@
   --bp: {{ section.settings.mobile_breakpoint | default: 960 }};
   --z: {{ section.settings.z_index | default: 1000 }};
 
-  --txt-trans: {{ section.settings.trans_text_color | default: '#ffffff' }};
-  --bg-light: rgba({{ section.settings.light_bg_color.red }}, {{ section.settings.light_bg_color.green }}, {{ section.settings.light_bg_color.blue }}, 0.96);
+  /* computed from settings (opaque) */
+  --bg-light: rgb({{ section.settings.light_bg_color.red }},{{ section.settings.light_bg_color.green }},{{ section.settings.light_bg_color.blue }});
   --txt-light: {{ section.settings.light_text_color | default: '#111827' }};
-  --bg-dark:  rgba({{ section.settings.dark_bg_color.red }}, {{ section.settings.dark_bg_color.green }}, {{ section.settings.dark_bg_color.blue }}, 0.92);
+  --bg-dark:  rgb({{ section.settings.dark_bg_color.red }},{{ section.settings.dark_bg_color.green }},{{ section.settings.dark_bg_color.blue }});
   --txt-dark: {{ section.settings.dark_text_color | default: '#ffffff' }};
+  --txt-trans: {{ section.settings.trans_text_color | default: '#ffffff' }};
   --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#ffffff' }};
   --ham-light: {{ section.settings.hamburger_light_color | default: '#0f172a' }};
 }
 
-/* spacer prevents layout jump */
+/* prevent CLS */
 .header-spacer{height:var(--header-h,80px);}
 
 /* ===== HEADER ===== */
-.header{
+.ub-header{
   position:fixed; inset:0 0 auto 0; z-index:var(--z);
   display:flex; align-items:center; width:100%;
   padding:var(--py) var(--px);
-  transition:background-color var(--t), color var(--t), transform var(--t), box-shadow var(--t), backdrop-filter var(--t);
+  transition:background-color var(--t), color var(--t), transform var(--t), box-shadow var(--t);
 }
-.header--hide{ transform:translateY(-110%); }
+.ub-header--hide{ transform:translateY(-110%); }
 
-.header--transparent{ background:transparent; color:var(--txt-trans); }
-.header--light{
-  background:var(--bg-light); color:var(--txt-light);
-  backdrop-filter:saturate(120%) blur(10px);
-  box-shadow:0 2px 18px rgba(0,0,0,.08);
-}
-.header--dark{
-  background:var(--bg-dark); color:var(--txt-dark);
-  backdrop-filter:saturate(120%) blur(10px);
-  box-shadow:0 2px 18px rgba(0,0,0,.24);
-}
+.ub-header--transparent{ background:transparent; color:var(--txt-trans); }
+.ub-header--light{ background:var(--bg-light); color:var(--txt-light); box-shadow:var(--shadow-light); }
+.ub-header--dark{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:var(--shadow-dark); }
 
-.header__inner{
+.ub-header__inner{
   width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
   display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
 
-.header__logo img{ width:var(--logo); height:auto; display:block; transition:filter var(--t); }
-.header--transparent .header__logo img,
-.header--dark .header__logo img{ filter:brightness(0) invert(1); }
-.header--light .header__logo img{ filter:none; }
+.ub-logo img{ width:var(--logo); height:auto; display:block; transition:filter var(--t); }
+.ub-header--transparent .ub-logo img,
+.ub-header--dark .ub-logo img{ filter:brightness(0) invert(1); }
+.ub-header--light .ub-logo img{ filter:none; }
 
 /* ===== NAV (desktop) ===== */
-.nav{ flex:1; display:flex; justify-content:center; }
-@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .nav{ display:none; } }
+.ub-nav{ flex:1; display:flex; justify-content:center; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .ub-nav{ display:none; } }
 
-.nav ul{ list-style:none; margin:0; padding:0; display:flex; gap:var(--gap); }
-.nav a{
+.ub-nav ul{ list-style:none; margin:0; padding:0; display:flex; gap:var(--gap); }
+.ub-nav a{
   color:inherit; text-decoration:none;
+  font-family: 'Mulish',sans-serif;
   font-size:{{ section.settings.link_font_size | default: 16 }}px;
   font-weight:{{ section.settings.link_font_weight | default: 600 }};
   padding:{{ section.settings.link_padding | default: 6 }}px 2px;
   border-radius:{{ section.settings.link_radius | default: 8 }}px;
   transition:opacity .18s ease, transform .18s ease;
 }
-.nav a:hover,.nav a:focus-visible{ opacity:.78; transform:translateY(-1px); }
-.nav li{ position:relative; }
+.ub-nav a:hover,.ub-nav a:focus-visible{ opacity:.78; transform:translateY(-1px); }
+.ub-nav li{ position:relative; }
 
-/* ===== FIXED MEGA ===== */
-.mega{
-  position:fixed; left:0; right:0; top:var(--header-h,80px);
-  padding:36px 0 28px;
-  display:block; opacity:0; visibility:hidden; pointer-events:none;
-  transition:opacity var(--t), visibility var(--t);
+/* ===== CTA (primary-outline by default) ===== */
+.ub-cta{
+  display:inline-block; text-decoration:none;
+  border:2px solid currentColor; border-radius:12px;
+  font:700 {{ section.settings.cta_font_size | default: 14 }}px/1 'Mulish',sans-serif;
+  padding:{{ section.settings.cta_padding_vertical | default: 10 }}px {{ section.settings.cta_padding_horizontal | default: 18 }}px;
+  letter-spacing:.08em; text-transform:uppercase;
+  transition:transform var(--t), color var(--t), background var(--t), border-color var(--t);
+}
+.ub-header--transparent .ub-cta, .ub-header--dark .ub-cta{ color:#fff; border-color:#fff; }
+.ub-header--light .ub-cta{ color:var(--u-deep-900); border-color:var(--u-deep-900); }
+.ub-cta:hover{ background:var(--u-blue-500); border-color:var(--u-blue-500); color:#fff; transform:translateY(-1px); }
+
+/* ===== HAMBURGER ===== */
+.ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 32 }}px; height:{{ section.settings.hamburger_size | default: 32 }}px; border:none; background:none; -webkit-tap-highlight-color:transparent; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .ub-ham{ display:block; } .ub-cta{ display:none; } }
+.ub-ham span{ position:absolute; left:50%; width:72%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
+.ub-ham span:nth-child(1){ top:30%; } .ub-ham span:nth-child(2){ top:50%; } .ub-ham span:nth-child(3){ top:70%; }
+.ub-header--transparent .ub-ham span, .ub-header--dark .ub-ham span{ background:var(--ham-dark); }
+.ub-header--light .ub-ham span{ background:var(--ham-light); }
+.ub-ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
+.ub-ham--open span:nth-child(2){ opacity:0; }
+.ub-ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
+
+/* ===== FULL-SCREEN MEGA ===== */
+.ub-scrim{ position:fixed; inset:0; background:rgba(7,8,29,.56); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 1); }
+.ub-scrim--show{ opacity:1; visibility:visible; }
+
+.ub-mega{
+  position:fixed; left:0; right:0;
+  top:var(--header-h,80px); bottom:0;
+  display:block; opacity:0; visibility:hidden; pointer-events:none; transition:opacity var(--t), visibility var(--t);
   z-index:calc(var(--z) + 2);
 }
-.mega__inner{
-  max-width:{{ section.settings.max_width | default: 1400 }}px;
-  margin:0 auto; padding:0 32px;
+.ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
+.ub-mega__sheet{
+  height:100%; display:flex; flex-direction:column;
   background:var(--bg-light); color:var(--txt-light);
-  box-shadow:0 18px 48px rgba(0,0,0,.14); backdrop-filter:blur(12px);
-  border-radius:0 0 18px 18px;
+  box-shadow:var(--shadow-light);
 }
-.header--dark .mega__inner{ background:var(--bg-dark); color:var(--txt-dark); }
+.ub-header--dark + .ub-mega .ub-mega__sheet,
+.ub-header--dark ~ .ub-mega .ub-mega__sheet{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:none; }
 
-.mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
-
-.mega__grid{ display:grid; grid-template-columns:repeat(4, minmax(220px,1fr)); gap:28px; padding:28px 32px; }
-@media(max-width:1280px){ .mega__grid{ grid-template-columns:repeat(3, minmax(220px,1fr)); } }
-.mega__col h4{ margin:0 0 12px; font-size:16px; font-weight:800; }
-.mega__col ul{ list-style:none; margin:0; padding:0; }
-.mega__col li+li{ margin-top:8px; }
-.mega__col a{ display:block; font-size:14px; opacity:.9; padding:3px 0; transition:opacity .16s, transform .16s; }
-.mega__col a:hover{ opacity:1; transform:translateX(4px); }
-
-/* ===== CTA (shimmer) ===== */
-.cta{
-  display:inline-block; text-decoration:none; border:1px solid currentColor; border-radius:12px;
-  font-weight:{{ section.settings.cta_font_weight | default: 700 }};
-  font-size:{{ section.settings.cta_font_size | default: 14 }}px;
-  padding:{{ section.settings.cta_padding_vertical | default: 10 }}px {{ section.settings.cta_padding_horizontal | default: 18 }}px;
-  letter-spacing:.08em; text-transform:uppercase; line-height:1; position:relative; overflow:hidden;
-  transition:transform var(--t), color var(--t), border-color var(--t);
+.ub-mega__top{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:16px var(--px);
+  border-bottom:1px solid rgba(0,0,0,.08);
 }
-.header--transparent .cta, .header--dark .cta{ color:#fff; border-color:#fff; }
-.header--light .cta{ color:var(--txt-light); border-color:var(--txt-light); }
-.cta::after{
-  content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
-  transform:translateX(-120%); transition:transform .6s ease; pointer-events:none;
+.ub-header--dark + .ub-mega .ub-mega__top,
+.ub-header--dark ~ .ub-mega .ub-mega__top{ border-bottom:1px solid rgba(255,255,255,.12); }
+
+.ub-mega__title{ font:800 18px/1.2 'Mulish',sans-serif; letter-spacing:.01em; }
+.ub-mega__cta{ font:700 14px/1 'Mulish',sans-serif; color:var(--u-blue-500); text-decoration:none; border:1px solid currentColor; padding:10px 14px; border-radius:12px; }
+.ub-mega__cta:hover{ background:var(--u-blue-500); color:#fff; }
+
+.ub-mega__grid{
+  flex:1; overflow:auto;
+  max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto; padding:24px var(--px) 40px;
+  display:grid; grid-template-columns:repeat(4,minmax(220px,1fr)); gap:28px;
 }
-.cta:hover::after, .cta:focus-visible::after{ transform:translateX(120%); }
+@media(max-width:1200px){ .ub-mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
+@media(max-width:900px){ .ub-mega__grid{ grid-template-columns:repeat(2,minmax(200px,1fr)); } }
+@media(max-width:600px){ .ub-mega__grid{ grid-template-columns:1fr; } }
 
-/* ===== MOBILE ===== */
-.ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 32 }}px; height:{{ section.settings.hamburger_size | default: 32 }}px; border:none; background:none; -webkit-tap-highlight-color:transparent; }
-@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .ham{ display:block; } .cta{ display:none; } }
-.ham span{ position:absolute; left:50%; width:72%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
-.ham span:nth-child(1){ top:30%; } .ham span:nth-child(2){ top:50%; } .ham span:nth-child(3){ top:70%; }
-.header--transparent .ham span, .header--dark .ham span{ background:var(--ham-dark); }
-.header--light .ham span{ background:var(--ham-light); }
-.ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
-.ham--open span:nth-child(2){ opacity:0; }
-.ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
+.ub-mega__col h4{ margin:0 0 10px; font:800 16px/1.2 'Mulish',sans-serif; }
+.ub-mega__col ul{ list-style:none; margin:0; padding:0; }
+.ub-mega__col li+li{ margin-top:8px; }
+.ub-mega__col a{ display:block; font:600 14px/1.4 'Nunito Sans',sans-serif; color:inherit; text-decoration:none; opacity:.9; padding:4px 0; }
+.ub-mega__col a:hover{ opacity:1; transform:translateX(4px); transition:transform .16s ease, opacity .16s ease; }
 
-/* Drawer */
-.drawer{
+/* ===== MOBILE DRAWER ===== */
+.ub-drawer{
   position:fixed; inset:0; transform:translateX(-100%); transition:transform var(--t);
-  background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 1);
+  background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 3);
   padding:84px 22px 24px;
 }
-.drawer--open{ transform:translateX(0); }
-.header--light + .drawer{ background:var(--bg-light); color:var(--txt-light); }
-
-.drawer .m-cta{ display:inline-block; margin:0 0 16px 4px; }
-.drawer nav ul{ list-style:none; margin:0; padding:0; }
-.drawer li{ border-bottom:1px solid rgba(255,255,255,.08); }
-.header--light + .drawer li{ border-bottom:1px solid rgba(0,0,0,.08); }
-.m-row{
+.ub-drawer--open{ transform:translateX(0); }
+.ub-drawer nav a{ color:inherit; text-decoration:none; }
+.ub-drawer ul{ list-style:none; margin:0; padding:0; }
+.ub-drawer li{ border-bottom:1px solid rgba(255,255,255,.08); }
+.ub-drawer .m-row{
   display:flex; align-items:center; justify-content:space-between;
-  padding:16px 2px; text-decoration:none; color:inherit;
-  font-weight:700; font-size:20px; line-height:1.25;
+  padding:16px 2px; font:800 20px/1.25 'Mulish',sans-serif;
 }
-.m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
-.m-acc ul{ padding:8px 0 14px; }
-.m-acc a{ display:block; padding:10px 2px; font-size:16px; font-weight:600; opacity:.9; }
+.ub-drawer .m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
+.ub-drawer .m-acc ul{ padding:8px 0 14px; }
+.ub-drawer .m-acc a{ display:block; padding:10px 2px; font:700 16px/1.4 'Nunito Sans',sans-serif; opacity:.92; }
+.ub-drawer__close{ position:absolute; right:18px; top:18px; width:40px; height:40px; border-radius:12px; border:2px solid currentColor; background:transparent; color:inherit; }
+.ub-drawer__cta{ margin:0 0 16px 2px; }
 
-/* Overlay (used by mega + drawer) */
-.scrim{
-  position:fixed; inset:0; background:rgba(15,18,24,.42); backdrop-filter:blur(2px);
-  opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:var(--z);
-}
-.scrim--show{ opacity:1; visibility:visible; }
+/* helper classes for content authors */
+.surface--dark{ background:#0B0F1C !important; color:#fff; }
+.surface--light{ background:#fff !important; color:#111 !important; }
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
 
-<header id="fxHeader" class="header header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50">
-  <div class="header__inner">
-    <a href="{{ routes.root_url }}" class="header__logo">
+<header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
+  <div class="ub-header__inner">
+    <a href="{{ routes.root_url }}" class="ub-logo">
       {% if section.settings.logo %}
         {% assign h = section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio %}
         <img src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}" alt="{{ section.settings.logo_alt | default: shop.name }}" width="{{ section.settings.logo_size }}" height="{{ h | round }}">
@@ -179,7 +189,7 @@
       {% endif %}
     </a>
 
-    <nav class="nav" aria-label="Main">
+    <nav class="ub-nav" aria-label="Main">
       {% if section.settings.menu %}
       <ul>
         {% for link in section.settings.menu.links %}
@@ -187,14 +197,15 @@
             <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
 
             {% if link.title == 'Services' and link.links != blank %}
-              <div class="mega" role="dialog" aria-label="Services">
-                <div class="mega__inner">
-                  <div class="mega__grid">
-                    {%- comment -%}
-                      Auto: first child level = columns, grandchildren = links
-                    {%- endcomment -%}
+              <div class="ub-mega" role="dialog" aria-label="Services">
+                <div class="ub-mega__sheet">
+                  <div class="ub-mega__top">
+                    <div class="ub-mega__title">Explore Services</div>
+                    <a class="ub-mega__cta" href="{{ link.url }}">View all services →</a>
+                  </div>
+                  <div class="ub-mega__grid">
                     {% for group in link.links %}
-                      <div class="mega__col">
+                      <div class="ub-mega__col">
                         <h4>{{ group.title }}</h4>
                         {% if group.links != blank %}
                           <ul>
@@ -209,10 +220,14 @@
                 </div>
               </div>
             {% elsif link.links != blank %}
-              <div class="mega" role="dialog" aria-label="{{ link.title }}">
-                <div class="mega__inner">
-                  <div class="mega__grid">
-                    <div class="mega__col">
+              <div class="ub-mega" role="dialog" aria-label="{{ link.title }}">
+                <div class="ub-mega__sheet">
+                  <div class="ub-mega__top">
+                    <div class="ub-mega__title">{{ link.title }}</div>
+                    <a class="ub-mega__cta" href="{{ link.url }}">View all →</a>
+                  </div>
+                  <div class="ub-mega__grid">
+                    <div class="ub-mega__col">
                       <h4>{{ link.title }}</h4>
                       <ul>
                         {% for child in link.links %}
@@ -231,18 +246,17 @@
     </nav>
 
     {% if section.settings.show_cta %}
-      <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
+      <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
     {% endif %}
 
-    <button class="ham" aria-label="Open menu" aria-expanded="false" id="hamBtn"><span></span><span></span><span></span></button>
+    <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam"><span></span><span></span><span></span></button>
   </div>
 </header>
 
-<!-- Mobile drawer + global scrim -->
-<div class="drawer" id="mDrawer" aria-hidden="true">
-  <button class="cta" style="border-radius:12px; padding:10px 14px; position:absolute; right:18px; top:18px;" id="mClose" aria-label="Close">✕</button>
+<div class="ub-drawer" id="ubDrawer" aria-hidden="true">
+  <button class="ub-drawer__close" id="ubClose" aria-label="Close">✕</button>
   {% if section.settings.show_cta %}
-    <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="cta m-cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
+    <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta ub-drawer__cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
   {% endif %}
   <nav aria-label="Mobile">
     <ul>
@@ -273,21 +287,19 @@
     </ul>
   </nav>
 </div>
-<div class="scrim" id="scrim"></div>
+<div class="ub-scrim" id="ubScrim"></div>
 
 <script>
 (() => {
-  const header  = document.getElementById('fxHeader');
+  const header  = document.getElementById('ubHeader');
   const spacer  = document.querySelector('.header-spacer');
-  const scrim   = document.getElementById('scrim');
-  const drawer  = document.getElementById('mDrawer');
-  const ham     = document.getElementById('hamBtn');
-  const closeBtn= document.getElementById('mClose');
-  const megas   = document.querySelectorAll('.mega');
-
+  const scrim   = document.getElementById('ubScrim');
+  const drawer  = document.getElementById('ubDrawer');
+  const ham     = document.getElementById('ubHam');
+  const closeBtn= document.getElementById('ubClose');
+  const megas   = document.querySelectorAll('.ub-mega');
   if(!header||!spacer) return;
 
-  // maintain spacer
   const syncH = () => {
     const h = header.offsetHeight || 80;
     spacer.style.height = `${h}px`;
@@ -295,18 +307,16 @@
   };
   syncH(); setTimeout(syncH, 200); addEventListener('resize', syncH);
 
-  // === Auto theme detection ===
+  /* -------- Theme detection (robust + bootstrap on load) -------- */
   let currentTheme = 'transparent';
   const topThreshold = Number(header.dataset.topThreshold || 50);
+  const allowTransparentTop = (header.dataset.transparent === 'true');
 
   const guessTheme = (el) => {
-    // explicit override on ancestor section
     const s = el.closest?.('.shopify-section');
     if (s && s.dataset.headerTheme) return s.dataset.headerTheme;
-    // helper classes
     if (el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark')) return 'dark';
     if (el.closest('.surface--light, .bg-white, .on-light')) return 'light';
-    // walk up for non-transparent bg
     let cur = el;
     while (cur && cur !== document.body) {
       const bg = getComputedStyle(cur).backgroundColor;
@@ -317,72 +327,78 @@
       }
       cur = cur.parentElement;
     }
-    // default: dark (most hero imagery is dark)
     return 'dark';
   };
 
   const applyTheme = (t) => {
-    if (scrollY < topThreshold) t = 'transparent';
+    // At very top: either forced Light or auto bootstrap based on underlying surface
+    if (scrollY < topThreshold) {
+      if (!allowTransparentTop) {
+        t = 'light';
+      } else {
+        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+        const boot = guessTheme(sample);
+        t = (boot === 'light') ? 'light' : 'transparent';
+      }
+    }
     if (t === currentTheme) return;
-    header.classList.remove('header--transparent','header--light','header--dark');
-    header.classList.add(`header--${t}`);
+    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+    header.classList.add(`ub-header--${t}`);
     currentTheme = t;
   };
 
-  // Observe sections under header line
+  // Observe sections under the header line
   const sections = [...document.querySelectorAll('.shopify-section')];
   const io = new IntersectionObserver((entries)=>{
     for (const e of entries) if (e.isIntersecting){ applyTheme(guessTheme(e.target)); break; }
   }, { rootMargin: `-${(header.offsetHeight||80)+1}px 0px 0px 0px`, threshold: 0 });
   sections.forEach(sec => io.observe(sec));
 
-  // Fallback on scroll for pages without section wrappers
-  addEventListener('scroll', () => {
+  // Fallback on scroll + initial bootstrap
+  const rescan = () => {
     const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
     applyTheme(guessTheme(el));
-  }, { passive:true });
+  };
+  addEventListener('scroll', rescan, { passive:true });
+  document.addEventListener('DOMContentLoaded', rescan);
+  setTimeout(rescan, 50);
 
-  // hide on scroll down
+  // Hide on scroll down (unless drawer open)
   let lastY = scrollY; const hideTh = Number(header.dataset.hideThreshold || 200);
   addEventListener('scroll', () => {
     const y = scrollY;
-    const openingDrawer = drawer?.classList.contains('drawer--open');
-    if (y > hideTh && y > lastY && !openingDrawer) header.classList.add('header--hide');
-    else header.classList.remove('header--hide');
+    if (y > hideTh && y > lastY && !drawer.classList.contains('ub-drawer--open')) header.classList.add('ub-header--hide');
+    else header.classList.remove('ub-header--hide');
     lastY = y;
   }, { passive:true });
 
-  // === Mega control (fixed, no jitter) ===
-  const openMega = (m) => { m.classList.add('mega--open'); scrim?.classList.add('scrim--show'); };
-  const closeAllMegas = () => { megas.forEach(x=>x.classList.remove('mega--open')); scrim?.classList.remove('scrim--show'); };
+  /* -------- Mega menus (full-screen) -------- */
+  const openMega = (m) => { m.classList.add('ub-mega--open'); scrim.classList.add('ub-scrim--show'); };
+  const closeMegas = () => { megas.forEach(x=>x.classList.remove('ub-mega--open')); scrim.classList.remove('ub-scrim--show'); };
 
   megas.forEach(m => {
-    const li = m.closest('li'); const trigger = li?.querySelector('a');
+    const li = m.closest('li'); const trigger = li?.querySelector(':scope > a');
     li?.addEventListener('mouseenter', ()=>openMega(m));
-    li?.addEventListener('mouseleave', closeAllMegas);
+    li?.addEventListener('mouseleave', closeMegas);
     li?.addEventListener('focusin',   ()=>openMega(m));
-    li?.addEventListener('focusout',  closeAllMegas);
-    // touch: first tap opens, second follows
-    trigger?.addEventListener('touchend', (e)=>{
-      if (!m.classList.contains('mega--open')) { e.preventDefault(); openMega(m); }
-    }, { passive:false });
+    li?.addEventListener('focusout',  closeMegas);
+    // Touch: first tap opens, second follows
+    trigger?.addEventListener('touchend', (e)=>{ if (!m.classList.contains('ub-mega--open')) { e.preventDefault(); openMega(m); } }, { passive:false });
   });
-  scrim?.addEventListener('click', () => { closeAllMegas(); closeDrawer(); });
+  scrim.addEventListener('click', () => { closeMegas(); closeDrawer(); });
 
-  // === Mobile drawer ===
-  const openDrawer = () => { drawer.classList.add('drawer--open'); scrim?.classList.add('scrim--show'); ham?.classList.add('ham--open'); ham?.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
-  const closeDrawer = () => { drawer.classList.remove('drawer--open'); scrim?.classList.remove('scrim--show'); ham?.classList.remove('ham--open'); ham?.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
-  ham?.addEventListener('click', () => drawer.classList.contains('drawer--open') ? closeDrawer() : openDrawer());
+  /* -------- Mobile drawer -------- */
+  const openDrawer = () => { drawer.classList.add('ub-drawer--open'); scrim.classList.add('ub-scrim--show'); ham.classList.add('ub-ham--open'); ham.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
+  const closeDrawer = () => { drawer.classList.remove('ub-drawer--open'); scrim.classList.remove('ub-scrim--show'); ham.classList.remove('ub-ham--open'); ham.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
+  ham?.addEventListener('click', () => drawer.classList.contains('ub-drawer--open') ? closeDrawer() : openDrawer());
   closeBtn?.addEventListener('click', closeDrawer);
-  addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeDrawer(); closeAllMegas(); }});
+  addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeDrawer(); closeMegas(); }});
 
-  // mobile accordion
-  drawer?.addEventListener('click', (e) => {
-    const row = e.target.closest('.m-row[data-acc="true"]');
-    if (!row) return;
+  // Mobile accordion
+  drawer.addEventListener('click', (e) => {
+    const row = e.target.closest('.m-row[data-acc="true"]'); if (!row) return;
     e.preventDefault();
-    const panel = row.parentElement.querySelector('.m-acc');
-    if (!panel) return;
+    const panel = row.parentElement.querySelector('.m-acc'); if (!panel) return;
     const open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
     panel.style.maxHeight = open ? '0px' : panel.scrollHeight + 'px';
   });
@@ -391,8 +407,34 @@
 
 {% schema %}
 {
-  "name": "Fresh-Style Header",
+  "name": "AI Modern Header",
   "settings": [
+    { "type":"header","content":"Behavior" },
+    {
+      "type": "checkbox",
+      "id": "allow_transparent_top",
+      "default": true,
+      "label": "Transparent top (fallback on white)"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "min": 0.1,
+      "max": 0.7,
+      "step": 0.1,
+      "default": 0.3,
+      "label": "Transition speed"
+    },
+    {
+      "type": "range",
+      "id": "scroll_threshold",
+      "min": 50,
+      "max": 500,
+      "step": 10,
+      "default": 200,
+      "label": "Hide-on-scroll threshold"
+    },
+
     { "type":"header","content":"Logo & Layout" },
     { "type":"image_picker","id":"logo","label":"Logo" },
     { "type":"text","id":"logo_alt","label":"Logo alt" },
@@ -416,17 +458,15 @@
     { "type":"text","id":"cta_text","default":"CONTACT US","label":"CTA text" },
     { "type":"url","id":"cta_link","label":"CTA link" },
 
-    { "type":"header","content":"Colors & Behavior" },
-    { "type":"color","id":"trans_text_color","default":"#ffffff","label":"Transparent text color" },
+    { "type":"header","content":"Colors" },
+    { "type":"color","id":"trans_text_color","default":"#ffffff","label":"Transparent text" },
     { "type":"color","id":"light_bg_color","default":"#ffffff","label":"Light background" },
     { "type":"color","id":"light_text_color","default":"#111827","label":"Light text" },
-    { "type":"color","id":"dark_bg_color","default":"#0b1116","label":"Dark background" },
+    { "type":"color","id":"dark_bg_color","default":"#07081D","label":"Dark background" },
     { "type":"color","id":"dark_text_color","default":"#ffffff","label":"Dark text" },
     { "type":"color","id":"hamburger_light_color","default":"#0f172a","label":"Hamburger (light)" },
-    { "type":"color","id":"hamburger_dark_color","default":"#ffffff","label":"Hamburger (dark/transparent)" },
-    { "type":"range","id":"transition_speed","min":0.1,"max":0.7,"step":0.1,"default":0.3,"label":"Transition speed" },
-    { "type":"range","id":"scroll_threshold","min":50,"max":500,"step":10,"default":200,"label":"Hide-on-scroll threshold" }
+    { "type":"color","id":"hamburger_dark_color","default":"#ffffff","label":"Hamburger (dark/transparent)" }
   ],
-  "presets":[{ "name":"Fresh-Style Header" }]
+  "presets":[{ "name":"AI Modern Header" }]
 }
 {% endschema %}
