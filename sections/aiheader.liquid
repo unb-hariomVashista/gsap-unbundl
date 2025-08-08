@@ -98,37 +98,74 @@
 {% endif %}
 
 /* ===== CTA – solid, subtle lift ===== */
+/* ===== CTA: outline → color fill (wipe) ===== */
 .ub-cta{
-  display:inline-block; position:relative; z-index:1; text-decoration:none;
+  position:relative;
+  display:inline-block;
+  text-decoration:none;
   border-radius:var(--cta-radius);
   font:var(--cta-weight) var(--cta-size)/1 'Mulish',sans-serif;
   padding:var(--cta-pad-y) var(--cta-pad-x);
   letter-spacing:var(--cta-ls);
-  transition:transform var(--t), color var(--t), background var(--t), border-color var(--t), box-shadow var(--t);
-  {% if section.settings.cta_uppercase %} text-transform:uppercase; {% endif %}
+  transition:transform .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  overflow:hidden; /* keeps the fill inside */
 }
-.ub-cta:before{ content:""; position:absolute; inset:0; transform:translateX(-100%); pointer-events:none;
-  background:linear-gradient(90deg, rgba(33,70,255,0), rgba(33,70,255,.18), rgba(33,70,255,0)); transition:transform .35s ease;
-}
-.ub-cta:hover:before{ transform:translateX(0); }
 
-{% case section.settings.cta_hover_effect %}
-  {% when 'glow' %} .ub-cta:hover{ box-shadow:0 8px 28px rgba(33,70,255,.25); transform:translateY(-1px); }
-  {% when 'underline' %} .ub-cta{ box-shadow:inset 0 -2px currentColor; } .ub-cta:hover{ transform:translateY(-1px); }
-  {% else %} .ub-cta:hover{ transform:translateY(-1px); box-shadow:0 6px 22px rgba(33,70,255,.14); }
-{% endcase %}
+/* Put label above the fill layer */
+.ub-cta > span{ position:relative; z-index:1; }
 
-.ub-header--transparent .ub-cta,
-.ub-header--dark .ub-cta{
-  {% if section.settings.cta_style == 'solid' %} background:#fff; color:#0b0f1c; border:2px solid #fff; {% endif %}
-  {% if section.settings.cta_style == 'outline' %} background:transparent; color:#fff; border:2px solid currentColor; {% endif %}
-  {% if section.settings.cta_style == 'ghost' %} background:transparent; color:#fff; border:0; {% endif %}
+/* The animated fill layer */
+.ub-cta::after{
+  content:"";
+  position:absolute; inset:0;
+  transform:scaleX(0);
+  transform-origin:left center;
+  transition:transform .28s ease;
+  z-index:0;
+  border-radius:inherit;
 }
+
+/* Hover / focus fills the button */
+.ub-cta:hover::after,
+.ub-cta:focus-visible::after{ transform:scaleX(1); }
+.ub-cta:hover{ transform:translateY(-1px); }
+
+/* Motion safety */
+@media (prefers-reduced-motion: reduce){
+  .ub-cta{ transition:none; }
+  .ub-cta::after{ transition:none; }
+}
+
+/* Theme-aware defaults (outline by default; set the fill color per surface) */
 .ub-header--light .ub-cta{
-  {% if section.settings.cta_style == 'solid' %} background:var(--u-blue-500); color:#fff; border:2px solid var(--u-blue-500); {% endif %}
-  {% if section.settings.cta_style == 'outline' %} background:transparent; color:var(--u-deep-900); border:2px solid currentColor; {% endif %}
-  {% if section.settings.cta_style == 'ghost' %} background:transparent; color:var(--u-deep-900); border:0; {% endif %}
+  color:var(--u-deep-900);
+  border:2px solid currentColor;
+  box-shadow:0 6px 20px rgba(33,70,255,.12);
+  --cta-fill: var(--u-blue-500);   /* fill color */
+  --cta-ink:  #ffffff;             /* text color on fill */
+  background:transparent;
 }
+.ub-header--light .ub-cta::after{ background:var(--cta-fill); }
+.ub-header--light .ub-cta:hover{ color:var(--cta-ink); border-color:transparent; }
+
+/* On dark/transparent surfaces we start as white outline → white fill with dark ink */
+.ub-header--dark .ub-cta,
+.ub-header--transparent .ub-cta{
+  color:#ffffff;
+  border:2px solid currentColor;
+  box-shadow:0 10px 28px rgba(0,0,0,.30);
+  --cta-fill: #ffffff;
+  --cta-ink:  #0b0f1c;
+  background:transparent;
+}
+.ub-header--dark .ub-cta::after,
+.ub-header--transparent .ub-cta::after{ background:var(--cta-fill); }
+.ub-header--dark .ub-cta:hover,
+.ub-header--transparent .ub-cta:hover{ color:var(--cta-ink); border-color:transparent; }
+
+/* Drawer CTA looks identical, full-width, uses the same animation */
+.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
+
 
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
