@@ -365,6 +365,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   <button class="ub-drawer__close" id="ubClose" aria-label="Close"></button>
   {% if section.settings.show_cta %}
     {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
+<a href="{{ _cta_href }}" class="ub-cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
     <a href="{{ _cta_href }}" class="ub-cta ub-drawer__cta">{{ section.settings.cta_text | default: 'CONTACT US' }}</a>
   {% endif %}
   <nav aria-label="Mobile">
