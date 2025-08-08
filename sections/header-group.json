@@ -31,7 +31,7 @@
         "alt": ""
       }
     },
-    "aiheader_EK3BQB": {
+    "aiheader_jWYM7x": {
       "type": "aiheader",
       "name": "AI Modern Header",
       "settings": {
@@ -39,10 +39,10 @@
         "transition_speed": 0.3,
         "scroll_threshold": 200,
         "logo": "shopify://shop_images/Vector.svg",
-        "logo_alt": "",
+        "logo_alt": "lalala",
         "logo_size": 40,
-        "horizontal_padding": 40,
-        "vertical_padding": 20,
+        "horizontal_padding": 32,
+        "vertical_padding": 18,
         "max_width": 1400,
         "mobile_breakpoint": 960,
         "z_index": 1000,
@@ -55,17 +55,17 @@
         "cta_style": "solid",
         "cta_hover_effect": "lift",
         "cta_uppercase": true,
-        "cta_radius": 0,
-        "cta_weight": 600,
-        "cta_font_size": 12,
+        "cta_radius": 12,
+        "cta_weight": 700,
+        "cta_font_size": 14,
         "cta_padding_horizontal": 18,
         "cta_padding_vertical": 10,
         "cta_letter_spacing": 8,
-        "drawer_theme": "dark",
+        "drawer_theme": "auto",
         "trans_text_color": "#ffffff",
         "light_bg_color": "#ffffff",
         "light_text_color": "#111827",
-        "dark_bg_color": "#07081d",
+        "dark_bg_color": "#07081D",
         "dark_text_color": "#ffffff",
         "hamburger_light_color": "#0f172a",
         "hamburger_dark_color": "#ffffff"
@@ -74,6 +74,6 @@
   },
   "order": [
     "header",
-    "aiheader_EK3BQB"
+    "aiheader_jWYM7x"
   ]
 }
