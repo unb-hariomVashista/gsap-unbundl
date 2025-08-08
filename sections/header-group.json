@@ -13,7 +13,6 @@
   "sections": {
     "header": {
       "type": "header",
-      "disabled": true,
       "settings": {
         "logo_position": "top-center",
         "menu": "main-menu",
@@ -30,48 +29,9 @@
         "padding_bottom": 20,
         "alt": ""
       }
-    },
-    "aiheader_Kc7wih": {
-      "type": "aiheader",
-      "name": "AI Modern Header",
-      "settings": {
-        "allow_transparent_top": true,
-        "transition_speed": 0.3,
-        "scroll_threshold": 50,
-        "logo": "shopify://shop_images/Vector.svg",
-        "logo_alt": "",
-        "logo_size": 60,
-        "horizontal_padding": 32,
-        "vertical_padding": 18,
-        "max_width": 1400,
-        "mobile_breakpoint": 960,
-        "z_index": 1000,
-        "menu": "main-menu",
-        "link_font_size": 16,
-        "link_font_weight": 600,
-        "link_padding": 6,
-        "link_radius": 8,
-        "link_gap": 32,
-        "cta_style": "solid",
-        "cta_uppercase": true,
-        "cta_radius": 12,
-        "cta_weight": 700,
-        "cta_font_size": 14,
-        "cta_padding_horizontal": 18,
-        "cta_padding_vertical": 10,
-        "cta_letter_spacing": 8,
-        "trans_text_color": "#ffffff",
-        "light_bg_color": "#ffffff",
-        "light_text_color": "#111827",
-        "dark_bg_color": "#07081D",
-        "dark_text_color": "#ffffff",
-        "hamburger_light_color": "#0f172a",
-        "hamburger_dark_color": "#ffffff"
-      }
     }
   },
   "order": [
-    "header",
-    "aiheader_Kc7wih"
+    "header"
   ]
 }
