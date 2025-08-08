@@ -153,10 +153,14 @@
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
 
 /* Dropdown (3/4 screen) */
-.ub-mega--dropdown{ position:fixed; left:0; right:0; top:var(--header-h,80px); height:75vh; }
+.ub-mega--dropdown{
+  position:fixed;
+  left:0; right:0;
+  top:var(--header-h,80px);
+  height:75vh;               /* ← change this */
+}
 .ub-mega--dropdown .ub-mega__sheet{
-  height:100%; margin:0 auto; max-width:{{ section.settings.max_width | default: 1400 }}px;
-  border-radius:0 0 16px 16px; box-shadow:var(--shadow-light); overflow:hidden;
+  height:100%;
 }
 
 /* Fullscreen (optional) */
