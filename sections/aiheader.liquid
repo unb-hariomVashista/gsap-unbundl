@@ -342,6 +342,12 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
               <div class="ub-mega {% if section.settings.mega_fullscreen %}ub-mega--fullscreen{% else %}ub-mega--dropdown{% endif %}" role="dialog" aria-label="{{ link.title }}">
                 <div class="ub-mega__sheet">
                   <div class="ub-mega__top">
+  <div class="ub-mega__title">{{ link.title }}</div>
+  <div style="display:flex; gap:12px; align-items:center;">
+    <a class="ub-mega__cta" href="{{ link.url }}">View all →</a>
+    <button class="ub-mega__close" type="button" aria-label="Close menu">✕</button>
+  </div>
+</div>
                     <div class="ub-mega__top">
   <div class="ub-mega__title">{{ link.title }}</div>
   <div style="display:flex; gap:12px; align-items:center;">
