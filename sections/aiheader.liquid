@@ -20,7 +20,7 @@
   --px: {{ section.settings.horizontal_padding | default: 32 }}px;
   --py: {{ section.settings.vertical_padding | default: 18 }}px;
   --gap: {{ section.settings.link_gap | default: 32 }}px;
-  --logo: {{ section.settings.logo_size | default: 120 }}px;
+  --logo: {{ section.settings.logo_size | default: 60 }}px;
   --z: {{ section.settings.z_index | default: 1000 }};
 
   --bg-light: rgb({{ section.settings.light_bg_color.red }},{{ section.settings.light_bg_color.green }},{{ section.settings.light_bg_color.blue }});
@@ -470,7 +470,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     { "type":"image_picker","id":"logo","label":"Logo" },
     { "type":"image_picker","id":"logo_hover","label":"Logo (hover state)" },
     { "type":"text","id":"logo_alt","label":"Logo alt" },
-    { "type":"range","id":"logo_size","min":60,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
+    { "type":"range","id":"logo_size","min":40,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
     { "type":"range","id":"horizontal_padding","min":16,"max":96,"step":4,"default":32,"label":"Horizontal padding" },
     { "type":"range","id":"vertical_padding","min":8,"max":64,"step":2,"default":18,"label":"Vertical padding" },
     { "type":"range","id":"max_width","min":900,"max":1600,"step":50,"default":1400,"label":"Max width" },
