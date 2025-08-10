@@ -296,6 +296,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   <a href="{{ routes.root_url }}"
    class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
    aria-label="{{ section.settings.logo_alt | default: shop.name }}">
+
   {% if section.settings.logo %}
     <!-- Icon (square) -->
     <img class="logo--mark"
@@ -438,63 +439,38 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const allowTransparentTop = (header.dataset.transparent === 'true');
 
   const guessTheme = (el) => {
-  // 1) explicit section override
-  const s = el.closest?.('.shopify-section');
-  if (s && s.dataset.headerTheme) return s.dataset.headerTheme;
-
-  // 2) semantic helpers
-  if (el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark')) return 'dark';
-  if (el.closest('.surface--light, .bg-white, .on-light')) return 'light';
-
-  // 3) walk up to find the first *solid* background color
-  let cur = el;
-  while (cur && cur !== document.body) {
-    const bg = getComputedStyle(cur).backgroundColor;
-    const isClear = !bg || bg === 'transparent' || bg.startsWith('rgba(0, 0, 0, 0)');
-    if (!isClear) {
-      const m = bg.match(/\d+/g);
-      if (m) {
+    const s = el.closest?.('.shopify-section');
+    if (s && s.dataset.headerTheme) return s.dataset.headerTheme;
+    if (el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark')) return 'dark';
+    if (el.closest('.surface--light, .bg-white, .on-light')) return 'light';
+    let cur = el;
+    while (cur && cur !== document.body) {
+      const bg = getComputedStyle(cur).backgroundColor;
+      if (bg && bg !== 'transparent' && !bg.startsWith('rgba(0, 0, 0, 0)')) {
+        const m = bg.match(/\d+/g); if (!m) break;
         const lum = (0.299*m[0] + 0.587*m[1] + 0.114*m[2]) / 255;
         return lum > 0.6 ? 'light' : 'dark';
       }
-      break;
+      cur = cur.parentElement;
     }
-    cur = cur.parentElement;
-  }
-
-  // 4) fallback: use BODY color (prevents white-on-white invisibility)
-  const bodyBg = getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)';
-  const mb = bodyBg.match(/\d+/g) || [255,255,255];
-  const bodyLum = (0.299*mb[0] + 0.587*mb[1] + 0.114*mb[2]) / 255;
-
-  return bodyLum > 0.6 ? 'light' : 'dark';
-};
-
+    return 'dark';
+  };
 
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
-  if (scrollY < topThreshold) {
-    if (!allowTransparentTop) {
-      t = 'light';
-    } else {
-      const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-      const g = guessTheme(sample);
-      t = (g === 'light') ? 'light' : 'transparent';
-
-      // safety: if we'd choose transparent but the page is light, use light
-      if (t === 'transparent') {
-        const bodyBg = getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)';
-        const mb = bodyBg.match(/\d+/g) || [255,255,255];
-        const bodyLum = (0.299*mb[0] + 0.587*mb[1] + 0.114*mb[2]) / 255;
-        if (bodyLum > 0.6) t = 'light';
+    if (scrollY < topThreshold) {
+      if (!allowTransparentTop) {
+        t = 'light';
+      } else {
+        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
       }
     }
-  }
-  header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
-  header.classList.add(`ub-header--${t}`);
-  setDocTheme(t);
-};
+    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+    header.classList.add(`ub-header--${t}`);
+    setDocTheme(t);
+  };
 
   const rescan = () => {
     const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
