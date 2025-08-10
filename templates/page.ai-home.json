@@ -11,11 +11,26 @@
   "sections": {
     "hero3d_mYx8Rm": {
       "type": "Hero3d",
+      "blocks": {
+        "sphere_MPy9gW": {
+          "type": "sphere",
+          "settings": {
+            "size": 260,
+            "pos_x": 10,
+            "pos_y": 50,
+            "hue": "#191e67",
+            "speed": 30
+          }
+        }
+      },
+      "block_order": [
+        "sphere_MPy9gW"
+      ],
       "name": "Explosive Hero Mono",
       "settings": {
         "headline": "Explosive Ai Excellence",
         "subtitle": "Creativity meets cutting-edge technology to deliver results drive conversions and turn heads",
-        "xl": 88,
+        "xl": 120,
         "l": 28,
         "m": 38,
         "s": 14,
