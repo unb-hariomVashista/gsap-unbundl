@@ -121,8 +121,6 @@
           clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
 }
 
-
-
 @media (prefers-reduced-motion:reduce){
   .ub-logo .logo--word,.ub-logo .logo--mark{ transition:none; }
 }
@@ -293,6 +291,8 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 <div class="header-spacer"></div>
 
 <header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
+  <div class="ub-header__inner">
+
   <a href="{{ routes.root_url }}"
    class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
    aria-label="{{ section.settings.logo_alt | default: shop.name }}">
