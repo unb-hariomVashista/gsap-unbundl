@@ -67,36 +67,55 @@
   display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
 /* Logo: fixed box + cross-fade */
+/* Fixed-height logo box; no layout growth */
 .ub-logo{
-  --w: var(--logo);
-  --ar: var(--logo-ar, 1);         /* width / height from the actual asset */
+  --w: var(--logo);            /* icon width & height */
   width: var(--w);
-  aspect-ratio: var(--ar);
+  aspect-ratio: 1 / 1;         /* square box => header height never changes */
   position: relative;
   display: inline-block;
+  overflow: visible;           /* lets the wordmark extend to the right */
 }
-.ub-logo .logo-layer{
-  position:absolute; inset:0;
-  width:100%; height:100%;
-  object-fit: contain;
-  display:block;
-  transition: opacity .22s ease, transform .24s ease, filter var(--t);
-  will-change: opacity, transform;
-}
-.ub-logo .logo--alt{ opacity:0; transform:scale(.985); }
-.ub-logo:hover .logo--alt,
-.ub-logo:focus-visible .logo--alt{ opacity:1; transform:scale(1); }
-.ub-logo:hover .logo--base,
-.ub-logo:focus-visible .logo--base{ opacity:0; transform:scale(1.015); }
 
-/* keep theme filters working */
+/* Base icon */
+.ub-logo .logo--mark{
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: auto;
+  display: block;
+  transition: opacity .22s ease, filter var(--t);
+}
+
+/* Long wordmark sits on top, same height; reveal left→right */
+.ub-logo .logo--word{
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;     /* unfold from the left edge */
+  height: 100%;
+  width: auto;
+  z-index: 3;
+  opacity: 0;                        /* avoid initial flash */
+  transition: transform .28s ease, opacity .2s ease, filter var(--t);
+}
+
+/* Hover/focus: show wordmark, optionally fade icon */
+.ub-logo:hover .logo--word,
+.ub-logo:focus-visible .logo--word{ transform: translateY(-50%) scaleX(1); opacity: 1; }
+.ub-logo:hover .logo--mark,
+.ub-logo:focus-visible .logo--mark{ opacity: 0; }
+
+/* Keep theme color inversion logic */
 .ub-header--transparent .ub-logo img,
 .ub-header--dark .ub-logo img{ filter:brightness(0) invert(1); }
 .ub-header--light .ub-logo img{ filter:none; }
 
 @media (prefers-reduced-motion: reduce){
-  .ub-logo .logo-layer{ transition:none; }
+  .ub-logo .logo--word{ transition: none; }
+  .ub-logo .logo--mark{ transition: none; }
 }
+
 
 
 /* ===== Nav (desktop) ===== */
