@@ -94,18 +94,26 @@
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 
-/* Theme selection for which wordmark to show */
-.logo--word--dark{ display:block; }
+/* Theme selection + safe fallback if light wordmark not supplied */
+.logo--word--dark,
 .logo--word--light{ display:none; }
 
-.ub-header--light .logo--word--dark{ display:none; }
-.ub-header--light .logo--word--light{ display:block; }
+/* Dark/transparent headers use the dark (white) wordmark */
+.ub-header--dark .logo--word--dark,
+.ub-header--transparent .logo--word--dark{ display:block; }
 
-/* keep your blue in light header (no auto-invert anywhere) */
-.ub-header--light .ub-logo{ color:var(--brand); } /* for underline etc, if used */
+/* Light header: 
+   - if a light wordmark exists (blue), use it
+   - otherwise fall back to the dark wordmark so the animation still shows */
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--light{ display:block; }
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--dark{ display:none; }
+.ub-header--light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ display:block; }
+
+/* Never auto-invert your SVGs; keep their native color */
 .ub-header--transparent .ub-logo img,
 .ub-header--dark .ub-logo img,
 .ub-header--light .ub-logo img{ filter:none !important; }
+
 
 @media (prefers-reduced-motion:reduce){
   .ub-logo .logo--word,.ub-logo .logo--mark{ transition:none; }
