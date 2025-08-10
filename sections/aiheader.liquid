@@ -530,55 +530,70 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 {
   "name": "AI Modern Header",
   "settings": [
-    { "type":"header","content":"Behavior" },
-    { "type":"checkbox","id":"allow_transparent_top","default":true,"label":"Transparent top (fallback on white)" },
-    { "type":"range","id":"transition_speed","min":0.1,"max":0.7,"step":0.1,"default":0.3,"label":"Transition speed" },
-    { "type":"range","id":"scroll_threshold","min":50,"max":500,"step":10,"default":200,"label":"Hide-on-scroll threshold" },
+    { "type": "header", "content": "Behavior" },
+    { "type": "checkbox", "id": "allow_transparent_top", "default": true, "label": "Transparent top (fallback on white)" },
+    { "type": "range", "id": "transition_speed", "min": 0.1, "max": 0.7, "step": 0.1, "default": 0.3, "label": "Transition speed" },
+    { "type": "range", "id": "scroll_threshold", "min": 50, "max": 500, "step": 10, "default": 200, "label": "Hide-on-scroll threshold" },
 
-    { "type":"header","content":"Logo & Layout" },
-    { "type":"image_picker","id":"logo","label":"Logo" },
-    { "type":"image_picker","id":"logo_hover","label":"Logo (hover state)" },
-    { "type":"text","id":"logo_alt","label":"Logo alt" },
-    { "type":"range","id":"logo_size","min":40,"max":300,"step":10,"default":120,"label":"Logo width (px)" },
-    
-    { "type":"range","id":"horizontal_padding","min":16,"max":96,"step":4,"default":32,"label":"Horizontal padding" },
-    { "type":"range","id":"vertical_padding","min":8,"max":64,"step":2,"default":18,"label":"Vertical padding" },
-    { "type":"range","id":"max_width","min":900,"max":1600,"step":50,"default":1400,"label":"Max width" },
-    { "type":"range","id":"mobile_breakpoint","min":720,"max":1200,"step":20,"default":960,"label":"Mobile breakpoint" },
-    { "type":"range","id":"z_index","min":900,"max":1900,"step":10,"default":1000,"label":"Z-index" },
+    { "type": "header", "content": "Logo & Layout" },
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "image_picker", "id": "logo_hover", "label": "Logo (hover state)" },
+    { "type": "text", "id": "logo_alt", "label": "Logo alt" },
+    { "type": "range", "id": "logo_size", "min": 40, "max": 300, "step": 10, "default": 120, "label": "Logo width (px)" },
+    { "type": "range", "id": "logo_reveal_width", "min": 80, "max": 320, "step": 5, "default": 180, "label": "Logo reveal width (px)" },
+    { "type": "range", "id": "horizontal_padding", "min": 16, "max": 96, "step": 4, "default": 32, "label": "Horizontal padding" },
+    { "type": "range", "id": "vertical_padding", "min": 8, "max": 64, "step": 2, "default": 18, "label": "Vertical padding" },
+    { "type": "range", "id": "max_width", "min": 900, "max": 1600, "step": 50, "default": 1400, "label": "Max width" },
+    { "type": "range", "id": "mobile_breakpoint", "min": 720, "max": 1200, "step": 20, "default": 960, "label": "Mobile breakpoint" },
+    { "type": "range", "id": "z_index", "min": 900, "max": 1900, "step": 10, "default": 1000, "label": "Z-index" },
 
-    { "type":"header","content":"Menu & Mega" },
-    { "type":"link_list","id":"menu","label":"Primary menu" },
-    { "type":"checkbox","id":"nav_show_carets","default":true,"label":"Caret on parents" },
-    { "type":"checkbox","id":"mega_fullscreen","default":false,"label":"Mega fullscreen" },
+    { "type": "header", "content": "Menu & Mega" },
+    { "type": "link_list", "id": "menu", "label": "Primary menu" },
+    { "type": "checkbox", "id": "nav_show_carets", "default": true, "label": "Caret on parents" },
+    { "type": "checkbox", "id": "mega_fullscreen", "default": false, "label": "Mega fullscreen" },
 
-    { "type":"header","content":"CTA" },
-    { "type":"checkbox","id":"show_cta","default":true,"label":"Show CTA" },
-    { "type":"text","id":"cta_text","default":"CONTACT US","label":"CTA text" },
-    { "type":"url","id":"cta_link","label":"CTA link" },
-    { "type":"select","id":"cta_style","label":"Style","options":[{"value":"solid","label":"Solid"},{"value":"outline","label":"Outline"},{"value":"ghost","label":"Ghost"}],"default":"outline"},
-    { "type":"select","id":"cta_hover_effect","label":"Hover effect","options":[{"value":"lift","label":"Lift"},{"value":"glow","label":"Glow"},{"value":"underline","label":"Underline"},{"value":"none","label":"None"}],"default":"lift"},
-    { "type":"checkbox","id":"cta_uppercase","label":"Uppercase label","default":true },
-    { "type":"range","id":"cta_radius","label":"Radius (px)","min":0,"max":24,"step":1,"default":12 },
-    { "type":"range","id":"cta_weight","label":"Weight","min":400,"max":900,"step":100,"default":700 },
-    { "type":"range","id":"cta_font_size","label":"Font size (px)","min":12,"max":20,"step":1,"default":14 },
-    { "type":"range","id":"cta_padding_horizontal","label":"Padding X (px)","min":10,"max":40,"step":2,"default":18 },
-    { "type":"range","id":"cta_padding_vertical","label":"Padding Y (px)","min":6,"max":20,"step":1,"default":10 },
-    { "type":"range","id":"cta_letter_spacing","label":"Letter spacing (×100 em)","min":0,"max":20,"step":1,"default":8 },
+    { "type": "header", "content": "CTA" },
+    { "type": "checkbox", "id": "show_cta", "default": true, "label": "Show CTA" },
+    { "type": "text", "id": "cta_text", "default": "CONTACT US", "label": "CTA text" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" },
+    { "type": "select", "id": "cta_style", "label": "Style", "options": [
+      { "value": "solid", "label": "Solid" },
+      { "value": "outline", "label": "Outline" },
+      { "value": "ghost", "label": "Ghost" }
+    ], "default": "outline" },
+    { "type": "select", "id": "cta_hover_effect", "label": "Hover effect", "options": [
+      { "value": "lift", "label": "Lift" },
+      { "value": "glow", "label": "Glow" },
+      { "value": "underline", "label": "Underline" },
+      { "value": "none", "label": "None" }
+    ], "default": "lift" },
+    { "type": "checkbox", "id": "cta_uppercase", "label": "Uppercase label", "default": true },
+    { "type": "range", "id": "cta_radius", "label": "Radius (px)", "min": 0, "max": 24, "step": 1, "default": 12 },
+    { "type": "range", "id": "cta_weight", "label": "Weight", "min": 400, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "cta_font_size", "label": "Font size (px)", "min": 12, "max": 20, "step": 1, "default": 14 },
+    { "type": "range", "id": "cta_padding_horizontal", "label": "Padding X (px)", "min": 10, "max": 40, "step": 2, "default": 18 },
+    { "type": "range", "id": "cta_padding_vertical", "label": "Padding Y (px)", "min": 6, "max": 20, "step": 1, "default": 10 },
+    { "type": "range", "id": "cta_letter_spacing", "label": "Letter spacing (×100 em)", "min": 0, "max": 20, "step": 1, "default": 8 },
 
-    { "type":"header","content":"Drawer" },
-    { "type":"select","id":"drawer_theme","label":"Drawer theme","options":[{"value":"dark","label":"Dark"},{"value":"light","label":"Light"},{"value":"auto","label":"Auto"}],"default":"dark" },
+    { "type": "header", "content": "Drawer" },
+    { "type": "select", "id": "drawer_theme", "label": "Drawer theme", "options": [
+      { "value": "dark", "label": "Dark" },
+      { "value": "light", "label": "Light" },
+      { "value": "auto", "label": "Auto" }
+    ], "default": "dark" },
 
-    { "type":"header","content":"Colors" },
-    { "type":"color","id":"trans_text_color","default":"#ffffff","label":"Transparent text" },
-    { "type":"color","id":"light_bg_color","default":"#ffffff","label":"Light bg" },
-    { "type":"color","id":"light_text_color","default":"#111827","label":"Light text" },
-    { "type":"color","id":"dark_bg_color","default":"#07081D","label":"Dark bg" },
-    { "type":"color","id":"dark_text_color","default":"#ffffff","label":"Dark text" },
-    { "type":"color","id":"hamburger_light_color","default":"#0f172a","label":"Hamburger (light)" },
-    { "type":"color","id":"hamburger_dark_color","default":"#ffffff","label":"Hamburger (dark/transparent)" }
-    
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "trans_text_color", "default": "#ffffff", "label": "Transparent text" },
+    { "type": "color", "id": "light_bg_color", "default": "#ffffff", "label": "Light bg" },
+    { "type": "color", "id": "light_text_color", "default": "#111827", "label": "Light text" },
+    { "type": "color", "id": "dark_bg_color", "default": "#07081D", "label": "Dark bg" },
+    { "type": "color", "id": "dark_text_color", "default": "#ffffff", "label": "Dark text" },
+    { "type": "color", "id": "hamburger_light_color", "default": "#0f172a", "label": "Hamburger (light)" },
+    { "type": "color", "id": "hamburger_dark_color", "default": "#ffffff", "label": "Hamburger (dark/transparent)" }
   ],
-  "presets":[{ "name":"AI Modern Header" }]
+  "presets": [
+    { "name": "AI Modern Header" }
+  ]
 }
 {% endschema %}
+
