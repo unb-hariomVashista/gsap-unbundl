@@ -66,15 +66,14 @@
   width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
   display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
-
-/* Logo: cross-fade + width grow on hover */
+/* Logo: fixed box + cross-fade */
 .ub-logo{
   --w: var(--logo);
+  --ar: var(--logo-ar, 1);         /* width / height from the actual asset */
   width: var(--w);
-  aspect-ratio: var(--logo-ar, 1);
+  aspect-ratio: var(--ar);
   position: relative;
   display: inline-block;
-  transition: width .28s ease;   /* grow the box */
 }
 .ub-logo .logo-layer{
   position:absolute; inset:0;
@@ -82,11 +81,13 @@
   object-fit: contain;
   display:block;
   transition: opacity .22s ease, transform .24s ease, filter var(--t);
+  will-change: opacity, transform;
 }
 .ub-logo .logo--alt{ opacity:0; transform:scale(.985); }
-.ub-logo:hover{ width: var(--logo-wide); }        /* expand to the long wordmark */
-.ub-logo:hover .logo--alt{ opacity:1; transform:scale(1); }
-.ub-logo:hover .logo--base{ opacity:0; transform:scale(1.015); }
+.ub-logo:hover .logo--alt,
+.ub-logo:focus-visible .logo--alt{ opacity:1; transform:scale(1); }
+.ub-logo:hover .logo--base,
+.ub-logo:focus-visible .logo--base{ opacity:0; transform:scale(1.015); }
 
 /* keep theme filters working */
 .ub-header--transparent .ub-logo img,
