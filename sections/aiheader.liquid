@@ -327,21 +327,27 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 <div class="header-spacer"></div>
 
 <header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
-  <a href="{{ routes.root_url }}"
-   class="ub-logo"
-   aria-label="{{ section.settings.logo_alt | default: shop.name }}">
+  <a href="{{ routes.root_url }}" class="ub-logo" aria-label="{{ section.settings.logo_alt | default: shop.name }}">
   {% if section.settings.logo %}
+    <!-- Icon (square) -->
     <img class="logo--mark"
          src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
          alt="{{ section.settings.logo_alt | default: shop.name }}"
          height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
          loading="eager" decoding="async">
+
+    {% comment %} Wordmarks: dark/transparent vs light {% endcomment %}
     {% if section.settings.logo_hover %}
-      <img class="logo--word"
+      <img class="logo--word logo--word--dark"
            src="{{ section.settings.logo_hover | image_url: width: 360 }}"
            alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
-      <link rel="preload" as="image"
-            href="{{ section.settings.logo_hover | image_url: width: 360 }}">
+      <link rel="preload" as="image" href="{{ section.settings.logo_hover | image_url: width: 360 }}">
+    {% endif %}
+    {% if section.settings.logo_hover_light %}
+      <img class="logo--word logo--word--light"
+           src="{{ section.settings.logo_hover_light | image_url: width: 360 }}"
+           alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
+      <link rel="preload" as="image" href="{{ section.settings.logo_hover_light | image_url: width: 360 }}">
     {% endif %}
   {% else %}
     <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
