@@ -98,20 +98,21 @@
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 
-/* Theme selection + fallback (only swap to light asset if it exists) */
+/* Theme selection WITHOUT display:none, so the image stays ready to animate */
 .logo--word--dark,
-.logo--word--light{ display:none; }
+.logo--word--light{ visibility:hidden; } /* keep in DOM, just not eligible */
 
-/* Default shown in dark/transparent headers */
+/* Dark or transparent header → dark (white) wordmark is eligible */
 .ub-header--dark .logo--word--dark,
-.ub-header--transparent .logo--word--dark{ display:block; }
+.ub-header--transparent .logo--word--dark{ visibility:visible; }
 
-/* Light header picks the light asset only when the wrapper has the flag */
-.ub-header--light .ub-logo.has-light-wordmark .logo--word--light{ display:block; }
-.ub-header--light .ub-logo.has-light-wordmark .logo--word--dark{ display:none; }
+/* Light header → use the light wordmark only if provided */
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--light{ visibility:visible; }
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--dark{ visibility:hidden; }
 
-/* If no light asset, fall back so animation still appears */
-.ub-header--light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ display:block; }
+/* If no light asset, disable the wordmark on light to avoid white-on-white */
+.ub-header--light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ visibility:hidden; }
+
 
 /* Keep original SVG/PNG colors (do not invert) */
 .ub-logo img{ filter:none !important; }
