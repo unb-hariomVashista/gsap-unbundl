@@ -94,18 +94,20 @@
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 
-/* Variant selection driven by classes on .ub-logo (set by JS) */
+/* Theme selection + fallback (only swap to light asset if it exists) */
 .logo--word--dark,
 .logo--word--light{ display:none; }
 
-.ub-logo.is-dark .logo--word--dark{ display:block; }
+/* Default shown in dark/transparent headers */
+.ub-header--dark .logo--word--dark,
+.ub-header--transparent .logo--word--dark{ display:block; }
 
-/* show blue/light asset only if it exists */
-.ub-logo.is-light.has-light-wordmark .logo--word--light{ display:block; }
+/* Light header picks the light asset only when the wrapper has the flag */
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--light{ display:block; }
+.ub-header--light .ub-logo.has-light-wordmark .logo--word--dark{ display:none; }
 
-/* fallback: if no light asset provided, use dark wordmark even in light mode */
-.ub-logo.is-light:not(.has-light-wordmark) .logo--word--dark{ display:block; }
-
+/* If no light asset, fall back so animation still appears */
+.ub-header--light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ display:block; }
 
 /* Keep original SVG/PNG colors (do not invert) */
 .ub-logo img{ filter:none !important; }
@@ -457,27 +459,23 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
-  if (scrollY < topThreshold) {
-    if (!allowTransparentTop) {
-      t = 'light';
-    } else {
-      const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-      const g = guessTheme(sample);
-      t = (g === 'light') ? 'light' : 'transparent';
+    if (scrollY < topThreshold) {
+      if (!allowTransparentTop) {
+        t = 'light';
+      } else {
+        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
+      }
     }
-  }
-  header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
-  header.classList.add(`ub-header--${t}`);
-  setDocTheme(t);
+    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+    header.classList.add(`ub-header--${t}`);
+    setDocTheme(t);
+  };
 
-  // NEW: drive which wordmark is active from the logo itself
-  if (logo){
-    const isLight = (t === 'light');
-    logo.classList.toggle('is-light', isLight);
-    logo.classList.toggle('is-dark', !isLight); // treat transparent as dark for contrast
-  }
-};
-
+  const rescan = () => {
+    const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+    applyTheme(guessTheme(el));
+  };
 
   const sections = [...document.querySelectorAll('.shopify-section')];
   const io = new IntersectionObserver((entries)=>{
