@@ -38,6 +38,7 @@
   --cta-size: {{ section.settings.cta_font_size | default: 14 }}px;
   {% assign _ls = section.settings.cta_letter_spacing | default: 8 %}
   --cta-ls: {{ _ls | divided_by: 100.0 }}em;
+  --logo-wide: {{ section.settings.logo_reveal_width | default: 180 }}px;
 }
 
 /* Avoid CLS */
