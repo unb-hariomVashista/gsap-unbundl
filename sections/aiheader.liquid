@@ -65,17 +65,38 @@
   width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
   display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
+/* Logo: fixed box + cross-fade */
+.ub-logo{
+  --w: var(--logo);
+  --ar: var(--logo-ar, 1);         /* width / height from the actual asset */
+  width: var(--w);
+  aspect-ratio: var(--ar);
+  position: relative;
+  display: inline-block;
+}
+.ub-logo .logo-layer{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit: contain;
+  display:block;
+  transition: opacity .22s ease, transform .24s ease, filter var(--t);
+  will-change: opacity, transform;
+}
+.ub-logo .logo--alt{ opacity:0; transform:scale(.985); }
+.ub-logo:hover .logo--alt,
+.ub-logo:focus-visible .logo--alt{ opacity:1; transform:scale(1); }
+.ub-logo:hover .logo--base,
+.ub-logo:focus-visible .logo--base{ opacity:0; transform:scale(1.015); }
 
-/* Logo + hover reveal */
-.ub-logo{ position:relative; display:inline-block; }
-.ub-logo img{ width:var(--logo); height:auto; display:block; transition:opacity .18s ease, filter var(--t); }
-.ub-logo img.logo--hover{ position:absolute; left:0; top:0; opacity:0; pointer-events:none; }
-.ub-logo:hover img.logo--hover, .ub-logo:focus-visible img.logo--hover{ opacity:1; }
-.ub-logo:hover img.logo--base,  .ub-logo:focus-visible img.logo--base{ opacity:0; }
-
+/* keep theme filters working */
 .ub-header--transparent .ub-logo img,
 .ub-header--dark .ub-logo img{ filter:brightness(0) invert(1); }
 .ub-header--light .ub-logo img{ filter:none; }
+
+@media (prefers-reduced-motion: reduce){
+  .ub-logo .logo-layer{ transition:none; }
+}
+
 
 /* ===== Nav (desktop) ===== */
 .ub-nav{ flex:1; display:flex; justify-content:center; }
@@ -242,18 +263,32 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 <div class="header-spacer"></div>
 
 <header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
-  <div class="ub-header__inner">
-    <a href="{{ routes.root_url }}" class="ub-logo" aria-label="{{ section.settings.logo_alt | default: shop.name }}">
-      {% if section.settings.logo %}
-        {% assign h = section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio %}
-        <img class="logo--base" src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}" alt="{{ section.settings.logo_alt | default: shop.name }}" width="{{ section.settings.logo_size }}" height="{{ h | round }}">
-        {% if section.settings.logo_hover %}
-          <img class="logo--hover" src="{{ section.settings.logo_hover | image_url: width: section.settings.logo_size }}" alt="" width="{{ section.settings.logo_size }}" height="{{ h | round }}">
-        {% endif %}
-      {% else %}
-        <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
-      {% endif %}
-    </a>
+  <a href="{{ routes.root_url }}"
+   class="ub-logo"
+   aria-label="{{ section.settings.logo_alt | default: shop.name }}"
+   style="--logo-ar: {{ section.settings.logo.aspect_ratio | default: 1.0 }};">
+  {% if section.settings.logo %}
+    <img class="logo-layer logo--base"
+         src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
+         alt="{{ section.settings.logo_alt | default: shop.name }}"
+         width="{{ section.settings.logo_size }}"
+         height="{{ section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio | round }}"
+         loading="eager" decoding="async">
+    {% if section.settings.logo_hover %}
+      <img class="logo-layer logo--alt"
+           src="{{ section.settings.logo_hover | image_url: width: section.settings.logo_size }}"
+           alt="" aria-hidden="true"
+           width="{{ section.settings.logo_size }}"
+           height="{{ section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio | round }}">
+      {%- comment -%}Preload hover to avoid first-hover flicker{%- endcomment -%}
+      <link rel="preload" as="image"
+            href="{{ section.settings.logo_hover | image_url: width: section.settings.logo_size }}">
+    {% endif %}
+  {% else %}
+    <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
+  {% endif %}
+</a>
+
 
     <nav class="ub-nav" aria-label="Main">
       {% if section.settings.menu %}
