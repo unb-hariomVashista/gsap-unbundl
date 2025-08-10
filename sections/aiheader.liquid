@@ -80,14 +80,18 @@
 /* Shared animation for wordmarks */
 .ub-logo .logo--word{
   position:absolute; left:0; top:50%;
-  height:100%; width:auto; transform:translateY(-50%) translateX(4px) scaleX(.9);
-  transform-origin:left center; opacity:0;
+  height:100%; width:auto;
+  transform:translateY(-50%) translateX(4px) scaleX(.9);
+  transform-origin:left center;
+  opacity:0; /* only shows on hover */
   --reveal:0;
-  clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
+  -webkit-clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
+          clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
   transition:clip-path .42s cubic-bezier(.16,.78,.23,1), transform .42s cubic-bezier(.16,.78,.23,1), opacity .18s ease;
+  pointer-events:none;           /* keep hover on the link, not the image */
+  will-change: clip-path, opacity, transform;
   z-index:3;
 }
-
 /* On hover/focus: play reveal */
 .ub-logo:hover .logo--word,
 .ub-logo:focus-visible .logo--word{ --reveal:1; opacity:1; transform:translateY(-50%) translateX(0) scaleX(1); }
