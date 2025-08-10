@@ -53,11 +53,14 @@
 }
 .ub-header--hide{ transform:translateY(-110%); }
 
+/* Transparent header adapts ink to what's behind */
 {% if page and page.metafields.custom.header_background_state == true %}
-  .ub-header--transparent{ background:black; color:var(--txt-trans); }
-  {%  else %}
-  .ub-header--transparent{ background:transparent; color:var(--txt-trans); }
+  .ub-header--transparent{ background:black; }
+{% else %}
+  .ub-header--transparent{ background:transparent; }
 {% endif %}
+.ub-header--transparent.ub-on-dark{ color:var(--txt-trans); }  /* white ink */
+.ub-header--transparent.ub-on-light{ color:var(--txt-light); } /* dark ink */
 
 .ub-header--light{ background:var(--bg-light); color:var(--txt-light); box-shadow:var(--shadow-light); }
 .ub-header--dark{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:var(--shadow-dark); }
