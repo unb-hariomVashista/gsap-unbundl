@@ -285,24 +285,24 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 <header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
   <a href="{{ routes.root_url }}"
    class="ub-logo"
-   aria-label="{{ section.settings.logo_alt | default: shop.name }}"
-   style="--logo-ar: {{ section.settings.logo.aspect_ratio | default: 1.0 }};">
+   aria-label="{{ section.settings.logo_alt | default: shop.name }}">
   {% if section.settings.logo %}
-    <img class="logo-layer logo--base"
+    <!-- icon (square) -->
+    <img class="logo--mark"
          src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
          alt="{{ section.settings.logo_alt | default: shop.name }}"
          width="{{ section.settings.logo_size }}"
-         height="{{ section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio | round }}"
+         height="{{ section.settings.logo_size }}"
          loading="eager" decoding="async">
+
     {% if section.settings.logo_hover %}
-      <img class="logo-layer logo--alt"
-           src="{{ section.settings.logo_hover | image_url: width: section.settings.logo_size }}"
+      <!-- long wordmark (same height, wider width) -->
+      <img class="logo--word"
+           src="{{ section.settings.logo_hover | image_url: width: 320 }}"
            alt="" aria-hidden="true"
-           width="{{ section.settings.logo_size }}"
-           height="{{ section.settings.logo_size | divided_by: section.settings.logo.aspect_ratio | round }}">
-      {%- comment -%}Preload hover to avoid first-hover flicker{%- endcomment -%}
+           height="{{ section.settings.logo_size }}" width="auto">
       <link rel="preload" as="image"
-            href="{{ section.settings.logo_hover | image_url: width: section.settings.logo_size }}">
+            href="{{ section.settings.logo_hover | image_url: width: 320 }}">
     {% endif %}
   {% else %}
     <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
