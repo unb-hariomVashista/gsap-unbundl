@@ -106,10 +106,17 @@
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity: 0; }
 
-/* Keep theme color inversion logic */
-.ub-header--transparent .ub-logo img,
-.ub-header--dark .ub-logo img{ filter:brightness(0) invert(1); }
-.ub-header--light .ub-logo img{ filter:none; }
+/* Theme-aware recolor for the logo so animation is visible on light header too */
+.ub-header--dark .ub-logo img,
+.ub-header--transparent .ub-logo img{
+  /* white on dark/transparent */
+  filter: brightness(0) invert(1);
+}
+
+.ub-header--light .ub-logo img{
+  /* dark on light */
+  filter: brightness(0);
+}
 
 @media (prefers-reduced-motion: reduce){
   .ub-logo .logo--word{ transition: none; }
