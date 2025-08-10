@@ -49,11 +49,30 @@
     "aihorizontalshowcase_TExN3e": {
       "type": "aihorizontalshowcase",
       "blocks": {
+        "slide_bPyWij": {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#07081d",
+            "image": "shopify://shop_images/gyroshihimanshu_A_man_with_his_arms_outstretched_wearing_a_blac_f92f5d29-14e5-432c-9a04-5e7d2f66f53d.png",
+            "heading_text": "Creativity Refined, Not Replaced",
+            "heading_size": "clamp(24px,5vw,48px)",
+            "heading_weight": "800",
+            "heading_align": "center",
+            "heading_color": "#FFFFFF",
+            "heading_font": "Mulish, sans-serif",
+            "subheading_text": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
+            "subheading_size": "clamp(14px,3vw,20px)",
+            "subheading_weight": "600",
+            "subheading_align": "center",
+            "subheading_color": "#FFF",
+            "subheading_font": "Nunito Sans, sans-serif"
+          }
+        },
         "slide_ebzTzY": {
           "type": "slide",
           "settings": {
             "bg_color": "#121212",
-            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__5727aff4-2c34-400c-818a-dc99addb0622_3.png",
+            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__398ebadc-caa0-4000-a8f4-973c028888ee_3.png",
             "heading_text": "AI powered creatives",
             "heading_size": "clamp(24px,5vw,48px)",
             "heading_weight": "800",
@@ -65,25 +84,6 @@
             "subheading_weight": "600",
             "subheading_align": "center",
             "subheading_color": "#FFF",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        },
-        "slide_bPyWij": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/gyroshihimanshu_A_man_with_his_arms_outstretched_wearing_a_blac_f92f5d29-14e5-432c-9a04-5e7d2f66f53d.png",
-            "heading_text": "Your Heading",
-            "heading_size": "clamp(24px,5vw,48px)",
-            "heading_weight": "800",
-            "heading_align": "center",
-            "heading_color": "#FFFFFF",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "Your Subheading",
-            "subheading_size": "clamp(14px,3vw,20px)",
-            "subheading_weight": "600",
-            "subheading_align": "center",
-            "subheading_color": "#CCCCCC",
             "subheading_font": "Nunito Sans, sans-serif"
           }
         },
@@ -108,8 +108,8 @@
         }
       },
       "block_order": [
-        "slide_ebzTzY",
         "slide_bPyWij",
+        "slide_ebzTzY",
         "slide_Tt8d4D"
       ],
       "name": "AI Horizontal Pro",
