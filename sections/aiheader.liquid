@@ -66,6 +66,7 @@
   width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
   display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
+
 /* Logo: cross-fade + width grow on hover */
 .ub-logo{
   --w: var(--logo);
@@ -82,10 +83,10 @@
   display:block;
   transition: opacity .22s ease, transform .24s ease, filter var(--t);
 }
-.ub-logo .logo--alt{ opacity:0; transform:scale(1); }
+.ub-logo .logo--alt{ opacity:0; transform:scale(.985); }
 .ub-logo:hover{ width: var(--logo-wide); }        /* expand to the long wordmark */
 .ub-logo:hover .logo--alt{ opacity:1; transform:scale(1); }
-.ub-logo:hover .logo--base{ opacity:0; transform:scale(1.2); }
+.ub-logo:hover .logo--base{ opacity:0; transform:scale(1.015); }
 
 /* keep theme filters working */
 .ub-header--transparent .ub-logo img,
