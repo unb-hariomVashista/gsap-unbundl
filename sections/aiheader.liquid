@@ -138,11 +138,19 @@
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 .ub-logo:hover::after,
 .ub-logo:focus-visible::after{ width:100%; opacity:.25; }
-
+/* Logo link should never show a text underline */
+.ub-logo{ text-decoration:none; display:inline-block; }
+.ub-logo img{ display:block; vertical-align:middle; }
 /* Theme ink (keeps your blue on light; white on dark/transparent) */
 .ub-header--light .ub-logo{ color: var(--brand); }
 .ub-header--dark .ub-logo,
-.ub-header--transparent .ub-logo{ color:#fff; }
+/* Keep original logo colors (no theme filters) */
+.ub-header--transparent .ub-logo img,
+.ub-header--dark .ub-logo img,
+.ub-header--light .ub-logo img{
+  filter:none !important;
+}
+
 
 /* Don’t force filters on SVGs; keep their native color */
 .ub-logo img{ filter:none !important; }
