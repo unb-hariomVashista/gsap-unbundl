@@ -194,9 +194,20 @@
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
 @media (max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
-  .ub-ham{ display:block; }
-  .ub-cta{ display:none; } /* hide header CTA on mobile; we show it in drawer */
+  /* keep items grouped on the left on mobile */
+  .ub-header__inner{ justify-content:flex-start; gap:12px; }
+
+  /* move hamburger to the far left */
+  .ub-ham{ display:block; order:-1; margin-right:12px; }
+
+  /* keep logo right after ham */
+  .ub-logo{ margin-left:0; }
+
+  /* hide desktop nav & header CTA on mobile (unchanged intent) */
+  .ub-nav{ display:none; }
+  .ub-cta{ display:none; }
 }
+
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
 .ub-ham span:nth-child(1){ top:30%; } .ub-ham span:nth-child(2){ top:50%; } .ub-ham span:nth-child(3){ top:70%; }
 .ub-ham span{ background: var(--ham-light); } /* default */
