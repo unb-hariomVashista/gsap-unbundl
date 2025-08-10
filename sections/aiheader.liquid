@@ -288,6 +288,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   <a href="{{ routes.root_url }}"
    class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
    aria-label="{{ section.settings.logo_alt | default: shop.name }}">
+   <a href="{{ routes.root_url }}" class="ub-logo {% if section.settings.logo_hover_light %}has-light{% endif %}" aria-label="{{ section.settings.logo_alt | default: shop.name }}">
   {% if section.settings.logo %}
     <!-- Icon (square) -->
     <img class="logo--mark"
