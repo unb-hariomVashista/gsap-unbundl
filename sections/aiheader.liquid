@@ -474,18 +474,27 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
-    if (scrollY < topThreshold) {
-      if (!allowTransparentTop) {
-        t = 'light';
-      } else {
-        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
+  if (scrollY < topThreshold) {
+    if (!allowTransparentTop) {
+      t = 'light';
+    } else {
+      const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+      const g = guessTheme(sample);
+      t = (g === 'light') ? 'light' : 'transparent';
+
+      // safety: if we'd choose transparent but the page is light, use light
+      if (t === 'transparent') {
+        const bodyBg = getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)';
+        const mb = bodyBg.match(/\d+/g) || [255,255,255];
+        const bodyLum = (0.299*mb[0] + 0.587*mb[1] + 0.114*mb[2]) / 255;
+        if (bodyLum > 0.6) t = 'light';
       }
     }
-    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
-    header.classList.add(`ub-header--${t}`);
-    setDocTheme(t);
-  };
+  }
+  header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+  header.classList.add(`ub-header--${t}`);
+  setDocTheme(t);
+};
 
   const rescan = () => {
     const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
