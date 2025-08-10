@@ -52,7 +52,12 @@
 }
 .ub-header--hide{ transform:translateY(-110%); }
 
-.ub-header--transparent{ background:transparent; color:var(--txt-trans); }
+{% if page and page.metafields.custom.header_state == true %}
+  .ub-header--transparent{ background:black; color:var(--txt-trans); }
+  {%  else %}
+  .ub-header--transparent{ background:transparent; color:var(--txt-trans); }
+{% endif %}
+
 .ub-header--light{ background:var(--bg-light); color:var(--txt-light); box-shadow:var(--shadow-light); }
 .ub-header--dark{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:var(--shadow-dark); }
 
