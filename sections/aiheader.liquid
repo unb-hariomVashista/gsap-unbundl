@@ -317,11 +317,21 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
    aria-label="{{ section.settings.logo_alt | default: shop.name }}">
   {% if section.settings.logo %}
     <!-- Icon (square) -->
-    <img class="logo--mark"
-         src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
-         alt="{{ section.settings.logo_alt | default: shop.name }}"
-         height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
-         loading="eager" decoding="async">
+    {%- comment -%} Mark: light (blue on white) {%- endcomment -%}
+<img class="logo--mark logo--mark--light"
+     src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
+     alt="{{ section.settings.logo_alt | default: shop.name }}"
+     height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+     loading="eager" decoding="async">
+
+{%- comment -%} Mark: dark (white on dark/transparent) {%- endcomment -%}
+{% if section.settings.logo_mark_dark %}
+  <img class="logo--mark logo--mark--dark"
+       src="{{ section.settings.logo_mark_dark | image_url: width: section.settings.logo_size }}"
+       alt="" aria-hidden="true"
+       height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+       loading="eager" decoding="async">
+{% endif %}
 
     {% comment %} Wordmarks: dark/transparent vs light {% endcomment %}
     {% if section.settings.logo_hover %}
