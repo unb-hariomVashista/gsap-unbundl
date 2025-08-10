@@ -1,7 +1,7 @@
 <style>
   .migeration-banner {
-    width: 90%;
-    margin: 40px auto 50px auto;
+    width: 100%;
+    margin: 0; /* remove auto margins */
     position: relative;
   }
   .migeration-banner .banner-text {
@@ -23,13 +23,13 @@
     color: #F1F1F1;
     font-weight: 900;
   }
-  @media (min-width: 1440px ) {
+  @media (min-width: 1440px) {
     .migeration-banner .banner-text h1 {
       font-size: 84px;
       line-height: 84px;
     }
   }
-  @media (min-width: 768px ) and (max-width: 1440px) {
+  @media (min-width: 768px) and (max-width: 1440px) {
     .migeration-banner .banner-text h1 {
       font-size: 62px;
       line-height: 62px;
@@ -52,7 +52,7 @@
     border: 1px solid #fff;
     transition: all 0.6s ease-in-out;
   }
-   .migeration-banner .banner-text a .animation{
+  .migeration-banner .banner-text a .animation {
     height: 250px;
     width: 250px;
     background-color: #F9F9F9;
@@ -63,52 +63,53 @@
     display: block;
   }
   .migeration-banner .banner-text a:hover {
-      color: #fff;
-      background: transparent;
-      border: 1px solid #fff;
+    color: #fff;
+    background: transparent;
+    border: 1px solid #fff;
   }
-  .migeration-banner .banner-text a:hover .animation{
-      transform: scale(0);
-      opacity: 1;
+  .migeration-banner .banner-text a:hover .animation {
+    transform: scale(0);
+    opacity: 1;
   }
   @media (max-width: 768px) {
-  .migeration-banner .banner-text {
-        top: 70%;
-        padding: 0 1.2rem;
-        width: 100%;
+    .migeration-banner .banner-text {
+      top: 70%;
+      padding: 0 1.2rem;
+      width: 100%;
     }
-  .migeration-banner .banner-text p {
-    font-size: 16px;
-    line-height: 20px;
-  }
-  .migeration-banner .banner-text h1 {
-    font-size: 32px;
-    line-height: 38px;
-  }
-  .migeration-banner .banner-text a {
-    font-size: 14px;
-    line-height: 15px;
-  }
+    .migeration-banner .banner-text p {
+      font-size: 16px;
+      line-height: 20px;
+    }
+    .migeration-banner .banner-text h1 {
+      font-size: 32px;
+      line-height: 38px;
+    }
+    .migeration-banner .banner-text a {
+      font-size: 14px;
+      line-height: 15px;
+    }
   }
 </style>
+
 <div class="migeration-banner">
   <div class="banner">
     {% assign desk_image = section.settings.img %}
-    <div class="srcset-image desk-content" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by : desk_image.aspect_ratio | times : 100 }}%">
+    <div class="srcset-image desk-content" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by: desk_image.aspect_ratio | times: 100 }}%">
       <img
         style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
         srcset="
-                {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
-                {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
-                {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
-                {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
-                {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
-                {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
-                {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
-                {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
-                {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
-                {{ desk_image | image_url }} {{ desk_image.width }}w
-              "
+          {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
+          {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
+          {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
+          {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+          {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+          {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+          {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+          {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+          {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+          {{ desk_image | image_url }} {{ desk_image.width }}w
+        "
         src="{{ desk_image | image_url: width: 1500 }}"
         alt="{{ section.settings.img-alt-text | escape }}"
         width="{{ desk_image.width }}"
@@ -116,25 +117,25 @@
         loading="lazy">
     </div>
     <div class="mob-img-wrapper mob-content">
-      {% assign desk_image = section.settings.mob-img %}
-      <div class="ac-mob-img" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by : desk_image.aspect_ratio | times : 100 }}%">
+      {% assign mob_image = section.settings['mob-img'] %}
+      <div class="ac-mob-img" style="position:relative;width:100%;padding-bottom:{{ 1 | divided_by: mob_image.aspect_ratio | times: 100 }}%">
         <img
           style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%"
           srcset="
-                {%- if desk_image.width >= 375 -%}{{ desk_image | image_url: width: 375 }} 375w,{%- endif -%}
-                {%- if desk_image.width >= 550 -%}{{ desk_image | image_url: width: 550 }} 550w,{%- endif -%}
-                {%- if desk_image.width >= 750 -%}{{ desk_image | image_url: width: 750 }} 750w,{%- endif -%}
-                {%- if desk_image.width >= 1100 -%}{{ desk_image | image_url: width: 1100 }} 1100w,{%- endif -%}
-                {%- if desk_image.width >= 1500 -%}{{ desk_image | image_url: width: 1500 }} 1500w,{%- endif -%}
-                {%- if desk_image.width >= 1780 -%}{{ desk_image | image_url: width: 1780 }} 1780w,{%- endif -%}
-                {%- if desk_image.width >= 2000 -%}{{ desk_image | image_url: width: 2000 }} 2000w,{%- endif -%}
-                {%- if desk_image.width >= 3000 -%}{{ desk_image | image_url: width: 3000 }} 3000w,{%- endif -%}
-                {%- if desk_image.width >= 3840 -%}{{ desk_image | image_url: width: 3840 }} 3840w,{%- endif -%}
-                {{ desk_image | image_url }} {{ desk_image.width }}w
-              "
-          src="{{ desk_image | image_url: width: 1500 }}"
+            {%- if mob_image.width >= 375 -%}{{ mob_image | image_url: width: 375 }} 375w,{%- endif -%}
+            {%- if mob_image.width >= 550 -%}{{ mob_image | image_url: width: 550 }} 550w,{%- endif -%}
+            {%- if mob_image.width >= 750 -%}{{ mob_image | image_url: width: 750 }} 750w,{%- endif -%}
+            {%- if mob_image.width >= 1100 -%}{{ mob_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+            {%- if mob_image.width >= 1500 -%}{{ mob_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+            {%- if mob_image.width >= 1780 -%}{{ mob_image | image_url: width: 1780 }} 1780w,{%- endif -%}
+            {%- if mob_image.width >= 2000 -%}{{ mob_image | image_url: width: 2000 }} 2000w,{%- endif -%}
+            {%- if mob_image.width >= 3000 -%}{{ mob_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+            {%- if mob_image.width >= 3840 -%}{{ mob_image | image_url: width: 3840 }} 3840w,{%- endif -%}
+            {{ mob_image | image_url }} {{ mob_image.width }}w
+          "
+          src="{{ mob_image | image_url: width: 1500 }}"
           alt="{{ section.settings.img-alt-text | escape }}"
-          width="{{ desk_image.width }}"
+          width="{{ mob_image.width }}"
           height="auto"
           loading="lazy">
       </div>
@@ -143,52 +144,6 @@
   <div class="banner-text">
     <h1>{{ section.settings.title }}</h1>
     <p class="light-text">{{ section.settings.subtitle }}</p>
-    <a href="{{  section.settings.url }}"><div class="animation"></div>{{ section.settings.btn-text }}</a>
+    <a href="{{ section.settings.url }}"><div class="animation"></div>{{ section.settings['btn-text'] }}</a>
   </div>
 </div>
-{% schema %}
-  {
-    "name": "Migeration Banner",
-    "settings": [
-      {
-        "type": "image_picker",
-        "label": "Desktop Image",
-        "id": "img"
-      },
-      {
-        "type": "image_picker",
-        "label": "Mobile Image",
-        "id": "mob-img"
-      },
-      {
-        "type": "text",
-        "id": "img-alt-text",
-        "label": "Image alt text"
-      },
-      {
-        "type": "text",
-        "label": "Subtitle",
-        "id": "subtitle"
-      },
-      {
-        "type": "text",
-        "label": "Title",
-        "id": "title"
-      },
-      {
-        "type": "url",
-        "label": "Url",
-        "id": "url"
-      }, {
-        "type": "text",
-        "label": "Button Text",
-        "id": "btn-text"
-      }
-    ],
-    "presets": [
-      {
-        "name": "Migeration Banner"
-      }
-    ]
-  }
-{% endschema %}
