@@ -205,6 +205,21 @@
 .ub-ham--open span:nth-child(2){ opacity:0; }
 .ub-ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
 
+/* Transparent + on-light → show LIGHT wordmark if available */
+.ub-header--transparent.ub-on-light .ub-logo.has-light-wordmark .logo--word--light{ display:block; }
+.ub-header--transparent.ub-on-light .ub-logo.has-light-wordmark .logo--word--dark{ display:none; }
+
+/* If no light asset, fall back so animation still works */
+.ub-header--transparent.ub-on-light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ display:block; }
+
+/* Transparent + on-dark keeps the DARK (white) wordmark */
+.ub-header--transparent.ub-on-dark .logo--word--dark{ display:block; }
+
+/* Hamburger color while transparent */
+.ub-header--transparent.ub-on-light .ub-ham span{ background: var(--ham-light) !important; }
+.ub-header--transparent.ub-on-dark  .ub-ham span{ background: var(--ham-dark) !important; }
+
+
 /* ===== Scrim & Mega ===== */
 .ub-scrim{ position:fixed; inset:0; background:rgba(7,8,29,.46); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 3); }
 .ub-scrim--show{ opacity:1; visibility:visible; }
