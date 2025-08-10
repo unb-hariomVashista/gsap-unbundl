@@ -68,99 +68,49 @@
 }
 /* Logo: fixed box + cross-fade */
 /* Fixed-height logo box; no layout growth */
-.ub-logo{
-  --w: var(--logo);            /* icon width & height */
-  width: var(--w);
-  aspect-ratio: 1 / 1;         /* square box => header height never changes */
-  position: relative;
-  display: inline-block;
-  overflow: visible;           /* lets the wordmark extend to the right */
-}
+/* Base positions (both variants stacked) */
+.ub-logo{ --brand:#2146FF; position:relative; display:inline-block; height:var(--logo); text-decoration:none; }
+.ub-logo img{ display:block; vertical-align:middle; filter:none !important; }
 
-/* Base icon */
-/* === Logo: fixed height, interactive reveal === */
-.ub-logo{
-  --logo-h: var(--logo);         /* header height stays locked to this */
-  --brand: #2146FF;              /* your blue; tweak if needed */
-  display:inline-block;
-  position:relative;
-  height:var(--logo-h);
-  width:auto;
-  aspect-ratio:auto;
-  overflow:visible;               /* wordmark can grow to the right */
-  vertical-align:middle;
-}
-
-/* Base icon (square) */
 .ub-logo .logo--mark{
-  height:100%;
-  width:auto;
-  display:block;
-  position:relative;
-  z-index:2;
+  height:100%; width:auto; position:relative; z-index:2;
   transition:opacity .22s ease, transform .25s cubic-bezier(.2,.7,.2,1);
 }
 
-/* Wordmark (same height as icon). We reveal it with a clip mask + scale. */
+/* Shared animation for wordmarks */
 .ub-logo .logo--word{
   position:absolute; left:0; top:50%;
   height:100%; width:auto; transform:translateY(-50%) translateX(4px) scaleX(.9);
-  transform-origin:left center;
-  opacity:0;
-  /* “Curtain” that opens from left to right */
-  --reveal: 0;
+  transform-origin:left center; opacity:0;
+  --reveal:0;
   clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
-  transition:
-    clip-path .42s cubic-bezier(.16,.78,.23,1),
-    transform .42s cubic-bezier(.16,.78,.23,1),
-    opacity .18s ease;
+  transition:clip-path .42s cubic-bezier(.16,.78,.23,1), transform .42s cubic-bezier(.16,.78,.23,1), opacity .18s ease;
   z-index:3;
 }
 
-/* Underline micro-interaction */
-.ub-logo::after{
-  content:"";
-  position:absolute; left:0; right:auto; bottom:-2px;
-  height:2px; width:0;
-  background: currentColor;
-  opacity:.12;
-  transition:width .35s cubic-bezier(.16,.78,.23,1), opacity .2s ease;
-}
-
-/* Hover/focus state */
+/* On hover/focus: play reveal */
 .ub-logo:hover .logo--word,
-.ub-logo:focus-visible .logo--word{
-  --reveal: 1;
-  opacity:1;
-  transform:translateY(-50%) translateX(0) scaleX(1);
-}
+.ub-logo:focus-visible .logo--word{ --reveal:1; opacity:1; transform:translateY(-50%) translateX(0) scaleX(1); }
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
-.ub-logo:hover::after,
-.ub-logo:focus-visible::after{ width:100%; opacity:.25; }
-/* Logo link should never show a text underline */
-.ub-logo{ text-decoration:none; display:inline-block; }
-.ub-logo img{ display:block; vertical-align:middle; }
-/* Theme ink (keeps your blue on light; white on dark/transparent) */
-.ub-header--light .ub-logo{ color: var(--brand); }
-.ub-header--dark .ub-logo,
-/* Keep original logo colors (no theme filters) */
+
+/* Theme selection for which wordmark to show */
+.logo--word--dark{ display:block; }
+.logo--word--light{ display:none; }
+
+.ub-header--light .logo--word--dark{ display:none; }
+.ub-header--light .logo--word--light{ display:block; }
+
+/* keep your blue in light header (no auto-invert anywhere) */
+.ub-header--light .ub-logo{ color:var(--brand); } /* for underline etc, if used */
 .ub-header--transparent .ub-logo img,
 .ub-header--dark .ub-logo img,
-.ub-header--light .ub-logo img{
-  filter:none !important;
+.ub-header--light .ub-logo img{ filter:none !important; }
+
+@media (prefers-reduced-motion:reduce){
+  .ub-logo .logo--word,.ub-logo .logo--mark{ transition:none; }
 }
 
-
-/* Don’t force filters on SVGs; keep their native color */
-.ub-logo img{ filter:none !important; }
-
-/* Prefer reduced motion */
-@media (prefers-reduced-motion: reduce){
-  .ub-logo .logo--word,
-  .ub-logo .logo--mark,
-  .ub-logo::after{ transition:none; }
-}
 
 /* ===== Nav (desktop) ===== */
 .ub-nav{ flex:1; display:flex; justify-content:center; }
