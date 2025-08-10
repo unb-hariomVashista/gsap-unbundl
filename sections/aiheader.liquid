@@ -194,16 +194,16 @@
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
 @media (max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
-  /* keep items grouped on the left on mobile */
-  .ub-header__inner{ justify-content:flex-start; gap:12px; }
+  /* Layout: logo left, hamburger right */
+  .ub-header__inner{ justify-content:space-between; align-items:center; gap:12px; }
 
-  /* move hamburger to the far left */
-  .ub-ham{ display:block; order:-1; margin-right:12px; }
-
-  /* keep logo right after ham */
+  /* Left: logo */
   .ub-logo{ margin-left:0; }
 
-  /* hide desktop nav & header CTA on mobile (unchanged intent) */
+  /* Right: hamburger (override any earlier left-order rules) */
+  .ub-ham{ display:block; order:0 !important; margin-left:auto; }
+
+  /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
   .ub-cta{ display:none; }
 }
