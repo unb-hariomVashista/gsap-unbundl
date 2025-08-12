@@ -84,12 +84,6 @@
   margin: 0;
 }
 
-@media (max-width: 768px){
-  
-  .article-template__title {
-    font-size: 2.5rem;
-  }
-}
 
 .article-template__title:not(:only-child) {
   margin-bottom: 1rem;
