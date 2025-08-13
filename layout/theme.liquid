@@ -288,6 +288,46 @@
     <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/46628263.js"></script>
     <!-- End of HubSpot Embed Code -->
     <meta name="google-site-verification" content="gbbD1El-UKIhkqxEdwcsotIgaO1EPgesM5lJ3Pjv6fM" />
+
+    <script>
+(function() {
+    function isInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        return /FBAN|FBAV|Instagram|TikTok/i.test(ua);
+    }
+
+    function getFullUrlWithParams() {
+        // Keep current URL with UTM + fbclid intact
+        return window.location.href;
+    }
+
+    function redirectToNativeBrowser() {
+        const currentUrl = getFullUrlWithParams();
+
+        const isAndroid = /android/i.test(navigator.userAgent);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isAndroid) {
+            // Android intent to open Chrome
+            const chromeIntent = `intent://${currentUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+            window.location.href = chromeIntent;
+        } else if (isIOS) {
+            // Try opening in Safari by using a small delay
+            setTimeout(function() {
+                window.location.href = currentUrl;
+            }, 100);
+        }
+    }
+
+    // Trigger only for in-app browsers
+    if (isInAppBrowser()) {
+        redirectToNativeBrowser();
+    }
+})();
+</script>
+
+
+
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
