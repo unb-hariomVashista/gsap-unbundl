@@ -289,6 +289,51 @@
     <!-- End of HubSpot Embed Code -->
     <meta name="google-site-verification" content="gbbD1El-UKIhkqxEdwcsotIgaO1EPgesM5lJ3Pjv6fM" />
 
+<script>
+(function() {
+    function isInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        return /FBAN|FBAV|Instagram|TikTok/i.test(ua);
+    }
+
+    function getFullUrlWithParams() {
+        return window.location.href;
+    }
+
+    function showRedirectPage(targetUrl) {
+        document.body.innerHTML = `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;text-align:center;padding:20px;">
+                <h2>Opening in your browser...</h2>
+                <p>This will give you a faster and more secure shopping experience.</p>
+                <button id="openBtn" style="padding:12px 20px;font-size:16px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">
+                    Continue in Browser
+                </button>
+            </div>
+        `;
+
+        const openBtn = document.getElementById("openBtn");
+
+        openBtn.addEventListener("click", function() {
+            const isAndroid = /android/i.test(navigator.userAgent);
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+            if (isAndroid) {
+                const chromeIntent = `intent://${targetUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+                window.location.href = chromeIntent;
+            } else if (isIOS) {
+                window.location.href = targetUrl;
+            }
+        });
+
+        // Auto-trigger after short delay to mimic user interaction
+        setTimeout(() => openBtn.click(), 800);
+    }
+
+    if (isInAppBrowser()) {
+        showRedirectPage(getFullUrlWithParams());
+    }
+})();
+</script>
 
 
 
