@@ -290,50 +290,7 @@
     <meta name="google-site-verification" content="gbbD1El-UKIhkqxEdwcsotIgaO1EPgesM5lJ3Pjv6fM" />
 
 
-    <script>
-  // A function to detect an in-app browser
-  function isInAppBrowser() {
-    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-
-    // iOS detection
-    if (/CriOS|FxiOS|EdgiOS/.test(userAgent)) {
-      return false; // Not a WebView
-    }
-    if (/(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(userAgent)) {
-      return true; // iOS WebView
-    }
-
-    // Android detection
-    if (/Android.*(wv)/i.test(userAgent)) {
-      return true; // Android WebView
-    }
     
-    // Fallback for other browsers
-    return false;
-  }
-
-  // A function to open the current page in the native browser
-  function openInNativeBrowser() {
-    if (isInAppBrowser()) {
-      const currentUrl = window.location.href;
-      
-      // Use window.open to try and break out of the in-app browser
-      // This is a robust method to force the native browser to open.
-      window.open(currentUrl, '_system');
-      
-      // Optionally, you can add a short delay and redirect again
-      // as a fallback in case the first attempt fails.
-      setTimeout(() => {
-        window.location.href = currentUrl;
-      }, 500);
-    }
-  }
-
-  // Run the function when the page loads
-  document.addEventListener('DOMContentLoaded', () => {
-    openInNativeBrowser();
-  });
-</script>
 
 
   </head>
