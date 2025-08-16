@@ -1,269 +1,317 @@
 {% comment %}
-  Section: Horz Scroll Responsive (Refined)
-  • Desktop: horizontal scroll via GSAP
-  • Mobile: natural height (no extra whitespace)
-  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
+  Section: Horz Scroll — Calm Clever 1.0
+  • Mobile: native horizontal scroll-snap (relaxed, step-by-step)
+  • Desktop: GSAP pin if available, otherwise scroll-snap fallback
+  • Big, gorgeous visuals + arrows + progress (accessible)
 {% endcomment %}
 
 <style>
-  :root {
-    /* Design tokens */
+  :root{
+    --hs-break-desktop: 900px;
     --gutter-d: 120px;
-    --gutter-t: 56px;
     --gutter-m: 20px;
     --container-max: 1200px;
-    --radius-desktop: 12px;
-    --hs-break-desktop: 900px;
+    --radius: 16px;
+    --arrow-size: 48px;
+    --arrow-bg: rgba(255,255,255,.08);
+    --arrow-bd: rgba(255,255,255,.18);
+    --arrow-col:#fff;
+    --progress-col: #4c6fff;
   }
 
-  html, body { overflow-x: hidden; margin:0; padding:0; }
+  html, body { overflow-x:hidden; margin:0; padding:0; }
 
-  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
-  #hs-{{ section.id }} {
-    position: relative;
-    height: auto;
-    /* mobile bottom padding control */
-    padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
+  /* per-instance knobs */
+  #hs-{{ section.id }}{
+    --img-h-dvh: {{ section.settings.img_h_dvh | default: 88 }};
+    --mobile-card-w: {{ section.settings.mobile_card_w | default: 88 }};
+    --mobile-h-vh: {{ section.settings.mobile_h_vh | default: 86 }};
+    --gap:  {{ section.settings.gap_px | default: 16 }}px;
   }
-  @media (min-width: var(--hs-break-desktop)) {
-    #hs-{{ section.id }} {
-      /* pin duration = #slides × 120vh */
-      height: calc({{ section.blocks.size }} * 120vh);
+
+  #hs-{{ section.id }}{ position:relative; height:auto; }
+  /* only add pin-height when desktop+GSAP adds .is-pinned */
+  #hs-{{ section.id }}.is-pinned{ height: calc({{ section.blocks.size }} * 120vh); }
+
+  .track{ position:relative; height:100%; }
+  .sticky{ position:sticky; top:0; height:100vh; overflow:hidden; }
+
+  .slider{ display:flex; width: calc({{ section.blocks.size }} * 100vw); height:100%; will-change:transform; }
+  @media (min-width: var(--hs-break-desktop)){ .slider{ width:max-content; } }
+
+  .slide{ flex:0 0 100vw; height:100vh; box-sizing:border-box; background:#07081D; }
+
+  /* ————— Mobile & Fallback: native horizontal scroll-snap ————— */
+  @media (max-width: calc(var(--hs-break-desktop) - 1px)){
+    .sticky{ position:relative; height:auto; } /* unpin */
+    .slider{
+      display:grid;
+      grid-auto-flow:column;
+      grid-auto-columns: calc(var(--mobile-card-w) * 1vw);
+      gap: var(--gap);
+      width:auto;
+      overflow-x:auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-behavior:smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 var(--gutter-m) var(--gutter-m);
+    }
+    .slide{
+      height: calc(var(--mobile-h-vh) * 1vh);
+      scroll-snap-align: center;
+      border-radius: var(--radius);
+      overflow: hidden;
     }
   }
 
-  .track { position: relative; height: 100%; }
-  .sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
+  /* content */
+  .slide-content{ display:flex; flex-direction:column; height:100%; }
+  .visual{ height:50vh; overflow:hidden; margin:0 var(--gutter-m); }
+  .visual img{ width:100%; height:100%; object-fit:cover; border-radius:0; }
+  .text{
+    height:40vh; padding:0 var(--gutter-m);
+    display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
   }
+  .headline{ margin:0 0 var(--gutter-m); line-height:1.1; font-weight:800; }
+  .subcopy{ margin:0; line-height:1.5; opacity:.9; }
 
-  .slider {
-    display: flex;
-    /* mobile: fixed flex width; desktop switch to max-content */
-    width: calc({{ section.blocks.size }} * 100vw);
-    height: 100%;
-    will-change: transform;
-  }
-  @media (min-width: var(--hs-break-desktop)) {
-    .slider { width: max-content; }
-  }
-
-  .slide {
-    flex: 0 0 100vw;
-    height: 100vh;
-    box-sizing: border-box;
-    /* fallback bg if you forget inline style */
-    background: #07081D;
-  }
-
-  /* MOBILE: 50% image / 40% text, full-bleed */
-  .slide-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .visual {
-    height: 50vh;
-    overflow: hidden;
-    margin: 0 var(--gutter-m);
-  }
-  .visual img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0;
-  }
-  .text {
-    height: 40vh;
-    padding: 0 var(--gutter-m);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  .headline {
-    margin: 0 0 var(--gutter-m);
-    line-height: 1.1;
-  }
-  .subcopy {
-    margin: 0;
-    line-height: 1.4;
-  }
-
-  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
-  @media (min-width: var(--hs-break-desktop)) {
-    .slide-content {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--gutter-d);
-      max-width: var(--container-max);
-      margin: 0 auto;
-      height: 100%;
-      padding: 0 var(--gutter-d);
-      align-items: center;
+  /* Desktop layout */
+  @media (min-width: var(--hs-break-desktop)){
+    .slide-content{
+      display:grid; grid-template-columns:1fr 1fr; gap:var(--gutter-d);
+      max-width:var(--container-max); margin:0 auto; height:100%;
+      padding:0 var(--gutter-d); align-items:center;
     }
-    .visual {
-      height: 80vh;
-      margin: 0;
-      border-radius: var(--radius-desktop);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    .visual{
+      height: calc(var(--img-h-dvh) * 1dvh);
+      margin:0; border-radius: var(--radius);
+      box-shadow:0 24px 64px rgba(0,0,0,.35);
+      overflow:hidden;
     }
-    .text {
-      height: auto;
-      text-align: left;
-      align-items: flex-start;
-      padding: 0;
-    }
-    .headline { font-size: clamp(48px,6vw,72px); }
-    .subcopy { font-size: clamp(18px,2.5vw,24px); }
+    .visual img{ border-radius: var(--radius); }
+    .text{ height:auto; text-align:left; align-items:flex-start; padding:0; }
+    .headline{ font-size: clamp(48px,6vw,72px); }
+    .subcopy{ font-size: clamp(18px,2.4vw,24px); }
+  }
+
+  /* Arrows */
+  .nav{
+    position:absolute; inset:0; pointer-events:none;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 var(--gutter-m);
+  }
+  .nav button{
+    pointer-events:auto; width:var(--arrow-size); height:var(--arrow-size);
+    border-radius:999px; border:1px solid var(--arrow-bd);
+    background:var(--arrow-bg); color:var(--arrow-col);
+    display:grid; place-items:center; cursor:pointer;
+    transition:transform .12s ease, background .12s ease;
+    backdrop-filter: blur(6px);
+  }
+  .nav button:hover{ transform:scale(1.06); }
+  .nav svg{ width:22px; height:22px; }
+
+  /* Progress bar */
+  .progress{ position:absolute; left:var(--gutter-m); right:var(--gutter-m); bottom:12px; height:3px;
+    background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; }
+  .progress span{ display:block; height:100%; width:0%; background:var(--progress-col); }
+
+  @media(prefers-reduced-motion:reduce){
+    .slider{ scroll-behavior:auto; }
+    .nav button{ transition:none; }
   }
 </style>
 
 <section id="hs-{{ section.id }}">
   <div class="track">
     <div class="sticky">
-      <div class="slider">
+      <div class="slider" aria-label="Horizontally scrolling stories">
         {% for block in section.blocks %}
-          <div
-            class="slide"
-            style="background-color: {{ block.settings.bg_color }};"
-          >
+          <article class="slide" style="background-color: {{ block.settings.bg_color }};">
             <div class="slide-content">
-              <div class="visual">
+              <figure class="visual">
                 {% if block.settings.image %}
                   <img
-                    src="{{ block.settings.image | image_url: width:800 }}"
+                    src="{{ block.settings.image | image_url: width:1400 }}"
                     srcset="
-                      {{ block.settings.image | image_url: width:400 }} 400w,
-                      {{ block.settings.image | image_url: width:800 }} 800w,
-                      {{ block.settings.image | image_url: width:1400 }} 1400w"
-                    sizes="(max-width:899px) 100vw, 50vw"
+                      {{ block.settings.image | image_url: width:700 }} 700w,
+                      {{ block.settings.image | image_url: width:1200 }} 1200w,
+                      {{ block.settings.image | image_url: width:1800 }} 1800w,
+                      {{ block.settings.image | image_url: width:2400 }} 2400w"
+                    sizes="(max-width:899px) 88vw, 50vw"
                     alt="{{ block.settings.image.alt | escape }}"
                     loading="lazy">
                 {% endif %}
-              </div>
+              </figure>
               <div class="text">
-                <h2
-                  class="headline"
-                  style="
-                    color: {{ block.settings.heading_color }};
-                    font-size: {{ block.settings.heading_size }};
-                    font-weight: {{ block.settings.heading_weight }};
-                    text-align: {{ block.settings.heading_align }};
-                    font-family: {{ block.settings.heading_font }};
-                  "
-                >
+                <h2 class="headline"
+                  style="color: {{ block.settings.heading_color }}; font-size: {{ block.settings.heading_size }};
+                         font-weight: {{ block.settings.heading_weight }}; text-align: {{ block.settings.heading_align }};
+                         font-family: {{ block.settings.heading_font }};">
                   {{ block.settings.heading_text }}
                 </h2>
-                <div
-                  class="subcopy"
-                  style="
-                    color: {{ block.settings.subheading_color }};
-                    font-size: {{ block.settings.subheading_size }};
-                    font-weight: {{ block.settings.subheading_weight }};
-                    text-align: {{ block.settings.subheading_align }};
-                    font-family: {{ block.settings.subheading_font }};
-                  "
-                >
+                <p class="subcopy"
+                  style="color: {{ block.settings.subheading_color }}; font-size: {{ block.settings.subheading_size }};
+                         font-weight: {{ block.settings.subheading_weight }}; text-align: {{ block.settings.subheading_align }};
+                         font-family: {{ block.settings.subheading_font }};">
                   {{ block.settings.subheading_text }}
-                </div>
+                </p>
               </div>
             </div>
-          </div>
+          </article>
         {% endfor %}
       </div>
+
+      {% if section.settings.show_arrows %}
+      <div class="nav" aria-hidden="true">
+        <button class="prev" type="button" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="next" type="button" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      {% endif %}
+
+      {% if section.settings.show_progress %}
+      <div class="progress" role="presentation"><span></span></div>
+      {% endif %}
     </div>
   </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!window.gsap || !window.ScrollTrigger) return;
+document.addEventListener('DOMContentLoaded', ()=>{
+  const root   = document.getElementById('hs-{{ section.id }}');
+  const sticky = root.querySelector('.sticky');
+  const slider = root.querySelector('.slider');
+  const slides = Array.from(root.querySelectorAll('.slide'));
+  const progEl = root.querySelector('.progress span');
+  const prev   = root.querySelector('.prev');
+  const next   = root.querySelector('.next');
+
+  const mqDesktop = window.matchMedia('(min-width: 900px)');
+  const hasGSAP = !!(window.gsap && window.ScrollTrigger);
+
+  function updateProgress(p){
+    if(!progEl) return;
+    progEl.style.width = (Math.max(0, Math.min(1, p)) * 100).toFixed(2) + '%';
+  }
+
+  // Fallback: native scroll-snap progress
+  function bindSnapProgress(){
+    slider.addEventListener('scroll', ()=>{
+      const max = slider.scrollWidth - slider.clientWidth;
+      updateProgress(max > 0 ? slider.scrollLeft / max : 0);
+    }, {passive:true});
+    updateProgress(0);
+  }
+
+  // Arrow buttons (works in both modes)
+  function bindArrows(){
+    if(!prev || !next) return;
+    const step = ()=> slider.querySelector('.slide').getBoundingClientRect().width + parseFloat(getComputedStyle(slider).gap||0);
+    prev.addEventListener('click', ()=> slider.scrollBy({left:-step(), behavior:'smooth'}));
+    next.addEventListener('click', ()=> slider.scrollBy({left: step(), behavior:'smooth'}));
+    // keyboard
+    root.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight') next.click();
+      if(e.key==='ArrowLeft')  prev.click();
+    });
+    root.tabIndex = 0; // focusable for keyboard nav
+  }
+
+  // Desktop GSAP mode
+  function initGSAP(){
+    if(!hasGSAP) return false;
     gsap.registerPlugin(ScrollTrigger);
+    root.classList.add('is-pinned'); // adds pin-height
 
-    const sectionEl = document.getElementById('hs-{{ section.id }}');
-    const slider    = sectionEl.querySelector('.slider');
-    const slides    = gsap.utils.toArray('.slide', slider);
+    // kill any previous
+    ScrollTrigger.getAll().forEach(st=>st.kill());
 
-    ScrollTrigger.create({
-      trigger: sectionEl.querySelector('.track'),
+    const totalX = slider.scrollWidth - window.innerWidth;
+    const st = ScrollTrigger.create({
+      trigger: root.querySelector('.track'),
       start: 'top top',
-      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
-      pin: sectionEl.querySelector('.sticky'),
-      scrub: 2,
+      end: () => '+=' + totalX,
+      pin: sticky,
+      scrub: 1.2,
       invalidateOnRefresh: true,
-      animation: gsap.to(slider, {
-        xPercent: -100 * (slides.length - 1),
-        ease: 'none'
-      })
+      animation: gsap.to(slider, { x: -totalX, ease: 'none' }),
+      onUpdate: self => updateProgress(self.progress)
     });
 
-    window.addEventListener('resize', ScrollTrigger.refresh);
-  });
+    window.addEventListener('resize', ()=> { st.refresh(); }, {passive:true});
+    return true;
+  }
+
+  function initSnap(){
+    root.classList.remove('is-pinned'); // ensure natural height
+    slider.style.transform = ''; // clear gsap transforms
+    bindSnapProgress();
+  }
+
+  function setup(){
+    if (mqDesktop.matches && hasGSAP && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      initGSAP();
+    } else {
+      initSnap();
+    }
+    bindArrows();
+  }
+
+  setup();
+  window.addEventListener('resize', setup, {passive:true});
+});
 </script>
 
 {% schema %}
 {
-  "name": "Horz Scroll Responsive",
-  "max_blocks": 6,
+  "name": "Horz Scroll — Calm Clever",
+  "max_blocks": 8,
   "settings": [
-    {
-      "type": "range",
-      "id": "bottom_pad_mobile",
-      "label": "Extra bottom padding (mobile)",
-      "min": 0,
-      "max": 200,
-      "step": 10,
-      "unit": "px",
-      "default": 0
-    }
+    { "type":"range","id":"img_h_dvh","label":"Desktop image height (dvh)","min":60,"max":95,"step":1,"default":88 },
+    { "type":"range","id":"mobile_card_w","label":"Mobile card width (% vw)","min":70,"max":100,"step":1,"default":88 },
+    { "type":"range","id":"mobile_h_vh","label":"Mobile card height (vh)","min":60,"max":100,"step":1,"default":86 },
+    { "type":"range","id":"gap_px","label":"Card gap (px)","min":0,"max":48,"step":2,"default":16 },
+    { "type":"checkbox","id":"show_arrows","label":"Show arrows","default":true },
+    { "type":"checkbox","id":"show_progress","label":"Show progress","default":true }
   ],
   "blocks": [
     {
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "color",        "id": "bg_color",           "label": "Background Color",       "default": "#07081D" },
-        { "type": "image_picker", "id": "image",              "label": "Image" },
-        { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
-        { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "clamp(24px,5vw,48px)" },
-        { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
-        {
-          "type": "select",       "id": "heading_align",
-          "label": "Heading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
-        { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
-        { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
-        { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "clamp(14px,3vw,20px)" },
-        { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
-        {
-          "type": "select",       "id": "subheading_align",
-          "label": "Subheading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
-        { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
+        { "type":"color","id":"bg_color","label":"Background Color","default":"#07081D" },
+        { "type":"image_picker","id":"image","label":"Image" },
+        { "type":"text","id":"heading_text","label":"Heading Text","default":"Your Heading" },
+        { "type":"text","id":"heading_size","label":"Heading Size","default":"clamp(24px,5vw,48px)" },
+        { "type":"text","id":"heading_weight","label":"Heading Weight","default":"800" },
+        { "type":"select","id":"heading_align","label":"Heading Alignment",
+          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
+          "default":"center" },
+        { "type":"text","id":"heading_color","label":"Heading Color","default":"#FFFFFF" },
+        { "type":"text","id":"heading_font","label":"Heading Font Family","default":"Mulish, sans-serif" },
+        { "type":"text","id":"subheading_text","label":"Subheading Text","default":"Your Subheading" },
+        { "type":"text","id":"subheading_size","label":"Subheading Size","default":"clamp(14px,3vw,20px)" },
+        { "type":"text","id":"subheading_weight","label":"Subheading Weight","default":"600" },
+        { "type":"select","id":"subheading_align","label":"Subheading Alignment",
+          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
+          "default":"center" },
+        { "type":"text","id":"subheading_color","label":"Subheading Color","default":"#CCCCCC" },
+        { "type":"text","id":"subheading_font","label":"Subheading Font Family","default":"Nunito Sans, sans-serif" }
       ]
     }
   ],
-  "presets": [
-    { "name": "Horz Scroll Responsive" }
-  ]
+  "presets":[{ "name": "Horz Scroll Responsive" }]
 }
 {% endschema %}
+
+{% comment %}
+  Section: Horz Scroll Responsive (Refined)
+  • Desktop: horizontal scroll via GSAP
+  • Mobile: natural height (no extra whitespace)
+  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
+{% endcomment %}
