@@ -47,12 +47,33 @@
   .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
   .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
 
-  /* Masonry grid */
-  .ai-grid{ max-width:var(--container-max); margin:0 auto; column-gap:var(--gap); column-count:var(--cols-sm); }
-  @media(min-width:600px){ .ai-grid{ column-count:var(--cols-md); } }
-  @media(min-width:900px){ .ai-grid{ column-count:var(--cols-lg); column-gap:var(--gap-lg); } }
+  /* --- FIX: Replaced Masonry (column-count) with CSS Grid for horizontal alignment --- */
+  .ai-grid{
+    display: grid;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    gap: var(--gap);
+    grid-template-columns: repeat(var(--cols-sm), 1fr);
+  }
+  @media(min-width:600px){
+    .ai-grid{ grid-template-columns: repeat(var(--cols-md), 1fr); }
+  }
+  @media(min-width:900px){
+    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); }
+  }
 
-  .ai-card{ break-inside:avoid; margin:0 0 var(--gap); border-radius:var(--radius); overflow:hidden; position:relative; background:#fff; box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100)); transition:transform .2s var(--ease), box-shadow .2s var(--ease); outline:0; }
+  .ai-card{ /* `break-inside: avoid` is removed as it's for column-count */
+    margin:0; /* Margin is handled by grid gap */
+    border-radius:var(--radius);
+    overflow:hidden;
+    position:relative;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100));
+    transition:transform .2s var(--ease), box-shadow .2s var(--ease);
+    outline:0;
+  }
+  /* --- End of fix --- */
+
   .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
 
   /* Media wrapper */
@@ -90,7 +111,6 @@
   .ai-card.is-in{ opacity:1; transform:none; transition:opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
   {% endif %}
 
-  /* --- FIX: Added missing keyframe animations --- */
   @keyframes ai-marquee {
     from { transform: translateX(0%); }
     to { transform: translateX(-50%); }
@@ -99,7 +119,6 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-15px); }
   }
-  /* --- End of fix --- */
 
   @media (prefers-reduced-motion: reduce){
     {% if section.settings.reveal_enable %}.ai-card{ opacity:1; transform:none; }{% endif %}
