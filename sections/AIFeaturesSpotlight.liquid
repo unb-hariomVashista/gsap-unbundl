@@ -1,8 +1,8 @@
 {% comment %}
   sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
-  - Uniform media mode to align visuals across columns
-  - Autoplay-on-view videos with loop/hover/click toggle
-  - Reveal-on-view, clamped text, rich controls & fallbacks
+  - Uniform media sizing for aligned cards
+  - Video: autoplay-on-view (muted), loop, hover/click controls, poster/image fallbacks
+  - Reveal-on-view + line clamp
 {% endcomment %}
 
 {%- assign sid = section.id -%}
@@ -47,40 +47,19 @@
   .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
   .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
 
-  /* --- FIX: Replaced Masonry (column-count) with CSS Grid for horizontal alignment --- */
-  .ai-grid{
-    display: grid;
-    max-width: var(--container-max);
-    margin: 0 auto;
-    gap: var(--gap);
-    grid-template-columns: repeat(var(--cols-sm), 1fr);
-  }
-  @media(min-width:600px){
-    .ai-grid{ grid-template-columns: repeat(var(--cols-md), 1fr); }
-  }
-  @media(min-width:900px){
-    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); }
-  }
+  /* Masonry grid */
+  .ai-grid{ max-width:var(--container-max); margin:0 auto; column-gap:var(--gap); column-count:var(--cols-sm); }
+  @media(min-width:600px){ .ai-grid{ column-count:var(--cols-md); } }
+  @media(min-width:900px){ .ai-grid{ column-count:var(--cols-lg); column-gap:var(--gap-lg); } }
 
-  .ai-card{ /* `break-inside: avoid` is removed as it's for column-count */
-    margin:0; /* Margin is handled by grid gap */
-    border-radius:var(--radius);
-    overflow:hidden;
-    position:relative;
-    background:#fff;
-    box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100));
-    transition:transform .2s var(--ease), box-shadow .2s var(--ease);
-    outline:0;
-  }
-  /* --- End of fix --- */
-
+  .ai-card{ break-inside:avoid; margin:0 0 var(--gap); border-radius:var(--radius); overflow:hidden; position:relative; background:#fff; box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100)); transition:transform .2s var(--ease), box-shadow .2s var(--ease); outline:0; }
   .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
 
   /* Media wrapper */
   .ai-media{ position:relative; width:100%; aspect-ratio: var(--ratio, auto); overflow:hidden; background:var(--media-fallback); }
   .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); object-position: var(--pos, 50% 50%); display:block; }
 
-  /* Uniform media mode (aligns all visuals) */
+  /* Uniform media mode */
   #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
   #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
   #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
@@ -99,6 +78,7 @@
   .ai-title{ font:700 clamp(18px,4vw,26px)/1.22 var(--font-heading,'Mulish',sans-serif); margin:0 0 8px; }
   .ai-desc{ font:400 clamp(14px,2.5vw,16px)/1.5 var(--font-body,'Nunito Sans',sans-serif); margin:0; }
 
+  /* Clamp */
   {% if section.settings.line_clamp %}
   .ai-title{ display:-webkit-box; -webkit-line-clamp:{{ section.settings.clamp_title }}; -webkit-box-orient:vertical; overflow:hidden; }
   .ai-desc{ display:-webkit-box; -webkit-line-clamp:{{ section.settings.clamp_desc }}; -webkit-box-orient:vertical; overflow:hidden; }
@@ -106,19 +86,15 @@
 
   .ai-link{ position:absolute; inset:0; z-index:1; }
 
+  /* Reveal */
   {% if section.settings.reveal_enable %}
   .ai-card{ opacity:0; transform: translateY(var(--reveal-y)); }
   .ai-card.is-in{ opacity:1; transform:none; transition:opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
   {% endif %}
 
-  @keyframes ai-marquee {
-    from { transform: translateX(0%); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes ai-b {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
+  /* Animations used by scrolling text / bouncing icon */
+  @keyframes ai-marquee{ from{ transform:translateX(100%);} to{ transform:translateX(-100%);} }
+  @keyframes ai-b{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-20px)}60%{transform:translateY(-10px)}}
 
   @media (prefers-reduced-motion: reduce){
     {% if section.settings.reveal_enable %}.ai-card{ opacity:1; transform:none; }{% endif %}
@@ -160,9 +136,9 @@
             {% assign has_video = block.settings.video_url | default: '' %}
             {% if has_video != blank %}
               <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.video_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                style="--ratio:{% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                       --fit: {{ block.settings.video_fit | default: 'cover' }};
+                       --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
                 <video class="ai-video"
                        {% if block.settings.video_autoplay_on_view %}autoplay{% endif %}
                        {% if block.settings.video_muted %}muted{% endif %}
@@ -184,39 +160,46 @@
                   </button>
                 {% endif %}
               </figure>
-            {% elsif block.settings.image %}
-              {# graceful fallback to image if no video_url #}
+            {% elsif block.settings.video_poster %}
+              <!-- Poster fallback when video_url is missing -->
               <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.image_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-                <img
-                  src="{{ block.settings.image | image_url: width: 1200 }}"
-                  srcset="
-                    {{ block.settings.image | image_url: width: 600 }} 600w,
-                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
-                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
-                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
-                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-                  loading="lazy" decoding="async">
+                style="--ratio:{% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                       --fit: {{ block.settings.image_fit | default: 'cover' }};
+                       --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img src="{{ block.settings.video_poster | image_url: width: 1200 }}"
+                     srcset="{{ block.settings.video_poster | image_url: width: 600 }} 600w,
+                             {{ block.settings.video_poster | image_url: width: 1000 }} 1000w,
+                             {{ block.settings.video_poster | image_url: width: 1600 }} 1600w"
+                     sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                     alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                     loading="lazy" decoding="async">
+              </figure>
+            {% elsif block.settings.image %}
+              <!-- Image fallback -->
+              <figure class="ai-media"
+                style="--ratio:{% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                       --fit: {{ block.settings.image_fit | default: 'cover' }};
+                       --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img src="{{ block.settings.image | image_url: width: 1200 }}"
+                     srcset="{{ block.settings.image | image_url: width: 600 }} 600w,
+                             {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                             {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                             {{ block.settings.image | image_url: width: 2200 }} 2200w"
+                     sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                     alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                     loading="lazy" decoding="async">
               </figure>
             {% endif %}
 
           {% when 'scrolling_text' %}
-            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;">
-              <div style="display: flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
-                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
-                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
-                </span>
-                 <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
-                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
-                </span>
+            <div class="ai-media" style="--ratio:{% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit:contain;">
+              <div style="white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }}; animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }};">
+                {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
               </div>
             </div>
 
           {% when 'bouncing_icon' %}
-            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};">
+            <div class="ai-media" style="--ratio:{% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};">
               {% if block.settings.custom_svg != blank %}
                 <div style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
                   {{ block.settings.custom_svg | raw }}
@@ -231,19 +214,17 @@
           {% else %}
             {% if block.settings.image %}
               <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.image_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-                <img
-                  src="{{ block.settings.image | image_url: width: 1200 }}"
-                  srcset="
-                    {{ block.settings.image | image_url: width: 600 }} 600w,
-                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
-                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
-                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
-                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-                  loading="lazy" decoding="async">
+                style="--ratio:{% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                       --fit: {{ block.settings.image_fit | default: 'cover' }};
+                       --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img src="{{ block.settings.image | image_url: width: 1200 }}"
+                     srcset="{{ block.settings.image | image_url: width: 600 }} 600w,
+                             {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                             {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                             {{ block.settings.image | image_url: width: 2200 }} 2200w"
+                     sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                     alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                     loading="lazy" decoding="async">
               </figure>
             {% endif %}
         {% endcase %}
@@ -291,7 +272,7 @@
         const pauseOff= v.dataset.pauseOffscreen === 'true';
         if(ent.isIntersecting){
           if(onView && v.muted && !reduceMotion){
-            v.play().catch(()=>{ /* ignore */ });
+            v.play().catch(()=>{});
             if(overlay) overlay.classList.add('is-hidden');
           }
         }else{
@@ -422,8 +403,7 @@
           { "value":"1/1", "label":"1:1" }, { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
         ], "default":"auto" },
 
-        { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
-
+        { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default":"50% 50%" },
 
         { "type":"header", "content":"Image Settings" },
         { "type":"image_picker", "id":"image", "label":"Image" },
@@ -454,13 +434,12 @@
         ], "default":"normal" },
         { "type":"color", "id":"animation_bg_color", "label":"Animation Background", "default":"#f0f0f0" },
         { "type":"color", "id":"animation_text_color", "label":"Animation Text Color", "default":"#2146FF" },
-        
-        { "type":"header", "content":"Bouncing Icon Settings" },
-        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
-        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 0.2, "default": 2 },
-        { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
-        { "type":"html", "id":"custom_svg", "label":"Custom SVG Code" },
 
+        { "type":"header", "content":"Bouncing Icon Settings" },
+        { "type":"textarea", "id":"custom_svg", "label":"Custom SVG (optional)" },
+        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 160, "step": 2, "default": 60 },
+        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 6, "step": 0.5, "default": 2 },
+        { "type":"color", "id":"icon_color", "label":"Icon color", "default":"#2146FF" },
 
         { "type":"header", "content":"Text Content" },
         { "type":"text", "id":"tag", "label":"Service Tag", "default":"SERVICE TAG" },
@@ -486,7 +465,7 @@
           "title":"AI video production",
           "description":"Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
           "card_bg_color":"#2146FF","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4", "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
+          "video_url":"", "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
           "card_link": "/"
         }},
         { "type":"service_card", "settings":{
