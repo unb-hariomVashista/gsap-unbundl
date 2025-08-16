@@ -1,50 +1,38 @@
 {% comment %}
-  Unbundl Meteor Hero 3.0
-  - Canvas flow-field with SCREEN + alpha fade (no white residue)
-  - Micro-explosion sparks + occasional meteors
-  - Restored sharp 2.1 typography + better copy scaffold (eyebrow, CTAs)
+  Bold Universe Hero 2.1
+  - Fully parameterised + density control + motion budget
 {% endcomment %}
+
 {%- assign id = section.id -%}
 
 <style>
-/* ◤ global fallbacks ─────────────────────────────────────── */
+/* ◤ global fall-backs ─────────────────────────────────────── */
 :root{
-  --font-primary:'Mulish',system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  --font-primary:'Mulish',sans-serif;
   --deep-500:#111145;--deep-700:#0c0a31;--deep-900:#07081d;
   --blue-100:#bac6ff;--blue-300:#6a83ff;--blue-500:#2146ff;--blue-700:#1735b8;
 }
 
 /* ◤ per-instance tokens ───────────────────────────────────── */
 #hero-{{ id }}{
-  /* type scale (restored from 2.1) */
   --xl:{{ section.settings.xl }}px;
   --l: {{ section.settings.l }}px;
   --m: {{ section.settings.m }}px;
   --s: {{ section.settings.s }}px;
 
-  /* layout */
   --gutter-d:{{ section.settings.gutter_d }}px;
   --gutter-m:{{ section.settings.gutter_m }}px;
-  --card-pad:{{ section.settings.content_pad }}px;
-  --v-align:{{ section.settings.vertical_align }};
 
-  /* colors */
   --bg-from:{{ section.settings.bg_from }};
   --bg-to:{{ section.settings.bg_to }};
   --star:{{ section.settings.star_col }};
   --sphere:{{ section.settings.sphere_col }};
 
-  /* stars */
   --star-density:{{ section.settings.star_density }};
   --layer2:{{ section.settings.star_layer | default: false }};
 
-  /* canvas tuning (read from JS via computed style) */
-  --flow-alpha: {{ section.settings.canvas_trail_alpha_x100 | default: 8 | divided_by: 100.0 }};
-  --flow-bloom: {{ section.settings.canvas_bloom_alpha_x100 | default: 90 | divided_by: 100.0 }};
-  --flow-blur:  {{ section.settings.canvas_bloom_blur | default: 12 }}px;
-  --flow-fade:  {{ section.settings.canvas_trail_decay_x100 | default: 6 | divided_by: 100.0 }};
-  --burst-intensity: {{ section.settings.canvas_burst_intensity | default: 3 }};
-  --meteor-rate:     {{ section.settings.canvas_meteor_rate | default: 2 }};
+  --v-align:{{ section.settings.vertical_align }};
+  --card-pad:{{ section.settings.content_pad }}px;
 }
 
 /* ◤ stage ─────────────────────────────────────────────────── */
@@ -53,26 +41,21 @@
   isolation:isolate;
 }
 
-/* canvas layer */
-#hero-{{ id }} .hero-canvas{
-  position:absolute; inset:0; width:100%; height:100%; z-index:0;
-  display:block; pointer-events:auto;
-}
-
-/* primary star layer (soft, not busy) */
+/* primary star layer */
 #hero-{{ id }}::before{content:'';position:absolute;inset:0;z-index:1;
   background:
     radial-gradient(circle 3px at 20% 30%,var(--star),transparent),
     radial-gradient(circle 2px at 50% 60%,var(--blue-300),transparent),
     radial-gradient(circle 3px at 80% 70%,var(--star),transparent);
   background-size:calc(600px/var(--star-density)) calc(600px/var(--star-density));
-  animation:starDrift 40s linear infinite; opacity:.9;
+  animation:starDrift 40s linear infinite;
+  opacity:.9;
 }
 @keyframes starDrift{from{transform:translate(0,0) rotate(0deg);}
                      to{transform:translate(-600px,-600px) rotate(360deg);}}
 
 /* optional parallax layer */
-{% if section.settings.star_layer %}
+{% if section.settings.star_layer %} 
 .stars-l2-{{ id }}{position:absolute;inset:0;z-index:2;
   background:
     radial-gradient(circle 3px at 30% 40%,var(--star),transparent),
@@ -80,7 +63,8 @@
     radial-gradient(circle 4px at 10% 80%,var(--star),transparent),
     radial-gradient(circle 2px at 90% 60%,var(--blue-300),transparent);
   background-size:calc(800px/var(--star-density)) calc(800px/var(--star-density));
-  animation:starDrift2 60s linear infinite reverse; opacity:.6;
+  animation:starDrift2 60s linear infinite reverse;
+  opacity:.6;
 }
 @keyframes starDrift2{from{transform:translate(0,0) rotate(0deg);}
                       to{transform:translate(-800px,-800px) rotate(-360deg);}}
@@ -89,16 +73,16 @@
 /* orbits */
 .orbit{position:absolute;top:50%;left:50%;
   transform:translate(-50%,-50%);border-radius:50%;
-  pointer-events:none;opacity:0;animation:orbitIn 1.2s ease-out 1s forwards; z-index:3;}
+  pointer-events:none;opacity:0;animation:orbitIn 1.6s ease-out 1.2s forwards;}
 @keyframes orbitIn{to{opacity:1;}}
 .orbit1{width:280px;height:280px;border:2px solid var(--star);
-  animation:spinCW 13s linear infinite,orbitIn 1.2s ease-out 1s forwards;}
+        animation:spinCW 13s linear infinite,orbitIn 1.6s ease-out 1.2s forwards;}
 .orbit2{width:420px;height:420px;border:2px solid var(--blue-300);
-  animation:spinCCW 24s linear infinite,orbitIn 1.2s ease-out 1.2s forwards;}
+        animation:spinCCW 24s linear infinite,orbitIn 1.6s ease-out 1.4s forwards;}
 @keyframes spinCW  {to{transform:translate(-50%,-50%) rotate(360deg);} }
 @keyframes spinCCW {to{transform:translate(-50%,-50%) rotate(-360deg);}}
 
-/* star markers on orbits */
+/* stars on orbits */
 .orbit .star{position:absolute;top:-4px;left:50%;margin-left:-4px;
   width:8px;height:8px;border-radius:50%;background:var(--star);
   box-shadow:0 0 15px var(--star),0 0 25px rgba(33,70,255,.6);}
@@ -108,7 +92,7 @@
   position:absolute;border-radius:50%;z-index:4;
   width:var(--size,160px);height:var(--size,160px);
   left:var(--pos-x,40%);top:var(--pos-y,25%);
-  background:radial-gradient(120% 120% at 40% 40%,var(--sphere),rgba(255,255,255,.02));
+  background:radial-gradient(circle at 40% 40%,var(--sphere),var(--sphere));
   backdrop-filter:blur(15px) saturate(160%);
   animation:morph var(--speed,18s) ease-in-out infinite,shimmer 4s ease-in-out infinite;
   box-shadow:0 0 40px rgba(33,70,255,.45),inset 0 0 30px rgba(255,255,255,.12);
@@ -119,45 +103,31 @@
 @keyframes shimmer{0%,100%{background-position:100% 100%;}
                    50%{background-position:-100% -100%;}}
 
-/* content */
+/* content card */
 .hero-wrapper{position:relative;z-index:10;
   max-width:1440px;margin:0 auto;
   padding:0 var(--gutter-d);min-height:100vh;
   display:flex;align-items:center;justify-content:var(--v-align);
   text-align:center;}
 .card{padding:var(--card-pad);border-radius:24px;
-  background:rgba(17,17,69,.28); backdrop-filter:blur(6px);
-  border:1px solid rgba(33,70,255,.22);
-  box-shadow:0 18px 54px rgba(0,0,0,.32),inset 0 0 28px rgba(33,70,255,.12);
-  opacity:0;transform:translateY(60px) scale(.96);
-  animation:cardIn 1.5s cubic-bezier(.19,1,.22,1) .8s forwards;}
+  backdrop-filter:blur(3px);
+  background:rgba(17,17,69,.3);
+  border:2px solid rgba(33,70,255,.22);
+  box-shadow:0 18px 54px rgba(0,0,0,.32),inset 0 0 28px rgba(33,70,255,.14);
+  opacity:0;transform:translateY(60px) scale(.88);
+  animation:cardIn 1.8s cubic-bezier(.19,1,.22,1) 1s forwards;}
 @keyframes cardIn{to{opacity:1;transform:translateY(0) scale(1);}}
 
-/* typography (sharper, “unbundl-ish”) */
-.eyebrow{display:inline-block;margin-bottom:14px;
-  font:700 11px/1 var(--font-primary);letter-spacing:.26em;text-transform:uppercase;
-  color:rgba(255,255,255,.8);background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.05));
-  -webkit-background-clip:text;background-clip:text; -webkit-text-fill-color:transparent;}
-h1{font:900 clamp(var(--m),9vw,var(--xl))/1.04 var(--font-primary);
-  margin:0 0 18px; letter-spacing:-.03em;
-  color:#fff; text-wrap:balance;
-  background:linear-gradient(180deg,#fff 0%, #dfe6ff 35%, #9fb2ff 100%);
-  -webkit-background-clip:text;background-clip:text; -webkit-text-fill-color:transparent;
-  text-shadow:0 2px 18px rgba(33,70,255,.16);}
-p.sub{font:300 clamp(var(--s),5vw,var(--l))/1.65 var(--font-primary);
-  color:var(--blue-100);max-width:740px;margin:0 auto 26px;text-wrap:pretty;}
-.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
-.btn{--b:rgba(33,70,255,.6);--bg:rgba(33,70,255,.16);--tx:#fff;
-  display:inline-flex;align-items:center;justify-content:center;gap:.6em;
-  padding:.85em 1.2em;border-radius:14px;border:1px solid var(--b);color:var(--tx);
-  background:var(--bg);backdrop-filter:blur(6px);text-decoration:none;font-weight:700;}
-.btn--primary{--bg:linear-gradient(180deg,#3554ff,.1%,#2945e8 100%);--b:transparent;}
-.btn--ghost{--bg:transparent;}
+/* typography */
+h1{font:900 clamp(var(--m),9vw,var(--xl))/1 var(--font-primary);
+  color:#fff;margin:0 0 24px;letter-spacing:-.03em;}
+p{font:300 clamp(var(--s),5vw,var(--l))/1.6 var(--font-primary);
+  color:var(--blue-100);max-width:700px;margin:0 auto;}
 
 /* responsive */
 @media(max-width:768px){
   .hero-wrapper{padding:0 var(--gutter-m);min-height:100dvh;height:auto;}
-  .card{padding:calc(var(--card-pad)*.8);}
+  .card{padding:calc(var(--card-pad)*.75);}
   .orbit2{display:none;}
 }
 @media(max-width:480px){.orbit1{display:none;}}
@@ -169,11 +139,9 @@ p.sub{font:300 clamp(var(--s),5vw,var(--l))/1.65 var(--font-primary);
 </style>
 
 <section id="hero-{{ id }}">
-  {% if section.settings.enable_canvas_bg %}
-    <canvas class="hero-canvas" id="hero-canvas-{{ id }}" aria-hidden="true"></canvas>
-  {% endif %}
-
-  {%- if section.settings.star_layer -%}<div class="stars-l2-{{ id }}"></div>{%- endif -%}
+  {%- if section.settings.star_layer -%}
+    <div class="stars-l2-{{ id }}"></div>
+  {%- endif -%}
 
   <div class="orbit orbit1"><div class="star"></div></div>
   <div class="orbit orbit2"><div class="star"></div></div>
@@ -186,7 +154,8 @@ p.sub{font:300 clamp(var(--s),5vw,var(--l))/1.65 var(--font-primary);
                     --pos-x:{{ block.settings.pos_x }}%;
                     --pos-y:{{ block.settings.pos_y }}%;
                     --sphere:{{ block.settings.hue }};
-                    --speed:{{ block.settings.speed }}s;"></div>
+                    --speed:{{ block.settings.speed }}s;">
+        </div>
       {%- endif -%}
     {%- endfor -%}
   {%- else -%}
@@ -197,17 +166,8 @@ p.sub{font:300 clamp(var(--s),5vw,var(--l))/1.65 var(--font-primary);
 
   <div class="hero-wrapper">
     <div class="card">
-      {% if section.settings.kicker != blank %}<div class="eyebrow">{{ section.settings.kicker }}</div>{% endif %}
       <h1>{{ section.settings.headline }}</h1>
-      <p class="sub">{{ section.settings.subtitle }}</p>
-      <div class="ctas">
-        {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
-          <a class="btn btn--primary" href="{{ section.settings.primary_link }}" {% if section.settings.primary_newtab %}target="_blank" rel="noopener"{% endif %}>{{ section.settings.primary_label }}</a>
-        {% endif %}
-        {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
-          <a class="btn btn--ghost" href="{{ section.settings.secondary_link }}" {% if section.settings.secondary_newtab %}target="_blank" rel="noopener"{% endif %}>{{ section.settings.secondary_label }}</a>
-        {% endif %}
-      </div>
+      <p>{{ section.settings.subtitle }}</p>
     </div>
   </div>
 </section>
@@ -215,11 +175,10 @@ p.sub{font:300 clamp(var(--s),5vw,var(--l))/1.65 var(--font-primary);
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   const hero=document.getElementById('hero-{{ id }}');
-  if(!hero) return;
-
-  /* ── pointer parallax for spheres + orbits (from 2.1, refined) ── */
+  if(!hero)return;
   const spheres=hero.querySelectorAll('.liquid-sphere');
   const orbits=hero.querySelectorAll('.orbit');
+
   hero.addEventListener('mousemove',e=>{
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const {clientX:x,clientY:y}=e,{innerWidth:w,innerHeight:h}=window;
@@ -231,236 +190,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   hero.addEventListener('mouseleave',()=>{
     spheres.forEach(s=>s.style.transform='');
     orbits.forEach(o=>o.style.transform='translate(-50%,-50%)');});
-
-  /* ── Canvas Flow-Field Background (no white residue) ── */
-  {% if section.settings.enable_canvas_bg %}
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const cvs = document.getElementById('hero-canvas-{{ id }}');
-    const ctx = cvs.getContext('2d', {alpha:true});
-    const accum = document.createElement('canvas');
-    const actx  = accum.getContext('2d', {alpha:true});
-    let W=0,H=0;
-
-    // read CSS variables (floats/px)
-    const cs  = getComputedStyle(hero);
-    const OPT = {
-      trailAlpha: parseFloat(cs.getPropertyValue('--flow-alpha')) || 0.08,
-      bloomAlpha: parseFloat(cs.getPropertyValue('--flow-bloom')) || 0.9,
-      bloomBlur:  cs.getPropertyValue('--flow-blur') || '12px',
-      fade:       parseFloat(cs.getPropertyValue('--flow-fade')) || 0.06,
-      bursts:     Math.max(0, parseFloat(cs.getPropertyValue('--burst-intensity')) || 3),
-      meteors:    Math.max(0, parseFloat(cs.getPropertyValue('--meteor-rate')) || 2),
-    };
-
-    function sizeToHero(){
-      const r = hero.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(1, Math.floor(r.width * dpr));
-      H = Math.max(1, Math.floor(r.height * dpr));
-      cvs.width=W; cvs.height=H; cvs.style.width=r.width+'px'; cvs.style.height=r.height+'px';
-      accum.width=W; accum.height=H; paintBackdrop(1);
-    }
-
-    const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
-    function particleBudget(){ const px=(W*H)/(1920*1080); return clamp(Math.floor(1500*px),700,2600); }
-
-    // noise / flow
-    function fbm(x,y,t){ let v=0,amp=.5,freq=.0015;
-      for(let i=0;i<4;i++){
-        v+=amp*(Math.sin(x*freq+t*(.1+i*.03)+i*11.2)*Math.cos(y*freq-t*(.13+i*.02)-i*7.7)
-              +0.5*Math.sin((x+y)*freq*.7+t*(.07+i*.02)+i*5.3));
-        amp*=.55; freq*=1.9;
-      } return clamp(v,-1,1);
-    }
-    const fieldAngle=(x,y,t)=> (fbm(x,y,t)*1.8 + fbm(y+913.7,x+122.4,t+47.1)*1.2) * Math.PI;
-
-    // pointer influence
-    const pointer={x:0,y:0,active:false,spin:0,target:0,r:0};
-    const rect = ()=>cvs.getBoundingClientRect();
-    function updateRadius(){ const r=rect(); pointer.r=Math.min(r.width,r.height)*window.devicePixelRatio*.22; }
-    hero.addEventListener('mousemove',e=>{ const r=rect(), dpr=Math.min(window.devicePixelRatio||1,2);
-      pointer.x=(e.clientX-r.left)*dpr; pointer.y=(e.clientY-r.top)*dpr; pointer.active=true;
-      if(Math.random()<0.06*OPT.bursts) spawnBurst(pointer.x,pointer.y,0.5);
-    });
-    hero.addEventListener('mouseleave',()=>{ pointer.active=false; pointer.target=0; });
-    hero.addEventListener('mousedown',()=>{ pointer.target=(Math.random()<.5?-1:1)*(0.8+Math.random()*0.6);
-      spawnBurst(pointer.x,pointer.y,1.0);
-    });
-    hero.addEventListener('mouseup',()=>{ pointer.target=0; });
-
-    /* particles */
-    class Particle{
-      constructor(i){ this.seed=i+Math.random()*1000; this.reset(); }
-      reset(){ this.x=Math.random()*W; this.y=Math.random()*H; this.px=this.x; this.py=this.y;
-        this.speed=0.9*lerp(.6,1.4,Math.random()); this.w=lerp(.45,1.5,Math.random()); }
-      step(t,dt){
-        const a=fieldAngle(this.x,this.y,t*.001);
-        let vx=Math.cos(a), vy=Math.sin(a);
-
-        if(pointer.active||Math.abs(pointer.spin)>.001){
-          const dx=this.x-pointer.x, dy=this.y-pointer.y, r2=dx*dx+dy*dy;
-          const s=Math.exp(-r2/(pointer.r*pointer.r));
-          const orbit=Math.atan2(dy,dx)+Math.PI*.5;
-          const mix=a + s*pointer.spin*.9 + .25*s*Math.sin(orbit);
-          vx=Math.cos(mix); vy=Math.sin(mix);
-        }
-
-        const sp=this.speed*(1.35 + .6*fbm(this.y+100,this.x-200,t*.0007));
-        const nx=this.x+vx*sp*dt*16, ny=this.y+vy*sp*dt*16;
-
-        // draw to accumulation buffer using SCREEN (prevents white burn-in)
-        const baseHue=((a*180/Math.PI) + (t*.006) + this.seed*.1) % 360;
-        actx.save();
-        actx.globalCompositeOperation='screen';
-        actx.lineWidth=this.w;
-        actx.strokeStyle=`hsla(${(baseHue+360)%360},70%,62%,${OPT.trailAlpha})`;
-        actx.beginPath(); actx.moveTo(this.x,this.y); actx.lineTo(nx,ny); actx.stroke();
-        actx.restore();
-
-        this.px=this.x; this.py=this.y; this.x=nx; this.y=ny;
-        const m=4;
-        if(this.x<-m) this.x=W+m; else if(this.x>W+m) this.x=-m;
-        if(this.y<-m) this.y=H+m; else if(this.y>H+m) this.y=-m;
-      }
-    }
-
-    /* micro-explosion sparks */
-    class Spark{
-      constructor(x,y,power=1){
-        this.x=x; this.y=y; const ang=Math.random()*TAU;
-        const sp=power*lerp(1.2,4.0,Math.random());
-        this.vx=Math.cos(ang)*sp; this.vy=Math.sin(ang)*sp;
-        this.life=lerp(280,520,Math.random()); this.age=0;
-        this.size=lerp(0.6,1.8,Math.random()); this.hue=(Math.random()*40)+200;
-      }
-      step(dt){
-        this.age+=dt*1000;
-        const f=1-Math.min(1,this.age/this.life);
-        this.vx*=0.985; this.vy*=0.985;
-        const nx=this.x+this.vx*dt*10, ny=this.y+this.vy*dt*10;
-        actx.save();
-        actx.globalCompositeOperation='screen';
-        actx.lineWidth=this.size*f;
-        actx.strokeStyle=`hsla(${this.hue+Math.sin(this.age*.02)*8},80%,70%,${0.22*f})`;
-        actx.beginPath(); actx.moveTo(this.x,this.y); actx.lineTo(nx,ny); actx.stroke();
-        const grd=actx.createRadialGradient(nx,ny,0,nx,ny,6*f);
-        grd.addColorStop(0,`hsla(${this.hue},90%,75%,${0.35*f})`);
-        grd.addColorStop(1,'rgba(0,0,0,0)');
-        actx.fillStyle=grd; actx.beginPath(); actx.arc(nx,ny,6*f,0,TAU); actx.fill();
-        actx.restore();
-        this.x=nx; this.y=ny;
-        return (this.age<this.life);
-      }
-    }
-
-    /* meteors */
-    class Meteor{
-      constructor(){
-        const edge=Math.floor(Math.random()*4), pad=40, dpr=Math.min(window.devicePixelRatio||1,2);
-        if(edge===0){ this.x=-pad*dpr; this.y=Math.random()*H; this.vx=lerp(3,6,Math.random()); this.vy=lerp(-1.5,1.5,Math.random()); }
-        if(edge===1){ this.x=W+pad*dpr; this.y=Math.random()*H; this.vx=lerp(-6,-3,Math.random()); this.vy=lerp(-1.5,1.5,Math.random()); }
-        if(edge===2){ this.x=Math.random()*W; this.y=-pad*dpr; this.vx=lerp(-2,2,Math.random()); this.vy=lerp(3,6,Math.random()); }
-        if(edge===3){ this.x=Math.random()*W; this.y=H+pad*dpr; this.vx=lerp(-2,2,Math.random()); this.vy=lerp(-6,-3,Math.random()); }
-        this.life=lerp(800,1600,Math.random()); this.age=0; this.hue=lerp(190,240,Math.random());
-      }
-      step(dt){
-        this.age+=dt*1000; const f=1-Math.min(1,this.age/this.life);
-        this.x+=this.vx*dt*20; this.y+=this.vy*dt*20;
-        actx.save(); actx.globalCompositeOperation='screen';
-        actx.strokeStyle=`hsla(${this.hue},85%,70%,${0.18*f})`; actx.lineWidth=2.0;
-        actx.beginPath(); actx.moveTo(this.x-this.vx*6,this.y-this.vy*6); actx.lineTo(this.x,this.y); actx.stroke();
-        const r=10+8*f, grd=actx.createRadialGradient(this.x,this.y,0,this.x,this.y,r*2);
-        grd.addColorStop(0,`hsla(${this.hue},95%,80%,${0.55*f})`); grd.addColorStop(1,'rgba(0,0,0,0)');
-        actx.fillStyle=grd; actx.beginPath(); actx.arc(this.x,this.y,r,0,TAU); actx.fill(); actx.restore();
-        return (this.age<this.life) && this.x>-60 && this.x< W+60 && this.y>-60 && this.y< H+60;
-      }
-    }
-
-    let particles=[], sparks=[], meteors=[];
-    function rebuild(){
-      sizeToHero(); updateRadius();
-      particles = new Array(particleBudget()).fill(0).map((_,i)=>new Particle(i));
-      actx.lineCap='round'; actx.lineJoin='round';
-    }
-    function spawnBurst(x,y,power=1){ const n=Math.floor(6*OPT.bursts + Math.random()*6*OPT.bursts);
-      for(let i=0;i<n;i++) sparks.push(new Spark(x,y,power)); }
-    function maybeMeteor(){ if(Math.random()<0.002*OPT.meteors) meteors.push(new Meteor()); }
-
-    function paintBackdrop(op=1){
-      ctx.save();
-      const grd=ctx.createRadialGradient(W*.5,H*.5,Math.min(W,H)*.1,W*.5,H*.5,Math.max(W,H)*.8);
-      grd.addColorStop(0,`rgba(8,10,30,${0.95*op})`);
-      grd.addColorStop(0.5,`rgba(5,7,24,${0.96*op})`);
-      grd.addColorStop(1,`rgba(1,2,10,${1.0*op})`);
-      ctx.fillStyle=grd; ctx.fillRect(0,0,W,H); ctx.restore();
-    }
-    function vignette(){ ctx.save();
-      const v=ctx.createRadialGradient(W*.5,H*.5,Math.min(W,H)*.45,W*.5,H*.5,Math.max(W,H)*.65);
-      v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.35)');
-      ctx.globalCompositeOperation='multiply'; ctx.fillStyle=v; ctx.fillRect(0,0,W,H); ctx.restore(); }
-    function grain(n=240,a=.016){ ctx.save(); ctx.globalAlpha=a;
-      for(let i=0;i<n;i++){ ctx.fillStyle=`rgba(255,255,255,${Math.random()*0.12})`;
-        ctx.fillRect((Math.random()*W)|0,(Math.random()*H)|0,1,1); } ctx.restore(); }
-
-    let last=performance.now();
-    function tick(now){
-      const dt=Math.min(0.05,(now-last)/16.6667); last=now;
-
-      // fade trails via destination-out (prevents white residue)
-      actx.save(); actx.globalCompositeOperation='destination-out';
-      actx.globalAlpha=OPT.fade; actx.fillRect(0,0,W,H); actx.restore();
-
-      pointer.spin = lerp(pointer.spin, pointer.target, 0.06);
-      for(let i=0;i<particles.length;i++) particles[i].step(now,dt);
-
-      for(let i=sparks.length-1;i>=0;i--) if(!sparks[i].step(dt)) sparks.splice(i,1);
-      maybeMeteor();
-      for(let i=meteors.length-1;i>=0;i--) if(!meteors[i].step(dt)) meteors.splice(i,1);
-
-      paintBackdrop(1);
-      ctx.save();
-      ctx.globalCompositeOperation='screen';
-      ctx.globalAlpha = OPT.bloomAlpha;
-      ctx.filter = `blur(${OPT.bloomBlur}) saturate(130%) brightness(120%)`;
-      ctx.drawImage(accum,0,0);
-      ctx.filter='none';
-      ctx.globalAlpha = 0.95;
-      ctx.drawImage(accum,0,0);
-      ctx.restore();
-
-      vignette(); grain(220,.015);
-      requestAnimationFrame(tick);
-    }
-
-    const ro=new ResizeObserver(rebuild); ro.observe(hero);
-    rebuild(); requestAnimationFrame((t)=>{ last=t; tick(t); });
-
-    document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible'){ requestAnimationFrame((t)=>{ last=t; tick(t); }); }
-    });
-  }
-  {% endif %}
 });
 </script>
 
 {% schema %}
 {
-  "name": "Unbundl Meteor Hero",
+  "name": "Bold Universe Hero",
   "settings": [
     /* ─── Copy ─── */
-    { "id": "kicker",   "type": "text",     "label": "Eyebrow",  "default": "NEXT-GEN COMMERCE" },
-    { "id": "headline", "type": "text",     "label": "Headline", "default": "Outrun ordinary." },
-    { "id": "subtitle", "type": "textarea", "label": "Subtitle", "default": "Design-forward Shopify experiences with motion that converts." },
-
-    { "type":"header","content":"Primary CTA" },
-    { "id":"primary_label","type":"text","label":"Label","default":"Start now" },
-    { "id":"primary_link","type":"url","label":"Link" },
-    { "id":"primary_newtab","type":"checkbox","label":"Open in new tab","default":false },
-
-    { "type":"header","content":"Secondary CTA" },
-    { "id":"secondary_label","type":"text","label":"Label","default":"See work" },
-    { "id":"secondary_link","type":"url","label":"Link" },
-    { "id":"secondary_newtab","type":"checkbox","label":"Open in new tab","default":false },
+    { "id": "headline",  "type": "text",     "label": "Headline",  "default": "AI Excellence Redefined" },
+    { "id": "subtitle",  "type": "textarea", "label": "Subtitle",  "default": "Where cutting-edge technology meets creative vision." },
 
     /* ─── Typography ─── */
     { "type":"header","content":"Typography" },
@@ -490,19 +229,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     /* ─── Stars ─── */
     { "type":"header","content":"Star field" },
     { "id":"star_density","type":"range","label":"Density","min":1,"max":4,"step":1,"default":2 },
-    { "id":"star_layer","type":"checkbox","label":"Enable parallax layer","default":false },
-
-    /* ─── Canvas background ─── */
-    { "type":"header","content":"Canvas background" },
-    { "id":"enable_canvas_bg","type":"checkbox","label":"Enable flow-field canvas","default":true },
-    { "id":"canvas_trail_alpha_x100","type":"range","label":"Trail alpha (×100)","min":2,"max":20,"step":1,"default":8 },
-    { "id":"canvas_bloom_alpha_x100","type":"range","label":"Bloom alpha (×100)","min":20,"max":100,"step":5,"default":90 },
-    { "id":"canvas_bloom_blur","type":"range","label":"Bloom blur (px)","min":4,"max":22,"step":1,"default":12 },
-    { "id":"canvas_trail_decay_x100","type":"range","label":"Trail decay (×100)","min":2,"max":25,"step":1,"default":6 },
-    { "id":"canvas_burst_intensity","type":"range","label":"Burst intensity","min":0,"max":6,"step":1,"default":3 },
-    { "id":"canvas_meteor_rate","type":"range","label":"Meteor rate","min":0,"max":6,"step":1,"default":2 }
+    { "id":"star_layer","type":"checkbox","label":"Enable parallax layer","default":false }
   ],
 
+  /* ─── Blocks: decorative spheres ─── */
   "blocks":[
     {
       "type":"sphere",
@@ -517,6 +247,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   ],
   "max_blocks":8,
-  "presets":[{ "name":"Unbundl Meteor Hero" }]
+
+  "presets":[{ "name":"Bold Universe Hero" }]
 }
 {% endschema %}
