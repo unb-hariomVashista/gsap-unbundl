@@ -130,31 +130,22 @@
 
         {% case block.settings.media_type %}
           {% when 'video' %}
-            <figure class="ai-media" style="--ratio: {{ ratio }}; --fit: {{ block.settings.image_fit | default: 'cover' }}; --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+            <figure class="ai-media"
+        style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+               --fit: {{ block.settings.image_fit | default: 'cover' }};
+               --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+  <img
+    src="{{ block.settings.image | image_url: width: 1200 }}"
+    srcset="
+      {{ block.settings.image | image_url: width: 600 }} 600w,
+      {{ block.settings.image | image_url: width: 1000 }} 1000w,
+      {{ block.settings.image | image_url: width: 1600 }} 1600w,
+      {{ block.settings.image | image_url: width: 2200 }} 2200w"
+    sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+    alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+    loading="lazy">
+</figure>
 
-              <video class="ai-video"
-                     {% if block.settings.video_muted %}muted{% endif %}
-                     {% if block.settings.video_loop %}loop{% endif %}
-                     playsinline webkit-playsinline
-                     {% if block.settings.video_show_controls %}controls{% endif %}
-                     preload="metadata"
-                     poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 1200 }}{% endif %}"
-                     data-autoplay-on-view="{{ block.settings.video_autoplay_on_view }}"
-                     data-hover-play="{{ block.settings.video_hover_play }}"
-                     data-click-toggle="{{ block.settings.video_click_toggle }}"
-                     data-pause-offscreen="{{ section.settings.pause_offscreen }}"
-                     data-loop="{{ block.settings.video_loop }}"
-                     style="background:{{ section.settings.media_fallback_bg | default: '#EDEFF6' }};">
-                {% if block.settings.video_url != blank %}
-                  <source src="{{ block.settings.video_url }}" type="video/mp4">
-                {% endif %}
-              </video>
-              {% if block.settings.video_overlay %}
-                <button class="ai-video-overlay" type="button" aria-label="Play/Pause">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                </button>
-              {% endif %}
-            </figure>
 
           {% when 'scrolling_text' %}
             <div class="ai-marquee" style="--marquee-bg: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
