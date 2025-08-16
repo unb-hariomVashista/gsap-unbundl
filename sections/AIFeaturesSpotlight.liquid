@@ -132,7 +132,7 @@
           {% when 'video' %}
             <figure class="ai-media"
         style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-               --fit: {{ block.settings.image_fit | default: 'cover' }};
+               --fit: {{ block.settings.video_fit | default: 'cover' }};
                --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
   <img
     src="{{ block.settings.image | image_url: width: 1200 }}"
