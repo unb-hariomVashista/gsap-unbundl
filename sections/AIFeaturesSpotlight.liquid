@@ -58,16 +58,15 @@
   .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); display:block; }
 
   /* ► Uniform media mode (aligns all visuals) */
-  {% if section.settings.uniform_media %}
-  #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
-  #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
-  #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
-    object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
-    object-position: {{ section.settings.uniform_object_pos | default: '50% 50%' }};
-    border-bottom-left-radius: {{ section.settings.media_inner_radius | default: 0 }}px;
-    border-bottom-right-radius: {{ section.settings.media_inner_radius | default: 0 }}px;
-  }
-  {% endif %}
+  /* ► Uniform media mode (aligns all visuals, but allow per-card override via --pos) */
+#ai-svcs-{{ sid }}.is-uniform .ai-media{
+  aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }};
+}
+#ai-svcs-{{ sid }}.is-uniform .ai-media > img,
+#ai-svcs-{{ sid }}.is-uniform .ai-media > video{
+  object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
+  object-position: var(--pos, {{ section.settings.uniform_object_pos | default: '50% 50%' }});
+}
 
   .ai-video-overlay{ position:absolute; inset:auto 12px 12px auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; cursor:pointer; user-select:none; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); color:#fff; transition:opacity .15s var(--ease), transform .15s var(--ease); }
   .ai-video-overlay svg{ width:20px; height:20px; }
@@ -132,6 +131,7 @@
         {% case block.settings.media_type %}
           {% when 'video' %}
             <figure class="ai-media" style="--ratio: {{ ratio }}; --fit: {{ block.settings.image_fit | default: 'cover' }}; --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+
               <video class="ai-video"
                      {% if block.settings.video_muted %}muted{% endif %}
                      {% if block.settings.video_loop %}loop{% endif %}
