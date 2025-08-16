@@ -1,5 +1,8 @@
 {% comment %}
   sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
+  - Uniform media mode to align visuals across columns
+  - Autoplay-on-view videos with loop/hover/click toggle
+  - Reveal-on-view, clamped text, rich controls
 {% endcomment %}
 
 {%- assign sid = section.id -%}
@@ -39,7 +42,7 @@
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.6em; padding:14px 26px; border-radius:{{ section.settings.cta_radius | default: 24 }}px; text-decoration:none; font:600 16px/1 var(--font-body,'Nunito Sans',sans-serif); border:1px solid transparent; transition:transform .15s var(--ease), background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
   .btn--primary{ background:var(--cta-bg); color:var(--cta-col); }
   .btn--primary:hover{ background:var(--cta-bg-h); transform:translateY(-1px); }
-  .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:color-mix(in oklab, var(--cta-bg) 30%, transparent); }
+  .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
   .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
 
   .ai-grid{ max-width:var(--container-max); margin:0 auto; column-gap:var(--gap); column-count:var(--cols-sm); }
@@ -51,6 +54,18 @@
 
   .ai-media{ position:relative; width:100%; aspect-ratio: var(--ratio, auto); overflow:hidden; background: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }}; border-bottom-left-radius: {{ section.settings.media_inner_radius | default: 0 }}px; border-bottom-right-radius: {{ section.settings.media_inner_radius | default: 0 }}px; }
   .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); display:block; }
+
+  /* ► Uniform media mode (aligns all visuals) */
+  {% if section.settings.uniform_media %}
+  #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
+    object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
+    object-position: {{ section.settings.uniform_object_pos | default: '50% 50%' }};
+    border-bottom-left-radius: {{ section.settings.media_inner_radius | default: 0 }}px;
+    border-bottom-right-radius: {{ section.settings.media_inner_radius | default: 0 }}px;
+  }
+  {% endif %}
 
   .ai-video-overlay{ position:absolute; inset:auto 12px 12px auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; cursor:pointer; user-select:none; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); color:#fff; transition:opacity .15s var(--ease), transform .15s var(--ease); }
   .ai-video-overlay svg{ width:20px; height:20px; }
@@ -87,7 +102,7 @@
   }
 </style>
 
-<section id="ai-svcs-{{ sid }}">
+<section id="ai-svcs-{{ sid }}" class="{% if section.settings.uniform_media %}is-uniform{% endif %}">
   <header class="ai-hdr">
     {% if section.settings.overline != blank %}<p class="ai-over">{{ section.settings.overline }}</p>{% endif %}
     {% if section.settings.headline != blank %}<h2 class="ai-h1">{{ section.settings.headline }}</h2>{% endif %}
@@ -304,6 +319,22 @@
     { "type": "header", "content": "Media Defaults" },
     { "type": "color", "id": "media_fallback_bg", "label": "Media fallback background", "default": "#EDEFF6" },
     { "type": "range", "id": "media_inner_radius", "label": "Inner radius (media bottom) px", "min": 0, "max": 32, "step": 1, "default": 0 },
+
+    { "type": "header", "content": "Uniform Media (align images/videos)" },
+    { "type": "checkbox", "id": "uniform_media", "label": "Force uniform media size", "default": true },
+    { "type": "select", "id": "uniform_ratio", "label": "Aspect ratio", "options": [
+      { "value":"16/9","label":"16:9 (landscape)" },
+      { "value":"4/3","label":"4:3" },
+      { "value":"3/4","label":"3:4 (portrait)" },
+      { "value":"4/5","label":"4:5 (portrait — Instagram)" },
+      { "value":"1/1","label":"1:1 (square)" }
+    ], "default":"4/5" },
+    { "type": "select", "id": "uniform_fit", "label": "Object fit", "options": [
+      { "value":"cover","label":"Cover (crop safely)" },
+      { "value":"contain","label":"Contain (letterbox)" },
+      { "value":"fill","label":"Fill" }
+    ], "default":"cover" },
+    { "type": "text", "id": "uniform_object_pos", "label": "Object position (CSS)", "default": "50% 50%", "info": "e.g. 50% 20% for top-center bias" },
 
     { "type": "header", "content": "Reveal on View" },
     { "type": "checkbox", "id": "reveal_enable", "label": "Enable reveal animation", "default": true },
