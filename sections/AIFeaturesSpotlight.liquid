@@ -33,10 +33,17 @@
     --media-fallback: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }};
   }
 
+  /* No side padding on whole section; pad inner containers instead */
   #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) 0 var(--pad-b); }
   #ai-svcs-{{ sid }} *{ box-sizing:border-box; }
 
-  .ai-hdr{ max-width:var(--container-max); margin:0 auto var(--gap); text-align:{{ section.settings.header_align | default: 'center' }}; padding: 0 var(--gap); }
+  /* Header */
+  .ai-hdr{
+    max-width:var(--container-max);
+    margin:0 auto var(--gap);
+    text-align:{{ section.settings.header_align | default: 'center' }};
+    padding: 0 var(--gap);
+  }
   .ai-over{ font:600 12px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; color:var(--overline-col); text-transform:uppercase; margin-bottom:8px; }
   .ai-h1{ font:800 clamp(28px,6vw,{{ section.settings.h1_max | default: 48 }}px)/1.12 var(--font-heading,'Mulish',sans-serif); color:var(--heading-col); margin:0 0 12px; text-wrap:balance; }
   .ai-sub{ font:400 clamp(16px,2.4vw,{{ section.settings.sub_max | default: 20 }}px)/1.55 var(--font-body,'Nunito Sans',sans-serif); max-width:{{ section.settings.sub_maxw | default: 700 }}px; margin:0 auto {{ section.settings.header_gap | default: 32 }}px; color:var(--subcopy-col); }
@@ -47,6 +54,7 @@
   .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
   .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
 
+  /* Grid */
   .ai-grid{
     display: grid;
     max-width: var(--container-max);
@@ -72,12 +80,29 @@
     transition:transform .2s var(--ease), box-shadow .2s var(--ease);
     outline:0;
   }
-
   .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
 
-  /* Media wrapper - z-index is now handled by JS for videos only */
-  .ai-media{ position:relative; width:100%; aspect-ratio: var(--ratio, auto); overflow:hidden; background:var(--media-fallback); }
-  .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); object-position: var(--pos, 50% 50%); display:block; }
+  /* Media wrapper */
+  .ai-media{
+    position:relative;
+    width:100%;
+    aspect-ratio: var(--ratio, auto);
+    overflow:hidden;
+    background:var(--media-fallback);
+    display:block;
+    margin:0; /* Reset UA figure margins to stop side offset */
+  }
+  /* Pin media to wrapper to prevent right-side float/overflow */
+  .ai-media > img,
+  .ai-media > video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit: var(--fit, cover);
+    object-position: var(--pos, 50% 50%);
+    display:block;
+  }
 
   /* Uniform media mode (aligns all visuals) */
   #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
@@ -184,7 +209,7 @@
                 {% endif %}
               </figure>
             {% elsif block.settings.image %}
-              {# graceful fallback to image if no video_url #}
+              <!-- graceful fallback to image if no video_url -->
               <figure class="ai-media"
                       style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
                              --fit: {{ block.settings.image_fit | default: 'cover' }};
@@ -204,11 +229,11 @@
 
           {% when 'scrolling_text' %}
             <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;">
-              <div style="display: flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
+              <div style="display:flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
                 <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
                   {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
                 </span>
-                 <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
                   {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
                 </span>
               </div>
@@ -300,11 +325,6 @@
     }, { threshold: 0.6 });
 
     vids.forEach(v=>{
-      // --- FIX: Elevate video media containers so controls are clickable ---
-      const mediaContainer = v.closest('.ai-media');
-      if(mediaContainer) mediaContainer.style.zIndex = '2';
-      // --- End of fix ---
-
       const overlay = v.parentElement.querySelector('.ai-video-overlay');
       const toggle = ()=>{ if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
 
@@ -422,12 +442,12 @@
         ], "default":"image" },
 
         { "type":"select", "id":"media_ratio", "label":"Media aspect ratio", "options":[
-          { "value":"auto", "label":"Auto" }, { "value":"16/9", "label":"16:9" }, { "value":"4/3", "label":"4:3" },
-          { "value":"1/1", "label":"1:1" }, { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
+          { "value":"auto", "label":"Auto" }, { "value":"16/9", "label":"16:9" },
+          { "value":"4/3", "label":"4:3" }, { "value":"1/1", "label":"1:1" },
+          { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
         ], "default":"auto" },
 
         { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
-
 
         { "type":"header", "content":"Image Settings" },
         { "type":"image_picker", "id":"image", "label":"Image" },
@@ -458,13 +478,12 @@
         ], "default":"normal" },
         { "type":"color", "id":"animation_bg_color", "label":"Animation Background", "default":"#f0f0f0" },
         { "type":"color", "id":"animation_text_color", "label":"Animation Text Color", "default":"#2146FF" },
-        
+
         { "type":"header", "content":"Bouncing Icon Settings" },
         { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
         { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 0.2, "default": 2 },
         { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
-        { "type":"html", "id":"custom_svg", "label":"Custom SVG Code" },
-
+        { "type":"textarea", "id":"custom_svg", "label":"Custom SVG Code" },
 
         { "type":"header", "content":"Text Content" },
         { "type":"text", "id":"tag", "label":"Service Tag", "default":"SERVICE TAG" },
@@ -490,7 +509,8 @@
           "title":"AI video production",
           "description":"Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
           "card_bg_color":"#2146FF","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4", "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
+          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4",
+          "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
           "card_link": "/"
         }},
         { "type":"service_card", "settings":{
