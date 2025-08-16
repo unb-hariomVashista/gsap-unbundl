@@ -9,26 +9,29 @@
  */
 {
   "sections": {
-    "hero3d_mYx8Rm": {
+    "hero3d_4Hx66A": {
       "type": "Hero3d",
-      "name": "Explosive Hero Mono",
+      "name": "Unbundl Celestial Flow",
       "settings": {
-        "headline": "Explosive Ai Excellence",
-        "subtitle": "Creativity meets cutting-edge technology to deliver results drive conversions and turn heads",
-        "xl": 140,
-        "l": 31,
-        "m": 38,
+        "headline": "AI Excellence Redefined",
+        "subtitle": "Where cutting-edge technology meets creative vision.",
+        "xl": 124,
+        "l": 29,
+        "m": 48,
         "s": 14,
         "gutter_d": 120,
         "gutter_m": 20,
         "content_pad": 32,
         "vertical_align": "center",
         "bg_from": "#000000",
-        "bg_to": "#191e67",
-        "star_col": "#ffffff",
-        "sphere_col": "#2146ff",
-        "star_density": 3,
-        "star_layer": true
+        "bg_to": "#040950",
+        "enable_canvas_bg": true,
+        "canvas_line_alpha_x100": 20,
+        "canvas_accum_fade_x100": 16,
+        "canvas_bg_fade_x100": 13,
+        "canvas_bloom_blur": 8,
+        "canvas_bloom_alpha_x100": 50,
+        "canvas_density": 5
       }
     },
     "aihorizontalshowcase_TExN3e": {
@@ -292,8 +295,8 @@
       "name": "AI Services Mosaic",
       "settings": {
         "overline": "LET'S TALK AI",
-        "headline": "AI-powered creative production",
-        "subcopy": "From image-editing to video creation, AI is most useful when it's not a bolt-on feature, but a foundational part of how we solve real creative challenges.",
+        "headline": "AI-Powered Creative Production",
+        "subcopy": "Retouch, animate, produce—AI is the backbone of how we turn ideas into experiences that actually move people.",
         "cta_text": "Book a demo",
         "cta_url": ""
       }
@@ -546,7 +549,7 @@
     }
   },
   "order": [
-    "hero3d_mYx8Rm",
+    "hero3d_4Hx66A",
     "aihorizontalshowcase_TExN3e",
     "ai_features_spotlight_yN4pwd",
     "aipoweredproduction_MYPHJB",
