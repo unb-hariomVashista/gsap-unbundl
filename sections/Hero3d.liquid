@@ -55,7 +55,9 @@
 .hero-wrapper{position:relative;z-index:1;max-width:1440px;margin:0 auto;
   padding:0 var(--gutter-d);min-height:100vh;display:flex;align-items:center;
   justify-content:var(--v-align);text-align:center;}
-.card{padding:var(--card-pad);border-radius:24px;background:rgba(0, 0, 0, 0);
+.card{
+  background: transparent !important;
+  padding:var(--card-pad);border-radius:24px;background:rgba(0, 0, 0, 0);
   backdrop-filter:blur(6px);border:1px solid rgba(0, 0, 0, 0);
   box-shadow:0 18px 54px rgba(0,0,0,.32),inset 0 0 28px rgba(33,70,255,.12);}
 
