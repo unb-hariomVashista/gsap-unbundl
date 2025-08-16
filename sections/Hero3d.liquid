@@ -57,11 +57,15 @@
   padding:0 var(--gutter-d);min-height:100vh;display:flex;align-items:center;
   justify-content:var(--v-align);text-align:center;}
 .card{
-  background: transparent !important;
-  padding:var(--card-pad);border-radius:opx;background:rgba(0, 0, 0, 0);
+  padding:var(--card-pad);
+  border-radius:24px;                 /* was: opx */
+  background: transparent !important; /* no tint */
+  background-image: none !important;
+  border: 0 !important;
   box-shadow: none !important;
-  backdrop-filter:blur(6px);border:1px solid rgba(0, 0, 0, 0);
-  bbackdrop-filter: none !important;}
+  backdrop-filter: none !important;   /* was: bbackdrop-filter */
+  -webkit-backdrop-filter: none !important;
+}
 
 /* ── 2.1 typography (unchanged) ── */
 h1{font:900 clamp(var(--m),9vw,var(--xl))/1 var(--font-primary);
