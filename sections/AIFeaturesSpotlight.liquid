@@ -33,11 +33,12 @@
     --media-fallback: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }};
   }
 
-  /* --- FIX: Changed hardcoded 20px padding to use the --gap variable for consistent spacing --- */
-  #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) var(--gap) var(--pad-b); }
+  /* --- FIX: Removed side padding from the main section --- */
+  #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) 0 var(--pad-b); }
   #ai-svcs-{{ sid }} *{ box-sizing:border-box; }
 
-  .ai-hdr{ max-width:var(--container-max); margin:0 auto var(--gap); text-align:{{ section.settings.header_align | default: 'center' }}; }
+  /* --- FIX: Applied side padding directly to the header and grid containers --- */
+  .ai-hdr{ max-width:var(--container-max); margin:0 auto var(--gap); text-align:{{ section.settings.header_align | default: 'center' }}; padding: 0 var(--gap); }
   .ai-over{ font:600 12px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; color:var(--overline-col); text-transform:uppercase; margin-bottom:8px; }
   .ai-h1{ font:800 clamp(28px,6vw,{{ section.settings.h1_max | default: 48 }}px)/1.12 var(--font-heading,'Mulish',sans-serif); color:var(--heading-col); margin:0 0 12px; text-wrap:balance; }
   .ai-sub{ font:400 clamp(16px,2.4vw,{{ section.settings.sub_max | default: 20 }}px)/1.55 var(--font-body,'Nunito Sans',sans-serif); max-width:{{ section.settings.sub_maxw | default: 700 }}px; margin:0 auto {{ section.settings.header_gap | default: 32 }}px; color:var(--subcopy-col); }
@@ -54,13 +55,15 @@
     margin: 0 auto;
     gap: var(--gap);
     grid-template-columns: repeat(var(--cols-sm), 1fr);
+    padding: 0 var(--gap);
   }
   @media(min-width:600px){
     .ai-grid{ grid-template-columns: repeat(var(--cols-md), 1fr); }
   }
   @media(min-width:900px){
-    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); }
+    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); padding: 0 var(--gap-lg); }
   }
+  /* --- End of fix --- */
 
   .ai-card{
     margin:0;
