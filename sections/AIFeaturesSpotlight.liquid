@@ -1,9 +1,8 @@
-```liquid
 {% comment %}
   sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
   - Uniform media mode to align visuals across columns
   - Autoplay-on-view videos with loop/hover/click toggle
-  - Reveal-on-view, clamped text, rich controls
+  - Reveal-on-view, clamped text, rich controls & fallbacks
 {% endcomment %}
 
 {%- assign sid = section.id -%}
@@ -15,6 +14,7 @@
     --pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --pad-b: {{ section.settings.pad_b | default: 80 }}px;
     --gap:   {{ section.settings.grid_gap | default: 24 }}px;
+    --gap-lg: {{ section.settings.grid_gap_lg | default: 32 }}px;
     --cols-sm: {{ section.settings.cols_sm | default: 1 }};
     --cols-md: {{ section.settings.cols_md | default: 2 }};
     --cols-lg: {{ section.settings.cols_lg | default: 3 }};
@@ -30,6 +30,7 @@
     --reveal-y: {{ section.settings.reveal_y | default: 12 }}px;
     --reveal-dur: {{ section.settings.reveal_dur | default: 500 }}ms;
     --ease: cubic-bezier(.2,.8,.2,1);
+    --media-fallback: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }};
   }
 
   #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) 20px var(--pad-b); }
@@ -45,41 +46,33 @@
   .btn--primary:hover{ background:var(--cta-bg-h); transform:translateY(-1px); }
   .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
   .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
-  .ai-media>img,.ai-media>video{object-position:var(--pos, 50% 50%);}
 
+  /* Masonry grid */
   .ai-grid{ max-width:var(--container-max); margin:0 auto; column-gap:var(--gap); column-count:var(--cols-sm); }
   @media(min-width:600px){ .ai-grid{ column-count:var(--cols-md); } }
-  @media(min-width:900px){ .ai-grid{ column-count:var(--cols-lg); column-gap:{{ section.settings.grid_gap_lg | default: 32 }}px; } }
+  @media(min-width:900px){ .ai-grid{ column-count:var(--cols-lg); column-gap:var(--gap-lg); } }
 
   .ai-card{ break-inside:avoid; margin:0 0 var(--gap); border-radius:var(--radius); overflow:hidden; position:relative; background:#fff; box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100)); transition:transform .2s var(--ease), box-shadow .2s var(--ease); outline:0; }
   .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
 
-  .ai-media{ position:relative; width:100%; aspect-ratio: var(--ratio, auto); overflow:hidden; background: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }}; border-bottom-left-radius: {{ section.settings.media_inner_radius | default: 0 }}px; border-bottom-right-radius: {{ section.settings.media_inner_radius | default: 0 }}px; }
-  .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); display:block; }
+  /* Media wrapper */
+  .ai-media{ position:relative; width:100%; aspect-ratio: var(--ratio, auto); overflow:hidden; background:var(--media-fallback); }
+  .ai-media > img, .ai-media > video{ width:100%; height:100%; object-fit: var(--fit, cover); object-position: var(--pos, 50% 50%); display:block; }
 
-  /* ► Uniform media mode (aligns all visuals) */
-  /* ► Uniform media mode (aligns all visuals, but allow per-card override via --pos) */
-#ai-svcs-{{ sid }}.is-uniform .ai-media{
-  aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }};
-}
-#ai-svcs-{{ sid }}.is-uniform .ai-media > img,
-#ai-svcs-{{ sid }}.is-uniform .ai-media > video{
-  object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
-  object-position: var(--pos, {{ section.settings.uniform_object_pos | default: '50% 50%' }});
-}
+  /* Uniform media mode (aligns all visuals) */
+  #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
+    object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
+    object-position: var(--pos, {{ section.settings.uniform_object_pos | default: '50% 50%' }});
+  }
 
+  /* Video overlay */
   .ai-video-overlay{ position:absolute; inset:auto 12px 12px auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; cursor:pointer; user-select:none; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); color:#fff; transition:opacity .15s var(--ease), transform .15s var(--ease); }
   .ai-video-overlay svg{ width:20px; height:20px; }
   .ai-video-overlay.is-hidden{ opacity:0; pointer-events:none; transform:scale(.9); }
 
-  .ai-marquee{ width:100%; overflow:hidden; position:relative; background: var(--marquee-bg, linear-gradient(45deg,#f0f0f0,#e0e0e0)); }
-  .ai-marquee__inner{ white-space:nowrap; display:inline-block; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: var(--marquee-col, #2146FF); animation: ai-marquee var(--marquee-dur, 10s) linear infinite; animation-direction: var(--marquee-dir, normal); }
-  @keyframes ai-marquee{ from{ transform:translateX(100%);} to{ transform:translateX(-100%);} }
-
-  .ai-bounce{ display:grid; place-items:center; background: var(--bounce-bg, linear-gradient(135deg,#f8f9fa,#e9ecef)); padding:28px; }
-  .ai-bounce svg, .ai-bounce .svg-wrap{ width: var(--bounce-size,60px); height: var(--bounce-size,60px); animation: ai-b  var(--bounce-dur, 2s) ease-in-out infinite; color: var(--bounce-col, #2146FF); fill: currentColor; }
-  @keyframes ai-b{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-20px)}60%{transform:translateY(-10px)}}
-
+  /* Text */
   .ai-body{ padding: {{ section.settings.card_pad | default: 24 }}px; }
   .ai-tag{ font:600 11px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; text-transform:uppercase; margin:0 0 8px; display:block; }
   .ai-title{ font:700 clamp(18px,4vw,26px)/1.22 var(--font-heading,'Mulish',sans-serif); margin:0 0 8px; }
@@ -97,9 +90,20 @@
   .ai-card.is-in{ opacity:1; transform:none; transition:opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
   {% endif %}
 
+  /* --- FIX: Added missing keyframe animations --- */
+  @keyframes ai-marquee {
+    from { transform: translateX(0%); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes ai-b {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  /* --- End of fix --- */
+
   @media (prefers-reduced-motion: reduce){
-    .ai-marquee__inner, .ai-bounce svg{ animation:none !important; }
     {% if section.settings.reveal_enable %}.ai-card{ opacity:1; transform:none; }{% endif %}
+    .ai-video-overlay{ display:none !important; }
   }
 </style>
 
@@ -126,48 +130,47 @@
       <article class="ai-card"
         style="background: {{ block.settings.card_bg_color | default: '#ffffff' }}; color: {{ block.settings.text_color | default: '#333333' }};"
         {{ block.shopify_attributes }}>
-        {% if block.settings.card_link != blank %}<a class="ai-link" href="{{ block.settings.card_link }}" aria-label="{{ block.settings.title | default: 'Service' }}"></a>{% endif %}
+
+        {% if block.settings.card_link != blank %}
+          <a class="ai-link" href="{{ block.settings.card_link }}" aria-label="{{ block.settings.title | default: 'Service' }}"></a>
+        {% endif %}
 
         {% case block.settings.media_type %}
+
           {% when 'video' %}
-            <figure class="ai-media"
-        style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-               --fit: {{ block.settings.video_fit | default: 'cover' }};
-               --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-  <img
-    src="{{ block.settings.image | image_url: width: 1200 }}"
-    srcset="
-      {{ block.settings.image | image_url: width: 600 }} 600w,
-      {{ block.settings.image | image_url: width: 1000 }} 1000w,
-      {{ block.settings.image | image_url: width: 1600 }} 1600w,
-      {{ block.settings.image | image_url: width: 2200 }} 2200w"
-    sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
-    alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-    loading="lazy">
-</figure>
-
-
-          {% when 'scrolling_text' %}
-            <div class="ai-marquee" style="--marquee-bg: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
-              <div class="ai-marquee__inner"
-                   style="--marquee-col: {{ block.settings.animation_text_color | default: '#2146FF' }}; --marquee-dur: {{ block.settings.scroll_speed | default: 10 }}s; --marquee-dir: {{ block.settings.scroll_dir | default: 'normal' }};">
-                {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
-              </div>
-            </div>
-
-          {% when 'bouncing_icon' %}
-            <div class="ai-bounce"
-                 style="--bounce-bg: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }}; --bounce-col: {{ block.settings.icon_color | default: '#2146FF' }}; --bounce-dur: {{ block.settings.bounce_speed | default: 2 }}s; --bounce-size: {{ block.settings.icon_size | default: 60 }}px;">
-              {% if block.settings.custom_svg != blank %}
-                <div class="svg-wrap">{{ block.settings.custom_svg | raw }}</div>
-              {% else %}
-                <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
-              {% endif %}
-            </div>
-
-          {% else %}
-            {% if block.settings.image %}
-              <figure class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %}; --fit: {{ block.settings.image_fit | default: 'cover' }};">
+            {% assign has_video = block.settings.video_url | default: '' %}
+            {% if has_video != blank %}
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.video_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <video class="ai-video"
+                       {% if block.settings.video_autoplay_on_view %}autoplay{% endif %}
+                       {% if block.settings.video_muted %}muted{% endif %}
+                       {% if block.settings.video_loop %}loop{% endif %}
+                       playsinline webkit-playsinline
+                       {% if block.settings.video_show_controls %}controls{% endif %}
+                       preload="metadata"
+                       poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 1200 }}{% endif %}"
+                       data-autoplay-on-view="{{ block.settings.video_autoplay_on_view }}"
+                       data-hover-play="{{ block.settings.video_hover_play }}"
+                       data-click-toggle="{{ block.settings.video_click_toggle }}"
+                       data-pause-offscreen="{{ section.settings.pause_offscreen }}"
+                       data-loop="{{ block.settings.video_loop }}">
+                  <source src="{{ block.settings.video_url }}" type="video/mp4">
+                </video>
+                {% if block.settings.video_overlay %}
+                  <button class="ai-video-overlay" type="button" aria-label="Play/Pause">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                {% endif %}
+              </figure>
+            {% elsif block.settings.image %}
+              {# graceful fallback to image if no video_url #}
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.image_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
                 <img
                   src="{{ block.settings.image | image_url: width: 1200 }}"
                   srcset="
@@ -175,9 +178,53 @@
                     {{ block.settings.image | image_url: width: 1000 }} 1000w,
                     {{ block.settings.image | image_url: width: 1600 }} 1600w,
                     {{ block.settings.image | image_url: width: 2200 }} 2200w"
-                  sizes="(max-width: 899px) 100vw, 50vw"
+                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
                   alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-                  loading="lazy">
+                  loading="lazy" decoding="async">
+              </figure>
+            {% endif %}
+
+          {% when 'scrolling_text' %}
+            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;">
+              <div style="display: flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
+                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                </span>
+                 <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                </span>
+              </div>
+            </div>
+
+          {% when 'bouncing_icon' %}
+            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};">
+              {% if block.settings.custom_svg != blank %}
+                <div style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
+                  {{ block.settings.custom_svg | raw }}
+                </div>
+              {% else %}
+                <svg viewBox="0 0 24 24" style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>
+                </svg>
+              {% endif %}
+            </div>
+
+          {% else %}
+            {% if block.settings.image %}
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.image_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img
+                  src="{{ block.settings.image | image_url: width: 1200 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 600 }} 600w,
+                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
+                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                  loading="lazy" decoding="async">
               </figure>
             {% endif %}
         {% endcase %}
@@ -216,50 +263,44 @@
   {% endif %}
 
   const vids = root.querySelectorAll('video.ai-video');
-
-  const vo = new IntersectionObserver((ents)=>{
-    ents.forEach(ent=>{
-      const v = ent.target;
-      const overlay = v.parentElement.querySelector('.ai-video-overlay');
-      const cfg = {
-        onView: v.dataset.autoplayOnView === 'true',
-        pauseOff: v.dataset.pauseOffscreen === 'true',
-        loop: v.dataset.loop === 'true'
-      };
-      if(ent.isIntersecting){
-        if(cfg.onView && v.muted && !reduceMotion){
-          v.play().catch(()=>{});
-          if(overlay) overlay.classList.add('is-hidden');
+  if(vids.length){
+    const vo = new IntersectionObserver((ents)=>{
+      ents.forEach(ent=>{
+        const v = ent.target;
+        const overlay = v.parentElement.querySelector('.ai-video-overlay');
+        const onView  = v.dataset.autoplayOnView === 'true' || v.hasAttribute('autoplay');
+        const pauseOff= v.dataset.pauseOffscreen === 'true';
+        if(ent.isIntersecting){
+          if(onView && v.muted && !reduceMotion){
+            v.play().catch(()=>{ /* ignore */ });
+            if(overlay) overlay.classList.add('is-hidden');
+          }
+        }else{
+          if(pauseOff){ v.pause(); if(overlay) overlay.classList.remove('is-hidden'); }
         }
-      }else{
-        if(cfg.pauseOff){ v.pause(); if(overlay) overlay.classList.remove('is-hidden'); }
-      }
-    });
-  }, { threshold: 0.6 });
+      });
+    }, { threshold: 0.6 });
 
-  vids.forEach(v=>{
-    v.addEventListener('ended', ()=>{
-      if(v.getAttribute('loop') !== null || v.dataset.loop === 'true'){
-        v.currentTime = 0;
-        v.play().catch(()=>{});
+    vids.forEach(v=>{
+      const overlay = v.parentElement.querySelector('.ai-video-overlay');
+      const toggle = ()=>{ if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
+
+      if(v.dataset.clickToggle === 'true'){
+        v.addEventListener('click', toggle);
+        if(overlay) overlay.addEventListener('click', toggle);
       }
+      v.addEventListener('mouseenter', ()=>{ if(v.dataset.hoverPlay === 'true' && v.muted && !reduceMotion){ v.play().catch(()=>{}); }});
+      v.addEventListener('mouseleave', ()=>{ if(v.dataset.hoverPlay === 'true'){ v.pause(); }});
+      v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
+      v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
+
+      v.addEventListener('ended', ()=>{
+        if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }
+      });
+
+      vo.observe(v);
     });
-    v.addEventListener('mouseenter', ()=>{
-      if(v.dataset.hoverPlay === 'true' && v.muted && !reduceMotion){ v.play().catch(()=>{}); }
-    });
-    v.addEventListener('mouseleave', ()=>{
-      if(v.dataset.hoverPlay === 'true'){ v.pause(); }
-    });
-    const toggle = ()=> { if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
-    const overlay = v.parentElement.querySelector('.ai-video-overlay');
-    if(v.dataset.clickToggle === 'true'){
-      v.addEventListener('click', toggle);
-      if(overlay){ overlay.addEventListener('click', toggle); }
-    }
-    v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
-    v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
-    vo.observe(v);
-  });
+  }
 })();
 </script>
 
@@ -311,7 +352,6 @@
 
     { "type": "header", "content": "Media Defaults" },
     { "type": "color", "id": "media_fallback_bg", "label": "Media fallback background", "default": "#EDEFF6" },
-    { "type": "range", "id": "media_inner_radius", "label": "Inner radius (media bottom) px", "min": 0, "max": 32, "step": 1, "default": 0 },
 
     { "type": "header", "content": "Uniform Media (align images/videos)" },
     { "type": "checkbox", "id": "uniform_media", "label": "Force uniform media size", "default": true },
@@ -363,6 +403,9 @@
           { "value":"1/1", "label":"1:1" }, { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
         ], "default":"auto" },
 
+        { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
+
+
         { "type":"header", "content":"Image Settings" },
         { "type":"image_picker", "id":"image", "label":"Image" },
         { "type":"text", "id":"image_alt", "label":"Image Alt Text", "default":"Service image" },
@@ -392,12 +435,13 @@
         ], "default":"normal" },
         { "type":"color", "id":"animation_bg_color", "label":"Animation Background", "default":"#f0f0f0" },
         { "type":"color", "id":"animation_text_color", "label":"Animation Text Color", "default":"#2146FF" },
-
+        
         { "type":"header", "content":"Bouncing Icon Settings" },
-        { "type":"textarea", "id":"custom_svg", "label":"Custom SVG (optional)" },
-        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 160, "step": 2, "default": 60 },
-        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 6, "step": 0.5, "default": 2 },
-        { "type":"color", "id":"icon_color", "label":"Icon color", "default":"#2146FF" },
+        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
+        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 0.2, "default": 2 },
+        { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
+        { "type":"html", "id":"custom_svg", "label":"Custom SVG Code" },
+
 
         { "type":"header", "content":"Text Content" },
         { "type":"text", "id":"tag", "label":"Service Tag", "default":"SERVICE TAG" },
@@ -423,7 +467,7 @@
           "title":"AI video production",
           "description":"Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
           "card_bg_color":"#2146FF","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "video_url":"", "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
+          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4", "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
           "card_link": "/"
         }},
         { "type":"service_card", "settings":{
