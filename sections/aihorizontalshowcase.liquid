@@ -1,9 +1,13 @@
 {% comment %}
-  Section: Horz Scroll Responsive (Refined • XL Visuals + Smooth Scroll)
+  Section: Horz Scroll Responsive (Refined)
+  • Desktop: horizontal scroll via GSAP
+  • Mobile: natural height (no extra whitespace)
+  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
 {% endcomment %}
 
 <style>
   :root {
+    /* Design tokens */
     --gutter-d: 120px;
     --gutter-t: 56px;
     --gutter-m: 20px;
@@ -14,60 +18,108 @@
 
   html, body { overflow-x: hidden; margin:0; padding:0; }
 
-  /* wrapper */
+  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
   #hs-{{ section.id }} {
     position: relative;
     height: auto;
+    /* mobile bottom padding control */
     padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
   }
   @media (min-width: var(--hs-break-desktop)) {
-    #hs-{{ section.id }} { height: calc({{ section.blocks.size }} * 120vh); }
+    #hs-{{ section.id }} {
+      /* pin duration = #slides × 120vh */
+      height: calc({{ section.blocks.size }} * 120vh);
+    }
   }
 
   .track { position: relative; height: 100%; }
-  .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
 
   .slider {
     display: flex;
+    /* mobile: fixed flex width; desktop switch to max-content */
     width: calc({{ section.blocks.size }} * 100vw);
     height: 100%;
     will-change: transform;
-    backface-visibility: hidden;
-    contain: paint;
   }
-  @media (min-width: var(--hs-break-desktop)) { .slider { width: max-content; } }
+  @media (min-width: var(--hs-break-desktop)) {
+    .slider { width: max-content; }
+  }
 
-  .slide { flex: 0 0 100vw; height: 100vh; box-sizing: border-box; background: #07081D; }
+  .slide {
+    flex: 0 0 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    /* fallback bg if you forget inline style */
+    background: #07081D;
+  }
 
-  /* MOBILE */
-  .slide-content { display: flex; flex-direction: column; height: 100%; }
-  .visual { height: 54vh; overflow: hidden; margin: 0 var(--gutter-m); }
-  .visual img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+  /* MOBILE: 50% image / 40% text, full-bleed */
+  .slide-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .visual {
+    height: 50vh;
+    overflow: hidden;
+    margin: 0 var(--gutter-m);
+  }
+  .visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
   .text {
-    height: 38vh; padding: 0 var(--gutter-m);
-    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    height: 40vh;
+    padding: 0 var(--gutter-m);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
-  .headline { margin: 0 0 var(--gutter-m); line-height: 1.1; }
-  .subcopy { margin: 0; line-height: 1.4; }
+  .headline {
+    margin: 0 0 var(--gutter-m);
+    line-height: 1.1;
+  }
+  .subcopy {
+    margin: 0;
+    line-height: 1.4;
+  }
 
-  /* DESKTOP (>=900px) */
+  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
   @media (min-width: var(--hs-break-desktop)) {
     .slide-content {
-      display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter-d);
-      max-width: var(--container-max); margin: 0 auto; height: 100%;
-      padding: 0 var(--gutter-d); align-items: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter-d);
+      max-width: var(--container-max);
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 var(--gutter-d);
+      align-items: center;
     }
     .visual {
-      height: 86dvh;                 /* ↑ bigger, cinematic */
+      height: 80vh;
       margin: 0;
       border-radius: var(--radius-desktop);
-      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
-      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
     }
-    .visual img { border-radius: var(--radius-desktop); }
-    .text { height: auto; text-align: left; align-items: flex-start; padding: 0; }
+    .text {
+      height: auto;
+      text-align: left;
+      align-items: flex-start;
+      padding: 0;
+    }
     .headline { font-size: clamp(48px,6vw,72px); }
-    .subcopy  { font-size: clamp(18px,2.5vw,24px); }
+    .subcopy { font-size: clamp(18px,2.5vw,24px); }
   }
 </style>
 
@@ -76,37 +128,47 @@
     <div class="sticky">
       <div class="slider">
         {% for block in section.blocks %}
-          <div class="slide" style="background-color: {{ block.settings.bg_color }};">
+          <div
+            class="slide"
+            style="background-color: {{ block.settings.bg_color }};"
+          >
             <div class="slide-content">
               <div class="visual">
                 {% if block.settings.image %}
                   <img
-                    src="{{ block.settings.image | image_url: width:1400 }}"
+                    src="{{ block.settings.image | image_url: width:800 }}"
                     srcset="
-                      {{ block.settings.image | image_url: width:700 }} 700w,
-                      {{ block.settings.image | image_url: width:1200 }} 1200w,
-                      {{ block.settings.image | image_url: width:1800 }} 1800w,
-                      {{ block.settings.image | image_url: width:2400 }} 2400w"
+                      {{ block.settings.image | image_url: width:400 }} 400w,
+                      {{ block.settings.image | image_url: width:800 }} 800w,
+                      {{ block.settings.image | image_url: width:1400 }} 1400w"
                     sizes="(max-width:899px) 100vw, 50vw"
                     alt="{{ block.settings.image.alt | escape }}"
                     loading="lazy">
                 {% endif %}
               </div>
               <div class="text">
-                <h2 class="headline"
-                    style="color: {{ block.settings.heading_color }};
-                           font-size: {{ block.settings.heading_size }};
-                           font-weight: {{ block.settings.heading_weight }};
-                           text-align: {{ block.settings.heading_align }};
-                           font-family: {{ block.settings.heading_font }};">
+                <h2
+                  class="headline"
+                  style="
+                    color: {{ block.settings.heading_color }};
+                    font-size: {{ block.settings.heading_size }};
+                    font-weight: {{ block.settings.heading_weight }};
+                    text-align: {{ block.settings.heading_align }};
+                    font-family: {{ block.settings.heading_font }};
+                  "
+                >
                   {{ block.settings.heading_text }}
                 </h2>
-                <div class="subcopy"
-                     style="color: {{ block.settings.subheading_color }};
-                            font-size: {{ block.settings.subheading_size }};
-                            font-weight: {{ block.settings.subheading_weight }};
-                            text-align: {{ block.settings.subheading_align }};
-                            font-family: {{ block.settings.subheading_font }};">
+                <div
+                  class="subcopy"
+                  style="
+                    color: {{ block.settings.subheading_color }};
+                    font-size: {{ block.settings.subheading_size }};
+                    font-weight: {{ block.settings.subheading_weight }};
+                    text-align: {{ block.settings.subheading_align }};
+                    font-family: {{ block.settings.subheading_font }};
+                  "
+                >
                   {{ block.settings.subheading_text }}
                 </div>
               </div>
@@ -119,39 +181,29 @@
 </section>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const isDesktop = window.matchMedia('(min-width: 900px)').matches;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!isDesktop || reduceMotion) return;                 // mobile or reduced-motion = native scroll
-  if (!window.gsap || !window.ScrollTrigger) return;
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
 
-  gsap.registerPlugin(ScrollTrigger);
+    const sectionEl = document.getElementById('hs-{{ section.id }}');
+    const slider    = sectionEl.querySelector('.slider');
+    const slides    = gsap.utils.toArray('.slide', slider);
 
-  const sectionEl = document.getElementById('hs-{{ section.id }}');
-  const track     = sectionEl.querySelector('.track');
-  const sticky    = sectionEl.querySelector('.sticky');
-  const slider    = sectionEl.querySelector('.slider');
-  const slides    = gsap.utils.toArray('.slide', slider);
+    ScrollTrigger.create({
+      trigger: sectionEl.querySelector('.track'),
+      start: 'top top',
+      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
+      pin: sectionEl.querySelector('.sticky'),
+      scrub: 2,
+      invalidateOnRefresh: true,
+      animation: gsap.to(slider, {
+        xPercent: -100 * (slides.length - 1),
+        ease: 'none'
+      })
+    });
 
-  const dist = () => Math.max(1, slider.scrollWidth - window.innerWidth);
-
-  const st = ScrollTrigger.create({
-    trigger: track,
-    start: 'top top',
-    end: () => '+=' + dist(),
-    pin: sticky,
-    pinSpacing: true,
-    anticipatePin: 1,
-    scrub: 3,                    // ← smoother, more relaxed
-    invalidateOnRefresh: true,
-    animation: gsap.to(slider, {
-      x: () => -dist(),
-      ease: 'none'
-    })
+    window.addEventListener('resize', ScrollTrigger.refresh);
   });
-
-  window.addEventListener('resize', () => st.refresh(), {passive:true});
-});
 </script>
 
 {% schema %}
@@ -159,7 +211,16 @@ document.addEventListener('DOMContentLoaded', () => {
   "name": "Horz Scroll Responsive",
   "max_blocks": 6,
   "settings": [
-    { "type": "range", "id": "bottom_pad_mobile", "label": "Extra bottom padding (mobile)", "min": 0, "max": 200, "step": 10, "unit": "px", "default": 0 }
+    {
+      "type": "range",
+      "id": "bottom_pad_mobile",
+      "label": "Extra bottom padding (mobile)",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
   ],
   "blocks": [
     {
@@ -171,22 +232,38 @@ document.addEventListener('DOMContentLoaded', () => {
         { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
         { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "clamp(24px,5vw,48px)" },
         { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
-        { "type": "select",       "id": "heading_align",      "label": "Heading Alignment",
-          "options":[ { "value":"left","label":"Left" }, { "value":"center","label":"Center" }, { "value":"right","label":"Right" } ],
-          "default":"center" },
+        {
+          "type": "select",       "id": "heading_align",
+          "label": "Heading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
+          "default":"center"
+        },
         { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
         { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
         { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
         { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "clamp(14px,3vw,20px)" },
         { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
-        { "type": "select",       "id": "subheading_align",   "label": "Subheading Alignment",
-          "options":[ { "value":"left","label":"Left" }, { "value":"center","label":"Center" }, { "value":"right","label":"Right" } ],
-          "default":"center" },
+        {
+          "type": "select",       "id": "subheading_align",
+          "label": "Subheading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
+          "default":"center"
+        },
         { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
         { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
       ]
     }
   ],
-  "presets": [{ "name": "Horz Scroll Responsive" }]
+  "presets": [
+    { "name": "Horz Scroll Responsive" }
+  ]
 }
 {% endschema %}
