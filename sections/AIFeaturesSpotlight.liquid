@@ -1,3 +1,4 @@
+```liquid
 {% comment %}
   sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
   - Uniform media mode to align visuals across columns
@@ -36,7 +37,6 @@
 
   .ai-hdr{ max-width:var(--container-max); margin:0 auto var(--gap); text-align:{{ section.settings.header_align | default: 'center' }}; }
   .ai-over{ font:600 12px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; color:var(--overline-col); text-transform:uppercase; margin-bottom:8px; }
-  .is-uniform .ai-media > img, .is-uniform .ai-media > video{object-position:50% 20%!important;}
   .ai-h1{ font:800 clamp(28px,6vw,{{ section.settings.h1_max | default: 48 }}px)/1.12 var(--font-heading,'Mulish',sans-serif); color:var(--heading-col); margin:0 0 12px; text-wrap:balance; }
   .ai-sub{ font:400 clamp(16px,2.4vw,{{ section.settings.sub_max | default: 20 }}px)/1.55 var(--font-body,'Nunito Sans',sans-serif); max-width:{{ section.settings.sub_maxw | default: 700 }}px; margin:0 auto {{ section.settings.header_gap | default: 32 }}px; color:var(--subcopy-col); }
   .ai-ctas{ display:flex; gap:12px; justify-content:{{ section.settings.header_align | default: 'center' }}; flex-wrap:wrap; }
@@ -465,3 +465,4 @@
   ]
 }
 {% endschema %}
+```
