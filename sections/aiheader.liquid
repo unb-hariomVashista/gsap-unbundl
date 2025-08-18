@@ -286,6 +286,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   position:fixed; inset:0; transform:translateX(-100%); transition:transform var(--t);
   background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 3);
   padding:84px 22px 24px;
+  overflow-y: scroll;
 }
 .ub-drawer--open{ transform:translateX(0); }
 .ub-drawer--light{ background:var(--bg-light); color:var(--txt-light); }
@@ -298,6 +299,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   padding:14px 2px; font:800 20px/1.25 'Mulish',sans-serif; color:#fff;
 }
 .ub-drawer.ub-drawer--light .m-row{ color:inherit; }
+/*remove this comment in prod*/
 .ub-drawer .m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
 .ub-drawer .m-acc ul{ padding:8px 0 14px; }
 .ub-drawer .m-acc a{ display:block; padding:10px 2px; font:700 16px/1.5 'Nunito Sans',sans-serif; opacity:.96; }
@@ -314,6 +316,39 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 /* Helpers */
 .surface--dark{ background:#0B0F1C !important; color:#fff; }
 .surface--light{ background:#fff !important; color:#111 !important; }
+
+/*Styles for subchildren list*/
+.submenu-subchildren a span svg {
+  position: relative;
+  top: 5px;
+  transition: transform 0.3s ease;
+
+}
+
+.hidden-subchildren{
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.26s ease;
+}
+.hidden-subchildren.open{
+  max-height: 500px; 
+  padding: 8px 0 12px 0; 
+}.hidden-subchildren.close{
+  max-height: 0px;
+  visibility:hidden
+}
+
+.hidden-subchildren ul li a{
+  font-weight: 500 !important;
+}
+
+.rotate-svg-open {
+  transform: rotate(90deg);
+}
+.rotate-svg-close {
+  transform: rotate(0deg);
+}
+
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
@@ -438,7 +473,25 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
               <div class="m-acc">
                 <ul>
                   {% for child in link.links %}
-                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {% if child.links!=blank %}
+                      <li class="submenu-subchildren">
+                        <a href="javascript:void(0)">{{ child.title }}
+                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
+                        </span>
+                        </a>
+                        <div class="hidden-subchildren close">
+                          <ul>
+                          {% if child.links != blank %}
+                            {% for subchild in child.links %}
+                              <li><a href="{{ subchild.url }}">{{ subchild.title }}</a></li>
+                            {% endfor %}
+                          {% endif %}
+                          </ul>
+                        </div>
+                      </li>
+                    {%else%}
+                    <li class=""><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {%endif%} 
                   {% endfor %}
                 </ul>
               </div>
@@ -465,7 +518,30 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const ham     = document.getElementById('ubHam');
   const closeBtn= document.getElementById('ubClose');
   const megas   = document.querySelectorAll('.ub-mega');
+  const submenuToggle = document.querySelectorAll('.submenu-subchildren')
   if(!header||!spacer) return;
+
+  submenuToggle.forEach(menuItem => {
+    menuItem.addEventListener('click', () => {
+      const hiddenBlock = menuItem.querySelector('.hidden-subchildren');
+      //menuItem.classList.add('inc-height');
+      let svg = menuItem.querySelector('svg');
+      if(hiddenBlock.classList.contains('close')){
+        hiddenBlock.classList.add('open');
+        hiddenBlock.classList.remove('close');
+        svg.classList.add('rotate-svg-open');
+        svg.classList.remove('rotate-svg-close');
+
+      }else{
+        hiddenBlock.classList.add('close');
+        hiddenBlock.classList.remove('open');
+        
+        svg.classList.add('rotate-svg-close');
+        svg.classList.remove('rotate-svg-open');
+      }
+      
+    })
+  });
 
   /* sync header height to spacer + css var */
   const syncH = () => {
@@ -595,7 +671,26 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     e.preventDefault();
     const panel = row.parentElement.querySelector('.m-acc'); if (!panel) return;
     const open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
-    panel.style.maxHeight = open ? '0px' : panel.scrollHeight + 'px';
+    if (open) {
+    const openSubmenus = panel.querySelectorAll('.hidden-subchildren.open');
+    openSubmenus.forEach(submenu => {
+      submenu.classList.remove('open');
+      submenu.classList.add('close');
+    });
+    
+    setTimeout(() => {
+      panel.style.maxHeight = '0px';
+    }, 50);
+    
+  } else {
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+    
+    setTimeout(() => {
+      if (panel.style.maxHeight !== '0px') { 
+        panel.style.maxHeight = (panel.scrollHeight + 2500) + 'px';
+      }
+    }, 300); 
+  }
   });
 })();
 </script>
