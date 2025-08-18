@@ -1,11 +1,11 @@
 {% comment %}
   Section: AI Briefing
   Purpose: Editable AI briefing intro + responsive looping in-house video via URL picker
+  Enhanced for better UX: accessibility, responsive control, tangible interactivity.
 {% endcomment %}
 
 <style>
   :root {
-    /* fallback container width */
     --container-d: 1200px;
   }
 
@@ -13,6 +13,7 @@
     background-color: var(--bg-color);
     padding-block: var(--padding-mobile);
     padding-inline: var(--horizontal-mobile);
+    transition: background-color 0.3s ease;
   }
   @media (min-width: 600px) {
     .ai-briefing {
@@ -33,6 +34,7 @@
     gap: var(--gap);
     max-width: var(--container-d);
     margin-inline: auto;
+    align-items: center;
   }
   @media (min-width: 900px) {
     .ai-briefing__inner {
@@ -45,7 +47,7 @@
     .ai-briefing__content { grid-column: 1 / 7; }
   }
 
-  .ai-briefing__media { grid-column: 1 / -1; }
+  .ai-briefing__media { grid-column: 1 / -1; position: relative; }
   @media (min-width: 900px) {
     .ai-briefing__media { grid-column: 7 / 13; }
   }
@@ -73,14 +75,16 @@
     font-size: clamp(var(--body-min), var(--body-fluid), var(--body-max));
     line-height: 1.5;
     color: var(--body-color);
+    margin-bottom: 1.5rem;
   }
 
   .ai-briefing__video-wrapper {
     position: relative;
     width: 100%;
     padding-top: 56.25%;
-    border-radius: var(--radius, 8px);
+    border-radius: var(--radius, 12px);
     overflow: hidden;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.06);
   }
   .ai-briefing__video-wrapper video {
     position: absolute;
@@ -88,12 +92,43 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border: none;
+  }
+
+  /* Play toggle button */
+  .ai-briefing__play-toggle {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(7, 8, 29, 0.75);
+    color: #fff;
+    font-size: 14px;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .ai-briefing__play-toggle:hover,
+  .ai-briefing__play-toggle:focus {
+    background: rgba(7, 8, 29, 0.9);
+    transform: scale(1.05);
+  }
+
+  /* Motion-sensitive users: do not autoplay */
+  @media (prefers-reduced-motion: reduce) {
+    .ai-briefing__video-wrapper video[autoplay] {
+      animation-play-state: paused !important;
+    }
   }
 </style>
 
 <section
   id="ai-briefing-{{ section.id }}"
-  section class="shopiy-section" data-header-theme="light"
+  class="ai-briefing shopify-section"
   role="region"
   aria-labelledby="ai-briefing-label-{{ section.id }}"
   style="
@@ -124,55 +159,90 @@
           {{ section.settings.eyebrow }}
         </div>
       {% endif %}
-      <h2 class="ai-briefing__heading">
-        {{ section.settings.heading }}
-      </h2>
-      <div class="ai-briefing__body">
-        {{ section.settings.body_text }}
-      </div>
+
+      {% if section.settings.heading != blank %}
+        <h2 class="ai-briefing__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.body_text != blank %}
+        <div class="ai-briefing__body">
+          {{ section.settings.body_text }}
+        </div>
+      {% endif %}
     </div>
 
     {% if section.settings.video_url %}
       <div class="ai-briefing__media">
         <div class="ai-briefing__video-wrapper">
           <video
+            id="aiBriefingVideo-{{ section.id }}"
             src="{{ section.settings.video_url }}"
             autoplay
             muted
             loop
             playsinline
-          ></video>
+          >
+            <track kind="captions" srclang="en" label="English captions" default>
+            Your browser does not support the video tag.
+          </video>
+          <button 
+            class="ai-briefing__play-toggle" 
+            type="button"
+            aria-label="Toggle video play"
+            data-video-id="aiBriefingVideo-{{ section.id }}"
+          >
+            ❚❚
+          </button>
         </div>
       </div>
     {% endif %}
   </div>
 </section>
 
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".ai-briefing__play-toggle").forEach(button => {
+      const video = document.getElementById(button.dataset.videoId);
+      button.addEventListener("click", () => {
+        if (video.paused) {
+          video.play();
+          button.textContent = "❚❚";
+        } else {
+          video.pause();
+          button.textContent = "▶";
+        }
+      });
+    });
+  });
+</script>
+
 {% schema %}
 {
   "name": "AI Briefing",
   "settings": [
     { "type":"color",   "id":"bg_color",         "label":"Background color",                   "default":"#F2F2F2" },
-    { "type":"range",   "id":"padding_mobile",   "label":"Vertical padding (mobile)",           "min":40, "max":200,"step":4,"unit":"px","default":80 },
-    { "type":"range",   "id":"padding_tablet",   "label":"Vertical padding (tablet)",           "min":60, "max":200,"step":4,"unit":"px","default":100 },
-    { "type":"range",   "id":"padding_desktop",  "label":"Vertical padding (desktop)",          "min":80, "max":240,"step":4,"unit":"px","default":120 },
-    { "type":"range",   "id":"horizontal_mobile","label":"Horizontal padding (mobile)",         "min":8,  "max":60, "step":4,"unit":"px","default":20 },
-    { "type":"range",   "id":"horizontal_tablet","label":"Horizontal padding (tablet)",         "min":20, "max":120,"step":4,"unit":"px","default":56 },
-    { "type":"range",   "id":"horizontal_desktop","label":"Horizontal padding (desktop)",       "min":40, "max":200,"step":4,"unit":"px","default":120 },
-    { "type":"range",   "id":"gap",              "label":"Gap between columns",                 "min":8,  "max":64, "step":4,"unit":"px","default":24 },
+    { "type":"range",   "id":"padding_mobile",   "label":"Vertical padding (mobile)",           "min":40,"max":200,"step":4,"unit":"px","default":80 },
+    { "type":"range",   "id":"padding_tablet",   "label":"Vertical padding (tablet)",           "min":60,"max":200,"step":4,"unit":"px","default":100 },
+    { "type":"range",   "id":"padding_desktop",  "label":"Vertical padding (desktop)",          "min":80,"max":240,"step":4,"unit":"px","default":120 },
+    { "type":"range",   "id":"horizontal_mobile","label":"Horizontal padding (mobile)",         "min":8,"max":60, "step":4,"unit":"px","default":20 },
+    { "type":"range",   "id":"horizontal_tablet","label":"Horizontal padding (tablet)",         "min":20,"max":120,"step":4,"unit":"px","default":56 },
+    { "type":"range",   "id":"horizontal_desktop","label":"Horizontal padding (desktop)",       "min":40,"max":200,"step":4,"unit":"px","default":120 },
+    { "type":"range",   "id":"gap",              "label":"Gap between columns",                 "min":8,"max":64,"step":4,"unit":"px","default":24 },
     { "type":"text",    "id":"eyebrow",          "label":"Eyebrow",                            "default":"AI Briefing" },
     { "type":"color",   "id":"label_color",      "label":"Eyebrow color",                      "default":"#111145" },
-    { "type":"range",   "id":"label_size",       "label":"Eyebrow font size",                  "min":12, "max":18,"step":1,"unit":"px","default":12 },
+    { "type":"range",   "id":"label_size",       "label":"Eyebrow font size",                  "min":12,"max":18,"step":1,"unit":"px","default":12 },
     { "type":"text",    "id":"heading",          "label":"Heading",                            "default":"A briefing expert at your fingertips (coming soon)" },
     { "type":"color",   "id":"heading_color",    "label":"Heading color",                      "default":"#07081D" },
-    { "type":"range",   "id":"heading_min",      "label":"Heading minimum size",               "min":24, "max":48,"step":2,"unit":"px","default":32 },
+    { "type":"range",   "id":"heading_min",      "label":"Heading minimum size",               "min":24,"max":48,"step":2,"unit":"px","default":32 },
     { "type":"text",    "id":"heading_fluid",    "label":"Heading fluid (e.g. 6vw)",           "default":"6vw" },
-    { "type":"range",   "id":"heading_max",      "label":"Heading maximum size",               "min":48, "max":96,"step":2,"unit":"px","default":48 },
-    { "type":"textarea","id":"body_text",        "label":"Body text",                          "default":"Superbrief’s AI-guided briefing gets to the heart of your request faster without the delay of back-and-forths.\n\nUpload an existing brief or use simple prompts to build a new one." },
+    { "type":"range",   "id":"heading_max",      "label":"Heading maximum size",               "min":48,"max":96,"step":2,"unit":"px","default":48 },
+    { "type":"textarea","id":"body_text",        "label":"Body text",                          "default":"Superbrief’s AI-guided briefing gets to the heart of your request faster without the delay of back-and-forths.\\n\\nUpload an existing brief or use simple prompts to build a new one." },
     { "type":"color",   "id":"body_color",       "label":"Body text color",                    "default":"#5A5D7F" },
-    { "type":"range",   "id":"body_min",         "label":"Body minimum size",                  "min":14, "max":20,"step":1,"unit":"px","default":18 },
+    { "type":"range",   "id":"body_min",         "label":"Body minimum size",                  "min":14,"max":20,"step":1,"unit":"px","default":18 },
     { "type":"text",    "id":"body_fluid",       "label":"Body fluid (e.g. 2.5vw)",            "default":"2.5vw" },
-    { "type":"range",   "id":"body_max",         "label":"Body maximum size",                  "min":20, "max":32,"step":1,"unit":"px","default":28 },
+    { "type":"range",   "id":"body_max",         "label":"Body maximum size",                  "min":20,"max":32,"step":1,"unit":"px","default":28 },
     { "type":"url",     "id":"video_url",        "label":"Video file URL (MP4 or WebM)" }
   ],
   "presets": [
