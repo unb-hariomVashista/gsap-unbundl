@@ -10,10 +10,17 @@
         <div class="page-width page-width--narrow">
           {% render block %}
         </div>
-
       {%- when 'featured_image' -%}
         {%- if article.image -%}
-          <div class="article-banner" itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
+        {%- assign mobile_image = article.metafields.custom.mobile_image -%}
+
+        {%- if mobile_image == blank -%}
+          <div 
+            class="article-banner fallback-img" 
+            itemprop="image" 
+            itemscope 
+            itemtype="https://schema.org/ImageObject"
+          >
             <img
               src="{{ article.image | image_url }}"
               alt="{{ article.image.alt | escape }}"
@@ -27,6 +34,47 @@
             <meta itemprop="height" content="{{ article.image.height }}">
           </div>
         {%- endif -%}
+
+
+        {%- if mobile_image != blank -%}
+        <!-- Mobile version -->
+          <div 
+            class="article-banner mobile-img" 
+            itemprop="image" 
+            itemscope 
+            itemtype="https://schema.org/ImageObject"
+          >
+            <img
+              src="{{ mobile_image | image_url }}"
+              alt="{{ mobile_image.alt | escape }}"
+              loading="eager"
+              fetchpriority="high"
+            >
+            <meta itemprop="url" content="{{ mobile_image | image_url }}">
+          </div>
+        {%- endif -%}
+
+          <!-- Desktop + fallback version -->
+          <div 
+            class="article-banner desktop-img" 
+            itemprop="image" 
+            itemscope 
+            itemtype="https://schema.org/ImageObject"
+          >
+            <img
+              src="{{ article.image | image_url }}"
+              alt="{{ article.image.alt | escape }}"
+              loading="eager"
+              fetchpriority="high"
+              width="{{ article.image.width }}"
+              height="{{ article.image.height }}"
+            >
+            <meta itemprop="url" content="{{ article.image | image_url }}">
+            <meta itemprop="width" content="{{ article.image.width }}">
+            <meta itemprop="height" content="{{ article.image.height }}">
+          </div>
+      {%- endif -%}
+
 
       {%- when 'title' -%}
         <header
@@ -356,6 +404,38 @@
     {
       "type": "featured_image",
       "name": "t:sections.main-article.blocks.featured_image.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "image_height",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__1.label"
+            },
+            {
+              "value": "small",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__2.label"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__3.label"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__4.label"
+            }
+          ],
+          "default": "adapt",
+          "label": "t:sections.main-article.blocks.featured_image.settings.image_height.label",
+          "info": "t:sections.main-article.blocks.featured_image.settings.image_height.info"
+        }
+      ]
+    },
+    {
+      "type": "featured_image_mobile",
+      "name": "Featured Image Mobile",
       "limit": 1,
       "settings": [
         {
