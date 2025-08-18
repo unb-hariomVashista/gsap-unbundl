@@ -134,7 +134,24 @@
     padding: 3.6rem 0;
   }
 }
-
+.mobile-img {
+  display: none;
+}
+.fallback-img {
+  display: none;
+}
+@media screen and (max-width: 768px) {
+  .mobile-img {
+    display: block;
+  }
+  .fallback-img {
+    display: block;
+  }
+  .desktop-img {
+    display: none;
+    visibility: hidden;
+  }
+}
 .article-template__comment-wrapper h2 {
   margin-top: 0;
 }
