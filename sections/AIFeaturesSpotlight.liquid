@@ -1,347 +1,286 @@
-{% comment %} sections/ai-services-clean.liquid - Clean Masonry with Editable Colors {% endcomment %}
+{% comment %}
+  sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
+  - Uniform media mode to align visuals across columns
+  - Autoplay-on-view videos with loop/hover/click toggle
+  - Reveal-on-view, clamped text, rich controls & fallbacks
+{% endcomment %}
+
+{%- assign sid = section.id -%}
 
 <style>
-:root {
-  --u-deep-900: #07081D;
-  --u-blue-500: #2146FF;
-  --u-blue-700: #1735B8;
-  --u-grey-50: #F8F9FA;
-  --font-heading: 'Mulish', sans-serif;
-  --font-body: 'Nunito Sans', sans-serif;
-  --space-s: 8px;
-  --space-m: 16px;
-  --space-l: 24px;
-  --space-xl: 32px;
-  --space-xxl: 48px;
-  --radius: 8px;
-}
-
-/* Clean Section Container */
-.ai-services-clean {
-  background: var(--u-grey-50);
-  padding: 80px 20px;
-}
-
-/* Header */
-.ai-services__header {
-  max-width: 800px;
-  margin: 0 auto 60px;
-  text-align: center;
-}
-
-.ai-services__overline {
-  font: 600 12px/1 var(--font-body);
-  letter-spacing: 0.08em;
-  color: var(--u-blue-500);
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.ai-services__headline {
-  font: 800 clamp(32px, 6vw, 48px)/1.1 var(--font-heading);
-  color: var(--u-deep-900);
-  margin: 0 0 16px;
-}
-
-.ai-services__headline em {
-  font-style: italic;
-  color: var(--u-blue-500);
-}
-
-.ai-services__subcopy {
-  font: 400 clamp(16px, 2.4vw, 20px)/1.5 var(--font-body);
-  max-width: 640px;
-  margin: 0 auto 32px;
-  color: #555;
-}
-
-.ai-services__cta {
-  display: inline-block;
-  background: var(--u-deep-900);
-  color: #fff;
-  padding: 16px 32px;
-  border-radius: 24px;
-  text-decoration: none;
-  font: 600 16px/1 var(--font-body);
-  transition: all 0.3s ease;
-}
-
-.ai-services__cta:hover {
-  background: var(--u-blue-500);
-  transform: translateY(-2px);
-}
-
-/* Clean Masonry Grid */
-.ai-services__grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  column-count: 1;
-  column-gap: 24px;
-}
-
-@media (min-width: 600px) {
-  .ai-services__grid {
-    column-count: 2;
+  #ai-svcs-{{ sid }}{
+    --bg: {{ section.settings.section_bg | default: '#F8F9FA' }};
+    --container-max: {{ section.settings.container_max | default: 1200 }}px;
+    --pad-t: {{ section.settings.pad_t | default: 80 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 80 }}px;
+    --gap:   {{ section.settings.grid_gap | default: 24 }}px;
+    --gap-lg: {{ section.settings.grid_gap_lg | default: 32 }}px;
+    --cols-sm: {{ section.settings.cols_sm | default: 1 }};
+    --cols-md: {{ section.settings.cols_md | default: 2 }};
+    --cols-lg: {{ section.settings.cols_lg | default: 3 }};
+    --radius: {{ section.settings.card_radius | default: 12 }}px;
+    --elev-a: {{ section.settings.shadow_alpha | default: 8 }};
+    --elev-h: {{ section.settings.shadow_hover_alpha | default: 16 }};
+    --overline-col: {{ section.settings.overline_color | default: '#2146FF' }};
+    --heading-col:  {{ section.settings.headline_color | default: '#07081D' }};
+    --subcopy-col:  {{ section.settings.subcopy_color | default: '#555555' }};
+    --cta-bg:       {{ section.settings.cta_bg | default: '#07081D' }};
+    --cta-col:      {{ section.settings.cta_color | default: '#FFFFFF' }};
+    --cta-bg-h:     {{ section.settings.cta_bg_hover | default: '#2146FF' }};
+    --reveal-y: {{ section.settings.reveal_y | default: 12 }}px;
+    --reveal-dur: {{ section.settings.reveal_dur | default: 500 }}ms;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --media-fallback: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }};
   }
-}
 
-@media (min-width: 900px) {
-  .ai-services__grid {
-    column-count: 3;
-    column-gap: 32px;
+  /* No side padding on whole section; pad inner containers instead */
+  #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) 0 var(--pad-b); }
+  #ai-svcs-{{ sid }} *{ box-sizing:border-box; }
+
+  /* Header */
+  .ai-hdr{
+    max-width:var(--container-max);
+    margin:0 auto var(--gap);
+    text-align:{{ section.settings.header_align | default: 'center' }};
+    padding: 0 var(--gap);
   }
-}
+  .ai-over{ font:600 12px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; color:var(--overline-col); text-transform:uppercase; margin-bottom:8px; }
+  .ai-h1{ font:800 clamp(28px,6vw,{{ section.settings.h1_max | default: 48 }}px)/1.12 var(--font-heading,'Mulish',sans-serif); color:var(--heading-col); margin:0 0 12px; text-wrap:balance; }
+  .ai-sub{ font:400 clamp(16px,2.4vw,{{ section.settings.sub_max | default: 20 }}px)/1.55 var(--font-body,'Nunito Sans',sans-serif); max-width:{{ section.settings.sub_maxw | default: 700 }}px; margin:0 auto {{ section.settings.header_gap | default: 32 }}px; color:var(--subcopy-col); }
+  .ai-ctas{ display:flex; gap:12px; justify-content:{{ section.settings.header_align | default: 'center' }}; flex-wrap:wrap; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.6em; padding:14px 26px; border-radius:{{ section.settings.cta_radius | default: 24 }}px; text-decoration:none; font:600 16px/1 var(--font-body,'Nunito Sans',sans-serif); border:1px solid transparent; transition:transform .15s var(--ease), background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
+  .btn--primary{ background:var(--cta-bg); color:var(--cta-col); }
+  .btn--primary:hover{ background:var(--cta-bg-h); transform:translateY(-1px); }
+  .btn--ghost{ background:transparent; color:var(--cta-bg); border-color:rgba(33,70,255,.3); }
+  .btn--ghost:hover{ color:#fff; background:var(--cta-bg); }
 
-/* Service Cards */
-.ai-services__card {
-  break-inside: avoid;
-  margin-bottom: 24px;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.ai-services__card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(33,70,255,0.15);
-}
-
-/* Media Container */
-.ai-services__media {
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-}
-
-.ai-services__media img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-
-/* Video Styles */
-.ai-services__video {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.ai-services__video-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 50%;
-  width: 60px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-  opacity: 0;
-}
-
-.ai-services__media:hover .ai-services__video-overlay {
-  opacity: 1;
-}
-
-.ai-services__play-icon {
-  width: 24px;
-  height: 24px;
-  fill: #fff;
-  margin-left: 2px;
-}
-
-/* Scrolling Animation Container */
-.ai-services__scroll-animation {
-  width: 100%;
-  height: 150px;
-  overflow: hidden;
-  position: relative;
-  background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
-  display: flex;
-  align-items: center;
-}
-
-.ai-services__scroll-text {
-  white-space: nowrap;
-  font: 700 24px/1 var(--font-heading);
-  color: var(--u-blue-500);
-  animation: scrollLeft 10s linear infinite;
-}
-
-@keyframes scrollLeft {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-/* Bouncing SVG Animation */
-.ai-services__bouncing-icon {
-  width: 100%;
-  height: 150px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-}
-
-.ai-services__bouncing-svg {
-  width: 60px;
-  height: 60px;
-  animation: bounce 2s ease-in-out infinite;
-}
-
-@keyframes bounce {
-  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-20px); }
-  60% { transform: translateY(-10px); }
-}
-
-/* Content */
-.ai-services__content {
-  padding: 24px;
-}
-
-.ai-services__tag {
-  font: 600 11px/1 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  display: block;
-}
-
-.ai-services__title {
-  font: 700 clamp(18px, 4vw, 26px)/1.2 var(--font-heading);
-  margin: 0 0 8px;
-}
-
-.ai-services__description {
-  font: 400 clamp(14px, 2.5vw, 16px)/1.4 var(--font-body);
-  margin: 0;
-}
-
-/* Mobile Responsive */
-@media (max-width: 599px) {
-  .ai-services-clean {
-    padding: 60px 16px;
+  /* Grid */
+  .ai-grid{
+    display: grid;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    gap: var(--gap);
+    grid-template-columns: repeat(var(--cols-sm), 1fr);
+    padding: 0 var(--gap);
   }
-  
-  .ai-services__grid {
-    column-gap: 16px;
+  @media(min-width:600px){
+    .ai-grid{ grid-template-columns: repeat(var(--cols-md), 1fr); }
   }
-  
-  .ai-services__card {
-    margin-bottom: 20px;
+  @media(min-width:900px){
+    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); padding: 0 var(--gap-lg); }
   }
-  
-  .ai-services__content {
-    padding: 20px;
+
+  .ai-card{
+    margin:0;
+    border-radius:var(--radius);
+    overflow:hidden;
+    position:relative;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100));
+    transition:transform .2s var(--ease), box-shadow .2s var(--ease);
+    outline:0;
   }
-}
+  .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
+
+  /* Media wrapper */
+  .ai-media{
+    position:relative;
+    width:100%;
+    aspect-ratio: var(--ratio, auto);
+    overflow:hidden;
+    background:var(--media-fallback);
+    display:block;
+    margin:0; /* Reset UA figure margins to stop side offset */
+  }
+  /* Pin media to wrapper to prevent right-side float/overflow */
+  .ai-media > img,
+  .ai-media > video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit: var(--fit, cover);
+    object-position: var(--pos, 50% 50%);
+    display:block;
+  }
+
+  /* Uniform media mode (aligns all visuals) */
+  #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
+  #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
+    object-fit: {{ section.settings.uniform_fit | default: 'cover' }};
+    object-position: var(--pos, {{ section.settings.uniform_object_pos | default: '50% 50%' }});
+  }
+
+  /* Video overlay */
+  .ai-video-overlay{ position:absolute; inset:auto 12px 12px auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; cursor:pointer; user-select:none; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); color:#fff; transition:opacity .15s var(--ease), transform .15s var(--ease); }
+  .ai-video-overlay svg{ width:20px; height:20px; }
+  .ai-video-overlay.is-hidden{ opacity:0; pointer-events:none; transform:scale(.9); }
+
+  /* Text */
+  .ai-body{ padding: {{ section.settings.card_pad | default: 24 }}px; }
+  .ai-tag{ font:600 11px/1 var(--font-body,'Nunito Sans',sans-serif); letter-spacing:.08em; text-transform:uppercase; margin:0 0 8px; display:block; }
+  .ai-title{ font:700 clamp(18px,4vw,26px)/1.22 var(--font-heading,'Mulish',sans-serif); margin:0 0 8px; }
+  .ai-desc{ font:400 clamp(14px,2.5vw,16px)/1.5 var(--font-body,'Nunito Sans',sans-serif); margin:0; }
+
+  {% if section.settings.line_clamp %}
+  .ai-title{ display:-webkit-box; -webkit-line-clamp:{{ section.settings.clamp_title }}; -webkit-box-orient:vertical; overflow:hidden; }
+  .ai-desc{ display:-webkit-box; -webkit-line-clamp:{{ section.settings.clamp_desc }}; -webkit-box-orient:vertical; overflow:hidden; }
+  {% endif %}
+
+  .ai-link{ position:absolute; inset:0; z-index:1; }
+
+  {% if section.settings.reveal_enable %}
+  .ai-card{ opacity:0; transform: translateY(var(--reveal-y)); }
+  .ai-card.is-in{ opacity:1; transform:none; transition:opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
+  {% endif %}
+
+  @keyframes ai-marquee {
+    from { transform: translateX(0%); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes ai-b {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    {% if section.settings.reveal_enable %}.ai-card{ opacity:1; transform:none; }{% endif %}
+    .ai-video-overlay{ display:none !important; }
+  }
 </style>
 
-<section class="ai-services-clean">
-  <!-- Header -->
-  <header class="ai-services__header">
-    {% if section.settings.overline != blank %}
-      <p class="ai-services__overline">{{ section.settings.overline }}</p>
-    {% endif %}
-    
-    {% if section.settings.headline != blank %}
-      <h2 class="ai-services__headline">{{ section.settings.headline }}</h2>
-    {% endif %}
-    
-    {% if section.settings.subcopy != blank %}
-      <div class="ai-services__subcopy">{{ section.settings.subcopy }}</div>
-    {% endif %}
-    
-    {% if section.settings.cta_text != blank %}
-      <a href="{{ section.settings.cta_url | default: '#' }}" class="ai-services__cta">
-        {{ section.settings.cta_text }}
-      </a>
+<section id="ai-svcs-{{ sid }}" class="{% if section.settings.uniform_media %}is-uniform{% endif %}">
+  <header class="ai-hdr">
+    {% if section.settings.overline != blank %}<p class="ai-over">{{ section.settings.overline }}</p>{% endif %}
+    {% if section.settings.headline != blank %}<h2 class="ai-h1">{{ section.settings.headline }}</h2>{% endif %}
+    {% if section.settings.subcopy  != blank %}<p class="ai-sub">{{ section.settings.subcopy }}</p>{% endif %}
+    {% if section.settings.show_ctas %}
+      <div class="ai-ctas">
+        {% if section.settings.cta_text != blank %}
+          <a class="btn btn--primary" href="{{ section.settings.cta_url | default: '/' }}">{{ section.settings.cta_text }}</a>
+        {% endif %}
+        {% if section.settings.cta2_text != blank %}
+          <a class="btn btn--ghost" href="{{ section.settings.cta2_url | default: '/' }}">{{ section.settings.cta2_text }}</a>
+        {% endif %}
+      </div>
     {% endif %}
   </header>
 
-  <!-- Clean Services Grid -->
-  <div class="ai-services__grid">
+  <div class="ai-grid">
     {% for block in section.blocks %}
-      <article class="ai-services__card" 
-               style="background: {{ block.settings.card_bg_color | default: '#ffffff' }}; color: {{ block.settings.text_color | default: '#333333' }};"
-               {{ block.shopify_attributes }}>
+      {%- assign ratio = block.settings.media_ratio -%}
+      <article class="ai-card"
+        style="background: {{ block.settings.card_bg_color | default: '#ffffff' }}; color: {{ block.settings.text_color | default: '#333333' }};"
+        {{ block.shopify_attributes }}>
 
-        {% comment %} Media Based on Type {% endcomment %}
+        {% if block.settings.card_link != blank %}
+          <a class="ai-link" href="{{ block.settings.card_link }}" aria-label="{{ block.settings.title | default: 'Service' }}"></a>
+        {% endif %}
+
         {% case block.settings.media_type %}
+
           {% when 'video' %}
-            <div class="ai-services__media">
-              {% if block.settings.video_url != blank %}
-                <video class="ai-services__video" 
-                       muted 
-                       loop 
-                       playsinline
-                       poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 800 }}{% endif %}">
+            {% assign has_video = block.settings.video_url | default: '' %}
+            {% if has_video != blank %}
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.video_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <video class="ai-video"
+                       {% if block.settings.video_autoplay_on_view %}autoplay{% endif %}
+                       {% if block.settings.video_muted %}muted{% endif %}
+                       {% if block.settings.video_loop %}loop{% endif %}
+                       playsinline webkit-playsinline
+                       {% if block.settings.video_show_controls %}controls{% endif %}
+                       preload="metadata"
+                       poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 1200 }}{% endif %}"
+                       data-autoplay-on-view="{{ block.settings.video_autoplay_on_view }}"
+                       data-hover-play="{{ block.settings.video_hover_play }}"
+                       data-click-toggle="{{ block.settings.video_click_toggle }}"
+                       data-pause-offscreen="{{ section.settings.pause_offscreen }}"
+                       data-loop="{{ block.settings.video_loop }}">
                   <source src="{{ block.settings.video_url }}" type="video/mp4">
                 </video>
-                <div class="ai-services__video-overlay" onclick="toggleVideo(this)">
-                  <svg class="ai-services__play-icon" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z"/>
-                  </svg>
-                </div>
-              {% endif %}
-            </div>
-          
+                {% if block.settings.video_overlay %}
+                  <button class="ai-video-overlay" type="button" aria-label="Play/Pause">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                {% endif %}
+              </figure>
+            {% elsif block.settings.image %}
+              <!-- graceful fallback to image if no video_url -->
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.image_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img
+                  src="{{ block.settings.image | image_url: width: 1200 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 600 }} 600w,
+                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
+                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                  loading="lazy" decoding="async">
+              </figure>
+            {% endif %}
+
           {% when 'scrolling_text' %}
-            <div class="ai-services__scroll-animation" style="background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg, #f0f0f0, #e0e0e0)' }};">
-              <div class="ai-services__scroll-text" style="color: {{ block.settings.animation_text_color | default: '#2146FF' }};">
-                {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;">
+              <div style="display:flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
+                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                </span>
+                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                </span>
               </div>
             </div>
-          
+
           {% when 'bouncing_icon' %}
-            <div class="ai-services__bouncing-icon" style="background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg, #f8f9fa, #e9ecef)' }};">
+            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};">
               {% if block.settings.custom_svg != blank %}
-                <div class="ai-services__bouncing-svg" style="fill: {{ block.settings.icon_color | default: '#2146FF' }};">
+                <div style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
                   {{ block.settings.custom_svg | raw }}
                 </div>
               {% else %}
-                <svg class="ai-services__bouncing-svg" style="fill: {{ block.settings.icon_color | default: '#2146FF' }};" viewBox="0 0 24 24">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                <svg viewBox="0 0 24 24" style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>
                 </svg>
               {% endif %}
             </div>
-          
+
           {% else %}
             {% if block.settings.image %}
-              <div class="ai-services__media">
-                <img src="{{ block.settings.image | image_url: width: 800 }}" 
-                     alt="{{ block.settings.image_alt | default: block.settings.title }}"
-                     loading="lazy">
-              </div>
+              <figure class="ai-media"
+                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                             --fit: {{ block.settings.image_fit | default: 'cover' }};
+                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
+                <img
+                  src="{{ block.settings.image | image_url: width: 1200 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 600 }} 600w,
+                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
+                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                  loading="lazy" decoding="async">
+              </figure>
             {% endif %}
         {% endcase %}
 
-        {% comment %} Content {% endcomment %}
-        <div class="ai-services__content">
+        <div class="ai-body">
           {% if block.settings.tag != blank %}
-            <span class="ai-services__tag" style="color: {{ block.settings.tag_color | default: '#2146FF' }};">
-              {{ block.settings.tag }}
-            </span>
+            <span class="ai-tag" style="color: {{ block.settings.tag_color | default: '#2146FF' }};">{{ block.settings.tag }}</span>
           {% endif %}
-          
           {% if block.settings.title != blank %}
-            <h3 class="ai-services__title" style="color: {{ block.settings.title_color | default: 'inherit' }};">
-              {{ block.settings.title }}
-            </h3>
+            <h3 class="ai-title" style="color: {{ block.settings.title_color | default: 'inherit' }};">{{ block.settings.title }}</h3>
           {% endif %}
-          
           {% if block.settings.description != blank %}
-            <p class="ai-services__description" style="color: {{ block.settings.description_color | default: 'inherit' }};">
-              {{ block.settings.description }}
-            </p>
+            <p class="ai-desc" style="color: {{ block.settings.description_color | default: 'inherit' }};">{{ block.settings.description }}</p>
           {% endif %}
         </div>
       </article>
@@ -350,334 +289,256 @@
 </section>
 
 <script>
-// Simple video toggle function
-function toggleVideo(button) {
-  const video = button.previousElementSibling;
-  if (video.paused) {
-    video.play();
-    button.style.opacity = '0';
-  } else {
-    video.pause();
-    button.style.opacity = '1';
-  }
-}
+(function(){
+  const root = document.getElementById('ai-svcs-{{ sid }}');
+  if(!root) return;
 
-// Auto-play videos on hover
-document.querySelectorAll('.ai-services__video').forEach(video => {
-  video.addEventListener('mouseenter', () => {
-    if (video.paused) video.play();
-  });
-  
-  video.addEventListener('mouseleave', () => {
-    video.pause();
-  });
-});
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  {% if section.settings.reveal_enable %}
+  const cards = root.querySelectorAll('.ai-card');
+  const ro = new IntersectionObserver((ents)=>{
+    ents.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('is-in'); ro.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
+  cards.forEach(c=> ro.observe(c));
+  {% endif %}
+
+  const vids = root.querySelectorAll('video.ai-video');
+  if(vids.length){
+    const vo = new IntersectionObserver((ents)=>{
+      ents.forEach(ent=>{
+        const v = ent.target;
+        const overlay = v.parentElement.querySelector('.ai-video-overlay');
+        const onView  = v.dataset.autoplayOnView === 'true' || v.hasAttribute('autoplay');
+        const pauseOff= v.dataset.pauseOffscreen === 'true';
+        if(ent.isIntersecting){
+          if(onView && v.muted && !reduceMotion){
+            v.play().catch(()=>{ /* ignore */ });
+            if(overlay) overlay.classList.add('is-hidden');
+          }
+        }else{
+          if(pauseOff){ v.pause(); if(overlay) overlay.classList.remove('is-hidden'); }
+        }
+      });
+    }, { threshold: 0.6 });
+
+    vids.forEach(v=>{
+      const overlay = v.parentElement.querySelector('.ai-video-overlay');
+      const toggle = ()=>{ if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
+
+      if(v.dataset.clickToggle === 'true'){
+        v.addEventListener('click', toggle);
+        if(overlay) overlay.addEventListener('click', toggle);
+      }
+      v.addEventListener('mouseenter', ()=>{ if(v.dataset.hoverPlay === 'true' && v.muted && !reduceMotion){ v.play().catch(()=>{}); }});
+      v.addEventListener('mouseleave', ()=>{ if(v.dataset.hoverPlay === 'true'){ v.pause(); }});
+      v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
+      v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
+
+      v.addEventListener('ended', ()=>{
+        if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }
+      });
+
+      vo.observe(v);
+    });
+  }
+})();
 </script>
 
 {% schema %}
 {
-  "name": "AI Services Clean",
+  "name": "AI Services • Pro Masonry",
+  "max_blocks": 12,
   "settings": [
-    {
-      "type": "text",
-      "id": "overline",
-      "label": "Overline",
-      "default": "LET'S TALK AI"
-    },
-    {
-      "type": "text",
-      "id": "headline",
-      "label": "Headline",
-      "default": "AI-powered creative production"
-    },
-    {
-      "type": "text",
-      "id": "subcopy",
-      "label": "Description",
-      "default": "From image-editing to video creation, AI is most useful when it's not a bolt-on feature, but a foundational part of how we solve real creative challenges."
-    },
-    {
-      "type": "text",
-      "id": "cta_text",
-      "label": "Button Text",
-      "default": "Book a demo"
-    },
-    {
-      "type": "url",
-      "id": "cta_url",
-      "label": "Button URL"
-    }
+    { "type": "color", "id": "section_bg", "label": "Section background", "default": "#F8F9FA" },
+    { "type": "range", "id": "container_max", "label": "Max content width (px)", "min": 800, "max": 1600, "step": 20, "default": 1200 },
+
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
+    { "type": "range", "id": "grid_gap", "label": "Grid gap (px)", "min": 8, "max": 48, "step": 1, "default": 24 },
+    { "type": "range", "id": "grid_gap_lg", "label": "Grid gap desktop (px)", "min": 8, "max": 64, "step": 1, "default": 32 },
+
+    { "type": "header", "content": "Columns" },
+    { "type": "range", "id": "cols_sm", "label": "Columns (0–599px)", "min": 1, "max": 3, "step": 1, "default": 1 },
+    { "type": "range", "id": "cols_md", "label": "Columns (600–899px)", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "range", "id": "cols_lg", "label": "Columns (≥900px)", "min": 2, "max": 5, "step": 1, "default": 3 },
+
+    { "type": "header", "content": "Cards" },
+    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 32, "step": 1, "default": 12 },
+    { "type": "range", "id": "card_pad", "label": "Card inner padding (px)", "min": 12, "max": 40, "step": 2, "default": 24 },
+    { "type": "range", "id": "shadow_alpha", "label": "Shadow alpha base (0–24)", "min": 0, "max": 24, "step": 1, "default": 8 },
+    { "type": "range", "id": "shadow_hover_alpha", "label": "Shadow alpha hover (0–24)", "min": 0, "max": 24, "step": 1, "default": 16 },
+
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "overline", "label": "Overline", "default": "LET’S TALK AI" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "AI-powered creative production" },
+    { "type": "textarea", "id": "subcopy", "label": "Description", "default": "From image editing to video creation, AI works best when it’s built into the process—not bolted on." },
+    { "type": "select", "id": "header_align", "label": "Header alignment", "options": [
+      { "value":"left", "label":"Left" }, { "value":"center", "label":"Center" }, { "value":"right", "label":"Right" }
+    ], "default":"center" },
+    { "type": "color", "id": "overline_color", "label": "Overline color", "default": "#2146FF" },
+    { "type": "color", "id": "headline_color", "label": "Headline color", "default": "#07081D" },
+    { "type": "color", "id": "subcopy_color", "label": "Subcopy color", "default": "#555555" },
+
+    { "type": "checkbox", "id": "show_ctas", "label": "Show header CTAs", "default": true },
+    { "type": "text", "id": "cta_text", "label": "Primary button text", "default": "Book a demo" },
+    { "type": "url",  "id": "cta_url",  "label": "Primary button URL", "default": "/" },
+    { "type": "text", "id": "cta2_text", "label": "Secondary button text", "default": "See work" },
+    { "type": "url",  "id": "cta2_url",  "label": "Secondary button URL", "default": "/" },
+    { "type": "color", "id": "cta_bg", "label": "Primary button background", "default": "#07081D" },
+    { "type": "color", "id": "cta_bg_hover", "label": "Primary button hover", "default": "#2146FF" },
+    { "type": "color", "id": "cta_color", "label": "Primary button text", "default": "#FFFFFF" },
+    { "type": "range", "id": "cta_radius", "label": "Button radius (px)", "min": 0, "max": 64, "step": 1, "default": 24 },
+
+    { "type": "header", "content": "Media Defaults" },
+    { "type": "color", "id": "media_fallback_bg", "label": "Media fallback background", "default": "#EDEFF6" },
+
+    { "type": "header", "content": "Uniform Media (align images/videos)" },
+    { "type": "checkbox", "id": "uniform_media", "label": "Force uniform media size", "default": true },
+    { "type": "select", "id": "uniform_ratio", "label": "Aspect ratio", "options": [
+      { "value":"16/9","label":"16:9 (landscape)" },
+      { "value":"4/3","label":"4:3" },
+      { "value":"3/4","label":"3:4 (portrait)" },
+      { "value":"4/5","label":"4:5 (portrait — Instagram)" },
+      { "value":"1/1","label":"1:1 (square)" }
+    ], "default":"4/5" },
+    { "type": "select", "id": "uniform_fit", "label": "Object fit", "options": [
+      { "value":"cover","label":"Cover (crop safely)" },
+      { "value":"contain","label":"Contain (letterbox)" },
+      { "value":"fill","label":"Fill" }
+    ], "default":"cover" },
+    { "type": "text", "id": "uniform_object_pos", "label": "Object position (CSS)", "default": "50% 50%", "info": "e.g. 50% 20% for top-center bias" },
+
+    { "type": "header", "content": "Reveal on View" },
+    { "type": "checkbox", "id": "reveal_enable", "label": "Enable reveal animation", "default": true },
+    { "type": "range", "id": "reveal_y", "label": "Reveal offset (px)", "min": 0, "max": 40, "step": 1, "default": 12 },
+    { "type": "range", "id": "reveal_dur", "label": "Reveal duration (ms)", "min": 200, "max": 1000, "step": 50, "default": 500 },
+
+    { "type": "header", "content": "Video Global" },
+    { "type": "checkbox", "id": "pause_offscreen", "label": "Pause videos when offscreen", "default": true },
+
+    { "type": "header", "content": "Text Clamp" },
+    { "type": "checkbox", "id": "line_clamp", "label": "Clamp lines for tidy cards", "default": true },
+    { "type": "range", "id": "clamp_title", "label": "Title lines", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "range", "id": "clamp_desc", "label": "Description lines", "min": 1, "max": 6, "step": 1, "default": 3 }
   ],
   "blocks": [
     {
       "type": "service_card",
       "name": "Service Card",
       "settings": [
-        {
-          "type": "header",
-          "content": "Media Type"
-        },
-        {
-          "type": "select",
-          "id": "media_type",
-          "label": "Media Type",
-          "options": [
-            {
-              "value": "image",
-              "label": "Image"
-            },
-            {
-              "value": "video",
-              "label": "Video"
-            },
-            {
-              "value": "scrolling_text",
-              "label": "Scrolling Text Animation"
-            },
-            {
-              "value": "bouncing_icon",
-              "label": "Bouncing Icon/SVG"
-            }
-          ],
-          "default": "image"
-        },
-        {
-          "type": "header",
-          "content": "Image Settings"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "image_alt",
-          "label": "Image Alt Text",
-          "default": "Service image"
-        },
-        {
-          "type": "header",
-          "content": "Video Settings"
-        },
-        {
-          "type": "text",
-          "id": "video_url",
-          "label": "Video URL (MP4)",
-          "info": "Direct link to MP4 file"
-        },
-        {
-          "type": "image_picker",
-          "id": "video_poster",
-          "label": "Video Poster Image"
-        },
-        {
-          "type": "header",
-          "content": "Animation Settings"
-        },
-        {
-          "type": "text",
-          "id": "scrolling_text",
-          "label": "Scrolling Text",
-          "default": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •"
-        },
-        {
-          "type": "textarea",
-          "id": "custom_svg",
-          "label": "Custom SVG Code",
-          "info": "Paste SVG code for bouncing icon"
-        },
-        {
-          "type": "header",
-          "content": "Content"
-        },
-        {
-          "type": "text",
-          "id": "tag",
-          "label": "Service Tag",
-          "default": "SERVICE TAG"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Service Title",
-          "default": "Service Title"
-        },
-        {
-          "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Service description goes here."
-        },
-        {
-          "type": "header",
-          "content": "Color Customization"
-        },
-        {
-          "type": "color",
-          "id": "card_bg_color",
-          "label": "Card Background Color",
-          "default": "#ffffff"
-        },
-        {
-          "type": "color",
-          "id": "text_color",
-          "label": "Text Color",
-          "default": "#333333"
-        },
-        {
-          "type": "color",
-          "id": "tag_color",
-          "label": "Tag Color",
-          "default": "#2146FF"
-        },
-        {
-          "type": "color",
-          "id": "title_color",
-          "label": "Title Color",
-          "default": "#333333"
-        },
-        {
-          "type": "color",
-          "id": "description_color",
-          "label": "Description Color",
-          "default": "#666666"
-        },
-        {
-          "type": "color",
-          "id": "animation_bg_color",
-          "label": "Animation Background Color",
-          "default": "#f0f0f0"
-        },
-        {
-          "type": "color",
-          "id": "animation_text_color",
-          "label": "Animation Text Color",
-          "default": "#2146FF"
-        },
-        {
-          "type": "color",
-          "id": "icon_color",
-          "label": "Icon Color",
-          "default": "#2146FF"
-        }
+        { "type":"header", "content":"Link (optional)" },
+        { "type":"url", "id":"card_link", "label":"Card link (whole card clickable)", "default": "/" },
+
+        { "type":"header", "content":"Media Type" },
+        { "type":"select", "id":"media_type", "label":"Media Type", "options":[
+          { "value":"image", "label":"Image" },
+          { "value":"video", "label":"Video" },
+          { "value":"scrolling_text", "label":"Scrolling Text" },
+          { "value":"bouncing_icon", "label":"Bouncing Icon/SVG" }
+        ], "default":"image" },
+
+        { "type":"select", "id":"media_ratio", "label":"Media aspect ratio", "options":[
+          { "value":"auto", "label":"Auto" }, { "value":"16/9", "label":"16:9" },
+          { "value":"4/3", "label":"4:3" }, { "value":"1/1", "label":"1:1" },
+          { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
+        ], "default":"auto" },
+
+        { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
+
+        { "type":"header", "content":"Image Settings" },
+        { "type":"image_picker", "id":"image", "label":"Image" },
+        { "type":"text", "id":"image_alt", "label":"Image Alt Text", "default":"Service image" },
+        { "type":"select", "id":"image_fit", "label":"Image fit", "options":[
+          { "value":"cover", "label":"Cover" }, { "value":"contain", "label":"Contain" }, { "value":"fill", "label":"Fill" }
+        ], "default":"cover" },
+
+        { "type":"header", "content":"Video Settings" },
+        { "type":"text", "id":"video_url", "label":"Video URL (MP4)" },
+        { "type":"image_picker", "id":"video_poster", "label":"Video Poster" },
+        { "type":"checkbox", "id":"video_show_controls", "label":"Show controls", "default": false },
+        { "type":"checkbox", "id":"video_muted", "label":"Muted (recommended for autoplay)", "default": true },
+        { "type":"checkbox", "id":"video_loop", "label":"Loop video", "default": true },
+        { "type":"checkbox", "id":"video_autoplay_on_view", "label":"Autoplay when visible", "default": true },
+        { "type":"checkbox", "id":"video_hover_play", "label":"Play on hover (desktop)", "default": false },
+        { "type":"checkbox", "id":"video_click_toggle", "label":"Click to toggle play/pause", "default": true },
+        { "type":"checkbox", "id":"video_overlay", "label":"Show play overlay button", "default": true },
+        { "type":"select", "id":"video_fit", "label":"Video fit", "options":[
+          { "value":"cover", "label":"Cover" }, { "value":"contain", "label":"Contain" }, { "value":"fill", "label":"Fill" }
+        ], "default":"cover" },
+
+        { "type":"header", "content":"Scrolling Text Settings" },
+        { "type":"text", "id":"scrolling_text", "label":"Scrolling Text", "default":"AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •" },
+        { "type":"range", "id":"scroll_speed", "label":"Scroll duration (s)", "min": 4, "max": 30, "step": 1, "default": 10 },
+        { "type":"select", "id":"scroll_dir", "label":"Direction", "options":[
+          { "value":"normal", "label":"Left" }, { "value":"reverse", "label":"Right" }
+        ], "default":"normal" },
+        { "type":"color", "id":"animation_bg_color", "label":"Animation Background", "default":"#f0f0f0" },
+        { "type":"color", "id":"animation_text_color", "label":"Animation Text Color", "default":"#2146FF" },
+
+        { "type":"header", "content":"Bouncing Icon Settings" },
+        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
+        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 0.2, "default": 2 },
+        { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
+        { "type":"textarea", "id":"custom_svg", "label":"Custom SVG Code" },
+
+        { "type":"header", "content":"Text Content" },
+        { "type":"text", "id":"tag", "label":"Service Tag", "default":"SERVICE TAG" },
+        { "type":"text", "id":"title", "label":"Service Title", "default":"Service Title" },
+        { "type":"textarea", "id":"description", "label":"Description", "default":"Service description goes here." },
+
+        { "type":"header", "content":"Per-Card Colors" },
+        { "type":"color", "id":"card_bg_color", "label":"Card Background", "default":"#ffffff" },
+        { "type":"color", "id":"text_color", "label":"Base Text", "default":"#333333" },
+        { "type":"color", "id":"tag_color", "label":"Tag", "default":"#2146FF" },
+        { "type":"color", "id":"title_color", "label":"Title", "default":"#333333" },
+        { "type":"color", "id":"description_color", "label":"Description", "default":"#666666" }
       ]
     }
   ],
-  "max_blocks": 8,
   "presets": [
     {
-      "name": "AI Services Clean",
+      "name": "AI Services • Pro Masonry",
       "blocks": [
-        {
-          "type": "service_card",
-          "settings": {
-            "media_type": "video",
-            "tag": "NO STOCK, NO SHOOT",
-            "title": "AI video production",
-            "description": "From scripting and storyboarding to generating new footage and voiceovers, AI-enhanced production brings efficiency to every stage of the process.",
-            "card_bg_color": "#2146FF",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "tag": "THE FACE OF YOUR BRAND",
-            "title": "Character development",
-            "description": "From generating character concepts to rapidly iterating on design and voice, AI helps create relatable, consistent characters.",
-            "card_bg_color": "#4a4a4a",
-            "text_color": "#ffffff",
-            "tag_color": "#BAC6FF",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "tag": "GET EVERY ANGLE",
-            "title": "Product visuals",
-            "description": "Generate new product visuals, seasonal images or lifestyle mockups with no more last-minute scrambling for content.",
-            "card_bg_color": "#1a4d4d",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "tag": "UPSCALE AT SCALE",
-            "title": "Image enhancements",
-            "description": "AI helps clean up and improve images faster than ever. Upscale, sharpen, color-correct or apply a specific aesthetic.",
-            "card_bg_color": "#8B4513",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "media_type": "scrolling_text",
-            "tag": "SPEAK THEIR LANGUAGE",
-            "title": "Translation and transcreation",
-            "description": "Take your message to a wider audience with localized images and a variety of global languages.",
-            "card_bg_color": "#2c3e50",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff",
-            "scrolling_text": "VIMEO • AI • TRANSLATE • GLOBAL • REACH •"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "tag": "PERSONALIZED BRAND PRESENCE",
-            "title": "Avatar and voice cloning",
-            "description": "Realistic digital personas can be customized to match brand tone and audience preferences.",
-            "card_bg_color": "#8B7355",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "tag": "SCALE WITH CONSISTENCY",
-            "title": "Production at scale",
-            "description": "With AI, there's no need to start from scratch. Adapt thousands of visuals for multichannel use.",
-            "card_bg_color": "#1a1a1a",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
-          }
-        },
-        {
-          "type": "service_card",
-          "settings": {
-            "media_type": "bouncing_icon",
-            "tag": "BEAUTIFULLY ON-BRAND",
-            "title": "Brand imagery",
-            "description": "From abstract to photorealistic, get a library of ready-to-use imagery that is on-brand every time.",
-            "card_bg_color": "#E6E6FA",
-            "text_color": "#333333",
-            "tag_color": "#2146FF",
-            "title_color": "#333333",
-            "description_color": "#666666",
-            "icon_color": "#FFD700"
-          }
-        }
+        { "type":"service_card", "settings":{
+          "media_type":"video",
+          "tag":"NO STOCK, NO SHOOT",
+          "title":"AI video production",
+          "description":"Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
+          "card_bg_color":"#2146FF","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
+          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4",
+          "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
+          "card_link": "/"
+        }},
+        { "type":"service_card", "settings":{
+          "media_type":"image","tag":"THE FACE OF YOUR BRAND","title":"Character development",
+          "description":"Concept, iterate, and ship characters that feel on-brand.",
+          "card_bg_color":"#4a4a4a","text_color":"#FFFFFF","tag_color":"#BAC6FF","title_color":"#FFFFFF","description_color":"#FFFFFF",
+          "card_link": "/"
+        }},
+        { "type":"service_card", "settings":{
+          "media_type":"image","tag":"GET EVERY ANGLE","title":"Product visuals",
+          "description":"Seasonal, lifestyle, and angles on demand—without new shoots.",
+          "card_bg_color":"#1a4d4d","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
+          "card_link": "/"
+        }},
+        { "type":"service_card", "settings":{
+          "media_type":"scrolling_text","tag":"SPEAK THEIR LANGUAGE","title":"Translation & transcreation",
+          "description":"Reach new markets with localized stories and visuals.",
+          "animation_bg_color":"#2c3e50","animation_text_color":"#FFFFFF",
+          "card_bg_color":"#2c3e50","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
+          "scrolling_text":"VIMEO • AI • TRANSLATE • GLOBAL • REACH •","scroll_speed":12,"scroll_dir":"normal",
+          "card_link": "/"
+        }},
+        { "type":"service_card", "settings":{
+          "media_type":"bouncing_icon","tag":"ON-BRAND, EVERY TIME","title":"Brand imagery",
+          "description":"Abstract to photoreal, build a reusable brand library.",
+          "card_bg_color":"#E6E6FA","text_color":"#333333","tag_color":"#2146FF","title_color":"#333333","description_color":"#666666","icon_color":"#FFD700",
+          "card_link": "/"
+        }}
       ]
     }
   ]

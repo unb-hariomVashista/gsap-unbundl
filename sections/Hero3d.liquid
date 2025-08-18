@@ -1,124 +1,73 @@
 {% comment %}
-  Bold Universe Hero 2.1
-  - Fully parameterised + density control + motion budget
+  Unbundl Celestial Flow 3.2
+  - EXACT 2.1 typography kept
+  - Canvas flow-field (fbm) + bloom + crisp pass
+  - No white residue: destination-out trail fade
 {% endcomment %}
-
 {%- assign id = section.id -%}
 
 <style>
-/* ◤ global fall-backs ─────────────────────────────────────── */
 :root{
   --font-primary:'Mulish',sans-serif;
   --deep-500:#111145;--deep-700:#0c0a31;--deep-900:#07081d;
-  --blue-100:#bac6ff;--blue-300:#6a83ff;--blue-500:#2146ff;--blue-700:#1735b8;
+  --blue-100:#ffffff;--blue-300:#6a83ff;--blue-500:#2146ff;--blue-700:#1735b8;
 }
 
-/* ◤ per-instance tokens ───────────────────────────────────── */
+/* per-instance tokens */
 #hero-{{ id }}{
+  /* 2.1 type scale (unchanged) */
   --xl:{{ section.settings.xl }}px;
   --l: {{ section.settings.l }}px;
   --m: {{ section.settings.m }}px;
   --s: {{ section.settings.s }}px;
 
+  /* layout */
   --gutter-d:{{ section.settings.gutter_d }}px;
   --gutter-m:{{ section.settings.gutter_m }}px;
+  --card-pad:{{ section.settings.content_pad }}px;
+  --v-align:{{ section.settings.vertical_align }};
 
+  /* colors */
   --bg-from:{{ section.settings.bg_from }};
   --bg-to:{{ section.settings.bg_to }};
-  --star:{{ section.settings.star_col }};
-  --sphere:{{ section.settings.sphere_col }};
 
-  --star-density:{{ section.settings.star_density }};
-  --layer2:{{ section.settings.star_layer | default: false }};
-
-  --v-align:{{ section.settings.vertical_align }};
-  --card-pad:{{ section.settings.content_pad }}px;
+  /* canvas tuning (read from JS) */
+  --line-alpha: {{ section.settings.canvas_line_alpha_x100 | default: 8 | divided_by: 100.0 }};
+  --accum-fade: {{ section.settings.canvas_accum_fade_x100 | default: 5 | divided_by: 100.0 }};
+  --bg-fade:    {{ section.settings.canvas_bg_fade_x100    | default:10 | divided_by: 100.0 }};
+  --bloom-blur: {{ section.settings.canvas_bloom_blur | default: 12 }}px;
+  --bloom-alpha:{{ section.settings.canvas_bloom_alpha_x100 | default:90 | divided_by: 100.0 }};
+  --density:    {{ section.settings.canvas_density | default: 3 }};
 }
 
-/* ◤ stage ─────────────────────────────────────────────────── */
-#hero-{{ id }}{position:relative;min-height:100vh;overflow:hidden;
+/* stage */
+#hero-{{ id }}{
+  position:relative;min-height:100vh;overflow:hidden;isolation:isolate;
   background:linear-gradient(145deg,var(--bg-from),var(--bg-to));
-  isolation:isolate;
 }
 
-/* primary star layer */
-#hero-{{ id }}::before{content:'';position:absolute;inset:0;z-index:1;
-  background:
-    radial-gradient(circle 3px at 20% 30%,var(--star),transparent),
-    radial-gradient(circle 2px at 50% 60%,var(--blue-300),transparent),
-    radial-gradient(circle 3px at 80% 70%,var(--star),transparent);
-  background-size:calc(600px/var(--star-density)) calc(600px/var(--star-density));
-  animation:starDrift 40s linear infinite;
-  opacity:.9;
+/* canvas */
+#hero-{{ id }} .hero-canvas{
+  position:absolute; inset:0; width:100%; height:100%; z-index:0; display:block;
 }
-@keyframes starDrift{from{transform:translate(0,0) rotate(0deg);}
-                     to{transform:translate(-600px,-600px) rotate(360deg);}}
 
-/* optional parallax layer */
-{% if section.settings.star_layer %} 
-.stars-l2-{{ id }}{position:absolute;inset:0;z-index:2;
-  background:
-    radial-gradient(circle 3px at 30% 40%,var(--star),transparent),
-    radial-gradient(circle 2px at 70% 20%,var(--blue-300),transparent),
-    radial-gradient(circle 4px at 10% 80%,var(--star),transparent),
-    radial-gradient(circle 2px at 90% 60%,var(--blue-300),transparent);
-  background-size:calc(800px/var(--star-density)) calc(800px/var(--star-density));
-  animation:starDrift2 60s linear infinite reverse;
-  opacity:.6;
+/* content wrapper */
+.hero-wrapper{position:relative;z-index:1;max-width:1440px;margin:0 auto;
+  background: transparent !important;
+  padding:0 var(--gutter-d);min-height:100vh;display:flex;align-items:center;
+  justify-content:var(--v-align);text-align:center;}
+.card{
+  padding:var(--card-pad);
+  border-radius:24px;                 /* was: opx */
+  background: transparent !important; /* no tint */
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;   /* was: bbackdrop-filter */
+  -webkit-backdrop-filter: none !important;
 }
-@keyframes starDrift2{from{transform:translate(0,0) rotate(0deg);}
-                      to{transform:translate(-800px,-800px) rotate(-360deg);}}
-{% endif %}
 
-/* orbits */
-.orbit{position:absolute;top:50%;left:50%;
-  transform:translate(-50%,-50%);border-radius:50%;
-  pointer-events:none;opacity:0;animation:orbitIn 1.6s ease-out 1.2s forwards;}
-@keyframes orbitIn{to{opacity:1;}}
-.orbit1{width:280px;height:280px;border:2px solid var(--star);
-        animation:spinCW 13s linear infinite,orbitIn 1.6s ease-out 1.2s forwards;}
-.orbit2{width:420px;height:420px;border:2px solid var(--blue-300);
-        animation:spinCCW 24s linear infinite,orbitIn 1.6s ease-out 1.4s forwards;}
-@keyframes spinCW  {to{transform:translate(-50%,-50%) rotate(360deg);} }
-@keyframes spinCCW {to{transform:translate(-50%,-50%) rotate(-360deg);}}
-
-/* stars on orbits */
-.orbit .star{position:absolute;top:-4px;left:50%;margin-left:-4px;
-  width:8px;height:8px;border-radius:50%;background:var(--star);
-  box-shadow:0 0 15px var(--star),0 0 25px rgba(33,70,255,.6);}
-
-/* liquid spheres (blocks) */
-.liquid-sphere{
-  position:absolute;border-radius:50%;z-index:4;
-  width:var(--size,160px);height:var(--size,160px);
-  left:var(--pos-x,40%);top:var(--pos-y,25%);
-  background:radial-gradient(circle at 40% 40%,var(--sphere),var(--sphere));
-  backdrop-filter:blur(15px) saturate(160%);
-  animation:morph var(--speed,18s) ease-in-out infinite,shimmer 4s ease-in-out infinite;
-  box-shadow:0 0 40px rgba(33,70,255,.45),inset 0 0 30px rgba(255,255,255,.12);
-}
-@keyframes morph{0%,100%{transform:scale(1);border-radius:50%;}
-                 50%{transform:scale(.85) rotate(180deg);
-                     border-radius:70% 30% 75% 25%;}}
-@keyframes shimmer{0%,100%{background-position:100% 100%;}
-                   50%{background-position:-100% -100%;}}
-
-/* content card */
-.hero-wrapper{position:relative;z-index:10;
-  max-width:1440px;margin:0 auto;
-  padding:0 var(--gutter-d);min-height:100vh;
-  display:flex;align-items:center;justify-content:var(--v-align);
-  text-align:center;}
-.card{padding:var(--card-pad);border-radius:24px;
-  backdrop-filter:blur(3px);
-  background:rgba(17,17,69,.3);
-  border:2px solid rgba(33,70,255,.22);
-  box-shadow:0 18px 54px rgba(0,0,0,.32),inset 0 0 28px rgba(33,70,255,.14);
-  opacity:0;transform:translateY(60px) scale(.88);
-  animation:cardIn 1.8s cubic-bezier(.19,1,.22,1) 1s forwards;}
-@keyframes cardIn{to{opacity:1;transform:translateY(0) scale(1);}}
-
-/* typography */
+/* ── 2.1 typography (unchanged) ── */
 h1{font:900 clamp(var(--m),9vw,var(--xl))/1 var(--font-primary);
   color:#fff;margin:0 0 24px;letter-spacing:-.03em;}
 p{font:300 clamp(var(--s),5vw,var(--l))/1.6 var(--font-primary);
@@ -127,42 +76,17 @@ p{font:300 clamp(var(--s),5vw,var(--l))/1.6 var(--font-primary);
 /* responsive */
 @media(max-width:768px){
   .hero-wrapper{padding:0 var(--gutter-m);min-height:100dvh;height:auto;}
-  .card{padding:calc(var(--card-pad)*.75);}
-  .orbit2{display:none;}
+  .card{padding:calc(var(--card-pad)*.8);}
 }
-@media(max-width:480px){.orbit1{display:none;}}
-
-/* motion safe */
 @media(prefers-reduced-motion:reduce){
   #hero-{{ id }} *{animation:none !important;transform:none !important;}
 }
 </style>
 
 <section id="hero-{{ id }}">
-  {%- if section.settings.star_layer -%}
-    <div class="stars-l2-{{ id }}"></div>
-  {%- endif -%}
-
-  <div class="orbit orbit1"><div class="star"></div></div>
-  <div class="orbit orbit2"><div class="star"></div></div>
-
-  {%- if section.blocks.size > 0 -%}
-    {%- for block in section.blocks -%}
-      {%- if block.type == 'sphere' -%}
-        <div class="liquid-sphere"
-             style="--size:{{ block.settings.size }}px;
-                    --pos-x:{{ block.settings.pos_x }}%;
-                    --pos-y:{{ block.settings.pos_y }}%;
-                    --sphere:{{ block.settings.hue }};
-                    --speed:{{ block.settings.speed }}s;">
-        </div>
-      {%- endif -%}
-    {%- endfor -%}
-  {%- else -%}
-    <div class="liquid-sphere"></div>
-    <div class="liquid-sphere" style="--pos-x:70%;--pos-y:56%;--size:190px;"></div>
-    <div class="liquid-sphere" style="--pos-x:12%;--pos-y:68%;--size:170px;"></div>
-  {%- endif -%}
+  {% if section.settings.enable_canvas_bg %}
+  <canvas class="hero-canvas" id="hero-canvas-{{ id }}" aria-hidden="true"></canvas>
+  {% endif %}
 
   <div class="hero-wrapper">
     <div class="card">
@@ -174,80 +98,225 @@ p{font:300 clamp(var(--s),5vw,var(--l))/1.6 var(--font-primary);
 
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
-  const hero=document.getElementById('hero-{{ id }}');
-  if(!hero)return;
-  const spheres=hero.querySelectorAll('.liquid-sphere');
-  const orbits=hero.querySelectorAll('.orbit');
+  const hero = document.getElementById('hero-{{ id }}');
+  if(!hero || !{{ section.settings.enable_canvas_bg | json }}) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  hero.addEventListener('mousemove',e=>{
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const {clientX:x,clientY:y}=e,{innerWidth:w,innerHeight:h}=window;
-    const mx=(x/w-.5)*2,my=(y/h-.5)*2;
-    spheres.forEach((s,i)=>{const k=(i+1)*.45;
-      s.style.transform=`translate(${mx*55*k}px,${my*55*k}px) rotate(${mx*55*k}deg)`;});
-    orbits.forEach((o,i)=>
-      o.style.transform=`translate(calc(-50% + ${mx*(18+i*6)}px),calc(-50% + ${my*(18+i*6)}px))`);});
-  hero.addEventListener('mouseleave',()=>{
-    spheres.forEach(s=>s.style.transform='');
-    orbits.forEach(o=>o.style.transform='translate(-50%,-50%)');});
+  const cvs  = document.getElementById('hero-canvas-{{ id }}');
+  const ctx  = cvs.getContext('2d',{alpha:true});
+  const accum = document.createElement('canvas');
+  const actx  = accum.getContext('2d',{alpha:true});
+
+  // CSS-driven options
+  const cs = getComputedStyle(hero);
+  const OPT = {
+    LINE_ALPHA:  parseFloat(cs.getPropertyValue('--line-alpha'))||0.08,
+    ACCUM_FADE:  parseFloat(cs.getPropertyValue('--accum-fade'))||0.05,
+    BG_FADE:     parseFloat(cs.getPropertyValue('--bg-fade'))||0.10,
+    BLOOM_BLUR:  cs.getPropertyValue('--bloom-blur')||'12px',
+    BLOOM_ALPHA: parseFloat(cs.getPropertyValue('--bloom-alpha'))||0.90,
+    DENSITY:     Math.max(1, parseFloat(cs.getPropertyValue('--density'))||3)
+  };
+
+  let W=0,H=0,dpr=1,particles=[];
+  function sizeToHero(){
+    const r = hero.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio||1,2);
+    W = Math.max(1, Math.floor(r.width  * dpr));
+    H = Math.max(1, Math.floor(r.height * dpr));
+    cvs.width=W; cvs.height=H; cvs.style.width=r.width+'px'; cvs.style.height=r.height+'px';
+    accum.width=W; accum.height=H;
+    buildParticles();
+    paintBackdrop(1);
+  }
+
+  const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+  const rand=(a=0,b=1)=>a+Math.random()*(b-a);
+  const hash=(x)=>{let t=Math.sin(x*9283.133)*43758.5453; return t-Math.floor(t);};
+
+  // flow field (fbm)
+  const STEP=1.4, SPEED=0.9, HUE_SHIFT_SPEED=6, FIELD_FREQ_BASE=0.0015, FIELD_OCTAVES=4;
+  function fbm(x,y,t){ let v=0,amp=.5,f=FIELD_FREQ_BASE;
+    for(let i=0;i<FIELD_OCTAVES;i++){
+      const s=Math.sin(x*f+t*(.1+i*.03)+i*11.2);
+      const c=Math.cos(y*f-t*(.13+i*.02)-i*7.7);
+      const s2=Math.sin((x+y)*f*.7+t*(.07+i*.02)+i*5.3);
+      v+=amp*(s*c+.5*s2); amp*=.55; f*=1.9;
+    } return clamp(v,-1,1);
+  }
+  const fieldAngle=(x,y,t)=> (fbm(x,y,t)*1.8 + fbm(y+913.7,x+122.4,t+47.1)*1.2) * Math.PI;
+
+  // pointer swirl
+  const pointer={x:0,y:0,radius:0,spin:0,targetSpin:0,active:false};
+  function updateRadius(){ pointer.radius=Math.min(W,H)*0.25; }
+  cvs.addEventListener('mousemove',e=>{
+    const rect=cvs.getBoundingClientRect();
+    pointer.x=(e.clientX-rect.left)*(W/rect.width);
+    pointer.y=(e.clientY-rect.top)*(H/rect.height);
+    pointer.active=true;
+  });
+  cvs.addEventListener('mouseleave',()=>{ pointer.active=false; });
+  cvs.addEventListener('mousedown',()=>{ pointer.targetSpin=(Math.random()<.5?-1:1)*rand(.8,1.4); });
+  cvs.addEventListener('mouseup',()=>{ pointer.targetSpin=0; });
+
+  class Particle{
+    constructor(i){
+      this.seed = hash(i+rand(0,1000))*1000;
+      this.x=rand(0,W); this.y=rand(0,H);
+      this.px=this.x; this.py=this.y; this.life=0;
+      this.speed = SPEED*lerp(.6,1.4,hash(this.seed+17.3));
+      this.width = lerp(.45,1.6,hash(this.seed+71.9));
+    }
+    step(t,dt){
+      const a=fieldAngle(this.x,this.y,t*0.001);
+      let vx,vy;
+      if(pointer.active || Math.abs(pointer.spin)>0.001){
+        const dx=this.x-pointer.x, dy=this.y-pointer.y, r2=dx*dx+dy*dy;
+        const s=Math.exp(-r2/(pointer.radius*pointer.radius));
+        const swirl=s*pointer.spin*0.9;
+        const orbit=Math.atan2(dy,dx)+Math.PI*0.5;
+        const mix=a + swirl + 0.25*s*Math.sin(orbit);
+        vx=Math.cos(mix); vy=Math.sin(mix);
+      }else{ vx=Math.cos(a); vy=Math.sin(a); }
+
+      const sp=this.speed*(STEP + 0.6*fbm(this.y+100,this.x-200,t*0.0007) + 0.3);
+      const nx=this.x+vx*sp*dt, ny=this.y+vy*sp*dt;
+
+      // luminous stroke into accumulator
+      const baseHue = ((a*180/Math.PI) + t*0.001*HUE_SHIFT_SPEED + this.seed*0.1) % 360;
+      actx.lineWidth=this.width;
+      actx.strokeStyle=`hsla(${(baseHue+360)%360},70%,60%,${OPT.LINE_ALPHA})`;
+      actx.beginPath(); actx.moveTo(this.x,this.y); actx.lineTo(nx,ny); actx.stroke();
+
+      this.px=this.x; this.py=this.y; this.x=nx; this.y=ny; this.life+=dt;
+
+      const m=4; let wrapped=false;
+      if(this.x<-m){ this.x=W+m; wrapped=true; } else if(this.x>W+m){ this.x=-m; wrapped=true; }
+      if(this.y<-m){ this.y=H+m; wrapped=true; } else if(this.y>H+m){ this.y=-m; wrapped=true; }
+      if(wrapped){
+        const j=hash(this.seed+this.life);
+        this.speed=SPEED*lerp(.65,1.35,j);
+        this.width=lerp(.45,1.6,hash(this.seed+this.life+33.1));
+      }
+    }
+  }
+
+  function buildParticles(){
+    const baseCount = Math.floor(W*H*0.0012);
+    const count = clamp(Math.floor(baseCount * (OPT.DENSITY/3)), 600, 4200);
+    particles = new Array(count);
+    for(let i=0;i<count;i++) particles[i]=new Particle(i);
+    actx.lineCap='round'; actx.lineJoin='round';
+    actx.globalCompositeOperation='screen'; // additive without harsh whites
+    updateRadius();
+  }
+
+  function paintBackdrop(op=1){
+    ctx.save();
+    const grd=ctx.createRadialGradient(W*.5,H*.5,Math.min(W,H)*.1,W*.5,H*.5,Math.max(W,H)*.8);
+    grd.addColorStop(0,`rgba(8,10,30,${0.95*op})`);
+    grd.addColorStop(0.5,`rgba(5,7,24,${0.96*op})`);
+    grd.addColorStop(1,`rgba(1,2,10,${1.0*op})`);
+    ctx.fillStyle=grd; ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+  function paintVignette(){
+    ctx.save();
+    const v=ctx.createRadialGradient(W*.5,H*.5,Math.min(W,H)*.45,W*.5,H*.5,Math.max(W,H)*.65);
+    v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.35)');
+    ctx.globalCompositeOperation='multiply'; ctx.fillStyle=v; ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+  function paintGrain(n=350,a=.018){
+    ctx.save(); ctx.globalAlpha=a;
+    for(let i=0;i<n;i++){ ctx.fillStyle=`rgba(255,255,255,${Math.random()*0.15})`;
+      ctx.fillRect((Math.random()*W)|0,(Math.random()*H)|0,1,1); }
+    ctx.restore();
+  }
+
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/16.6667); last=now;
+
+    // destination-out fade so trails never burn white
+    actx.save(); actx.globalCompositeOperation='destination-out';
+    actx.fillStyle=`rgba(0,0,0,${OPT.ACCUM_FADE})`; actx.fillRect(0,0,W,H); actx.restore();
+    actx.globalCompositeOperation='screen';
+
+    pointer.spin = lerp(pointer.spin, pointer.targetSpin, 0.06);
+
+    for(let i=0;i<particles.length;i++) particles[i].step(now,dt);
+
+    // background wash
+    ctx.save();
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle=`rgba(2,4,12,${OPT.BG_FADE})`; ctx.fillRect(0,0,W,H);
+    ctx.restore();
+
+    // subtle backdrop
+    ctx.globalAlpha=0.08; paintBackdrop(0.5); ctx.globalAlpha=1;
+
+    // bloom pass
+    ctx.save();
+    ctx.filter=`blur(${OPT.BLOOM_BLUR}) saturate(130%) brightness(120%)`;
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=OPT.BLOOM_ALPHA;
+    ctx.drawImage(accum,0,0); ctx.restore();
+
+    // crisp pass
+    ctx.save();
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.95;
+    ctx.drawImage(accum,0,0); ctx.restore();
+
+    paintVignette(); paintGrain(320,.016);
+    requestAnimationFrame(frame);
+  }
+
+  const ro=new ResizeObserver(sizeToHero); ro.observe(hero);
+  sizeToHero();
+  actx.clearRect(0,0,W,H);
+  requestAnimationFrame(frame);
+
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'){ last=performance.now(); requestAnimationFrame(frame); }
+  });
 });
 </script>
 
 {% schema %}
 {
-  "name": "Bold Universe Hero",
+  "name": "Unbundl Celestial Flow",
   "settings": [
-    /* ─── Copy ─── */
     { "id": "headline",  "type": "text",     "label": "Headline",  "default": "AI Excellence Redefined" },
     { "id": "subtitle",  "type": "textarea", "label": "Subtitle",  "default": "Where cutting-edge technology meets creative vision." },
 
-    /* ─── Typography ─── */
     { "type":"header","content":"Typography" },
     { "id":"xl","type":"range","label":"Title max","min":48,"max":140,"step":4,"unit":"px","default":104 },
     { "id":"l","type":"range","label":"Subtitle max","min":18,"max":36,"step":1,"unit":"px","default":22 },
     { "id":"m","type":"range","label":"Title min","min":28,"max":60,"step":2,"unit":"px","default":38 },
     { "id":"s","type":"range","label":"Subtitle min","min":12,"max":20,"step":1,"unit":"px","default":14 },
 
-    /* ─── Layout ─── */
     { "type":"header","content":"Layout" },
     { "id":"gutter_d","type":"range","label":"Gutter desktop","min":32,"max":160,"step":8,"unit":"px","default":120 },
     { "id":"gutter_m","type":"range","label":"Gutter mobile","min":12,"max":48,"step":4,"unit":"px","default":20 },
     { "id":"content_pad","type":"range","label":"Card padding","min":8,"max":64,"step":4,"unit":"px","default":32 },
     { "id":"vertical_align","type":"select","label":"Vertical align","options":[
-        { "value":"flex-start","label":"Top" },
-        { "value":"center","label":"Center" },
-        { "value":"flex-end","label":"Bottom" }
-      ],"default":"center" },
+      { "value":"flex-start","label":"Top" },
+      { "value":"center","label":"Center" },
+      { "value":"flex-end","label":"Bottom" }
+    ],"default":"center" },
 
-    /* ─── Colours ─── */
     { "type":"header","content":"Colours" },
     { "id":"bg_from","type":"color","label":"Background from","default":"#111145" },
-    { "id":"bg_to","type":"color","label":"Background to","default":"#07081D" },
-    { "id":"star_col","type":"color","label":"Stars & orbits","default":"#2146FF" },
-    { "id":"sphere_col","type":"color","label":"Sphere default","default":"#2146FF" },
+    { "id":"bg_to","type":"color","label":"Background to","default":"#07081D" }
 
-    /* ─── Stars ─── */
-    { "type":"header","content":"Star field" },
-    { "id":"star_density","type":"range","label":"Density","min":1,"max":4,"step":1,"default":2 },
-    { "id":"star_layer","type":"checkbox","label":"Enable parallax layer","default":false }
+    ,{ "type":"header","content":"Canvas background" },
+    { "id":"enable_canvas_bg","type":"checkbox","label":"Enable celestial canvas","default":true },
+    { "id":"canvas_line_alpha_x100","type":"range","label":"Line alpha (×100)","min":2,"max":20,"step":1,"default":8 },
+    { "id":"canvas_accum_fade_x100","type":"range","label":"Trail fade (×100)","min":2,"max":20,"step":1,"default":5 },
+    { "id":"canvas_bg_fade_x100","type":"range","label":"BG wash (×100)","min":0,"max":20,"step":1,"default":10 },
+    { "id":"canvas_bloom_blur","type":"range","label":"Bloom blur (px)","min":4,"max":22,"step":1,"default":12 },
+    { "id":"canvas_bloom_alpha_x100","type":"range","label":"Bloom alpha (×100)","min":20,"max":100,"step":5,"default":90 },
+    { "id":"canvas_density","type":"range","label":"Particle density","min":1,"max":5,"step":1,"default":3 }
   ],
-
-  /* ─── Blocks: decorative spheres ─── */
-  "blocks":[
-    {
-      "type":"sphere",
-      "name":"Sphere",
-      "settings":[
-        { "id":"size","type":"range","label":"Diameter","min":60,"max":300,"step":10,"unit":"px","default":160 },
-        { "id":"pos_x","type":"range","label":"Left (%)","min":0,"max":100,"step":1,"unit":"%","default":40 },
-        { "id":"pos_y","type":"range","label":"Top (%)","min":0,"max":100,"step":1,"unit":"%","default":25 },
-        { "id":"hue","type":"color","label":"Colour","default":"#2146FF" },
-        { "id":"speed","type":"range","label":"Morph speed","min":8,"max":30,"step":1,"unit":"s","default":18 }
-      ]
-    }
-  ],
-  "max_blocks":8,
-
-  "presets":[{ "name":"Bold Universe Hero" }]
+  "blocks": [],
+  "presets":[{ "name":"Unbundl Celestial Flow" }]
 }
 {% endschema %}

@@ -66,7 +66,7 @@
     height: 100%;
   }
   .visual {
-    height: 50vh;
+    height: 80vh;
     overflow: hidden;
     margin: 0 var(--gutter-m);
   }
@@ -194,10 +194,10 @@
       start: 'top top',
       end: () => '+=' + (slider.scrollWidth - window.innerWidth),
       pin: sectionEl.querySelector('.sticky'),
-      scrub: 2,
+      scrub: 10,
       invalidateOnRefresh: true,
       animation: gsap.to(slider, {
-        xPercent: -100 * (slides.length - 1),
+        xPercent: -99 * (slides.length - 1),
         ease: 'none'
       })
     });
