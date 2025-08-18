@@ -132,3 +132,43 @@
   }
 }
 </script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "{{ shop.url }}{{ page.url }}#webpage",
+  "url": "{{ shop.url }}{{ page.url }}",
+  "name": "{{ page_title | escape }}",
+  "description": "{{ page_description | escape }}",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "{{ shop.url }}#website",
+    "url": "{{ shop.url }}",
+    "name": "{{ shop.name | escape }}"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "{{ shop.url }}#organization",
+    "name": "{{ shop.name | escape }}",
+    "url": "{{ shop.url }}",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "{{ shop.logo | img_url: '500x500' }}"
+    }
+  },
+  "image": "{{ page_image | img_url: '1200x630' }}",
+  "datePublished": "{{ page.created_at | date: '%Y-%m-%d' }}",
+  "dateModified": "{{ page.updated_at | date: '%Y-%m-%d' }}",
+  "mainEntity": {
+    "@type": "Article",
+    "headline": "{{ page_title | escape }}",
+    "author": {
+      "@type": "Organization",
+      "name": "{{ shop.name | escape }}"
+    }
+  }
+}
+</script>
+
