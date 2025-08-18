@@ -1,19 +1,26 @@
 {% comment %}
-  Section: AI Briefing
-  Purpose: Editable AI briefing intro + responsive looping in-house video via URL picker
-  Enhanced for better UX: accessibility, responsive control, tangible interactivity.
+  Improved Section: AI Briefing
+  A responsive, interactive, and accessible editable AI briefing intro with in-house looping video
+  Designed around excellent UI/UX and brand adaptability.
 {% endcomment %}
 
 <style>
   :root {
     --container-d: 1200px;
+    --transition: 0.35s cubic-bezier(.54,.16,.38,1);
+    /* fallback values if not injected via settings */
+    --radius: 12px;
+    --shadow-main: 0 4px 32px 0 rgba(72, 86, 121, 0.10), 0 1.5px 2.5px -0.5px rgba(41,56,132,0.04);
+    --shadow-hover: 0 8px 48px 0 rgba(72, 86, 121, 0.18), 0 2.5px 4.5px -0.5px rgba(41,56,132,0.09);
+    --focus-color: #2874FA;
   }
 
   .ai-briefing {
-    background-color: var(--bg-color);
+    background: var(--bg-color);
     padding-block: var(--padding-mobile);
     padding-inline: var(--horizontal-mobile);
-    transition: background-color 0.3s ease;
+    animation: ai-fadein 0.7s var(--transition) backwards;
+    transition: background 0.3s, box-shadow 0.3s;
   }
   @media (min-width: 600px) {
     .ai-briefing {
@@ -27,6 +34,10 @@
       padding-inline: var(--horizontal-desktop);
     }
   }
+  @keyframes ai-fadein {
+    from { opacity: 0; transform: translateY(32px);}
+    to { opacity: 1; transform: none;}
+  }
 
   .ai-briefing__inner {
     display: grid;
@@ -37,98 +48,152 @@
     align-items: center;
   }
   @media (min-width: 900px) {
-    .ai-briefing__inner {
-      grid-template-columns: repeat(12, 1fr);
-    }
+    .ai-briefing__inner { grid-template-columns: repeat(12, 1fr);}
   }
 
   .ai-briefing__content { grid-column: 1 / -1; }
   @media (min-width: 900px) {
-    .ai-briefing__content { grid-column: 1 / 7; }
+    .ai-briefing__content {
+      grid-column: 1 / 7;
+      padding-right: 3vw;
+    }
   }
 
-  .ai-briefing__media { grid-column: 1 / -1; position: relative; }
+  .ai-briefing__media { grid-column: 1 / -1; }
   @media (min-width: 900px) {
-    .ai-briefing__media { grid-column: 7 / 13; }
+    .ai-briefing__media {
+      grid-column: 7 / 13;
+      padding-left: 3vw;
+    }
   }
 
   .ai-briefing__label {
+    display: inline-block;
     font-weight: 600;
     font-size: var(--label-size);
     line-height: 1.2;
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--label-color);
-    margin-bottom: var(--space-s, 8px);
+    margin-bottom: var(--space-s, 10px);
+    border-radius: 2em;
+    background: rgba(17,17,69,0.07);
+    padding: 0.16em 1em;
+    transition: background 0.22s;
   }
 
   .ai-briefing__heading {
     font-weight: 800;
     font-size: clamp(var(--heading-min), var(--heading-fluid), var(--heading-max));
-    line-height: 1.1;
-    margin: 0 0 var(--space-m,16px);
+    line-height: 1.08;
+    margin: 0 0 var(--space-m,18px);
     color: var(--heading-color);
+    letter-spacing: -.015em;
+    text-shadow: 0 1px 0 rgba(7,8,29,0.06);
+    transition: color 0.2s;
   }
 
   .ai-briefing__body {
     font-weight: 400;
     font-size: clamp(var(--body-min), var(--body-fluid), var(--body-max));
-    line-height: 1.5;
+    line-height: 1.6;
     color: var(--body-color);
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-m, 18px);
+    transition: color 0.2s;
+    white-space: pre-line;
+  }
+
+  .ai-briefing__cta-btn {
+    display: inline-block;
+    background: var(--heading-color,#07081D);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 6px;
+    padding: 0.78em 2.1em;
+    margin-top: 8px;
+    box-shadow: 0 2px 16px 0 rgba(7,8,29,0.07);
+    border: none;
+    cursor: pointer;
+    letter-spacing: .02em;
+    text-decoration: none;
+    transition: background 0.16s, color 0.16s, box-shadow 0.25s;
+  }
+  .ai-briefing__cta-btn:focus-visible {
+    outline: 2.5px solid var(--focus-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgba(40, 116, 250, 0.13);
+  }
+  .ai-briefing__cta-btn:hover,
+  .ai-briefing__cta-btn:active {
+    background: #2874FA;
+    color: #fff;
+    box-shadow: 0 6px 18px 0 rgba(7,8,29,0.11);
+    text-decoration: none;
   }
 
   .ai-briefing__video-wrapper {
     position: relative;
     width: 100%;
-    padding-top: 56.25%;
+    aspect-ratio: 16 / 9;
+    min-height: 220px;
     border-radius: var(--radius, 12px);
     overflow: hidden;
-    box-shadow: 0 4px 28px rgba(0,0,0,0.06);
+    box-shadow: var(--shadow-main);
+    background: #E1E5F5;
+    transition: box-shadow var(--transition);
   }
-  .ai-briefing__video-wrapper video {
+  .ai-briefing__video-wrapper:focus-within,
+  .ai-briefing__video-wrapper:hover {
+    box-shadow: var(--shadow-hover);
+  }
+  .ai-briefing__video,
+  .ai-briefing__fallback-img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border: none;
+    border-radius: var(--radius,12px);
+    background: #E1E5F5;
+    transition: transform 0.35s cubic-bezier(.5,0,.15,1);
+  }
+  .ai-briefing__video-wrapper:hover .ai-briefing__video,
+  .ai-briefing__video-wrapper:focus-within .ai-briefing__video {
+    transform: scale(1.035) !important;
   }
 
-  /* Play toggle button */
-  .ai-briefing__play-toggle {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    background: rgba(7, 8, 29, 0.75);
-    color: #fff;
-    font-size: 14px;
-    border: none;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: background 0.25s ease, transform 0.25s ease;
-  }
-  .ai-briefing__play-toggle:hover,
-  .ai-briefing__play-toggle:focus {
-    background: rgba(7, 8, 29, 0.9);
-    transform: scale(1.05);
+  /* Fallback icon styling */
+  .ai-briefing__fallback-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F7F8FA;
+    color: #B3B9D0;
+    font-size: 3.5rem;
+    font-family: Arial,sans-serif;
+    letter-spacing: .05em;
+    text-align: center;
+    border: 2px dashed #DFE4F7;
   }
 
-  /* Motion-sensitive users: do not autoplay */
-  @media (prefers-reduced-motion: reduce) {
-    .ai-briefing__video-wrapper video[autoplay] {
-      animation-play-state: paused !important;
-    }
+  /* RESPONSIVE interaction: smaller video wrapper/cols on tight screens */
+  @media (max-width: 599px) {
+    .ai-briefing__video-wrapper { min-height: 180px; }
+  }
+
+  /* HIGH CONTRAST accessibility mode */
+  @media (prefers-contrast: more) {
+    .ai-briefing__cta-btn {box-shadow:none;}
+    .ai-briefing__video-wrapper {box-shadow:none;}
+    .ai-briefing__heading, .ai-briefing__body, .ai-briefing__label {text-shadow:none;}
   }
 </style>
 
 <section
   id="ai-briefing-{{ section.id }}"
-  class="ai-briefing shopify-section"
+  class="shopify-section ai-briefing"
+  data-header-theme="light"
   role="region"
   aria-labelledby="ai-briefing-label-{{ section.id }}"
   style="
@@ -152,101 +217,100 @@
     --body-max: {{ section.settings.body_max }}px;
   "
 >
-  <div class="ai-briefing__inner">
+  <div class="ai-briefing__inner" tabindex="-1">
     <div class="ai-briefing__content">
       {% if section.settings.eyebrow != blank %}
         <div id="ai-briefing-label-{{ section.id }}" class="ai-briefing__label">
-          {{ section.settings.eyebrow }}
+          {{ section.settings.eyebrow | escape }}
         </div>
       {% endif %}
+      <h2 class="ai-briefing__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+      <div class="ai-briefing__body">
+        {{ section.settings.body_text | escape  | newline_to_br }}
+      </div>
 
-      {% if section.settings.heading != blank %}
-        <h2 class="ai-briefing__heading">
-          {{ section.settings.heading }}
-        </h2>
-      {% endif %}
-
-      {% if section.settings.body_text != blank %}
-        <div class="ai-briefing__body">
-          {{ section.settings.body_text }}
-        </div>
+      {% if section.settings.cta_label and section.settings.cta_link %}
+        <a
+          href="{{ section.settings.cta_link }}"
+          class="ai-briefing__cta-btn"
+          {% if section.settings.cta_link_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+          aria-label="{{ section.settings.cta_label | escape }}"
+        >
+          {{ section.settings.cta_label | escape }}
+        </a>
       {% endif %}
     </div>
 
-    {% if section.settings.video_url %}
-      <div class="ai-briefing__media">
-        <div class="ai-briefing__video-wrapper">
+    <div class="ai-briefing__media">
+      <div class="ai-briefing__video-wrapper" aria-label="Product video" tabindex="0">
+        {% if section.settings.video_url != blank %}
           <video
-            id="aiBriefingVideo-{{ section.id }}"
+            class="ai-briefing__video"
             src="{{ section.settings.video_url }}"
             autoplay
             muted
             loop
             playsinline
+            preload="auto"
+            poster="{% if section.settings.fallback_image %}{{ section.settings.fallback_image | img_url: '600x' }}{% endif %}"
+            aria-label="AI briefing demonstration video"
           >
-            <track kind="captions" srclang="en" label="English captions" default>
+            {% if section.settings.fallback_image %}
+              <img class="ai-briefing__fallback-img"
+                src="{{ section.settings.fallback_image | img_url: '600x' }}"
+                alt="AI briefing demo preview image" />
+            {% endif %}
             Your browser does not support the video tag.
           </video>
-          <button 
-            class="ai-briefing__play-toggle" 
-            type="button"
-            aria-label="Toggle video play"
-            data-video-id="aiBriefingVideo-{{ section.id }}"
-          >
-            ❚❚
-          </button>
-        </div>
+        {% elsif section.settings.fallback_image %}
+          <img class="ai-briefing__fallback-img"
+               src="{{ section.settings.fallback_image | img_url: '800x' }}"
+               alt="AI Briefing demo preview" />
+        {% else %}
+          <div class="ai-briefing__fallback-img" aria-hidden="true">
+            <svg width="64" height="64" fill="none" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="11" fill="#DEE3F7"/><path d="M23 30C23 28.3431 24.3431 27 26 27H38C39.6569 27 41 28.3431 41 30V34C41 35.6569 39.6569 37 38 37H26C24.3431 37 23 35.6569 23 34V30Z" fill="#B3B9D0"/></svg>
+          </div>
+        {% endif %}
       </div>
-    {% endif %}
+    </div>
   </div>
 </section>
-
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".ai-briefing__play-toggle").forEach(button => {
-      const video = document.getElementById(button.dataset.videoId);
-      button.addEventListener("click", () => {
-        if (video.paused) {
-          video.play();
-          button.textContent = "❚❚";
-        } else {
-          video.pause();
-          button.textContent = "▶";
-        }
-      });
-    });
-  });
-</script>
 
 {% schema %}
 {
   "name": "AI Briefing",
   "settings": [
     { "type":"color",   "id":"bg_color",         "label":"Background color",                   "default":"#F2F2F2" },
-    { "type":"range",   "id":"padding_mobile",   "label":"Vertical padding (mobile)",           "min":40,"max":200,"step":4,"unit":"px","default":80 },
-    { "type":"range",   "id":"padding_tablet",   "label":"Vertical padding (tablet)",           "min":60,"max":200,"step":4,"unit":"px","default":100 },
-    { "type":"range",   "id":"padding_desktop",  "label":"Vertical padding (desktop)",          "min":80,"max":240,"step":4,"unit":"px","default":120 },
-    { "type":"range",   "id":"horizontal_mobile","label":"Horizontal padding (mobile)",         "min":8,"max":60, "step":4,"unit":"px","default":20 },
-    { "type":"range",   "id":"horizontal_tablet","label":"Horizontal padding (tablet)",         "min":20,"max":120,"step":4,"unit":"px","default":56 },
-    { "type":"range",   "id":"horizontal_desktop","label":"Horizontal padding (desktop)",       "min":40,"max":200,"step":4,"unit":"px","default":120 },
-    { "type":"range",   "id":"gap",              "label":"Gap between columns",                 "min":8,"max":64,"step":4,"unit":"px","default":24 },
+    { "type":"range",   "id":"padding_mobile",   "label":"Vertical padding (mobile)",           "min":40, "max":200,"step":4,"unit":"px","default":80 },
+    { "type":"range",   "id":"padding_tablet",   "label":"Vertical padding (tablet)",           "min":60, "max":200,"step":4,"unit":"px","default":100 },
+    { "type":"range",   "id":"padding_desktop",  "label":"Vertical padding (desktop)",          "min":80, "max":240,"step":4,"unit":"px","default":120 },
+    { "type":"range",   "id":"horizontal_mobile","label":"Horizontal padding (mobile)",         "min":8,  "max":60, "step":4,"unit":"px","default":20 },
+    { "type":"range",   "id":"horizontal_tablet","label":"Horizontal padding (tablet)",         "min":20, "max":120,"step":4,"unit":"px","default":56 },
+    { "type":"range",   "id":"horizontal_desktop","label":"Horizontal padding (desktop)",       "min":40, "max":200,"step":4,"unit":"px","default":120 },
+    { "type":"range",   "id":"gap",              "label":"Gap between columns",                 "min":8,  "max":64, "step":4,"unit":"px","default":24 },
     { "type":"text",    "id":"eyebrow",          "label":"Eyebrow",                            "default":"AI Briefing" },
     { "type":"color",   "id":"label_color",      "label":"Eyebrow color",                      "default":"#111145" },
-    { "type":"range",   "id":"label_size",       "label":"Eyebrow font size",                  "min":12,"max":18,"step":1,"unit":"px","default":12 },
+    { "type":"range",   "id":"label_size",       "label":"Eyebrow font size",                  "min":12, "max":18,"step":1,"unit":"px","default":12 },
     { "type":"text",    "id":"heading",          "label":"Heading",                            "default":"A briefing expert at your fingertips (coming soon)" },
     { "type":"color",   "id":"heading_color",    "label":"Heading color",                      "default":"#07081D" },
-    { "type":"range",   "id":"heading_min",      "label":"Heading minimum size",               "min":24,"max":48,"step":2,"unit":"px","default":32 },
+    { "type":"range",   "id":"heading_min",      "label":"Heading minimum size",               "min":24, "max":48,"step":2,"unit":"px","default":32 },
     { "type":"text",    "id":"heading_fluid",    "label":"Heading fluid (e.g. 6vw)",           "default":"6vw" },
-    { "type":"range",   "id":"heading_max",      "label":"Heading maximum size",               "min":48,"max":96,"step":2,"unit":"px","default":48 },
-    { "type":"textarea","id":"body_text",        "label":"Body text",                          "default":"Superbrief’s AI-guided briefing gets to the heart of your request faster without the delay of back-and-forths.\\n\\nUpload an existing brief or use simple prompts to build a new one." },
+    { "type":"range",   "id":"heading_max",      "label":"Heading maximum size",               "min":48, "max":96,"step":2,"unit":"px","default":48 },
+    { "type":"textarea","id":"body_text",        "label":"Body text",                          "default":"Superbrief’s AI-guided briefing gets to the heart of your request faster without the delay of back-and-forths.\n\nUpload an existing brief or use simple prompts to build a new one." },
     { "type":"color",   "id":"body_color",       "label":"Body text color",                    "default":"#5A5D7F" },
-    { "type":"range",   "id":"body_min",         "label":"Body minimum size",                  "min":14,"max":20,"step":1,"unit":"px","default":18 },
+    { "type":"range",   "id":"body_min",         "label":"Body minimum size",                  "min":14, "max":20,"step":1,"unit":"px","default":18 },
     { "type":"text",    "id":"body_fluid",       "label":"Body fluid (e.g. 2.5vw)",            "default":"2.5vw" },
-    { "type":"range",   "id":"body_max",         "label":"Body maximum size",                  "min":20,"max":32,"step":1,"unit":"px","default":28 },
-    { "type":"url",     "id":"video_url",        "label":"Video file URL (MP4 or WebM)" }
+    { "type":"range",   "id":"body_max",         "label":"Body maximum size",                  "min":20, "max":32,"step":1,"unit":"px","default":28 },
+    { "type":"url",     "id":"video_url",        "label":"Video file URL (MP4 or WebM)" },
+    { "type":"image_picker", "id":"fallback_image", "label":"Fallback image (for video)" },
+    { "type": "text",   "id": "cta_label",       "label": "CTA button label", "default": "Try AI Briefing" },
+    { "type": "url",    "id": "cta_link",        "label": "CTA button link (optional)" },
+    { "type": "checkbox", "id": "cta_link_external", "label": "Open CTA link in new tab", "default": true }
   ],
   "presets": [
-    { "name": "AI Briefing" }
+    { "name": "AI Briefing", "category": "AI" }
   ]
 }
 {% endschema %}
