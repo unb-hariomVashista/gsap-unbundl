@@ -1,8 +1,6 @@
 {% comment %}
   sections/ai-services-pro.liquid — Masonry Services (Scalable, Video-Smart, UX-clean)
-  - Uniform media mode to align visuals across columns
-  - Autoplay-on-view videos with loop/hover/click toggle
-  - Reveal-on-view, clamped text, rich controls & fallbacks
+  + Card size controls (min-height per breakpoint, min/max width, auto-fit mode)
 {% endcomment %}
 
 {%- assign sid = section.id -%}
@@ -13,27 +11,38 @@
     --container-max: {{ section.settings.container_max | default: 1200 }}px;
     --pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --pad-b: {{ section.settings.pad_b | default: 80 }}px;
+
     --gap:   {{ section.settings.grid_gap | default: 24 }}px;
     --gap-lg: {{ section.settings.grid_gap_lg | default: 32 }}px;
     --cols-sm: {{ section.settings.cols_sm | default: 1 }};
     --cols-md: {{ section.settings.cols_md | default: 2 }};
     --cols-lg: {{ section.settings.cols_lg | default: 3 }};
+
     --radius: {{ section.settings.card_radius | default: 12 }}px;
     --elev-a: {{ section.settings.shadow_alpha | default: 8 }};
     --elev-h: {{ section.settings.shadow_hover_alpha | default: 16 }};
+
     --overline-col: {{ section.settings.overline_color | default: '#2146FF' }};
     --heading-col:  {{ section.settings.headline_color | default: '#07081D' }};
     --subcopy-col:  {{ section.settings.subcopy_color | default: '#555555' }};
     --cta-bg:       {{ section.settings.cta_bg | default: '#07081D' }};
     --cta-col:      {{ section.settings.cta_color | default: '#FFFFFF' }};
     --cta-bg-h:     {{ section.settings.cta_bg_hover | default: '#2146FF' }};
+
     --reveal-y: {{ section.settings.reveal_y | default: 12 }}px;
     --reveal-dur: {{ section.settings.reveal_dur | default: 500 }}ms;
     --ease: cubic-bezier(.2,.8,.2,1);
     --media-fallback: {{ section.settings.media_fallback_bg | default: '#EDEFF6' }};
+
+    /* NEW: card size controls */
+    --card-min-h-sm: {{ section.settings.card_min_height_sm | default: 0 }}px;  /* 0 = off */
+    --card-min-h-md: {{ section.settings.card_min_height_md | default: 0 }}px;
+    --card-min-h-lg: {{ section.settings.card_min_height | default: 0 }}px;
+
+    --card-min-w: {{ section.settings.card_min_width | default: 320 }}px;       /* auto-fit floor */
+    --card-max-w: {{ section.settings.card_max_width | default: 9999 }}px;      /* cap each card max width */
   }
 
-  /* No side padding on whole section; pad inner containers instead */
   #ai-svcs-{{ sid }}{ background:var(--bg); padding:var(--pad-t) 0 var(--pad-b); }
   #ai-svcs-{{ sid }} *{ box-sizing:border-box; }
 
@@ -56,18 +65,38 @@
 
   /* Grid */
   .ai-grid{
-    display: grid;
-    max-width: var(--container-max);
-    margin: 0 auto;
-    gap: var(--gap);
-    grid-template-columns: repeat(var(--cols-sm), 1fr);
-    padding: 0 var(--gap);
+    display:grid;
+    max-width:var(--container-max);
+    margin:0 auto;
+    gap:var(--gap);
+    padding:0 var(--gap);
+    {% if section.settings.grid_mode == 'auto_fit' %}
+      grid-template-columns: repeat(auto-fit, minmax(var(--card-min-w), 1fr));
+      {% if section.settings.center_cards %}justify-items:center;{% endif %}
+    {% else %}
+      grid-template-columns: repeat(var(--cols-sm), 1fr);
+    {% endif %}
   }
   @media(min-width:600px){
-    .ai-grid{ grid-template-columns: repeat(var(--cols-md), 1fr); }
+    .ai-grid{
+      {% if section.settings.grid_mode == 'auto_fit' %}
+        gap:var(--gap);
+      {% else %}
+        grid-template-columns: repeat(var(--cols-md), 1fr);
+      {% endif %}
+    }
   }
   @media(min-width:900px){
-    .ai-grid{ grid-template-columns: repeat(var(--cols-lg), 1fr); gap: var(--gap-lg); padding: 0 var(--gap-lg); }
+    .ai-grid{
+      {% if section.settings.grid_mode == 'auto_fit' %}
+        gap:var(--gap-lg);
+        padding:0 var(--gap-lg);
+      {% else %}
+        grid-template-columns: repeat(var(--cols-lg), 1fr);
+        gap:var(--gap-lg);
+        padding:0 var(--gap-lg);
+      {% endif %}
+    }
   }
 
   .ai-card{
@@ -79,7 +108,17 @@
     box-shadow:0 6px 18px rgba(0,0,0, calc(var(--elev-a)/100));
     transition:transform .2s var(--ease), box-shadow .2s var(--ease);
     outline:0;
+
+    /* NEW: min-height per breakpoint + optional max width cap */
+    min-height: var(--card-min-h-sm);
+    {% if section.settings.grid_mode == 'auto_fit' and section.settings.center_cards %}
+      width:100%;
+      max-width:var(--card-max-w);
+    {% endif %}
   }
+  @media(min-width:600px){ .ai-card{ min-height: var(--card-min-h-md); } }
+  @media(min-width:900px){ .ai-card{ min-height: var(--card-min-h-lg); } }
+
   .ai-card:hover{ transform:translateY(-3px); box-shadow:0 14px 38px rgba(33,70,255, calc(var(--elev-h)/100)); }
 
   /* Media wrapper */
@@ -90,21 +129,17 @@
     overflow:hidden;
     background:var(--media-fallback);
     display:block;
-    margin:0; /* Reset UA figure margins to stop side offset */
+    margin:0;
   }
-  /* Pin media to wrapper to prevent right-side float/overflow */
   .ai-media > img,
   .ai-media > video{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
+    position:absolute; inset:0; width:100%; height:100%;
     object-fit: var(--fit, cover);
     object-position: var(--pos, 50% 50%);
     display:block;
   }
 
-  /* Uniform media mode (aligns all visuals) */
+  /* Uniform media mode */
   #ai-svcs-{{ sid }}.is-uniform .ai-media{ aspect-ratio: {{ section.settings.uniform_ratio | default: '4/5' }}; }
   #ai-svcs-{{ sid }}.is-uniform .ai-media > img,
   #ai-svcs-{{ sid }}.is-uniform .ai-media > video{
@@ -135,14 +170,8 @@
   .ai-card.is-in{ opacity:1; transform:none; transition:opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
   {% endif %}
 
-  @keyframes ai-marquee {
-    from { transform: translateX(0%); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes ai-b {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
+  @keyframes ai-marquee { from{transform:translateX(0%);} to{transform:translateX(-50%);} }
+  @keyframes ai-b { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-15px);} }
 
   @media (prefers-reduced-motion: reduce){
     {% if section.settings.reveal_enable %}.ai-card{ opacity:1; transform:none; }{% endif %}
@@ -209,7 +238,6 @@
                 {% endif %}
               </figure>
             {% elsif block.settings.image %}
-              <!-- graceful fallback to image if no video_url -->
               <figure class="ai-media"
                       style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
                              --fit: {{ block.settings.image_fit | default: 'cover' }};
@@ -315,7 +343,7 @@
         const pauseOff= v.dataset.pauseOffscreen === 'true';
         if(ent.isIntersecting){
           if(onView && v.muted && !reduceMotion){
-            v.play().catch(()=>{ /* ignore */ });
+            v.play().catch(()=>{});
             if(overlay) overlay.classList.add('is-hidden');
           }
         }else{
@@ -336,10 +364,7 @@
       v.addEventListener('mouseleave', ()=>{ if(v.dataset.hoverPlay === 'true'){ v.pause(); }});
       v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
       v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
-
-      v.addEventListener('ended', ()=>{
-        if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }
-      });
+      v.addEventListener('ended', ()=>{ if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }});
 
       vo.observe(v);
     });
@@ -361,10 +386,23 @@
     { "type": "range", "id": "grid_gap", "label": "Grid gap (px)", "min": 8, "max": 48, "step": 1, "default": 24 },
     { "type": "range", "id": "grid_gap_lg", "label": "Grid gap desktop (px)", "min": 8, "max": 64, "step": 1, "default": 32 },
 
-    { "type": "header", "content": "Columns" },
+    { "type": "header", "content": "Columns (classic mode)" },
     { "type": "range", "id": "cols_sm", "label": "Columns (0–599px)", "min": 1, "max": 3, "step": 1, "default": 1 },
     { "type": "range", "id": "cols_md", "label": "Columns (600–899px)", "min": 1, "max": 4, "step": 1, "default": 2 },
     { "type": "range", "id": "cols_lg", "label": "Columns (≥900px)", "min": 2, "max": 5, "step": 1, "default": 3 },
+
+    { "type": "header", "content": "Card Size Controls" },
+    { "type": "select", "id": "grid_mode", "label": "Grid mode", "options": [
+      { "value":"columns", "label":"Set columns (classic)" },
+      { "value":"auto_fit", "label":"Auto-fit (uses min/max card width)" }
+    ], "default":"columns" },
+    { "type": "range", "id": "card_min_width", "label": "Card min width (auto-fit, px)", "min": 200, "max": 480, "step": 10, "default": 320 },
+    { "type": "range", "id": "card_max_width", "label": "Card max width (auto-fit, px)", "min": 240, "max": 720, "step": 10, "default": 480 },
+    { "type": "checkbox", "id": "center_cards", "label": "Center cards in auto-fit mode", "default": true },
+
+    { "type": "range", "id": "card_min_height_sm", "label": "Min card height — mobile (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
+    { "type": "range", "id": "card_min_height_md", "label": "Min card height — tablet (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
+    { "type": "range", "id": "card_min_height", "label": "Min card height — desktop (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
 
     { "type": "header", "content": "Cards" },
     { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 32, "step": 1, "default": 12 },
@@ -481,7 +519,7 @@
 
         { "type":"header", "content":"Bouncing Icon Settings" },
         { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
-        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 0.2, "default": 2 },
+        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 1, "default": 2 },
         { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
         { "type":"textarea", "id":"custom_svg", "label":"Custom SVG Code" },
 
