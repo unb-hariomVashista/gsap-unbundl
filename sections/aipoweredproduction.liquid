@@ -2,25 +2,25 @@
   Section: AI-Powered Creative • Stable schema + Figma-style controls
   - Keeps your layout, reveal + parallax
   - Editor controls for type, colors, spacing, proportions
-  - Font controls use safe <select> (no font_picker pitfalls)
+  - Fonts via <select> (no font_picker pitfalls)
 {% endcomment %}
 {%- assign sid = section.id -%}
 
-{%- comment -%} Build font stacks safely (no case inside {{ }}) {%- endcomment -%}
-{%- assign heading_stack = "'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji',sans-serif" -%}
+{%- comment -%} Build font stacks safely {%- endcomment -%}
+{%- assign heading_stack = "'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji', sans-serif" -%}
 {%- case section.settings.font_heading_family -%}
-  {%- when 'Inter' -%}{%- assign heading_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'Inter'   -%}{%- assign heading_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
   {%- when 'Manrope' -%}{%- assign heading_stack = "'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Sora' -%}{%- assign heading_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'System' -%}{%- assign heading_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'Sora'    -%}{%- assign heading_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'System'  -%}{%- assign heading_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- endcase -%}
 
 {%- assign body_stack = "'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- case section.settings.font_body_family -%}
-  {%- when 'Inter' -%}{%- assign body_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'Inter'   -%}{%- assign body_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
   {%- when 'Manrope' -%}{%- assign body_stack = "'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Sora' -%}{%- assign body_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'System' -%}{%- assign body_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'Sora'    -%}{%- assign body_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
+  {%- when 'System'  -%}{%- assign body_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- endcase -%}
 
 <style>
@@ -88,7 +88,12 @@
   .gc__inner{ max-width:var(--container); margin:0 auto; display:grid; grid-template-columns:1fr; gap:var(--block-gap); }
   @media(min-width:900px){ .gc__inner{ grid-template-columns:repeat(12,1fr); gap:40px; } }
 
-  .gc__copy{ grid-column:1/-1; text-align: {% if section.settings.center_copy %}center{% else %}left{% endif %}; }
+  /* Copy column */
+  .gc__copy{
+    grid-column:1/-1;
+    text-align:{% if section.settings.center_copy %}center{% else %}left{% endif %};
+    position:relative; z-index:2; /* keep text above media */
+  }
   @media(min-width:900px){ .gc__copy{ grid-column:1 / calc(var(--split-d) + 1); } }
 
   .gc__eyebrow{
@@ -99,6 +104,7 @@
     margin:0 0 10px; border-top:1px solid var(--divider); padding-top:14px;
   }
   .gc__headline{
+    color: var(--text); /* ensure visible on dark bg */
     font:var(--h-weight) clamp(var(--h-min), 6vw, var(--h-max)) / calc(var(--h-lh)/100) var(--font-heading);
     letter-spacing:-.02em; margin:0 0 16px;
   }
@@ -107,6 +113,7 @@
     color:var(--muted); margin:0 0 26px;
   }
 
+  /* Feature grid */
   .gc__fabric{ display:grid; gap:14px; }
   @media(min-width:600px){ .gc__fabric{ grid-template-columns:repeat(2,1fr); gap:16px; } }
 
@@ -133,7 +140,8 @@
   }
   .gc__btn:hover{ transform:translateY(-1px); box-shadow:0 12px 26px rgba(33,70,255,.28); }
 
-  .gc__media{ grid-column:1/-1; }
+  /* Media column */
+  .gc__media{ grid-column:1/-1; position:relative; z-index:1; }
   @media(min-width:900px){ .gc__media{ grid-column: calc(var(--split-d) + 1) / -1; } }
   .gc__frame{
     position:relative;width:100%;aspect-ratio:var(--media-ar);border-radius:var(--media-radius);overflow:clip;
@@ -149,6 +157,7 @@
 
 <section id="gen-creative-{{ sid }}" class="gc {% if section.settings.center_copy %}gc--center{% endif %}">
   <div class="gc__inner">
+    <!-- Copy -->
     <div class="gc__copy">
       {% if section.settings.eyebrow != blank %}<p class="gc__eyebrow">{{ section.settings.eyebrow }}</p>{% endif %}
       {% if section.settings.headline != blank %}<h2 class="gc__headline">{{ section.settings.headline }}</h2>{% endif %}
@@ -175,10 +184,11 @@
       {% endif %}
 
       {% if section.settings.cta_text != blank %}
-      <div class="gc__cta"><a href="{{ section.settings.cta_link | default: '/' }}" class="gc__btn">{{ section.settings.cta_text }}</a></div>
+        <div class="gc__cta"><a href="{{ section.settings.cta_link | default: '/' }}" class="gc__btn">{{ section.settings.cta_text }}</a></div>
       {% endif %}
     </div>
 
+    <!-- Media -->
     <div class="gc__media">
       <div class="gc__frame" data-parallax="{{ section.settings.parallax_strength }}">
         {% if section.settings.media_type == 'video' and section.settings.hero_video != blank %}
@@ -205,12 +215,18 @@
 (() => {
   const root = document.getElementById('gen-creative-{{ sid }}');
   if(!root) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Reveal cards
   const cards = root.querySelectorAll('.gc__block');
   const io = new IntersectionObserver((ents, obs) => {
-    ents.forEach(e => { if(e.isIntersecting){ e.target.style.opacity=1; e.target.style.transform='translateY(0)'; obs.unobserve(e.target);} });
+    ents.forEach(e => {
+      if(e.isIntersecting){
+        e.target.style.opacity = 1;
+        e.target.style.transform = 'translateY(0)';
+        obs.unobserve(e.target);
+      }
+    });
   }, { rootMargin:'0px 0px -10% 0px', threshold:0.15 });
   cards.forEach(c => io.observe(c));
 
@@ -221,14 +237,23 @@
     const strength = parseFloat(frame.dataset.parallax || 18);
     if (window.gsap && window.ScrollTrigger){
       gsap.registerPlugin(ScrollTrigger);
-      gsap.to(media,{ y:()=>strength, ease:'none', scrollTrigger:{ trigger:root, start:'top bottom', end:'bottom top', scrub:true }});
+      gsap.to(media,{
+        y: () => strength,
+        ease:'none',
+        scrollTrigger:{ trigger:root, start:'top bottom', end:'bottom top', scrub:true }
+      });
     } else {
       const onScroll = () => {
-        const r = frame.getBoundingClientRect(), vh = innerHeight || document.documentElement.clientHeight;
+        const r = frame.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
         const p = 1 - Math.min(Math.max((r.top + r.height) / (vh + r.height), 0), 1);
-        media.style.transform = `translateY(${(p*strength).toFixed(1)}px)`;
+        const y = (p * strength).toFixed(1) + 'px';
+        media.style.translate = `0 ${y}`;     // additive transform
+        media.style.transform = `translateY(${y})`; // fallback
       };
-      onScroll(); addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll);
+      onScroll();
+      addEventListener('scroll', onScroll, { passive:true });
+      addEventListener('resize', onScroll);
     }
   }
 })();
@@ -345,6 +370,10 @@
       ]
     }
   ],
-  "presets": [{ "name": "AI-Powered Creative", "blocks": [{ "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }] }]
+  "presets": [
+    { "name": "AI-Powered Creative",
+      "blocks": [ { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" } ]
+    }
+  ]
 }
 {% endschema %}
