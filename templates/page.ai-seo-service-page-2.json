@@ -347,6 +347,9 @@
     },
     "service_banner2_fFrFQA": {
       "type": "service-banner2",
+      "custom_css": [
+        ".desk-content {display: block; margin-top: 7%;}"
+      ],
       "name": "Service Banner2",
       "settings": {
         "banner_desk": "shopify://shop_images/Frame_427319950_cfdc22f7-200b-4742-8d99-f8709972c077.webp",
@@ -414,7 +417,9 @@
         "card_AaH7fW",
         "card_WXJaNr"
       ],
-      "custom_css": [],
+      "custom_css": [
+        ".service_slider h2 {font-size: 4rem; line-height: 4.8rem; text-align: center; color: #16161a; margin-bottom: 37px; margin-top: 100px; letter-spacing: 0;}"
+      ],
       "name": "Service Slider",
       "settings": {
         "head": "Why Businesses Should Choose AI for SEO?",
