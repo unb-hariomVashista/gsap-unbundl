@@ -348,7 +348,8 @@
     "service_banner2_fFrFQA": {
       "type": "service-banner2",
       "custom_css": [
-        ".desk-content {display: block; margin-top: 7%;}"
+        ".desk-content {display: block; margin-top: 7%;}",
+        "@media (max-width: 768px) {.mob-content {display: block; margin-top: 20%; }}"
       ],
       "name": "Service Banner2",
       "settings": {
