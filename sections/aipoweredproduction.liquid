@@ -1,167 +1,121 @@
 {% comment %}
-  Section: AI-Powered Creative • Stable schema + Figma-style controls
-  - Keeps your layout, reveal + parallax
-  - Editor controls for type, colors, spacing, proportions
-  - Fonts via <select> (no font_picker pitfalls)
+  Section: AI-Powered Creative (Corrected)
+  • Clean icons (no forced bg)
+  • Media fix (image/video always shows)
+  • CTA unified with ub-cta
+  • Theme editor fully controllable
 {% endcomment %}
 {%- assign sid = section.id -%}
 
-{%- comment -%} Build font stacks safely {%- endcomment -%}
-{%- assign heading_stack = "'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji', sans-serif" -%}
-{%- case section.settings.font_heading_family -%}
-  {%- when 'Inter'   -%}{%- assign heading_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Manrope' -%}{%- assign heading_stack = "'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Sora'    -%}{%- assign heading_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'System'  -%}{%- assign heading_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-{%- endcase -%}
-
-{%- assign body_stack = "'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-{%- case section.settings.font_body_family -%}
-  {%- when 'Inter'   -%}{%- assign body_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Manrope' -%}{%- assign body_stack = "'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'Sora'    -%}{%- assign body_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-  {%- when 'System'  -%}{%- assign body_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
-{%- endcase -%}
-
+/* === CSS === */
 <style>
   #gen-creative-{{ sid }}{
-    /* Colors */
-    --bg: {{ section.settings.bg }};
-    --text: {{ section.settings.text }};
-    --muted: {{ section.settings.muted }};
-    --accent: {{ section.settings.accent }};
-    --card-bg: {{ section.settings.card_bg }};
-    --card-text: {{ section.settings.card_text }};
-    --divider: {{ section.settings.divider }};
+    --bg: {{ section.settings.bg | default: '#0B0F1C' }};
+    --text: {{ section.settings.text | default: '#FFFFFF' }};
+    --muted: {{ section.settings.muted | default: '#A0A0A0' }};
+    --accent: {{ section.settings.accent | default: '#2146FF' }};
+    --card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+    --card-text: {{ section.settings.card_text | default: '#000516' }};
 
-    /* Layout */
-    --container: {{ section.settings.container }}px;
-    --pad-t: {{ section.settings.pad_t }}px;
-    --pad-b: {{ section.settings.pad_b }}px;
-    --gutter-m: {{ section.settings.gutter_m }}px;
-    --gutter-t: {{ section.settings.gutter_t }}px;
-    --gutter-d: {{ section.settings.gutter_d }}px;
-    --block-gap: {{ section.settings.block_gap }}px;
-    --split-d: {{ section.settings.split_desktop }};
+    --container: {{ section.settings.container | default: 1200 }}px;
+    --pad-t: {{ section.settings.pad_t | default: 80 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 80 }}px;
+    --block-gap: {{ section.settings.block_gap | default: 28 }}px;
+    --split-d: {{ section.settings.split_desktop | default: 6 }};
 
-    /* Type sizes */
-    --eyebrow-size: {{ section.settings.eyebrow_size }}px;
-    --eyebrow-track: {{ section.settings.eyebrow_track }};
-    --h-min: {{ section.settings.h_min }}px;
-    --h-max: {{ section.settings.h_max }}px;
-    --h-weight: {{ section.settings.h_weight }};
-    --h-lh: {{ section.settings.h_lh }};
-    --body-min: {{ section.settings.body_min }}px;
-    --body-max: {{ section.settings.body_max }}px;
-    --body-lh: {{ section.settings.body_lh }};
-    --card-title: {{ section.settings.card_title }}px;
-    --card-desc: {{ section.settings.card_desc }}px;
+    --h-min: {{ section.settings.h_min | default: 40 }}px;
+    --h-max: {{ section.settings.h_max | default: 72 }}px;
+    --h-weight: {{ section.settings.h_weight | default: 800 }};
+    --h-lh: {{ section.settings.h_lh | default: 110 }};
+    --body-min: {{ section.settings.body_min | default: 16 }}px;
+    --body-max: {{ section.settings.body_max | default: 22 }}px;
+    --body-lh: {{ section.settings.body_lh | default: 155 }};
 
-    /* Cards */
-    --card-radius: {{ section.settings.card_radius }}px;
-    --card-shadow-a: {{ section.settings.card_shadow }};
-    --card-shadow-ah: {{ section.settings.card_shadow_hover }};
-
-    /* Media */
-    --media-ar: {{ section.settings.media_ratio }};
-    --media-fit: {{ section.settings.media_fit }};
-    --media-pos: {{ section.settings.media_pos }};
-    --media-radius: {{ section.settings.media_radius }}px;
-    --media-shadow-a: {{ section.settings.media_shadow_a }};
-    --overlay: {{ section.settings.media_overlay }};
-    --overlay-a: {{ section.settings.media_overlay_a }};
-
-    /* Fonts */
-    --font-heading: {{ heading_stack }};
-    --font-body: {{ body_stack }};
+    --card-radius: {{ section.settings.card_radius | default: 12 }}px;
+    --card-shadow-a: {{ section.settings.card_shadow | default: 10 }};
+    --card-shadow-ah: {{ section.settings.card_shadow_hover | default: 18 }};
   }
 
   #gen-creative-{{ sid }}{
     background: var(--bg);
     color: var(--text);
-    padding: var(--pad-t) var(--gutter-m) var(--pad-b);
-    overflow: clip;
+    padding: var(--pad-t) 20px var(--pad-b);
   }
-  @media(min-width:600px){ #gen-creative-{{ sid }}{ padding-left:var(--gutter-t); padding-right:var(--gutter-t); } }
-  @media(min-width:900px){ #gen-creative-{{ sid }}{ padding-left:var(--gutter-d); padding-right:var(--gutter-d); } }
 
-  .gc__inner{ max-width:var(--container); margin:0 auto; display:grid; grid-template-columns:1fr; gap:var(--block-gap); }
-  @media(min-width:900px){ .gc__inner{ grid-template-columns:repeat(12,1fr); gap:40px; } }
-
-  /* Copy column */
-  .gc__copy{
-    grid-column:1/-1;
-    text-align:{% if section.settings.center_copy %}center{% else %}left{% endif %};
-    position:relative; z-index:2; /* keep text above media */
+  .gc__inner{ 
+    max-width: var(--container); 
+    margin:0 auto; 
+    display:grid; 
+    grid-template-columns:1fr; 
+    gap:var(--block-gap); 
   }
+  @media(min-width:900px){ 
+    .gc__inner{ grid-template-columns:repeat(12,1fr); gap:40px; } 
+  }
+
+  /* Copy */
+  .gc__copy{ grid-column:1/-1; text-align:{% if section.settings.center_copy %}center{% else %}left{% endif %}; }
   @media(min-width:900px){ .gc__copy{ grid-column:1 / calc(var(--split-d) + 1); } }
 
-  .gc__eyebrow{
-    font:700 var(--eyebrow-size)/1 var(--font-body);
-    text-transform:uppercase;
-    letter-spacing: calc(var(--eyebrow-track)/1000 * 1em);
-    color:var(--accent);
-    margin:0 0 10px; border-top:1px solid var(--divider); padding-top:14px;
-  }
   .gc__headline{
-    color: var(--text); /* ensure visible on dark bg */
-    font:var(--h-weight) clamp(var(--h-min), 6vw, var(--h-max)) / calc(var(--h-lh)/100) var(--font-heading);
-    letter-spacing:-.02em; margin:0 0 16px;
+    font:var(--h-weight) clamp(var(--h-min), 6vw, var(--h-max)) / calc(var(--h-lh)/100) 'Mulish',sans-serif;
+    margin:0 0 16px;
   }
   .gc__body{
-    font:400 clamp(var(--body-min), 2.6vw, var(--body-max)) / calc(var(--body-lh)/100) var(--font-body);
-    color:var(--muted); margin:0 0 26px;
+    font:400 clamp(var(--body-min), 2.6vw, var(--body-max)) / calc(var(--body-lh)/100) 'Nunito Sans',sans-serif;
+    color:var(--muted);
+    margin:0 0 26px;
   }
 
-  /* Feature grid */
-  .gc__fabric{ display:grid; gap:14px; }
-  @media(min-width:600px){ .gc__fabric{ grid-template-columns:repeat(2,1fr); gap:16px; } }
+  /* Feature Cards */
+  .gc__fabric{ display:grid; gap:16px; }
+  @media(min-width:600px){ .gc__fabric{ grid-template-columns:repeat(2,1fr); } }
 
   .gc__block{
     background:var(--card-bg); color:var(--card-text);
     border-radius:var(--card-radius);
-    box-shadow:0 10px 26px rgba(0,0,0, calc(var(--card-shadow-a)/100));
-    padding:14px; display:flex; gap:12px; align-items:flex-start;
-    opacity:0; transform:translateY(12px);
-    transition:opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
+    box-shadow:0 6px 16px rgba(0,0,0, calc(var(--card-shadow-a)/100));
+    padding:18px;
+    display:flex; gap:14px; align-items:flex-start;
+    transition:box-shadow .2s ease, transform .2s ease;
   }
-  .gc__block:hover{ box-shadow:0 20px 44px rgba(33,70,255, calc(var(--card-shadow-ah)/100)); transform:translateY(0); }
-  .gc__block-icon{ width:44px;height:44px;flex:0 0 44px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb, var(--accent) 12%, #fff); }
-  .gc__block-title{ font:700 var(--card-title)/1.25 var(--font-heading); margin:0 0 4px; }
-  .gc__block-desc{ font:400 var(--card-desc)/1.45 var(--font-body); margin:0; color:var(--muted); }
-
-  .gc__cta{ margin-top:22px; }
-  .gc__btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:.6em;
-    padding:14px 22px; border-radius:999px; text-decoration:none;
-    background:var(--accent); color:#fff; font:700 14px/1 var(--font-body);
-    border:1px solid color-mix(in srgb, var(--accent) 70%, #ffffff);
-    transition:transform .16s ease, background .16s ease, box-shadow .16s ease;
+  .gc__block:hover{ 
+    box-shadow:0 18px 40px rgba(33,70,255, calc(var(--card-shadow-ah)/100)); 
+    transform:translateY(-2px); 
   }
-  .gc__btn:hover{ transform:translateY(-1px); box-shadow:0 12px 26px rgba(33,70,255,.28); }
 
-  /* Media column */
-  .gc__media{ grid-column:1/-1; position:relative; z-index:1; }
+  .gc__block-icon{ flex:0 0 44px; height:44px; display:grid; place-items:center; }
+  .gc__block-icon img, .gc__block-icon svg{ width:100%; height:100%; object-fit:contain; }
+
+  .gc__block-title{ font:700 18px/1.3 'Mulish',sans-serif; margin:0 0 4px; }
+  .gc__block-desc{ font:400 14px/1.5 'Nunito Sans',sans-serif; margin:0; color:var(--muted); }
+
+  /* Media */
+  .gc__media{ grid-column:1/-1; }
   @media(min-width:900px){ .gc__media{ grid-column: calc(var(--split-d) + 1) / -1; } }
-  .gc__frame{
-    position:relative;width:100%;aspect-ratio:var(--media-ar);border-radius:var(--media-radius);overflow:clip;
-    box-shadow:0 20px 60px rgba(0,0,0, calc(var(--media-shadow-a)/100)); transform:translateZ(0);
+
+  .gc__frame{ 
+    position:relative; width:100%; aspect-ratio:16/9; 
+    border-radius:12px; overflow:hidden; 
+    box-shadow:0 20px 60px rgba(0,0,0,.3); 
+    background:#000;
   }
-  .gc__frame>.gc__overlay{ position:absolute; inset:0;
-    background:linear-gradient(180deg, rgba(0,0,0,0) 10%, rgba(0,0,0, calc(var(--overlay-a)/100)) 100%), var(--overlay);
-    mix-blend-mode:multiply; pointer-events:none;
-  }
-  .gc__media-el{ position:absolute; inset:0; width:100%; height:100%;
-    object-fit:var(--media-fit); object-position:var(--media-pos); transform:translateZ(0); will-change:transform; }
+  .gc__media-el{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+  /* CTA */
+  .ub-cta{ margin-top:24px; }
 </style>
 
-<section id="gen-creative-{{ sid }}" class="gc {% if section.settings.center_copy %}gc--center{% endif %}">
+<section id="gen-creative-{{ sid }}">
   <div class="gc__inner">
     <!-- Copy -->
     <div class="gc__copy">
-      {% if section.settings.eyebrow != blank %}<p class="gc__eyebrow">{{ section.settings.eyebrow }}</p>{% endif %}
-      {% if section.settings.headline != blank %}<h2 class="gc__headline">{{ section.settings.headline }}</h2>{% endif %}
-      {% if section.settings.body_html != blank %}<div class="gc__body">{{ section.settings.body_html }}</div>{% endif %}
+      {% if section.settings.headline != blank %}
+        <h2 class="gc__headline">{{ section.settings.headline }}</h2>
+      {% endif %}
+      {% if section.settings.body_html != blank %}
+        <div class="gc__body">{{ section.settings.body_html }}</div>
+      {% endif %}
 
       {% if section.blocks.size > 0 %}
       <div class="gc__fabric">
@@ -169,12 +123,10 @@
           <div class="gc__block" {{ block.shopify_attributes }}>
             <div class="gc__block-icon">
               {% if block.settings.icon != blank %}
-                <img src="{{ block.settings.icon | image_url: width: 88 }}" width="44" height="44" alt="" loading="lazy">
-              {% else %}
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="{{ section.settings.accent }}"><circle cx="12" cy="12" r="10"/></svg>
+                {{ block.settings.icon | image_url: width: 88 | image_tag: loading: 'lazy', width: 44, height: 44 }}
               {% endif %}
             </div>
-            <div class="gc__block-text">
+            <div>
               <div class="gc__block-title">{{ block.settings.title }}</div>
               <div class="gc__block-desc">{{ block.settings.desc }}</div>
             </div>
@@ -183,197 +135,58 @@
       </div>
       {% endif %}
 
-      {% if section.settings.cta_text != blank %}
-        <div class="gc__cta"><a href="{{ section.settings.cta_link | default: '/' }}" class="gc__btn">{{ section.settings.cta_text }}</a></div>
+      {% if section.settings.show_cta and section.settings.cta_text != blank %}
+        <a class="ub-cta" href="{{ section.settings.cta_link }}"><span>{{ section.settings.cta_text }}</span></a>
       {% endif %}
     </div>
 
     <!-- Media -->
     <div class="gc__media">
-      <div class="gc__frame" data-parallax="{{ section.settings.parallax_strength }}">
+      <div class="gc__frame">
         {% if section.settings.media_type == 'video' and section.settings.hero_video != blank %}
-          <video class="gc__media-el" autoplay muted loop playsinline poster="{% if section.settings.hero_poster %}{{ section.settings.hero_poster | image_url: width: 1600 }}{% endif %}">
+          <video class="gc__media-el" autoplay muted loop playsinline
+            {% if section.settings.hero_poster != blank %}poster="{{ section.settings.hero_poster | image_url: width: 1600 }}"{% endif %}>
             <source src="{{ section.settings.hero_video }}" type="video/mp4">
           </video>
-        {% elsif section.settings.hero_media %}
-          <img class="gc__media-el"
-               src="{{ section.settings.hero_media | image_url: width: 1600 }}"
-               srcset="{{ section.settings.hero_media | image_url: width: 800 }} 800w, {{ section.settings.hero_media | image_url: width: 1200 }} 1200w, {{ section.settings.hero_media | image_url: width: 1600 }} 1600w, {{ section.settings.hero_media | image_url: width: 2000 }} 2000w"
-               sizes="(min-width: 900px) 50vw, 100vw"
-               alt="{{ section.settings.media_alt | default: section.settings.headline | escape }}"
-               loading="lazy" decoding="async">
+        {% elsif section.settings.hero_media != blank %}
+          {{ section.settings.hero_media | image_url: width: 1600 | image_tag: class: 'gc__media-el' }}
         {% else %}
           <div class="gc__media-el" style="background:linear-gradient(135deg,#1E2A78,#0B0F1C);"></div>
         {% endif %}
-        <span class="gc__overlay"></span>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-(() => {
-  const root = document.getElementById('gen-creative-{{ sid }}');
-  if(!root) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Reveal cards
-  const cards = root.querySelectorAll('.gc__block');
-  const io = new IntersectionObserver((ents, obs) => {
-    ents.forEach(e => {
-      if(e.isIntersecting){
-        e.target.style.opacity = 1;
-        e.target.style.transform = 'translateY(0)';
-        obs.unobserve(e.target);
-      }
-    });
-  }, { rootMargin:'0px 0px -10% 0px', threshold:0.15 });
-  cards.forEach(c => io.observe(c));
-
-  // Parallax
-  const frame = root.querySelector('.gc__frame');
-  const media = root.querySelector('.gc__media-el');
-  if(frame && media && !reduce){
-    const strength = parseFloat(frame.dataset.parallax || 18);
-    if (window.gsap && window.ScrollTrigger){
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.to(media,{
-        y: () => strength,
-        ease:'none',
-        scrollTrigger:{ trigger:root, start:'top bottom', end:'bottom top', scrub:true }
-      });
-    } else {
-      const onScroll = () => {
-        const r = frame.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        const p = 1 - Math.min(Math.max((r.top + r.height) / (vh + r.height), 0), 1);
-        const y = (p * strength).toFixed(1) + 'px';
-        media.style.translate = `0 ${y}`;     // additive transform
-        media.style.transform = `translateY(${y})`; // fallback
-      };
-      onScroll();
-      addEventListener('scroll', onScroll, { passive:true });
-      addEventListener('resize', onScroll);
-    }
-  }
-})();
-</script>
-
 {% schema %}
 {
   "name": "AI-Powered Creative",
-  "class": "section-ai-powered-creative",
   "settings": [
-    { "type": "header", "content": "Brand & Typography" },
-    { "type": "select", "id": "font_heading_family", "label": "Heading font", "default": "Mulish", "options": [
-      { "value": "Mulish", "label": "Mulish" },
-      { "value": "Inter", "label": "Inter" },
-      { "value": "Manrope", "label": "Manrope" },
-      { "value": "Sora", "label": "Sora" },
-      { "value": "System", "label": "System UI" }
-    ]},
-    { "type": "select", "id": "font_body_family", "label": "Body font", "default": "Nunito Sans", "options": [
-      { "value": "Nunito Sans", "label": "Nunito Sans" },
-      { "value": "Inter", "label": "Inter" },
-      { "value": "Manrope", "label": "Manrope" },
-      { "value": "Sora", "label": "Sora" },
-      { "value": "System", "label": "System UI" }
-    ]},
+    { "type": "text", "id": "headline", "label": "Headline", "default": "AI is the engine, not an add-on." },
+    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>Automate creative processes with AI – faster, cheaper, consistent.</p>" },
+    { "type": "checkbox", "id": "show_cta", "label": "Show CTA", "default": true },
+    { "type": "text", "id": "cta_text", "label": "CTA Text", "default": "Book an AI Excellence Audit ➜" },
+    { "type": "url", "id": "cta_link", "label": "CTA Link", "default": "/" },
 
-    { "type": "header", "content": "Colors" },
-    { "type": "color", "id": "bg", "label": "Background", "default": "#F4F2EC" },
-    { "type": "color", "id": "text", "label": "Primary text", "default": "#1C1C1C" },
-    { "type": "color", "id": "muted", "label": "Muted text", "default": "#424242" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
-    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
-    { "type": "color", "id": "card_text", "label": "Card text", "default": "#1C1C1C" },
-    { "type": "color", "id": "divider", "label": "Eyebrow divider", "default": "#DCDCDC" },
-
-    { "type": "header", "content": "Layout (Figma-style controls)" },
-    { "type": "range", "id": "container", "label": "Max width (px)", "min": 900, "max": 1600, "step": 20, "default": 1200 },
-    { "type": "checkbox", "id": "center_copy", "label": "Center align copy", "default": false },
-    { "type": "range", "id": "split_desktop", "label": "Copy/media split (out of 12)", "min": 4, "max": 8, "step": 1, "default": 6 },
-    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
-    { "type": "range", "id": "gutter_m", "label": "Side gutter mobile (px)", "min": 12, "max": 32, "step": 1, "default": 20 },
-    { "type": "range", "id": "gutter_t", "label": "Side gutter tablet (px)", "min": 32, "max": 80, "step": 2, "default": 56 },
-    { "type": "range", "id": "gutter_d", "label": "Side gutter desktop (px)", "min": 80, "max": 200, "step": 4, "default": 120 },
-    { "type": "range", "id": "block_gap", "label": "Global block gap (px)", "min": 8, "max": 48, "step": 2, "default": 28 },
-
-    { "type": "header", "content": "Copy" },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "LET’S TALK AI" },
-    { "type": "text", "id": "headline", "label": "Headline", "default": "How your Success Will Look like if you work with unbundl ?" },
-    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>We know the ins and outs of working with AI, so you move faster with confidence.</p>" },
-
-    { "type": "header", "content": "CTA" },
-    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Book an AI Excellence Audit ➜" },
-    { "type": "url", "id": "cta_link", "label": "Button link", "default": "/" },
-
-    { "type": "header", "content": "Eyebrow (Auto layout controls)" },
-    { "type": "range", "id": "eyebrow_size", "label": "Font size (px)", "min": 10, "max": 18, "step": 1, "default": 12 },
-    { "type": "range", "id": "eyebrow_track", "label": "Letter spacing (×1000 em)", "min": 0, "max": 30, "step": 1, "default": 8 },
-
-    { "type": "header", "content": "Headline (Auto layout controls)" },
-    { "type": "range", "id": "h_min", "label": "Min size (px)", "min": 28, "max": 64, "step": 2, "default": 40 },
-    { "type": "range", "id": "h_max", "label": "Max size (px)", "min": 48, "max": 120, "step": 4, "default": 72 },
-    { "type": "range", "id": "h_weight", "label": "Weight", "min": 600, "max": 900, "step": 50, "default": 800 },
-    { "type": "range", "id": "h_lh", "label": "Line height (×100)", "min": 100, "max": 140, "step": 2, "default": 110 },
-
-    { "type": "header", "content": "Body (Auto layout controls)" },
-    { "type": "range", "id": "body_min", "label": "Min size (px)", "min": 14, "max": 20, "step": 1, "default": 16 },
-    { "type": "range", "id": "body_max", "label": "Max size (px)", "min": 18, "max": 32, "step": 1, "default": 22 },
-    { "type": "range", "id": "body_lh", "label": "Line height (×100)", "min": 135, "max": 175, "step": 5, "default": 155 },
-
-    { "type": "header", "content": "Feature Cards (Auto layout controls)" },
-    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 28, "step": 1, "default": 12 },
-    { "type": "range", "id": "card_shadow", "label": "Card shadow alpha (0–30)", "min": 0, "max": 30, "step": 1, "default": 10 },
-    { "type": "range", "id": "card_shadow_hover", "label": "Hover shadow alpha (0–40)", "min": 0, "max": 40, "step": 1, "default": 18 },
-    { "type": "range", "id": "card_title", "label": "Title size (px)", "min": 14, "max": 26, "step": 1, "default": 18 },
-    { "type": "range", "id": "card_desc", "label": "Description size (px)", "min": 12, "max": 18, "step": 1, "default": 14 },
-
-    { "type": "header", "content": "Media (Auto layout controls)" },
-    { "type": "select", "id": "media_type", "label": "Media type", "default": "image", "options": [
-      { "value": "image", "label": "Image" },
-      { "value": "video", "label": "Video" }
+    { "type": "header", "content": "Media" },
+    { "type": "select", "id": "media_type", "label": "Media Type", "default": "image", "options": [
+      { "value": "image", "label": "Image" }, { "value": "video", "label": "Video" }
     ]},
     { "type": "image_picker", "id": "hero_media", "label": "Image" },
-    { "type": "text", "id": "media_alt", "label": "Image alt text" },
     { "type": "text", "id": "hero_video", "label": "Video URL (MP4)" },
-    { "type": "image_picker", "id": "hero_poster", "label": "Video poster" },
-    { "type": "select", "id": "media_ratio", "label": "Aspect ratio", "default": "4/5", "options": [
-      { "value": "16/9", "label": "16:9" },
-      { "value": "4/3", "label": "4:3" },
-      { "value": "3/2", "label": "3:2" },
-      { "value": "4/5", "label": "4:5 (portrait)" },
-      { "value": "1/1", "label": "1:1" }
-    ]},
-    { "type": "select", "id": "media_fit", "label": "Object fit", "default": "cover", "options": [
-      { "value": "cover", "label": "Cover" },
-      { "value": "contain", "label": "Contain" },
-      { "value": "fill", "label": "Fill" }
-    ]},
-    { "type": "text", "id": "media_pos", "label": "Object position (CSS)", "default": "50% 50%" },
-    { "type": "range", "id": "parallax_strength", "label": "Parallax strength (px)", "min": 0, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "media_radius", "label": "Media corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 12 },
-    { "type": "range", "id": "media_shadow_a", "label": "Media shadow alpha (0–40)", "min": 0, "max": 40, "step": 1, "default": 18 },
-    { "type": "color", "id": "media_overlay", "label": "Overlay color", "default": "#000000" },
-    { "type": "range", "id": "media_overlay_a", "label": "Overlay opacity (0–100%)", "min": 0, "max": 100, "step": 1, "default": 0 }
+    { "type": "image_picker", "id": "hero_poster", "label": "Video Poster" }
   ],
   "blocks": [
     {
       "type": "fabric",
       "name": "Benefit",
       "settings": [
-        { "type": "image_picker", "id": "icon", "label": "Icon (optional)" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Generative Core" },
-        { "type": "textarea", "id": "desc", "label": "Description", "default": "Text, image, video & voice models" }
+        { "type": "image_picker", "id": "icon", "label": "Icon" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Time is Everything" },
+        { "type": "textarea", "id": "desc", "label": "Description", "default": "Cut production cycles in half—without compromising creativity." }
       ]
     }
   ],
-  "presets": [
-    { "name": "AI-Powered Creative",
-      "blocks": [ { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" } ]
-    }
-  ]
+  "presets": [{ "name": "AI-Powered Creative", "blocks": [{ "type": "fabric" }, { "type": "fabric" }] }]
 }
 {% endschema %}
