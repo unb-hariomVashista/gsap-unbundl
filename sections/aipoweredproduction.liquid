@@ -73,9 +73,9 @@
     --card-desc: {{ section.settings.card_desc | default: 14 }}px;
 
     /* Media */
-    --media-ar: {{ section.settings.media_ratio | default: '16/9' }};
-    --media-fit: {{ section.settings.media_fit | default: 'cover' }};
-    --media-pos: {{ section.settings.media_pos | default: '50% 50%' }};
+    --media-ar: {{ section.settings.media_ratio | default: "16/9" }};
+    --media-fit: {{ section.settings.media_fit | default: "cover" }};
+    --media-pos: {{ section.settings.media_pos | default: "50% 50%" }};
     --media-radius: {{ section.settings.media_radius | default: 16 }}px;
     --media-shadow-a: {{ section.settings.media_shadow_a | default: 28 }};
     --overlay: {{ section.settings.media_overlay | default: '#000000' }};
@@ -129,13 +129,13 @@
 
   .gc__block{
     background: linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 95%, #fff), var(--card-bg));
-    color:var(--card-text);
-    border-radius:var(--card-radius);
-    padding:var(--card-pad);
-    display:flex; gap:14px; align-items:flex-start;
+    color: var(--card-text);
+    border-radius: var(--card-radius);
+    padding: var(--card-pad);
+    display: flex; gap: 14px; align-items: flex-start;
     border: 1px solid color-mix(in srgb, var(--card-text) 8%, transparent);
-    box-shadow:0 10px 26px rgba(0,0,0, calc(var(--card-shadow-a)/100));
-    transition:box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    box-shadow: 0 10px 26px rgba(0,0,0, calc(var(--card-shadow-a)/100));
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
   }
   .gc__block:hover{
     border-color: color-mix(in srgb, var(--accent) 60%, transparent);
@@ -197,47 +197,6 @@
     background: linear-gradient(180deg, rgba(0,0,0,0) 12%, rgba(0,0,0, calc(var(--overlay-a)/100)) 100%), var(--overlay);
     mix-blend-mode:multiply;
   }
-
-  #gen-creative-{{ sid }} {
-    /* Ensure primary text visibility */
-    color: var(--text, #FFFFFF);
-  }
-
-  .gc__media-el {
-    /* Add default placeholder for missing images */
-    background: url('{{ section.settings.hero_media | default: "https://via.placeholder.com/2200" }}') center/cover no-repeat;
-  }
-
-  /* Flexible Layout Options */
-  .gc__inner {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  @media (min-width: 900px) {
-    .gc__inner {
-      grid-template-columns: {% if section.settings.reverse_layout %} 6fr 6fr {% else %} 6fr 6fr {% endif %};
-    }
-  }
-
-  /* Enhanced Card Functionality */
-  .gc__block {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-  .gc__block:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  }
-
-  /* Richer CTA Options */
-  .ub-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .ub-cta.loading {
-    pointer-events: none;
-    opacity: 0.6;
-  }
 </style>
 
 <section id="gen-creative-{{ sid }}" class="gc cta-{{ section.settings.cta_mode }}">
@@ -252,19 +211,17 @@
       <div class="gc__fabric">
         {% for block in section.blocks %}
           <div class="gc__block" {{ block.shopify_attributes }}>
-            <a href="{{ block.settings.link | default: '#' }}">
-              <div class="gc__block-icon">
-                {% if block.settings.icon != blank %}
-                  {{ block.settings.icon | image_url: width: 88 | image_tag: loading: 'lazy', width: 44, height: 44, alt: '' }}
-                {% else %}
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
-                {% endif %}
-              </div>
-              <div class="gc__block-text">
-                <div class="gc__block-title">{{ block.settings.title }}</div>
-                <div class="gc__block-desc">{{ block.settings.desc }}</div>
-              </div>
-            </a>
+            <div class="gc__block-icon">
+              {% if block.settings.icon != blank %}
+                {{ block.settings.icon | image_url: width: 88 | image_tag: loading: 'lazy', width: 44, height: 44, alt: '' }}
+              {% else %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+              {% endif %}
+            </div>
+            <div class="gc__block-text">
+              <div class="gc__block-title">{{ block.settings.title }}</div>
+              <div class="gc__block-desc">{{ block.settings.desc }}</div>
+            </div>
           </div>
         {% endfor %}
       </div>
@@ -272,10 +229,7 @@
 
       {% if section.settings.show_cta and section.settings.cta_text != blank %}
         <div class="gc__cta">
-          <a class="ub-cta" href="{{ section.settings.cta_link | default: routes.contact_url }}">
-            {% if section.settings.cta_icon %}<img src="{{ section.settings.cta_icon }}" alt="" class="cta-icon">{% endif %}
-            <span>{{ section.settings.cta_text }}</span>
-          </a>
+          <a class="ub-cta" href="{{ section.settings.cta_link | default: routes.contact_url }}"><span>{{ section.settings.cta_text }}</span></a>
         </div>
       {% endif %}
     </div>
