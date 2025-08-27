@@ -197,6 +197,47 @@
     background: linear-gradient(180deg, rgba(0,0,0,0) 12%, rgba(0,0,0, calc(var(--overlay-a)/100)) 100%), var(--overlay);
     mix-blend-mode:multiply;
   }
+
+  #gen-creative-{{ sid }} {
+    /* Ensure primary text visibility */
+    color: var(--text, #FFFFFF);
+  }
+
+  .gc__media-el {
+    /* Add default placeholder for missing images */
+    background: url('{{ section.settings.hero_media | default: "https://via.placeholder.com/2200" }}') center/cover no-repeat;
+  }
+
+  /* Flexible Layout Options */
+  .gc__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 900px) {
+    .gc__inner {
+      grid-template-columns: {% if section.settings.reverse_layout %} 6fr 6fr {% else %} 6fr 6fr {% endif %};
+    }
+  }
+
+  /* Enhanced Card Functionality */
+  .gc__block {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .gc__block:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Richer CTA Options */
+  .ub-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ub-cta.loading {
+    pointer-events: none;
+    opacity: 0.6;
+  }
 </style>
 
 <section id="gen-creative-{{ sid }}" class="gc cta-{{ section.settings.cta_mode }}">
@@ -211,17 +252,19 @@
       <div class="gc__fabric">
         {% for block in section.blocks %}
           <div class="gc__block" {{ block.shopify_attributes }}>
-            <div class="gc__block-icon">
-              {% if block.settings.icon != blank %}
-                {{ block.settings.icon | image_url: width: 88 | image_tag: loading: 'lazy', width: 44, height: 44, alt: '' }}
-              {% else %}
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
-              {% endif %}
-            </div>
-            <div class="gc__block-text">
-              <div class="gc__block-title">{{ block.settings.title }}</div>
-              <div class="gc__block-desc">{{ block.settings.desc }}</div>
-            </div>
+            <a href="{{ block.settings.link | default: '#' }}">
+              <div class="gc__block-icon">
+                {% if block.settings.icon != blank %}
+                  {{ block.settings.icon | image_url: width: 88 | image_tag: loading: 'lazy', width: 44, height: 44, alt: '' }}
+                {% else %}
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                {% endif %}
+              </div>
+              <div class="gc__block-text">
+                <div class="gc__block-title">{{ block.settings.title }}</div>
+                <div class="gc__block-desc">{{ block.settings.desc }}</div>
+              </div>
+            </a>
           </div>
         {% endfor %}
       </div>
@@ -229,7 +272,10 @@
 
       {% if section.settings.show_cta and section.settings.cta_text != blank %}
         <div class="gc__cta">
-          <a class="ub-cta" href="{{ section.settings.cta_link | default: routes.contact_url }}"><span>{{ section.settings.cta_text }}</span></a>
+          <a class="ub-cta" href="{{ section.settings.cta_link | default: routes.contact_url }}">
+            {% if section.settings.cta_icon %}<img src="{{ section.settings.cta_icon }}" alt="" class="cta-icon">{% endif %}
+            <span>{{ section.settings.cta_text }}</span>
+          </a>
         </div>
       {% endif %}
     </div>
