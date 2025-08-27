@@ -1,12 +1,13 @@
 {% comment %}
-  Section: AI-Powered Creative • Pro (fixed steps)
+  Section: AI-Powered Creative • Pro
   • Full editor controls (type, colors, spacing, media, shadows)
   • Clean icons (optional bubble)
   • Media always renders (image/video), aspect, fit, overlay, parallax
-  • CTA consistent with header (mode: light/dark/transparent)
+  • CTA = same ub-cta behavior as header (mode: light/dark/transparent)
 {% endcomment %}
 {%- assign sid = section.id -%}
 
+{%- comment -%} Safe font stacks via selects {%- endcomment -%}
 {%- assign heading_stack = "'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji',sans-serif" -%}
 {%- case section.settings.font_heading_family -%}
   {%- when 'Inter' -%}{%- assign heading_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
@@ -44,6 +45,7 @@
     --gutter-d: {{ section.settings.gutter_d | default: 120 }}px;
     --block-gap: {{ section.settings.block_gap | default: 28 }}px;
     --split-d: {{ section.settings.split_desktop | default: 6 }};
+    --valign-d: {{ section.settings.content_align | default: 'center' }};
 
     /* Type */
     --font-heading: {{ heading_stack }};
@@ -54,17 +56,19 @@
     --h-max: {{ section.settings.h_max | default: 96 }}px;
     --h-weight: {{ section.settings.h_weight | default: 800 }};
     --h-lh: {{ section.settings.h_lh | default: 110 }};
+    --header-gap: {{ section.settings.header_gap | default: 16 }}px;
     --body-min: {{ section.settings.body_min | default: 16 }}px;
     --body-max: {{ section.settings.body_max | default: 22 }}px;
     --body-lh: {{ section.settings.body_lh | default: 155 }};
+    --copy-gap: {{ section.settings.copy_gap | default: 26 }}px;
 
     /* Cards */
     --card-radius: {{ section.settings.card_radius | default: 12 }}px;
     --card-pad: {{ section.settings.card_pad | default: 18 }}px;
+    --card-grid-gap: {{ section.settings.card_grid_gap | default: 16 }}px;
     --card-shadow-a: {{ section.settings.card_shadow | default: 14 }};
     --card-shadow-ah: {{ section.settings.card_shadow_hover | default: 22 }};
-    --badge-bg-a: {{ section.settings.icon_bubble_a | default: 0 }};
-
+    --badge-bg-a: {{ section.settings.icon_bubble_a | default: 0 }}; /* 0..100 */
     --card-title: {{ section.settings.card_title | default: 18 }}px;
     --card-desc: {{ section.settings.card_desc | default: 14 }}px;
 
@@ -78,7 +82,7 @@
     --overlay-a: {{ section.settings.media_overlay_a | default: 24 }};
 
     /* CTA */
-    --cta-radius: {{ section.settings.cta_radius | default: 120 }}px;
+    --cta-radius: {{ section.settings.cta_radius | default: 999 }}px;
     --cta-size: {{ section.settings.cta_size | default: 16 }}px;
     --cta-weight: {{ section.settings.cta_weight | default: 800 }};
     --cta-pad-x: {{ section.settings.cta_pad_x | default: 26 }}px;
@@ -86,13 +90,18 @@
     --cta-ls: {{ section.settings.cta_ls | default: 0 }}em;
   }
 
-  #gen-creative-{{ sid }}{ background:var(--bg); color:var(--text); padding:var(--pad-t) var(--gutter-m) var(--pad-b); }
-  @media(min-width:600px){ #gen-creative-{{ sid }}{ padding-inline:var(--gutter-t); } }
-  @media(min-width:900px){ #gen-creative-{{ sid }}{ padding-inline:var(--gutter-d); } }
+  #gen-creative-{{ sid }}{
+    background:var(--bg);
+    color:var(--text);
+    padding:var(--pad-t) var(--gutter-m) var(--pad-b);
+  }
+  @media(min-width:600px){ #gen-creative-{{ sid }}{ padding-left:var(--gutter-t); padding-right:var(--gutter-t); } }
+  @media(min-width:900px){ #gen-creative-{{ sid }}{ padding-left:var(--gutter-d); padding-right:var(--gutter-d); } }
 
   .gc__inner{ max-width:var(--container); margin:0 auto; display:grid; grid-template-columns:1fr; gap:var(--block-gap); }
-  @media(min-width:900px){ .gc__inner{ grid-template-columns:repeat(12,1fr); gap:40px; } }
+  @media(min-width:900px){ .gc__inner{ grid-template-columns:repeat(12,1fr); gap:40px; align-items:var(--valign-d); } }
 
+  /* Copy */
   .gc__copy{ grid-column:1/-1; text-align:{% if section.settings.center_copy %}center{% else %}left{% endif %}; }
   @media(min-width:900px){ .gc__copy{ grid-column:1 / calc(var(--split-d) + 1); } }
 
@@ -101,29 +110,40 @@
     text-transform:uppercase;
     letter-spacing: calc(var(--eyebrow-track)/1000 * 1em);
     color:var(--accent);
-    margin:0 0 12px; border-top:1px solid var(--divider); padding-top:14px;
+    margin:0 0 12px;
+    border-top:1px solid var(--divider);
+    padding-top:14px;
   }
   .gc__headline{
     font:var(--h-weight) clamp(var(--h-min), 6vw, var(--h-max)) / calc(var(--h-lh)/100) var(--font-heading);
-    letter-spacing:-.02em; margin:0 0 16px;
+    letter-spacing:-.02em; margin:0 0 var(--header-gap);
   }
-  .gc__body{ font:400 clamp(var(--body-min), 2.6vw, var(--body-max)) / calc(var(--body-lh)/100) var(--font-body); color:var(--muted); margin:0 0 26px; }
+  .gc__body{
+    font:400 clamp(var(--body-min), 2.6vw, var(--body-max)) / calc(var(--body-lh)/100) var(--font-body);
+    color:var(--muted); margin:0 0 var(--copy-gap);
+  }
 
-  .gc__fabric{ display:grid; gap:16px; }
+  /* Cards */
+  .gc__fabric{ display:grid; gap:var(--card-grid-gap); }
   @media(min-width:600px){ .gc__fabric{ grid-template-columns:repeat(2,1fr); } }
 
   .gc__block{
-    background:var(--card-bg); color:var(--card-text);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 95%, #fff), var(--card-bg));
+    color:var(--card-text);
     border-radius:var(--card-radius);
     padding:var(--card-pad);
     display:flex; gap:14px; align-items:flex-start;
+    border: 1px solid color-mix(in srgb, var(--card-text) 8%, transparent);
     box-shadow:0 10px 26px rgba(0,0,0, calc(var(--card-shadow-a)/100));
-    transition:box-shadow .2s ease, transform .2s ease;
+    transition:box-shadow .2s ease, transform .2s ease, border-color .2s ease;
   }
-  .gc__block:hover{ box-shadow:0 22px 48px rgba(33,70,255, calc(var(--card-shadow-ah)/100)); transform:translateY(-2px); }
+  .gc__block:hover{
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow:0 22px 48px rgba(33,70,255, calc(var(--card-shadow-ah)/100));
+    transform:translateY(-3px);
+  }
 
-  .gc__block-icon{
-    width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:10px;
+  .gc__block-icon{ width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:10px;
     background: color-mix(in srgb, var(--accent) calc(var(--badge-bg-a)*1%), transparent);
   }
   .gc__block-icon img, .gc__block-icon svg{ width:24px; height:24px; object-fit:contain; }
@@ -131,17 +151,23 @@
   .gc__block-title{ font:700 var(--card-title)/1.25 var(--font-heading); margin:0 0 4px; }
   .gc__block-desc{ font:400 var(--card-desc)/1.5 var(--font-body); margin:0; color:var(--card-muted); }
 
+  /* CTA (unified with header style) */
   .gc__cta{ margin-top:24px; }
   .ub-cta{
-    position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius:var(--cta-radius);
+    position:relative; display:inline-block; overflow:hidden;
+    text-decoration:none; border-radius:var(--cta-radius);
     font:var(--cta-weight) var(--cta-size)/1 var(--font-heading);
-    padding:var(--cta-pad-y) var(--cta-pad-x); letter-spacing:var(--cta-ls);
+    padding:var(--cta-pad-y) var(--cta-pad-x);
+    letter-spacing:var(--cta-ls);
     border:2px solid currentColor; background:transparent;
     transition:transform .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
   .ub-cta>span{ position:relative; z-index:1; }
-  .ub-cta::after{ content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; transform:scaleX(0); transform-origin:left center; transition:transform .28s ease; }
-
+  .ub-cta::after{
+    content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+    transform:scaleX(0); transform-origin:left center; transition:transform .28s ease;
+  }
+  /* CTA mode local (not tied to header classes) */
   #gen-creative-{{ sid }}.cta-light .ub-cta{ color:var(--card-text); box-shadow:0 6px 20px rgba(33,70,255,.12); }
   #gen-creative-{{ sid }}.cta-light .ub-cta::after{ background:var(--accent); }
   #gen-creative-{{ sid }}.cta-light .ub-cta:hover{ color:#fff; border-color:transparent; transform:translateY(-1px); }
@@ -156,13 +182,14 @@
   #gen-creative-{{ sid }}.cta-dark .ub-cta:hover::after,
   #gen-creative-{{ sid }}.cta-transparent .ub-cta:hover::after{ transform:scaleX(1); }
 
+  /* Media */
   .gc__media{ grid-column:1/-1; }
   @media(min-width:900px){ .gc__media{ grid-column: calc(var(--split-d) + 1) / -1; } }
 
   .gc__frame{
-    position:relative;width:100%;aspect-ratio:var(--media-ar);
-    border-radius:var(--media-radius);overflow:clip;
-    box-shadow:0 24px 68px rgba(0,0,0, calc(var(--media-shadow-a)/100));
+    position:relative; width:100%; aspect-ratio:var(--media-ar);
+    border-radius:var(--media-radius); overflow:clip;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent), 0 24px 68px rgba(0,0,0, calc(var(--media-shadow-a)/100));
     background:#000;
   }
   .gc__media-el{ position:absolute; inset:0; width:100%; height:100%; object-fit:var(--media-fit); object-position:var(--media-pos); }
@@ -174,6 +201,7 @@
 
 <section id="gen-creative-{{ sid }}" class="gc cta-{{ section.settings.cta_mode }}">
   <div class="gc__inner">
+    <!-- Copy -->
     <div class="gc__copy">
       {% if section.settings.eyebrow != blank %}<p class="gc__eyebrow">{{ section.settings.eyebrow }}</p>{% endif %}
       {% if section.settings.headline != blank %}<h2 class="gc__headline">{{ section.settings.headline }}</h2>{% endif %}
@@ -206,6 +234,7 @@
       {% endif %}
     </div>
 
+    <!-- Media -->
     <div class="gc__media">
       <div class="gc__frame" data-parallax="{{ section.settings.parallax_strength | default: 18 }}">
         {% if section.settings.media_type == 'video' and section.settings.hero_video != blank %}
@@ -237,6 +266,7 @@
   if(!root) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Simple entrance for cards
   const cards = root.querySelectorAll('.gc__block');
   const io = new IntersectionObserver((ents, obs)=>{
     ents.forEach(e=>{
@@ -249,6 +279,7 @@
   }, { rootMargin:'0px 0px -10% 0px', threshold:.15 });
   cards.forEach(c=>{ c.style.opacity='0'; c.style.transform='translateY(12px)'; io.observe(c); });
 
+  // Parallax
   const frame = root.querySelector('.gc__frame');
   const media = root.querySelector('.gc__media-el');
   if(frame && media && !reduce){
@@ -290,6 +321,7 @@
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "container", "label": "Max width (px)", "min": 900, "max": 1600, "step": 20, "default": 1200 },
     { "type": "checkbox", "id": "center_copy", "label": "Center align copy", "default": false },
+    { "type": "select", "id": "content_align", "label": "Vertical alignment (desktop)", "options": [ { "value": "flex-start", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "flex-end", "label": "Bottom" } ], "default": "center" },
     { "type": "range", "id": "split_desktop", "label": "Copy/media split (out of 12)", "min": 4, "max": 8, "step": 1, "default": 6 },
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
@@ -301,7 +333,9 @@
     { "type": "header", "content": "Copy" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "LET’S TALK AI" },
     { "type": "text", "id": "headline", "label": "Headline", "default": "AI is the engine, not an add-on." },
+    { "type": "range", "id": "header_gap", "label": "Headline bottom margin (px)", "min": 0, "max": 80, "step": 2, "default": 16 },
     { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>How can I automate my creative processes with AI? Faster, cheaper & with fewer handoffs — this is where we come in.</p>" },
+    { "type": "range", "id": "copy_gap", "label": "Body text bottom margin (px)", "min": 0, "max": 80, "step": 2, "default": 26 },
 
     { "type": "header", "content": "CTA (Unified with header button)" },
     { "type": "checkbox", "id": "show_cta", "label": "Show CTA", "default": true },
@@ -312,7 +346,7 @@
       { "value": "dark", "label": "Dark surface" },
       { "value": "transparent", "label": "Transparent" }
     ]},
-    { "type": "range", "id": "cta_radius", "label": "Radius (px)", "min": 0, "max": 120, "step": 2, "default": 120 },
+    { "type": "range", "id": "cta_radius", "label": "Radius (px)", "min": 0, "max": 50, "step": 1, "default": 50 },
     { "type": "range", "id": "cta_size", "label": "Font size (px)", "min": 12, "max": 22, "step": 1, "default": 16 },
     { "type": "range", "id": "cta_weight", "label": "Weight", "min": 600, "max": 900, "step": 50, "default": 800 },
     { "type": "range", "id": "cta_pad_x", "label": "Padding X (px)", "min": 10, "max": 40, "step": 1, "default": 26 },
@@ -323,6 +357,7 @@
     { "type": "color", "id": "card_bg", "label": "Card background", "default": "#0E1322" },
     { "type": "color", "id": "card_text", "label": "Card text", "default": "#EAF0FF" },
     { "type": "color", "id": "card_muted", "label": "Card muted", "default": "#A8B0C5" },
+    { "type": "range", "id": "card_grid_gap", "label": "Card grid gap (px)", "min": 8, "max": 40, "step": 1, "default": 16 },
     { "type": "range", "id": "card_radius", "label": "Radius (px)", "min": 0, "max": 28, "step": 1, "default": 12 },
     { "type": "range", "id": "card_pad", "label": "Padding (px)", "min": 12, "max": 36, "step": 2, "default": 18 },
     { "type": "range", "id": "card_shadow", "label": "Shadow alpha (0–40)", "min": 0, "max": 40, "step": 1, "default": 14 },
