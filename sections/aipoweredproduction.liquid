@@ -15,6 +15,7 @@
   {%- when 'Sora' -%}{%- assign heading_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
   {%- when 'System' -%}{%- assign heading_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- endcase -%}
+
 {%- assign body_stack = "'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- case section.settings.font_body_family -%}
   {%- when 'Inter' -%}{%- assign body_stack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
@@ -22,6 +23,8 @@
   {%- when 'Sora' -%}{%- assign body_stack = "'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
   {%- when 'System' -%}{%- assign body_stack = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif" -%}
 {%- endcase -%}
+
+{%- assign media_alt = section.settings.media_alt | default: section.settings.headline | default: '' -%}
 
 <style>
   #gen-creative-{{ sid }}{
@@ -82,7 +85,7 @@
     --overlay-a: {{ section.settings.media_overlay_a | default: 24 }};
 
     /* CTA */
-    --cta-radius: {{ section.settings.cta_radius | default: 999 }}px;
+    --cta-radius: {{ section.settings.cta_radius | default: 50 }}px;
     --cta-size: {{ section.settings.cta_size | default: 16 }}px;
     --cta-weight: {{ section.settings.cta_weight | default: 800 }};
     --cta-pad-x: {{ section.settings.cta_pad_x | default: 26 }}px;
@@ -128,14 +131,14 @@
   @media(min-width:600px){ .gc__fabric{ grid-template-columns:repeat(2,1fr); } }
 
   .gc__block{
-    background: linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 95%, #fff), var(--card-bg));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 95%, #ffffff), var(--card-bg));
     color: var(--card-text);
     border-radius: var(--card-radius);
     padding: var(--card-pad);
     display: flex; gap: 14px; align-items: flex-start;
     border: 1px solid color-mix(in srgb, var(--card-text) 8%, transparent);
     box-shadow: 0 10px 26px rgba(0,0,0, calc(var(--card-shadow-a)/100));
-    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease, opacity .2s ease;
   }
   .gc__block:hover{
     border-color: color-mix(in srgb, var(--accent) 60%, transparent);
@@ -250,7 +253,7 @@
                 decoding: 'async',
                 sizes: '(min-width: 1200px) 50vw, 100vw',
                 class: 'gc__media-el',
-                alt: section.settings.media_alt | default: section.settings.headline }}
+                alt: media_alt }}
         {% else %}
           <div class="gc__media-el" style="background:linear-gradient(135deg,#1E2A78,#0B0F1C);"></div>
         {% endif %}
@@ -264,7 +267,7 @@
 (() => {
   const root = document.getElementById('gen-creative-{{ sid }}');
   if(!root) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Simple entrance for cards
   const cards = root.querySelectorAll('.gc__block');
@@ -279,7 +282,7 @@
   }, { rootMargin:'0px 0px -10% 0px', threshold:.15 });
   cards.forEach(c=>{ c.style.opacity='0'; c.style.transform='translateY(12px)'; io.observe(c); });
 
-  // Parallax
+  // Parallax (GSAP if available, otherwise vanilla)
   const frame = root.querySelector('.gc__frame');
   const media = root.querySelector('.gc__media-el');
   if(frame && media && !reduce){
@@ -321,7 +324,11 @@
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "container", "label": "Max width (px)", "min": 900, "max": 1600, "step": 20, "default": 1200 },
     { "type": "checkbox", "id": "center_copy", "label": "Center align copy", "default": false },
-    { "type": "select", "id": "content_align", "label": "Vertical alignment (desktop)", "options": [ { "value": "flex-start", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "flex-end", "label": "Bottom" } ], "default": "center" },
+    { "type": "select", "id": "content_align", "label": "Vertical alignment (desktop)", "options": [
+      { "value": "flex-start", "label": "Top" },
+      { "value": "center", "label": "Center" },
+      { "value": "flex-end", "label": "Bottom" }
+    ], "default": "center" },
     { "type": "range", "id": "split_desktop", "label": "Copy/media split (out of 12)", "min": 4, "max": 8, "step": 1, "default": 6 },
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
@@ -375,7 +382,8 @@
     { "type": "text", "id": "hero_video", "label": "Video URL (MP4)" },
     { "type": "image_picker", "id": "hero_poster", "label": "Video poster" },
     { "type": "select", "id": "media_ratio", "label": "Aspect ratio", "default": "16/9", "options": [
-      { "value": "21/9", "label": "21:9" }, { "value": "16/9", "label": "16:9" }, { "value": "4/3", "label": "4:3" }, { "value": "3/2", "label": "3:2" }, { "value": "4/5", "label": "4:5 (portrait)" }, { "value": "1/1", "label": "1:1" }
+      { "value": "21/9", "label": "21:9" }, { "value": "16/9", "label": "16:9" }, { "value": "4/3", "label": "4:3" },
+      { "value": "3/2", "label": "3:2" }, { "value": "4/5", "label": "4:5 (portrait)" }, { "value": "1/1", "label": "1:1" }
     ]},
     { "type": "select", "id": "media_fit", "label": "Object fit", "default": "cover", "options": [
       { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" }, { "value": "fill", "label": "Fill" }
@@ -398,6 +406,8 @@
       ]
     }
   ],
-  "presets": [{ "name": "AI-Powered Creative • Pro", "blocks": [{ "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }] }]
+  "presets": [
+    { "name": "AI-Powered Creative • Pro", "blocks": [ { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" }, { "type": "fabric" } ] }
+  ]
 }
 {% endschema %}
