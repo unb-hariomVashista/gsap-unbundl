@@ -372,43 +372,6 @@
             "title_color": "#333333",
             "description_color": "#666666"
           }
-        },
-        "service_card_6kwYa4": {
-          "type": "service_card",
-          "settings": {
-            "card_link": "/",
-            "media_type": "scrolling_text",
-            "media_ratio": "16/9",
-            "object_pos": "75% 50%",
-            "image_alt": "Brand Elements",
-            "image_fit": "fill",
-            "video_url": "",
-            "video_show_controls": false,
-            "video_muted": true,
-            "video_loop": true,
-            "video_autoplay_on_view": true,
-            "video_hover_play": false,
-            "video_click_toggle": true,
-            "video_overlay": true,
-            "video_fit": "cover",
-            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN • VOICE",
-            "scroll_speed": 20,
-            "scroll_dir": "normal",
-            "animation_bg_color": "#f0f0f0",
-            "animation_text_color": "#2146ff",
-            "icon_size": 60,
-            "bounce_speed": 2,
-            "icon_color": "#2146ff",
-            "custom_svg": "",
-            "tag": "",
-            "title": "Endless Brand Assets",
-            "description": "From icons to illustrations, doctors to DNA strands—build every branding element your business needs, at lightning fast speeds",
-            "card_bg_color": "#ffffff",
-            "text_color": "#333333",
-            "tag_color": "#2146ff",
-            "title_color": "#333333",
-            "description_color": "#666666"
-          }
         }
       },
       "block_order": [
@@ -418,8 +381,7 @@
         "service_card_9G7GaP",
         "service_card_cCRNJB",
         "service_card_7B9ang",
-        "service_card_WJH8Xf",
-        "service_card_6kwYa4"
+        "service_card_WJH8Xf"
       ],
       "name": "AI Services Mosaic",
       "settings": {
@@ -479,33 +441,32 @@
         "fabric_xzaMVE": {
           "type": "fabric",
           "settings": {
-            "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "Generative Corekjbkjhkjh",
-            "desc": "Text, image, video & voice models"
+            "title": "Time is Eveyrthing",
+            "desc": "We’ve saved clients millions by cutting production cycles in half—without compromising creativity."
           }
         },
         "fabric_eHrVeM": {
           "type": "fabric",
           "settings": {
             "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "Generative Core",
-            "desc": "Text, image, video & voice models"
+            "title": "Human + AI Integrated",
+            "desc": "Our strategists, designers, and growth leads work hand-in-hand with AI workflows for speed, alignment, and precision."
           }
         },
         "fabric_f7Ftbx": {
           "type": "fabric",
           "settings": {
             "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "Generative Core",
-            "desc": "Text, image, video & voice models"
+            "title": "We managed creative end to end",
+            "desc": "Our strategists, designers, and growth leads work hand-in-hand with AI workflows for speed, alignment, and precision."
           }
         },
         "fabric_xMaXbP": {
           "type": "fabric",
           "settings": {
             "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "Generative Core",
-            "desc": "Text, image, video & voice models"
+            "title": "Future-Proof by Design",
+            "desc": "We don’t just use AI tools—we build custom workflows based on your need and move forwards from there"
           }
         }
       },
@@ -523,11 +484,10 @@
         "text": "#ffffff",
         "muted": "#a0a0a0",
         "accent": "#2146ff",
-        "card_bg": "#30477a",
-        "card_text": "#000516",
-        "divider": "#f6f3f3",
+        "divider": "#ffffff",
         "container": 1600,
         "center_copy": false,
+        "content_align": "center",
         "split_desktop": 8,
         "pad_t": 80,
         "pad_b": 80,
@@ -537,35 +497,42 @@
         "block_gap": 28,
         "eyebrow": "LET’S TALK AI",
         "headline": "AI is the engine, not an add-on.",
-        "body_html": "<p>We weave GPT-4o, Claude 3 and Runway Gen-4 into a Brand Graph tuned to <em>your</em> guidelines. Every draft clears senior-creative QA, so speed never kills craft.</p>",
+        "header_gap": 16,
+        "body_html": "<p>How can i automate my creative processes with AI ? How can i do it faster, cheaper & with less people ? This is where we come in the picture</p>",
+        "copy_gap": 26,
+        "show_cta": true,
         "cta_text": "Book an AI Excellence Audit →",
-        "cta_link": "/",
-        "eyebrow_size": 12,
-        "eyebrow_track": 8,
-        "h_min": 40,
-        "h_max": 72,
-        "h_weight": 600,
-        "h_lh": 110,
-        "body_min": 16,
-        "body_max": 22,
-        "body_lh": 155,
+        "cta_link": "/form",
+        "cta_mode": "dark",
+        "cta_radius": 50,
+        "cta_size": 16,
+        "cta_weight": 800,
+        "cta_pad_x": 26,
+        "cta_pad_y": 14,
+        "cta_ls": 0,
+        "card_bg": "#000516",
+        "card_text": "#ffffff",
+        "card_muted": "#a8b0c5",
+        "card_grid_gap": 16,
         "card_radius": 8,
+        "card_pad": 18,
         "card_shadow": 10,
         "card_shadow_hover": 18,
         "card_title": 18,
         "card_desc": 14,
+        "icon_bubble_a": 0,
         "media_type": "image",
-        "hero_media": "shopify://shop_images/blinkit-ads.webp",
-        "media_alt": "",
+        "hero_media": "shopify://shop_images/Frame_427318760_1_fe7fbb8f-8843-468c-98d7-d4640f7d9b28.webp",
+        "media_alt": "asasasasa",
         "hero_video": "",
         "media_ratio": "4/5",
         "media_fit": "cover",
         "media_pos": "50% 50%",
-        "parallax_strength": 18,
         "media_radius": 12,
         "media_shadow_a": 18,
         "media_overlay": "#000000",
-        "media_overlay_a": 0
+        "media_overlay_a": 0,
+        "parallax_strength": 18
       }
     },
     "aiprocess_U3CKYx": {
