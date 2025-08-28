@@ -294,7 +294,6 @@
     </div>
   </div>
 </section>
-
 {%- assign sid = section.id -%}
 {%- assign _accent = section.settings.accent | default: '#2146FF' -%}
 
@@ -524,7 +523,7 @@
 
 {% schema %}
 {
-  "name": "ai powered production",
+  "name": "Creative Split + Features",
   "settings": [
     { "type": "color", "id": "bg", "label": "Background", "default": "#F2EBDD" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#111827", "info": "Ensure this color has enough contrast with the background color." },
@@ -576,10 +575,9 @@
   ],
   "presets": [
     {
-      "name": "ai powered production",
+      "name": "Creative Split + Features",
       "blocks": [{ "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" }]
     }
   ]
 }
 {% endschema %}
-
