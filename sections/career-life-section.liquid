@@ -1,0 +1,124 @@
+<style>
+  .life-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    padding: 20rem 0;
+  }
+
+  .life-text {
+    text-align: center;
+    z-index: 1;
+  }
+
+  .life-text .life-p {
+    font-size: 5.7rem;
+    color: #111;
+    font-weight: bold;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .life-text .highlight {
+    color: #7B2FF2;
+  }
+
+  .icon {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    background: #7B2FF2;
+    border-radius: 26% 74% 60% 40% / 30% 25% 75% 70%;
+    opacity: 0.85;
+  }
+
+  .icon-top-right {
+    top: 10rem;
+    right: 12rem;
+  }
+
+  .icon-bottom-left {
+    bottom: 10rem;
+    left: 12rem;
+  }
+
+  .icon-top-right img,
+  .icon-bottom-left img {
+    width: 110px;
+  }
+
+  @media (max-width: 1024px) {
+    .life-text .life-p {
+      font-size: 4rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .life-section {
+      padding: 10rem 0;
+    }
+    .life-text .life-p {
+      font-size: 3.2rem;
+    }
+    .icon-top-right img,
+    .icon-bottom-left img {
+      width: 70px;
+    }
+
+    .icon-top-right {
+      top: 3rem;
+      right: 4rem;
+    }
+    .icon-bottom-left {
+      bottom: 6rem;
+      left: 2rem;
+    }
+  }
+
+</style>
+
+
+<div class="life-section">
+  <div class="icon icon-top-right">
+    <img src="{{section.settings.top-right-icon |  image_url }}" alt="">
+  </div>
+
+  <div class="life-text">
+    <p class="life-p">
+      {{ section.settings.para }}
+    </p>
+  </div>
+
+  <div class="icon icon-bottom-left">
+    <img src="{{section.settings.bottom-left-icon |  image_url }}" alt="">
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Career Life Section",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "top-right-icon",
+        "label": "Top right icon"
+      }, {
+        "type": "image_picker",
+        "id": "bottom-left-icon",
+        "label": "Bottom Left icon"
+      }, {
+        "type": "liquid",
+        "id": "para",
+        "label": "Text",
+        "default": "Brainstorms that feel like jam sessions.<br>Celebrations that feel like family.<br>And challenges that feel like opportunities.<br><span class='highlight'>That's life here.</span>"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career Life Section"
+      }
+    ]
+  }
+{% endschema %}

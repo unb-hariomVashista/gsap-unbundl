@@ -1,0 +1,405 @@
+<style>
+  .hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+  }
+
+  .background-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #fff;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .hero-content .top-head {
+    font-size: 3.2rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: #fff;
+    margin: 0;
+    line-height: 125%;
+  }
+
+  .hero-content .head {
+    font-size: 6.4rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 64px;
+    display: flex;
+    position: relative;
+    line-height: 125%;
+  }
+
+  .hero-content .head .vertical-scroll {
+    overflow: hidden;
+    top: 0;
+    height: 100%;
+    position: relative;
+    margin-left: 10px;
+    max-height: 70px;
+  }
+
+  .hero-content .head .vertical-scroll .vertical-inner {
+    display: flex;
+    flex-direction: column;
+    animation: scrollVertically 10s linear infinite;
+  }
+
+
+  @keyframes scrollVertically {
+    0% {
+      transform: translateY(0%);
+    }
+    20% {
+      transform: translateY(0%);
+    }
+    25% {
+      transform: translateY(-20%);
+    }
+    45% {
+      transform: translateY(-20%);
+    }
+    50% {
+      transform: translateY(-40%);
+    }
+    70% {
+      transform: translateY(-40%);
+    }
+    75% {
+      transform: translateY(-60%);
+    }
+    95% {
+      transform: translateY(-60%);
+    }
+    100% {
+      transform: translateY(-80%);
+    }
+  }
+
+  .highlight {
+    font-style: italic;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .highlight.yellow {
+    color: #ffe500;
+  }
+
+  .highlight.red {
+    color: #FF3C41;
+  }
+
+  .highlight.green {
+    color: #00A879;
+  }
+
+  .highlight.blue {
+    color: #42DDFB;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    min-width: 150px;
+    padding: 0.9rem 2.2rem;
+    border-radius: 6px;
+    font-size: 1.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s
+    , color 0.2s
+    , border 0.2s;
+  }
+
+  .btn-outline {
+    color: #fff;
+    border: 2px solid #5d45ff;
+    background: transparent;
+  }
+
+  .btn-filled {
+    color: #fff;
+    background: #5d45ff;
+    border: none;
+  }
+
+  /* Responsive styles */
+  @media (max-width: 600px) {
+
+    .hero-section {
+      min-height: 77vh;
+      display: flex;
+      align-items: end;
+    }
+
+    .hero-content {
+      margin-bottom: 31px;
+    }
+
+    .hero-content .head .vertical-scroll {
+      max-height: 50px;
+    }
+    .hero-content .top-head {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+    .hero-content .head {
+      font-size: 3.8rem;
+      margin-bottom: 130px;
+    }
+    .hero-buttons {
+      flex-direction: column-reverse;
+      gap: 0.8rem;
+      align-items: center;
+    }
+    .btn {
+      width: 100%;
+      font-size: 1.6rem;
+      padding: 0.8rem 1rem;
+    }
+    .hero-content .head .vertical-scroll {
+      right: 0;
+    }
+    .hero-content .head {
+      flex-direction: column;
+      align-items: center;
+      line-height: 125%;
+    }
+    .highlight {
+      text-align: center;
+      line-height: 125%;
+    }
+  }
+
+</style>
+{% comment %} 
+<section class="hero-section">
+  <img
+    src="{{ section.settings.banner_image |  image_url  }}"
+    alt="Background"
+    class="background-image" />
+  <div class="hero-content">
+    <p class="top-head">At Unbundl, you don’t just build brands.</p>
+    <div class="head">
+      You build
+      <div class="vertical-scroll">
+        <div class="vertical-inner">
+          <span class="highlight yellow">careers.</span>
+          <span class="highlight red">ideas.</span>
+          <span class="highlight green">leaders.</span>
+          <span class="highlight blue">the Future.</span>
+          <span class="highlight yellow">careers.</span>
+        </div>
+      </div>
+
+    </div>
+    <div class="hero-buttons">
+      <a href="#" class="btn btn-outline">Life @ Unbundl</a>
+      <a href="#" class="btn btn-filled">Job Openings</a>
+    </div>
+  </div>
+</section>
+
+
+{% schema %}
+  {
+    "name": "Career Banner",
+    "settings": [
+      {
+        "type": "image_picker",
+        "label": "Image",
+        "id": "banner_image"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career Banner"
+      }
+    ]
+  }
+{% endschema %} {% endcomment %}
+
+<section class="hero-section">
+  <img
+    src="{{ section.settings.banner_image | image_url }}"
+    alt="Background"
+    class="background-image" />
+  <div class="hero-content">
+    <p class="top-head">{{ section.settings.top_heading }}</p>
+    <div class="head">
+      {{ section.settings.main_heading }}
+      <div class="vertical-scroll">
+        <div class="vertical-inner">
+          <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
+          <span class="highlight {{ section.settings.highlight_2_color }}">{{ section.settings.highlight_2 }}</span>
+          <span class="highlight {{ section.settings.highlight_3_color }}">{{ section.settings.highlight_3 }}</span>
+          <span class="highlight {{ section.settings.highlight_4_color }}">{{ section.settings.highlight_4 }}</span>
+          <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-buttons">
+      <a href="{{ section.settings.button_1_link }}" class="btn btn-outline">{{ section.settings.button_1_text }}</a>
+      <a href="{{ section.settings.button_2_link }}" class="btn btn-filled">{{ section.settings.button_2_text }}</a>
+    </div>
+  </div>
+</section>
+
+
+{% schema %}
+{
+  "name": "Career Banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "label": "Image",
+      "id": "banner_image"
+    },
+    {
+      "type": "text",
+      "label": "Top Heading",
+      "id": "top_heading",
+      "default": "At Unbundl, you don't just build brands."
+    },
+    {
+      "type": "text",
+      "label": "Main Heading",
+      "id": "main_heading",
+      "default": "You build"
+    },
+    {
+      "type": "header",
+      "content": "Scrolling Text Options"
+    },
+    {
+      "type": "text",
+      "label": "First Highlight Text",
+      "id": "highlight_1",
+      "default": "careers."
+    },
+    {
+      "type": "select",
+      "label": "First Highlight Color",
+      "id": "highlight_1_color",
+      "options": [
+        {"value": "yellow", "label": "Yellow"},
+        {"value": "red", "label": "Red"},
+        {"value": "green", "label": "Green"},
+        {"value": "blue", "label": "Blue"}
+      ],
+      "default": "yellow"
+    },
+    {
+      "type": "text",
+      "label": "Second Highlight Text",
+      "id": "highlight_2",
+      "default": "ideas."
+    },
+    {
+      "type": "select",
+      "label": "Second Highlight Color",
+      "id": "highlight_2_color",
+      "options": [
+        {"value": "yellow", "label": "Yellow"},
+        {"value": "red", "label": "Red"},
+        {"value": "green", "label": "Green"},
+        {"value": "blue", "label": "Blue"}
+      ],
+      "default": "red"
+    },
+    {
+      "type": "text",
+      "label": "Third Highlight Text",
+      "id": "highlight_3",
+      "default": "leaders."
+    },
+    {
+      "type": "select",
+      "label": "Third Highlight Color",
+      "id": "highlight_3_color",
+      "options": [
+        {"value": "yellow", "label": "Yellow"},
+        {"value": "red", "label": "Red"},
+        {"value": "green", "label": "Green"},
+        {"value": "blue", "label": "Blue"}
+      ],
+      "default": "green"
+    },
+    {
+      "type": "text",
+      "label": "Fourth Highlight Text",
+      "id": "highlight_4",
+      "default": "the Future."
+    },
+    {
+      "type": "select",
+      "label": "Fourth Highlight Color",
+      "id": "highlight_4_color",
+      "options": [
+        {"value": "yellow", "label": "Yellow"},
+        {"value": "red", "label": "Red"},
+        {"value": "green", "label": "Green"},
+        {"value": "blue", "label": "Blue"}
+      ],
+      "default": "blue"
+    },
+    {
+      "type": "header",
+      "content": "Button Settings"
+    },
+    {
+      "type": "text",
+      "label": "First Button Text",
+      "id": "button_1_text",
+      "default": "Life @ Unbundl"
+    },
+    {
+      "type": "url",
+      "label": "First Button Link",
+      "id": "button_1_link"
+    },
+    {
+      "type": "text",
+      "label": "Second Button Text",
+      "id": "button_2_text",
+      "default": "Job Openings"
+    },
+    {
+      "type": "url",
+      "label": "Second Button Link",
+      "id": "button_2_link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Career Banner"
+    }
+  ]
+}
+{% endschema %}
