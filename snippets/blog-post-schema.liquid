@@ -1,6 +1,9 @@
 <style>
   .faq {
-    padding: 20px;
+    padding: 0 20px;
+  }
+  .faq h3 {
+    margin-top: 10px;
   }
   .faq .question {
     font-weight: bold;
@@ -14,6 +17,11 @@
   @media screen and (min-width: 990px) {
     .faq-contain {
       max-width: 72.6rem;
+    }
+  }
+  @media screen and (min-width: 768px) and (max-width: 990px) {
+    .faq {
+        padding: 0 9rem;
     }
   }
 </style>
@@ -59,7 +67,9 @@
 
     <div class="faq">
 
+      
       <div class="faq-contain">
+        <h3><strong>Frequently Asked Questions</strong></h3>
         {% if metaObj.question_1 != blank and metaObj.answer_1 != blank %}
           <div class="question">{{ metaObj.question_1 }}</div>
           <div class="answer">{{ metaObj.answer_1 }}</div>
