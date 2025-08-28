@@ -1,24 +1,36 @@
 {% comment %}
-  Section: Creative Split + Features (Clean)
-  Matches reference layout. Simple, consistent, responsive.
+  Section: Ai powered production (Creative Split + Features • Clean)
   - Left: eyebrow, headline (accent span), body, CTA, 2–4 features
-  - Right: image only (no video). Fills column; full‑bleed on mobile
-  - CTA animation mirrors aiheader.liquid (outline → fill)
-  - Colors editable in section; optional: derive accent from theme button color
+  - Right: image only (full-bleed on mobile)
+  - CTA matches aiheader.liquid (outline → fill hover)
+  - Icon best-practices: consistent bubble, modern sizes, clean spacing
 {% endcomment %}
 {%- assign sid = section.id -%}
 
 {%- liquid
-  assign bg_color    = section.settings.bg | default: '#F2EBDD'
-  assign text_color  = section.settings.text | default: '#111827'
-  assign muted_color = section.settings.muted | default: '#4B5563'
-  assign accent      = section.settings.accent | default: '#2146FF'
-  assign surface     = section.settings.surface | default: '#FFFFFF'
+  assign bg_color      = section.settings.bg | default: '#F2EBDD'
+  assign text_color    = section.settings.text | default: '#111827'
+  assign muted_color   = section.settings.muted | default: '#4B5563'
+  assign accent        = section.settings.accent | default: '#2146FF'
+  assign surface       = section.settings.surface | default: '#FFFFFF'
   assign surface_muted = section.settings.surface_muted | default: '#E5E7EB'
 -%}
 
+{%- case section.settings.icon_size -%}
+  {%- when 'sm' -%}
+    {%- assign _icon_bubble = 56 -%}
+    {%- assign _icon_inner  = 28 -%}
+  {%- when 'lg' -%}
+    {%- assign _icon_bubble = 72 -%}
+    {%- assign _icon_inner  = 36 -%}
+  {%- else -%}
+    {%- assign _icon_bubble = 64 -%}
+    {%- assign _icon_inner  = 32 -%}
+{%- endcase -%}
+
 <style>
   #ub-csf-{{ sid }}{
+    /* tokens */
     --bg: {{ bg_color }};
     --text: {{ text_color }};
     --muted: {{ muted_color }};
@@ -29,56 +41,122 @@
     --pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --pad-b: {{ section.settings.pad_b | default: 80 }}px;
 
+    /* icon sizing */
+    --icon-bubble: {{ _icon_bubble }}px;
+    --icon-inner: {{ _icon_inner }}px;
+
     background: var(--bg);
     color: var(--text);
     font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   }
 
+  /* grid */
   #ub-csf-{{ sid }} .ub__grid{ display:grid; grid-template-columns: 1fr; }
-  @media(min-width: 992px){ #ub-csf-{{ sid }} .ub__grid{ grid-template-columns: repeat(12,1fr); align-items: stretch; } }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__grid{ grid-template-columns: repeat(12,1fr); align-items: stretch; }
+  }
 
-  /* Copy */
-  #ub-csf-{{ sid }} .ub__copy{ grid-column: 1 / -1; padding: var(--pad-t) 24px var(--pad-b); max-width: 1200px; margin: 0 auto; }
-  @media(min-width: 992px){ #ub-csf-{{ sid }} .ub__copy{ grid-column: 1 / 7; padding-left: calc((100vw - 1200px)/2 + 24px); } }
+  /* copy col */
+  #ub-csf-{{ sid }} .ub__copy{
+    grid-column: 1 / -1;
+    padding: var(--pad-t) 24px var(--pad-b);
+    max-width: 1200px; margin: 0 auto;
+  }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__copy{
+      grid-column: 1 / 7;
+      padding-left: 120px; /* fixed left inset */
+      padding-right: 24px;
+    }
+  }
 
+  /* headings & body */
   #ub-csf-{{ sid }} .ub__eyebrow{
     margin: 0 0 12px; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--accent); font-weight: 700; font-size: 14px; border-top: 1px solid var(--surface-muted); padding-top: 12px;
+    color: var(--accent); font-weight: 700; font-size: 14px;
+    border-top: 1px solid var(--surface-muted); padding-top: 12px;
   }
-  #ub-csf-{{ sid }} .ub__headline{ margin: 0 0 16px; font-weight: 800; line-height: 1.1; font-size: clamp(36px,5.5vw,62px); color: var(--text); }
-  #ub-csf-{{ sid }} .ub__headline .accent{ color: var(--accent); {% if section.settings.accent_italic %}font-style: italic;{% endif %} }
-  #ub-csf-{{ sid }} .ub__body{ margin: 0 0 28px; color: var(--muted); font-size: clamp(16px, 2.1vw, 18px); line-height: 1.6; max-width: 60ch; }
+  #ub-csf-{{ sid }} .ub__headline{
+    margin: 0 0 16px; font-weight: 800; line-height: 1.1;
+    font-size: clamp(36px,5.5vw,62px); color: var(--text);
+  }
+  #ub-csf-{{ sid }} .ub__headline .accent{
+    color: var(--accent); {% if section.settings.accent_italic %}font-style: italic;{% endif %}
+  }
+  #ub-csf-{{ sid }} .ub__body{
+    margin: 0 0 28px; color: var(--muted);
+    font-size: clamp(16px, 2.1vw, 18px); line-height: 1.6; max-width: 60ch;
+  }
 
-  /* CTA – copy of aiheader.liquid behavior */
-  #ub-csf-{{ sid }} .ub-cta{ position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius: 50px; font: 700 14px/1 'Mulish',sans-serif; padding: 12px 24px; letter-spacing:.08em; border:2px solid currentColor; color: var(--text); background: transparent; transition: transform .18s ease, color .18s ease, border-color .18s ease; }
-  #ub-csf-{{ sid }} .ub-cta>span{ position:relative; z-index:1; }
-  #ub-csf-{{ sid }} .ub-cta::after{ content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; background: var(--accent); transform: scaleX(0); transform-origin:left center; transition: transform .28s ease; }
+  /* CTA (aiheader.liquid clone) */
+  #ub-csf-{{ sid }} .ub-cta{
+    position: relative; display: inline-block; overflow: hidden;
+    text-decoration: none; border-radius: 50px;
+    font: 700 16px/1 'Mulish', sans-serif;
+    padding: 14px 28px; letter-spacing: .02em;
+    border: 2px solid currentColor;
+    color: var(--text); background: transparent;
+    transition: transform .2s ease, color .2s ease, border-color .2s ease;
+  }
+  #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
+  #ub-csf-{{ sid }} .ub-cta::after{
+    content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+    background: var(--accent); transform: scaleX(0);
+    transform-origin: left center; transition: transform .28s ease;
+  }
   #ub-csf-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
   #ub-csf-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
-  /* Filled variant */
-  #ub-csf-{{ sid }} .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
-  #ub-csf-{{ sid }} .ub-cta--primary::after{ display:none; }
+  .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
+  .ub-cta--primary::after{ display: none; }
 
-  /* Features */
+  /* features */
   #ub-csf-{{ sid }} .ub__features{ display:grid; gap:18px; margin-top: 26px; }
   @media(min-width:700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2,1fr); } }
-  #ub-csf-{{ sid }} .ub-card{ display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start; padding:16px; background: var(--surface); border:1px solid var(--surface-muted); border-radius: var(--radius-xl); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-  #ub-csf-{{ sid }} .ub-card:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.08); border-color: var(--accent); }
-  #ub-csf-{{ sid }} .ub-card__icon{ width:84px; height:84px; border-radius:14px; display:grid; place-items:center; background: var(--surface-muted); }
-  #ub-csf-{{ sid }} .ub-card__icon img{ width:48px; height:48px; object-fit:contain; }
-  #ub-csf-{{ sid }} .ub-card__title{ margin:12px 0 6px; font-weight:800; font-size:18px; color: var(--text); }
-  #ub-csf-{{ sid }} .ub-card__desc{ margin:12 px; color: var(--muted); font-size:15px; line-height:1.5; }
 
-  /* Media */
+  #ub-csf-{{ sid }} .ub-card{
+    display:grid; grid-template-columns: var(--icon-bubble) 1fr;
+    gap: 18px; align-items: start;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--surface-muted);
+    border-radius: var(--radius-xl);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  #ub-csf-{{ sid }} .ub-card:hover{
+    transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.08);
+    border-color: var(--accent);
+  }
+  #ub-csf-{{ sid }} .ub-card__icon{
+    width: var(--icon-bubble); height: var(--icon-bubble);
+    border-radius: 16px; display: grid; place-items: center;
+    background: var(--surface-muted);
+  }
+  #ub-csf-{{ sid }} .ub-card__icon img{
+    width: var(--icon-inner); height: var(--icon-inner); object-fit: contain;
+  }
+  #ub-csf-{{ sid }} .ub-card__title{ margin: 4px 0 6px; font-weight: 800; font-size: 18px; color: var(--text); }
+  #ub-csf-{{ sid }} .ub-card__desc{ margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+  /* media col */
   #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
-  #ub-csf-{{ sid }} .ub__media .bleed{ position:relative; width:100vw; height:100%; min-height:360px; margin-left: calc(50% - 50vw); }
-  @media(min-width: 992px){ #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; } #ub-csf-{{ sid }} .ub__media .bleed{ width:100%; margin:0; min-height: 540px; } }
-  #ub-csf-{{ sid }} .ub-frame{ position:relative; width:100%; height:100%; border-radius: var(--radius-xl); overflow: clip; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
-  #ub-csf-{{ sid }} .ub-frame img{ position:absolute; inset:0; width:100%; height:100%; object-fit: cover; }
+  #ub-csf-{{ sid }} .ub__media .bleed{
+    position: relative; width: 100vw; height: 100%; min-height: 360px; margin-left: calc(50% - 50vw);
+  }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; }
+    #ub-csf-{{ sid }} .ub__media .bleed{ width: 100%; margin: 0; min-height: 540px; }
+  }
+  #ub-csf-{{ sid }} .ub-frame{
+    position: relative; width: 100%; height: 100%;
+    border-radius: var(--radius-xl); overflow: clip;
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+  }
+  #ub-csf-{{ sid }} .ub-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 </style>
 
 <section id="ub-csf-{{ sid }}">
   <div class="ub__grid">
+    <!-- copy -->
     <div class="ub__copy">
       {% if section.settings.eyebrow != blank %}
         <p class="ub__eyebrow">{{ section.settings.eyebrow }}</p>
@@ -91,18 +169,23 @@
       {% if section.settings.body_html != blank %}
         <div class="ub__body">{{ section.settings.body_html }}</div>
       {% endif %}
+
       {% if section.settings.show_cta %}
-        <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></a>
+        <a href="{{ section.settings.cta_link | default: routes.contact_url }}"
+           class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}">
+           <span>{{ section.settings.cta_text }}</span>
+        </a>
       {% endif %}
+
       {% if section.blocks.size > 0 %}
         <div class="ub__features">
           {% for block in section.blocks %}
             <div class="ub-card" {{ block.shopify_attributes }}>
               <div class="ub-card__icon">
                 {% if block.settings.icon != blank %}
-                  {{ block.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', width: 26, height: 26, alt: '' }}
+                  {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
                 {% else %}
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                  <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
                 {% endif %}
               </div>
               <div>
@@ -115,11 +198,17 @@
       {% endif %}
     </div>
 
+    <!-- media -->
     <div class="ub__media">
       <div class="bleed">
         <div class="ub-frame">
           {% if section.settings.media_image != blank %}
-            {{ section.settings.media_image | image_url: width: 2200 | image_tag: loading: 'lazy', sizes: '(min-width: 992px) 50vw, 100vw', alt: section.settings.media_image.alt | escape }}
+            {{ section.settings.media_image
+              | image_url: width: 2200
+              | image_tag:
+                  loading: 'lazy',
+                  sizes: '(min-width: 992px) 50vw, 100vw',
+                  alt: section.settings.media_image.alt | default: section.settings.headline_accent | default: '' }}
           {% else %}
             <div style="width:100%;height:100%;background:linear-gradient(135deg,#E0E7FF,#C7D2FE);"></div>
           {% endif %}
@@ -127,7 +216,6 @@
       </div>
     </div>
   </div>
-  
 </section>
 
 {% schema %}
@@ -160,7 +248,13 @@
       { "value": "ghost", "label": "Ghost (outline)" }
     ]},
 
-    { "type": "image_picker", "id": "media_image", "label": "Right image" }
+    { "type": "image_picker", "id": "media_image", "label": "Right image" },
+
+    { "type": "select", "id": "icon_size", "label": "Icon size", "default": "md", "options": [
+      { "value": "sm", "label": "Small" },
+      { "value": "md", "label": "Medium" },
+      { "value": "lg", "label": "Large" }
+    ]}
   ],
   "blocks": [
     {
@@ -174,7 +268,10 @@
     }
   ],
   "presets": [
-    { "name": "Ai powered production", "blocks": [ {"type":"feature"}, {"type":"feature"}, {"type":"feature"}, {"type":"feature"} ] }
+    {
+      "name": "Ai powered production",
+      "blocks": [ { "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" } ]
+    }
   ]
 }
 {% endschema %}
