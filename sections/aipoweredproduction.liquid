@@ -1,9 +1,299 @@
 {% comment %}
-  Section: Creative Split + Features (Unbundl)
-  • Left: eyebrow, headline (accent span), body, CTA, 2–4 feature cards
-  • Right: image or video (poster optional)
-  • Brand: Mulish, accent color var(--accent), soft radius, bold CTA
+  Section: Feature Split
+  Version: 2.0
+  Author: Gemini
+  Notes: A complete rewrite based on user feedback to align with modern UI/UX principles,
+         implement color schemes, create a full-height media column, and ensure
+         component consistency with the project's design system.
 {% endcomment %}
+
+{%- liquid
+  assign sid = section.id
+  
+  comment
+  Check for a color scheme object provided by the section settings.
+  If it's not available, it gracefully falls back to the first scheme in the theme's settings.
+  This ensures the section always has valid color settings to work with.
+  endcomment
+  assign color_scheme = section.settings.color_scheme
+  if color_scheme == blank
+    assign color_scheme = settings.color_schemes | first
+  endif
+  
+  assign bg_color = color_scheme.settings.background
+  assign text_color = color_scheme.settings.text
+  assign muted_color = color_scheme.settings.text_muted
+  assign accent_color = color_scheme.settings.accent
+  assign card_bg_color = color_scheme.settings.surface
+  assign card_border_color = color_scheme.settings.border
+  assign button_text_hover_color = color_scheme.settings.button_text_hover
+-%}
+
+<style>
+  .feature-split-{{ sid }} {
+    --bg-color: {{ bg_color }};
+    --text-color: {{ text_color }};
+    --muted-color: {{ muted_color }};
+    --accent-color: {{ accent_color }};
+    --card-bg-color: {{ card_bg_color }};
+    --card-border-color: {{ card_border_color }};
+    --button-text-hover-color: {{ button_text_hover_color | default: '#FFFFFF' }};
+
+    --radius-xl: {{ section.settings.radius | default: 24 }}px;
+    --radius-card: calc(var(--radius-xl) * 0.75);
+    --pad-t: {{ section.settings.pad_t | default: 96 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 96 }}px;
+
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding: var(--pad-t) 24px var(--pad-b);
+    font-family: 'Mulish', sans-serif;
+  }
+
+  .feature-split-{{ sid }}__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 64px;
+  }
+
+  @media (min-width: 992px) {
+    .feature-split-{{ sid }}__inner {
+      grid-template-columns: repeat(12, 1fr);
+      align-items: stretch; /* This makes columns equal height */
+    }
+    .feature-split-{{ sid }}__copy {
+      grid-column: 1 / 7;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--pad-b) 0; /* Add padding to center content vertically */
+    }
+    .feature-split-{{ sid }}__media {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .feature-split-{{ sid }}__eyebrow {
+    color: var(--accent-color);
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  .feature-split-{{ sid }}__headline {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0 0 24px;
+    letter-spacing: -0.02em;
+    color: var(--text-color);
+  }
+  
+  .feature-split-{{ sid }}__headline .accent {
+    color: var(--accent-color);
+  }
+
+  .feature-split-{{ sid }}__body {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--muted-color);
+    max-width: 55ch;
+    margin: 0 0 32px;
+  }
+
+  .feature-split-{{ sid }}__features {
+    display: grid;
+    gap: 20px;
+    margin-top: 48px;
+  }
+  
+  @media(min-width: 700px){
+    .feature-split-{{ sid }}__features {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .feature-split-{{ sid }}__card {
+    background-color: var(--card-bg-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .feature-split-{{ sid }}__card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+  }
+
+  .feature-split-{{ sid }}__card-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--accent-color);
+  }
+
+  .feature-split-{{ sid }}__card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-color);
+  }
+
+  .feature-split-{{ sid }}__card-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted-color);
+    margin: 0;
+  }
+
+  /* CTA - Replicated from aiheader.liquid */
+  .feature-split-{{ sid }} .ub-cta {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    text-decoration: none;
+    border-radius: 50px;
+    font: 700 14px/1 'Mulish',sans-serif;
+    padding: 12px 24px;
+    letter-spacing: 0.08em;
+    border: 2px solid var(--text-color);
+    color: var(--text-color);
+    background: transparent;
+    transition: transform .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .feature-split-{{ sid }} .ub-cta > span {
+    position: relative;
+    z-index: 1;
+  }
+  .feature-split-{{ sid }} .ub-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--accent-color);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .28s ease;
+  }
+  .feature-split-{{ sid }} .ub-cta:hover {
+    color: var(--button-text-hover-color);
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+  }
+  .feature-split-{{ sid }} .ub-cta:hover::after {
+    transform: scaleX(1);
+  }
+  
+  /* CTA Primary Filled Style */
+  .feature-split-{{ sid }} .ub-cta--primary {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--button-text-hover-color);
+  }
+  .feature-split-{{ sid }} .ub-cta--primary:hover {
+    filter: brightness(1.1);
+  }
+  .feature-split-{{ sid }} .ub-cta--primary::after {
+    display: none;
+  }
+
+
+  .feature-split-{{ sid }}__media {
+    height: 100%;
+    min-height: 400px;
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+
+  .feature-split-{{ sid }}__media-frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  .feature-split-{{ sid }}__media-frame img,
+  .feature-split-{{ sid }}__media-frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .feature-split-{{ sid }}__placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background-color: var(--card-border-color);
+  }
+</style>
+
+<section class="feature-split-{{ sid }}">
+  <div class="feature-split-{{ sid }}__inner">
+    <div class="feature-split-{{ sid }}__copy">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="feature-split-{{ sid }}__eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+
+        {% assign h1 = section.settings.headline_lead | default: '' %}
+        {% assign h2 = section.settings.headline_accent | default: '' %}
+        {% if h1 != '' or h2 != '' %}
+          <h2 class="feature-split-{{ sid }}__headline">{{ h1 }} <span class="accent">{{ h2 }}</span></h2>
+        {% endif %}
+
+        {% if section.settings.body_html != blank %}
+          <div class="feature-split-{{ sid }}__body">{{ section.settings.body_html }}</div>
+        {% endif %}
+        
+        {% if section.settings.show_cta %}
+          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" 
+             class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}">
+             <span>{{ section.settings.cta_text }}</span>
+          </a>
+        {% endif %}
+      </div>
+
+      {% if section.blocks.size > 0 %}
+        <div class="feature-split-{{ sid }}__features">
+          {% for block in section.blocks %}
+            <div class="feature-split-{{ sid }}__card" {{ block.shopify_attributes }}>
+              {% if block.settings.icon != blank %}
+                <img src="{{ block.settings.icon | image_url: width: 64 }}" alt="" loading="lazy" class="feature-split-{{ sid }}__card-icon">
+              {% else %}
+                <svg class="feature-split-{{ sid }}__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+              {% endif %}
+              <div>
+                <h3 class="feature-split-{{ sid }}__card-title">{{ block.settings.title }}</h3>
+                <p class="feature-split-{{ sid }}__card-desc">{{ block.settings.desc }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="feature-split-{{ sid }}__media">
+      <div class="feature-split-{{ sid }}__media-frame">
+        {% if section.settings.media_image != blank %}
+          <img src="{{ section.settings.media_image | image_url: width: 1200 }}" 
+               alt="{{ section.settings.media_image.alt | default: 'Feature image' }}" 
+               loading="lazy"
+               sizes="(min-width: 992px) 50vw, 100vw">
+        {% else %}
+          <div class="feature-split-{{ sid }}__placeholder">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M21 12.79V9a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5.79"/><path d="m21 19-4-4-4 4"/><path d="M14 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M3 14 8 9l4 4"/><path d="M17 19v-6h-6"/></svg>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
 {%- assign sid = section.id -%}
 {%- assign _accent = section.settings.accent | default: '#2146FF' -%}
 
@@ -11,9 +301,10 @@
 #ub-csf-{{ sid }}{
   /* Design tokens */
   --bg: {{ section.settings.bg | default: '#F2EBDD' }};
-  --text: {{ section.settings.text | default: '#FFFFFF' }};
+  --text: {{ section.settings.text | default: '#111827' }};
   --muted: {{ section.settings.muted | default: '#4B5563' }};
-  --accent: {{ _accent }};
+  /* If enabled, derive accent from theme button color to keep consistency */
+  --accent: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ _accent }}{% endif %};
   --surface: {{ section.settings.surface | default: '#FFFFFF' }};
   --surface_muted: {{ section.settings.surface_muted | default: '#E5E7EB' }};
   --surface-muted: var(--surface_muted);
@@ -24,9 +315,9 @@
   padding: {{ section.settings.pad_t | default: 80 }}px 20px {{ section.settings.pad_b | default: 80 }}px;
   font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
 }
-#ub-csf-{{ sid }} .ub__inner{max-width: 1200px; margin: 0 auto; display: grid; gap: 28px;}
+#ub-csf-{{ sid }} .ub__inner{max-width: 1240px; margin: 0 auto; display: grid; gap: 28px;}
 @media(min-width: 992px){
-  #ub-csf-{{ sid }} .ub__inner{grid-template-columns: repeat(12, 1fr); gap: 40px; align-items: center;}
+  #ub-csf-{{ sid }} .ub__inner{grid-template-columns: repeat(12, 1fr); gap: 40px; align-items: stretch;}
 }
 
 /* Copy column */
@@ -48,68 +339,13 @@
 }
 
 /* CTA */
-#ub-csf-{{ sid }} .ub__cta{ margin: 8px 0 16px; }
-#ub-csf-{{ sid }} .ub-btn{
-  position: relative; /* Needed for pseudo-element */
-  display: inline-block;
-  overflow: hidden; /* Contain the ::after */
-  border-radius: 50px; font-weight: 800; text-decoration: none;
-  padding: 12px 24px;
-  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
-  border: 2px solid transparent;
-  z-index: 1; /* Ensure button content is above pseudo-element */
-}
-#ub-csf-{{ sid }} .ub-btn > span {
-    position: relative;
-    z-index: 2; /* Text above the fill effect */
-}
-#ub-csf-{{ sid }} .ub-btn::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.28s ease;
-    z-index: -1;
-}
-
-/* Primary style (filled) */
-#ub-csf-{{ sid }} .ub-btn--primary{
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-#ub-csf-{{ sid }} .ub-btn--primary:hover{
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-}
-#ub-csf-{{ sid }} .ub-btn--primary::after {
-    display: none; /* No fill effect for primary */
-}
-
-
-/* Ghost style (outline) - with fill on hover */
-#ub-csf-{{ sid }} .ub-btn--ghost{
-  background: transparent;
-  color: var(--text);
-  border-color: currentColor;
-}
-#ub-csf-{{ sid }} .ub-btn--ghost:hover{
-  color: #fff; /* Text color changes on hover */
-  border-color: var(--accent); /* Border can change to accent or stay same */
-  transform: translateY(-2px);
-}
-#ub-csf-{{ sid }} .ub-btn--ghost:hover::after {
-  transform: scaleX(1);
-}
+#ub-csf-{{ sid }} .ub__cta{ margin: 12px 0 16px; }
+/* Use Dawn's native .button styles for consistency with header */
+#ub-csf-{{ sid }} .ub__cta .button{ border-radius: 999px; }
 
 
 /* Feature grid */
-#ub-csf-{{ sid }} .ub__features{ display: grid; gap: 18px; margin-top: 22px; }
+#ub-csf-{{ sid }} .ub__features{ display: grid; gap: 20px; margin-top: 26px; }
 @media(min-width: 700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2, 1fr); } }
 
 #ub-csf-{{ sid }} .ub-card{
@@ -137,12 +373,16 @@
 
 /* Media column */
 #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
-@media(min-width: 992px){ #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; } }
+@media(min-width: 992px){ #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; display: flex; } }
 
 #ub-csf-{{ sid }} .ub-frame{
   position: relative; width: 100%; aspect-ratio: {{ section.settings.media_ratio | default: '3/2' }};
   border-radius: var(--radius-xl); overflow: clip; background: #000;
   box-shadow: 0 12px 32px rgba(0,0,0,.12);
+}
+/* Fill the column on desktop for better balance with 4 cards */
+@media(min-width: 992px){
+  #ub-csf-{{ sid }} .ub-frame{ height: 100%; min-height: 520px; aspect-ratio: auto; }
 }
 #ub-csf-{{ sid }} .ub-frame img,
 #ub-csf-{{ sid }} .ub-frame video{ width: 100%; height: 100%; object-fit: {{ section.settings.media_fit | default: 'cover' }}; }
@@ -236,7 +476,7 @@
   "name": "Ai powered production",
   "settings": [
     { "type": "color", "id": "bg", "label": "Background", "default": "#F2EBDD" },
-    { "type": "color", "id": "text", "label": "Primary text", "default": "#ffffff", "info": "Ensure this color has enough contrast with the background color." },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#111827", "info": "Ensure this color has enough contrast with the background color." },
     { "type": "color", "id": "muted", "label": "Muted text", "default": "#4B5563" },
     { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
     { "type": "color", "id": "surface", "label": "Card surface", "default": "#FFFFFF" },
