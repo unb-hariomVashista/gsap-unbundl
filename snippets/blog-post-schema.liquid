@@ -1,0 +1,208 @@
+<style>
+  .faq {
+    padding: 20px;
+  }
+  .faq .question {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .faq-contain {
+    margin: 0 auto;
+  }
+
+  @media screen and (min-width: 990px) {
+    .faq-contain {
+      max-width: 72.6rem;
+    }
+  }
+</style>
+
+{% if article %}
+  {% assign metaObj = article.metafields.custom.blog_schema.value %}
+  {% assign questions = '' %}
+
+  {% if metaObj.question_1 != blank and metaObj.answer_1 != blank %}
+    {% assign questions = questions | append: '1,' %}
+  {% endif %}
+  {% if metaObj.question_2 != blank and metaObj.answer_2 != blank %}
+    {% assign questions = questions | append: '2,' %}
+  {% endif %}
+  {% if metaObj.question_3 != blank and metaObj.answer_3 != blank %}
+    {% assign questions = questions | append: '3,' %}
+  {% endif %}
+  {% if metaObj.question_4 != blank and metaObj.answer_4 != blank %}
+    {% assign questions = questions | append: '4,' %}
+  {% endif %}
+  {% if metaObj.question_5 != blank and metaObj.answer_5 != blank %}
+    {% assign questions = questions | append: '5,' %}
+  {% endif %}
+  {% if metaObj.question_6 != blank and metaObj.answer_6 != blank %}
+    {% assign questions = questions | append: '6,' %}
+  {% endif %}
+  {% if metaObj.question_7 != blank and metaObj.answer_7 != blank %}
+    {% assign questions = questions | append: '7,' %}
+  {% endif %}
+  {% if metaObj.question_8 != blank and metaObj.answer_8 != blank %}
+    {% assign questions = questions | append: '8,' %}
+  {% endif %}
+  {% if metaObj.question_9 != blank and metaObj.answer_9 != blank %}
+    {% assign questions = questions | append: '9,' %}
+  {% endif %}
+  {% if metaObj.question_10 != blank and metaObj.answer_10 != blank %}
+    {% assign questions = questions | append: '10,' %}
+  {% endif %}
+
+  {% assign questionArray = questions | split: ',' %}
+
+  {% if questionArray.size > 0 %}
+
+    <div class="faq">
+
+      <div class="faq-contain">
+        {% if metaObj.question_1 != blank and metaObj.answer_1 != blank %}
+          <div class="question">{{ metaObj.question_1 }}</div>
+          <div class="answer">{{ metaObj.answer_1 }}</div>
+        {% endif %}
+        {% if metaObj.question_2 != blank and metaObj.answer_2 != blank %}
+          <div class="question">{{ metaObj.question_2 }}</div>
+          <div class="answer">{{ metaObj.answer_2 }}</div>
+        {% endif %}
+        {% if metaObj.question_3 != blank and metaObj.answer_3 != blank %}
+          <div class="question">{{ metaObj.question_3 }}</div>
+          <div class="answer">{{ metaObj.answer_3 }}</div>
+        {% endif %}
+        {% if metaObj.question_4 != blank and metaObj.answer_4 != blank %}
+          <div class="question">{{ metaObj.question_4 }}</div>
+          <div class="answer">{{ metaObj.answer_4 }}</div>
+        {% endif %}
+        {% if metaObj.question_5 != blank and metaObj.answer_5 != blank %}
+          <div class="question">{{ metaObj.question_5 }}</div>
+          <div class="answer">{{ metaObj.answer_5 }}</div>
+        {% endif %}
+        {% if metaObj.question_6 != blank and metaObj.answer_6 != blank %}
+          <div class="question">{{ metaObj.question_6 }}</div>
+          <div class="answer">{{ metaObj.answer_6 }}</div>
+        {% endif %}
+        {% if metaObj.question_7 != blank and metaObj.answer_7 != blank %}
+          <div class="question">{{ metaObj.question_7 }}</div>
+          <div class="answer">{{ metaObj.answer_7 }}</div>
+        {% endif %}
+        {% if metaObj.question_8 != blank and metaObj.answer_8 != blank %}
+          <div class="question">{{ metaObj.question_8 }}</div>
+          <div class="answer">{{ metaObj.answer_8 }}</div>
+        {% endif %}
+        {% if metaObj.question_9 != blank and metaObj.answer_9 != blank %}
+          <div class="question">{{ metaObj.question_9 }}</div>
+          <div class="answer">{{ metaObj.answer_9 }}</div>
+        {% endif %}
+        {% if metaObj.question_10 != blank and metaObj.answer_10 != blank %}
+          <div class="question">{{ metaObj.question_10 }}</div>
+          <div class="answer">{{ metaObj.answer_10 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [{% for num in questionArray %}{% if num != blank %}{% case num %}
+        {% when '1' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_1 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_1 }}"
+            }
+          }
+        {% when '2' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_2 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_2 }}"
+            }
+          }
+        {% when '3' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_3 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_3 }}"
+            }
+          }
+        {% when '4' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_4 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_4 }}"
+            }
+          }
+        {% when '5' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_5 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_5 }}"
+            }
+          }
+        {% when '6' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_6 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_6 }}"
+            }
+          }
+        {% when '7' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_7 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_7 }}"
+            }
+          }
+        {% when '8' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_8 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_8 }}"
+            }
+          }
+        {% when '9' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_9 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_9 }}"
+            }
+          }
+        {% when '10' %}
+          {
+            "@type": "Question",
+            "name": "{{ metaObj.question_10 }}",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "{{ metaObj.answer_10 }}"
+            }
+          }
+          {% endcase %}
+          {% unless forloop.last %},{% endunless %}
+          {% endif %}
+          {% endfor %}]
+      }
+    </script>
+  {% endif %}
+{% endif %}
