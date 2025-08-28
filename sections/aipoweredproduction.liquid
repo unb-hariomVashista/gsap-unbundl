@@ -50,14 +50,63 @@
 /* CTA */
 #ub-csf-{{ sid }} .ub__cta{ margin: 8px 0 16px; }
 #ub-csf-{{ sid }} .ub-btn{
-  display: inline-block; border-radius: 50px; font-weight: 800; text-decoration: none;
-  padding: 12px 24px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+  position: relative; /* Needed for pseudo-element */
+  display: inline-block;
+  overflow: hidden; /* Contain the ::after */
+  border-radius: 50px; font-weight: 800; text-decoration: none;
+  padding: 12px 24px;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
   border: 2px solid transparent;
+  z-index: 1; /* Ensure button content is above pseudo-element */
 }
-#ub-csf-{{ sid }} .ub-btn--primary{ background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
-#ub-csf-{{ sid }} .ub-btn--primary:hover{ transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 30px rgba(0,0,0,.16); }
-#ub-csf-{{ sid }} .ub-btn--ghost{ background: transparent; color: var(--text); border-color: currentColor; }
-#ub-csf-{{ sid }} .ub-btn--ghost:hover{ background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-2px); }
+#ub-csf-{{ sid }} .ub-btn > span {
+    position: relative;
+    z-index: 2; /* Text above the fill effect */
+}
+#ub-csf-{{ sid }} .ub-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s ease;
+    z-index: -1;
+}
+
+/* Primary style (filled) */
+#ub-csf-{{ sid }} .ub-btn--primary{
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+#ub-csf-{{ sid }} .ub-btn--primary:hover{
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+#ub-csf-{{ sid }} .ub-btn--primary::after {
+    display: none; /* No fill effect for primary */
+}
+
+
+/* Ghost style (outline) - with fill on hover */
+#ub-csf-{{ sid }} .ub-btn--ghost{
+  background: transparent;
+  color: var(--text);
+  border-color: currentColor;
+}
+#ub-csf-{{ sid }} .ub-btn--ghost:hover{
+  color: #fff; /* Text color changes on hover */
+  border-color: var(--accent); /* Border can change to accent or stay same */
+  transform: translateY(-2px);
+}
+#ub-csf-{{ sid }} .ub-btn--ghost:hover::after {
+  transform: scaleX(1);
+}
+
 
 /* Feature grid */
 #ub-csf-{{ sid }} .ub__features{ display: grid; gap: 18px; margin-top: 22px; }
@@ -120,7 +169,9 @@
       {% if section.settings.show_cta %}
         <div class="ub__cta">
           <a class="ub-btn {% if section.settings.cta_style == 'ghost' %}ub-btn--ghost{% else %}ub-btn--primary{% endif %}"
-             href="{{ section.settings.cta_link | default: routes.contact_url }}">{{ section.settings.cta_text }}</a>
+             href="{{ section.settings.cta_link | default: routes.contact_url }}">
+             <span>{{ section.settings.cta_text }}</span>
+          </a>
         </div>
       {% endif %}
 
@@ -182,10 +233,10 @@
 
 {% schema %}
 {
-  "name": "ai powered production",
+  "name": "Ai powered production",
   "settings": [
     { "type": "color", "id": "bg", "label": "Background", "default": "#F2EBDD" },
-    { "type": "color", "id": "text", "label": "Primary text", "default": "#111827" },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#111827", "info": "Ensure this color has enough contrast with the background color." },
     { "type": "color", "id": "muted", "label": "Muted text", "default": "#4B5563" },
     { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
     { "type": "color", "id": "surface", "label": "Card surface", "default": "#FFFFFF" },
@@ -234,10 +285,9 @@
   ],
   "presets": [
     {
-      "name": "ai powered production",
+      "name": "Ai powered production",
       "blocks": [{ "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" }]
     }
   ]
 }
 {% endschema %}
-
