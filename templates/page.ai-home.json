@@ -435,104 +435,70 @@
         "clamp_desc": 3
       }
     },
-    "aipoweredproduction_MYPHJB": {
+    "aipoweredproduction_4jfrnN": {
       "type": "aipoweredproduction",
       "blocks": {
-        "fabric_xzaMVE": {
-          "type": "fabric",
+        "feature_WBMbzU": {
+          "type": "feature",
           "settings": {
-            "title": "Time is Eveyrthing",
+            "icon": "shopify://shop_images/Frame_7682.svg",
+            "title": "Time is ROI",
             "desc": "We’ve saved clients millions by cutting production cycles in half—without compromising creativity."
           }
         },
-        "fabric_eHrVeM": {
-          "type": "fabric",
+        "feature_QGqjt8": {
+          "type": "feature",
           "settings": {
-            "icon": "shopify://shop_images/Web_Development.svg",
+            "icon": "shopify://shop_images/Group_3.svg",
+            "title": "Future-Proof by Design",
+            "desc": "We don’t just use AI tools—we build custom workflows, plugins, and models to keep you always ahead."
+          }
+        },
+        "feature_jhUqYA": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopify://shop_images/Union.svg",
             "title": "Human + AI Integrated",
             "desc": "Our strategists, designers, and growth leads work hand-in-hand with AI workflows for speed, alignment, and precision."
           }
         },
-        "fabric_f7Ftbx": {
-          "type": "fabric",
+        "feature_UbDdmH": {
+          "type": "feature",
           "settings": {
-            "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "We managed creative end to end",
-            "desc": "Our strategists, designers, and growth leads work hand-in-hand with AI workflows for speed, alignment, and precision."
-          }
-        },
-        "fabric_xMaXbP": {
-          "type": "fabric",
-          "settings": {
-            "icon": "shopify://shop_images/Web_Development.svg",
-            "title": "Future-Proof by Design",
-            "desc": "We don’t just use AI tools—we build custom workflows based on your need and move forwards from there"
+            "icon": "shopify://shop_images/Generative_Core.svg",
+            "title": "Generative Core",
+            "desc": "End-to-end creation across text, image, video, and voice—your brand system, produced at scale."
           }
         }
       },
       "block_order": [
-        "fabric_xzaMVE",
-        "fabric_eHrVeM",
-        "fabric_f7Ftbx",
-        "fabric_xMaXbP"
+        "feature_WBMbzU",
+        "feature_QGqjt8",
+        "feature_jhUqYA",
+        "feature_UbDdmH"
       ],
-      "name": "AI-Powered Creative Production",
+      "name": "ai powered production",
       "settings": {
-        "font_heading_family": "Mulish",
-        "font_body_family": "Nunito Sans",
-        "bg": "#000516",
+        "bg": "#07081d",
         "text": "#ffffff",
-        "muted": "#a0a0a0",
-        "accent": "#2146ff",
-        "divider": "#ffffff",
-        "container": 1600,
-        "center_copy": false,
-        "content_align": "center",
-        "split_desktop": 8,
+        "muted": "#ffffff",
+        "accent": "#ffffff",
+        "use_theme_button_color": false,
+        "surface": "#07081d",
+        "surface_muted": "#07081d",
         "pad_t": 80,
         "pad_b": 80,
-        "gutter_m": 20,
-        "gutter_t": 56,
-        "gutter_d": 120,
-        "block_gap": 28,
-        "eyebrow": "LET’S TALK AI",
-        "headline": "AI is the engine, not an add-on.",
-        "header_gap": 16,
-        "body_html": "<p>How can i automate my creative processes with AI ? How can i do it faster, cheaper & with less people ? This is where we come in the picture</p>",
-        "copy_gap": 26,
+        "radius": 16,
+        "eyebrow": "Let's Talk Ai",
+        "headline_lead": "AI isn’t the future. It’s our operating system.",
+        "headline_accent": "",
+        "accent_italic": true,
+        "body_html": "<p>From strategy to storytelling, design to delivery, we build processes where human creativity and AI scale together, making your brand faster, sharper, and unstoppable.</p>",
         "show_cta": true,
-        "cta_text": "Book an AI Excellence Audit →",
-        "cta_link": "/form",
-        "cta_mode": "dark",
-        "cta_radius": 50,
-        "cta_size": 16,
-        "cta_weight": 800,
-        "cta_pad_x": 26,
-        "cta_pad_y": 14,
-        "cta_ls": 0,
-        "card_bg": "#000516",
-        "card_text": "#ffffff",
-        "card_muted": "#a8b0c5",
-        "card_grid_gap": 16,
-        "card_radius": 8,
-        "card_pad": 18,
-        "card_shadow": 10,
-        "card_shadow_hover": 18,
-        "card_title": 18,
-        "card_desc": 14,
-        "icon_bubble_a": 0,
-        "media_type": "image",
-        "hero_media": "shopify://shop_images/Frame_427318760_1_fe7fbb8f-8843-468c-98d7-d4640f7d9b28.webp",
-        "media_alt": "asasasasa",
-        "hero_video": "",
-        "media_ratio": "4/5",
-        "media_fit": "cover",
-        "media_pos": "50% 50%",
-        "media_radius": 12,
-        "media_shadow_a": 18,
-        "media_overlay": "#000000",
-        "media_overlay_a": 0,
-        "parallax_strength": 18
+        "cta_text": "Book an AI Excellence Audit ➜",
+        "cta_link": "shopify://pages/contact",
+        "cta_style": "primary",
+        "media_image": "shopify://shop_images/New_Project.jpg"
       }
     },
     "aiprocess_U3CKYx": {
@@ -746,7 +712,7 @@
     "hero3d_4Hx66A",
     "aihorizontalshowcase_TExN3e",
     "ai_features_spotlight_yN4pwd",
-    "aipoweredproduction_MYPHJB",
+    "aipoweredproduction_4jfrnN",
     "aiprocess_U3CKYx",
     "aimediacallout_9jbz6f",
     "clients",

@@ -1,118 +1,180 @@
 {% comment %}
-  Section: Creative Split + Features (Unbundl)
-  • Left: eyebrow, headline (accent span), body, CTA, 2–4 feature cards
-  • Right: image or video (poster optional)
-  • Unbundl system: Mulish, deep-blue accent, soft radius, bold CTA
+  Section: Ai powered production (Creative Split + Features • Clean)
+  - Left: eyebrow, headline (accent span), body, CTA, 2–4 features
+  - Right: image only (full-bleed on mobile)
+  - CTA matches aiheader.liquid (outline → fill hover)
+  - Icon best-practices: consistent bubble, modern sizes, clean spacing
 {% endcomment %}
 {%- assign sid = section.id -%}
-{%- assign _accent = section.settings.accent | default: '#2146FF' -%}
+
+{%- liquid
+  assign bg_color      = section.settings.bg | default: '#F2EBDD'
+  assign text_color    = section.settings.text | default: '#111827'
+  assign muted_color   = section.settings.muted | default: '#4B5563'
+  assign accent        = section.settings.accent | default: '#2146FF'
+  assign surface       = section.settings.surface | default: '#FFFFFF'
+  assign surface_muted = section.settings.surface_muted | default: '#E5E7EB'
+-%}
+
+{%- case section.settings.icon_size -%}
+  {%- when 'sm' -%}
+    {%- assign _icon_bubble = 56 -%}
+    {%- assign _icon_inner  = 28 -%}
+  {%- when 'lg' -%}
+    {%- assign _icon_bubble = 72 -%}
+    {%- assign _icon_inner  = 36 -%}
+  {%- else -%}
+    {%- assign _icon_bubble = 64 -%}
+    {%- assign _icon_inner  = 32 -%}
+{%- endcase -%}
 
 <style>
-#ub-csf-{{ sid }}{
-  /* Core tokens */
-  --bg: {{ section.settings.bg | default: '#F8F9FC' }};
-  --text: {{ section.settings.text | default: '#111827' }};
-  --muted: {{ section.settings.muted | default: '#6B7280' }};
-  --accent: {{ _accent }};
-  --surface: {{ section.settings.surface | default: '#FFFFFF' }};
-  --surface-muted: {{ section.settings.surface_muted | default: '#EEF1F7' }};
-  --radius-xl: {{ section.settings.radius | default: 16 }}px;
+  #ub-csf-{{ sid }}{
+    /* tokens */
+    --bg: {{ bg_color }};
+    --text: {{ text_color }};
+    --muted: {{ muted_color }};
+    --accent: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ accent }}{% endif %};
+    --surface: {{ surface }};
+    --surface-muted: {{ surface_muted }};
+    --radius-xl: {{ section.settings.radius | default: 16 }}px;
+    --pad-t: {{ section.settings.pad_t | default: 80 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 80 }}px;
 
-  background: var(--bg);
-  color: var(--text); /* ensures primary text is NOT dark-by-accident elsewhere */
-  padding: {{ section.settings.pad_t | default: 80 }}px 20px {{ section.settings.pad_b | default: 80 }}px;
-  font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-}
-#ub-csf-{{ sid }} .ub__inner{max-width: 1200px; margin: 0 auto; display: grid; gap: 28px;}
-@media(min-width: 992px){
-  #ub-csf-{{ sid }} .ub__inner{grid-template-columns: repeat(12, 1fr); gap: 40px; align-items: center;}
-}
+    /* icon sizing */
+    --icon-bubble: {{ _icon_bubble }}px;
+    --icon-inner: {{ _icon_inner }}px;
 
-/* Copy column */
-#ub-csf-{{ sid }} .ub__copy{grid-column: 1 / -1; text-align: left;}
-@media(min-width: 992px){ #ub-csf-{{ sid }} .ub__copy{grid-column: 1 / 7;} }
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  }
 
-#ub-csf-{{ sid }} .ub__eyebrow{
-  margin: 0 0 10px; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--accent); font-weight: 600; font-size: 14px;
-  padding-top: 12px; border-top: 1px solid var(--surface_muted);
-}
-#ub-csf-{{ sid }} .ub__headline{
-  margin: 0 0 14px; font-weight: 800; line-height: 1.08;
-  font-size: clamp(28px, 6vw, 56px);
-}
-#ub-csf-{{ sid }} .ub__headline .accent{ color: var(--accent); font-weight: 900; }
-#ub-csf-{{ sid }} .ub__body{
-  margin: 0 0 22px; color: var(--muted); font-size: clamp(16px, 2.2vw, 18px); line-height: 1.55;
-}
+  /* grid */
+  #ub-csf-{{ sid }} .ub__grid{ display:grid; grid-template-columns: 1fr; }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__grid{ grid-template-columns: repeat(12,1fr); align-items: stretch; }
+  }
 
-/* CTA */
-#ub-csf-{{ sid }} .ub__cta{ margin: 8px 0 16px; }
-#ub-csf-{{ sid }} .ub-btn{
-  display: inline-block; border-radius: 50px; font-weight: 800; text-decoration: none;
-  padding: 12px 24px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
-  border: 2px solid transparent;
-}
-#ub-csf-{{ sid }} .ub-btn--primary{ background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(33,70,255,.16); }
-#ub-csf-{{ sid }} .ub-btn--ghost{ background: transparent; color: var(--text); border-color: currentColor; }
-#ub-csf-{{ sid }} .ub-btn:hover{ transform: translateY(-2px); }
+  /* copy col */
+  #ub-csf-{{ sid }} .ub__copy{
+    grid-column: 1 / -1;
+    padding: var(--pad-t) 24px var(--pad-b);
+    max-width: 1200px; margin: 0 auto;
+  }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__copy{
+      grid-column: 1 / 7;
+      padding-left: 120px; /* fixed left inset */
+      padding-right: 24px;
+    }
+  }
 
-/* Feature grid */
-#ub-csf-{{ sid }} .ub__features{ display: grid; gap: 18px; margin-top: 22px; }
-@media(min-width: 700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2, 1fr); } }
+  /* headings & body */
+  #ub-csf-{{ sid }} .ub__eyebrow{
+    margin: 0 0 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); font-weight: 700; font-size: 14px;
+    border-top: 1px solid var(--surface-muted); padding-top: 12px;
+  }
+  #ub-csf-{{ sid }} .ub__headline{
+    margin: 0 0 16px; font-weight: 800; line-height: 1.1;
+    font-size: clamp(36px,5.5vw,62px); color: var(--text);
+  }
+  #ub-csf-{{ sid }} .ub__headline .accent{
+    color: var(--accent); {% if section.settings.accent_italic %}font-style: italic;{% endif %}
+  }
+  #ub-csf-{{ sid }} .ub__body{
+    margin: 0 0 28px; color: var(--muted);
+    font-size: clamp(16px, 2.1vw, 18px); line-height: 1.6; max-width: 60ch;
+  }
 
-#ub-csf-{{ sid }} .ub-card{
-  display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start;
-  background: var(--surface); border-radius: var(--radius-xl);
-  box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 16px; border: 1px solid var(--surface_muted);
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-#ub-csf-{{ sid }} .ub-card:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); border-color: rgba(33,70,255,.25); }
-#ub-csf-{{ sid }} .ub-card__icon{
-  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-  background: var(--surface_muted);
-}
-#ub-csf-{{ sid }} .ub-card__icon img{ width: 26px; height: 26px; object-fit: contain; }
-#ub-csf-{{ sid }} .ub-card__title{ margin: 2px 0 6px; font-weight: 800; font-size: 18px; color: var(--text); }
-#ub-csf-{{ sid }} .ub-card__desc{ margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  /* CTA (aiheader.liquid clone) */
+  #ub-csf-{{ sid }} .ub-cta{
+    position: relative; display: inline-block; overflow: hidden;
+    text-decoration: none; border-radius: 50px;
+    font: 700 16px/1 'Mulish', sans-serif;
+    padding: 14px 28px; letter-spacing: .02em;
+    border: 2px solid currentColor;
+    color: var(--text); background: transparent;
+    transition: transform .2s ease, color .2s ease, border-color .2s ease;
+  }
+  #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
+  #ub-csf-{{ sid }} .ub-cta::after{
+    content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+    background: var(--accent); transform: scaleX(0);
+    transform-origin: left center; transition: transform .28s ease;
+  }
+  #ub-csf-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
+  #ub-csf-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
+  .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
+  .ub-cta--primary::after{ display: none; }
 
-/* Media column */
-#ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
-@media(min-width: 992px){ #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; } }
+  /* features */
+  #ub-csf-{{ sid }} .ub__features{ display:grid; gap:18px; margin-top: 26px; }
+  @media(min-width:700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2,1fr); } }
 
-#ub-csf-{{ sid }} .ub-frame{
-  position: relative; width: 100%; aspect-ratio: {{ section.settings.media_ratio | default: '3/2' }};
-  border-radius: var(--radius-xl); overflow: clip; background: #000;
-  box-shadow: 0 12px 32px rgba(0,0,0,.12);
-}
-#ub-csf-{{ sid }} .ub-frame img,
-#ub-csf-{{ sid }} .ub-frame video{ width: 100%; height: 100%; object-fit: {{ section.settings.media_fit | default: 'cover' }}; }
+  #ub-csf-{{ sid }} .ub-card{
+    display:grid; grid-template-columns: var(--icon-bubble) 1fr;
+    gap: 18px; align-items: start;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--surface-muted);
+    border-radius: var(--radius-xl);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  #ub-csf-{{ sid }} .ub-card:hover{
+    transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.08);
+    border-color: var(--accent);
+  }
+  #ub-csf-{{ sid }} .ub-card__icon{
+    width: var(--icon-bubble); height: var(--icon-bubble);
+    border-radius: 16px; display: grid; place-items: center;
+    background: var(--surface-muted);
+  }
+  #ub-csf-{{ sid }} .ub-card__icon img{
+    width: var(--icon-inner); height: var(--icon-inner); object-fit: contain;
+  }
+  #ub-csf-{{ sid }} .ub-card__title{ margin: 4px 0 6px; font-weight: 800; font-size: 18px; color: var(--text); }
+  #ub-csf-{{ sid }} .ub-card__desc{ margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+  /* media col */
+  #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
+  #ub-csf-{{ sid }} .ub__media .bleed{
+    position: relative; width: 100vw; height: 100%; min-height: 360px; margin-left: calc(50% - 50vw);
+  }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; }
+    #ub-csf-{{ sid }} .ub__media .bleed{ width: 100%; margin: 0; min-height: 540px; }
+  }
+  #ub-csf-{{ sid }} .ub-frame{
+    position: relative; width: 100%; height: 100%;
+    border-radius: var(--radius-xl); overflow: clip;
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+  }
+  #ub-csf-{{ sid }} .ub-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 </style>
 
 <section id="ub-csf-{{ sid }}">
-  <div class="ub__inner">
-    <!-- Copy -->
+  <div class="ub__grid">
+    <!-- copy -->
     <div class="ub__copy">
       {% if section.settings.eyebrow != blank %}
         <p class="ub__eyebrow">{{ section.settings.eyebrow }}</p>
       {% endif %}
-
-      {% comment %} Headline with accent span (no italics; Unbundl uses weight+color) {% endcomment %}
       {% assign h1 = section.settings.headline_lead | default: '' %}
       {% assign h2 = section.settings.headline_accent | default: '' %}
       {% if h1 != '' or h2 != '' %}
         <h2 class="ub__headline">{{ h1 }}{% if h2 != '' %} <span class="accent">{{ h2 }}</span>{% endif %}</h2>
       {% endif %}
-
       {% if section.settings.body_html != blank %}
         <div class="ub__body">{{ section.settings.body_html }}</div>
       {% endif %}
 
       {% if section.settings.show_cta %}
-        <div class="ub__cta">
-          <a class="ub-btn {% if section.settings.cta_style == 'ghost' %}ub-btn--ghost{% else %}ub-btn--primary{% endif %}"
-             href="{{ section.settings.cta_link | default: routes.contact_url }}">{{ section.settings.cta_text }}</a>
-        </div>
+        <a href="{{ section.settings.cta_link | default: routes.contact_url }}"
+           class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}">
+           <span>{{ section.settings.cta_text }}</span>
+        </a>
       {% endif %}
 
       {% if section.blocks.size > 0 %}
@@ -121,9 +183,9 @@
             <div class="ub-card" {{ block.shopify_attributes }}>
               <div class="ub-card__icon">
                 {% if block.settings.icon != blank %}
-                  {{ block.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', width: 26, height: 26, alt: '' }}
+                  {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
                 {% else %}
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                  <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
                 {% endif %}
               </div>
               <div>
@@ -136,51 +198,37 @@
       {% endif %}
     </div>
 
-    <!-- Media -->
+    <!-- media -->
     <div class="ub__media">
-      <div class="ub-frame" data-parallax="16">
-        {% if section.settings.media_type == 'video' and section.settings.video_url != blank %}
-          <video autoplay muted loop playsinline {% if section.settings.video_poster != blank %}poster="{{ section.settings.video_poster | image_url: width: 1600 }}"{% endif %}>
-            <source src="{{ section.settings.video_url }}" type="video/mp4">
-          </video>
-        {% elsif section.settings.media_image != blank %}
-          {{ section.settings.media_image | image_url: width: 2200 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 1200px) 50vw, 100vw' }}
-        {% else %}
-          <div style="width:100%;height:100%;background:linear-gradient(135deg,#C7D2FE,#EEF2FF);"></div>
-        {% endif %}
+      <div class="bleed">
+        <div class="ub-frame">
+          {% if section.settings.media_image != blank %}
+            {{ section.settings.media_image
+              | image_url: width: 2200
+              | image_tag:
+                  loading: 'lazy',
+                  sizes: '(min-width: 992px) 50vw, 100vw',
+                  alt: section.settings.media_image.alt | default: section.settings.headline_accent | default: '' }}
+          {% else %}
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#E0E7FF,#C7D2FE);"></div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-(() => {
-  const root = document.getElementById('ub-csf-{{ sid }}');
-  if(!root) return;
-  const frame = root.querySelector('.ub-frame');
-  const media = frame && frame.querySelector('img,video');
-  if(frame && media){
-    const strength = parseFloat(frame.dataset.parallax||16);
-    const onScroll = () => {
-      const r = frame.getBoundingClientRect(), vh = innerHeight || document.documentElement.clientHeight;
-      const p = 1 - Math.min(Math.max((r.top + r.height) / (vh + r.height), 0), 1);
-      media.style.transform = `translateY(${(p*strength).toFixed(1)}px)`;
-    };
-    onScroll(); addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll);
-  }
-})();
-</script>
-
 {% schema %}
 {
   "name": "Ai powered production",
   "settings": [
-    { "type": "color", "id": "bg", "label": "Background", "default": "#F8F9FC" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#F2EBDD" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#111827" },
-    { "type": "color", "id": "muted", "label": "Muted text", "default": "#6B7280" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#4B5563" },
     { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
+    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": true },
     { "type": "color", "id": "surface", "label": "Card surface", "default": "#FFFFFF" },
-    { "type": "color", "id": "surface_muted", "label": "Card border/bubble", "default": "#EEF1F7" },
+    { "type": "color", "id": "surface_muted", "label": "Card border/bubble", "default": "#E5E7EB" },
 
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
@@ -188,8 +236,9 @@
 
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "SOLUTIONS FOR MODERN TEAMS" },
     { "type": "text", "id": "headline_lead", "label": "Headline – lead", "default": "Your shortcut to" },
-    { "type": "text", "id": "headline_accent", "label": "Headline – accent part", "default": "AI’s creative advantage" },
-    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>You're under pressure to do more: faster, cheaper, and with fewer resources—while figuring out how to use AI safely and effectively. That’s where we come in.</p>" },
+    { "type": "text", "id": "headline_accent", "label": "Headline – accent", "default": "AI’s creative advantage" },
+    { "type": "checkbox", "id": "accent_italic", "label": "Italic accent word", "default": true },
+    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>You're under pressure to do more: faster, cheaper, and with fewer resources, while figuring out how to use AI safely and effectively. That’s where we come in.</p>" },
 
     { "type": "checkbox", "id": "show_cta", "label": "Show CTA", "default": true },
     { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Book an AI Excellence Audit ➜" },
@@ -199,17 +248,12 @@
       { "value": "ghost", "label": "Ghost (outline)" }
     ]},
 
-    { "type": "select", "id": "media_type", "label": "Media type", "default": "image", "options": [
-      { "value": "image", "label": "Image" }, { "value": "video", "label": "Video" }
-    ]},
-    { "type": "image_picker", "id": "media_image", "label": "Image" },
-    { "type": "text", "id": "video_url", "label": "Video URL (MP4)" },
-    { "type": "image_picker", "id": "video_poster", "label": "Video poster" },
-    { "type": "select", "id": "media_ratio", "label": "Media aspect ratio", "default": "3/2", "options": [
-      { "value": "21/9", "label": "21:9" }, { "value": "16/9", "label": "16:9" }, { "value": "3/2", "label": "3:2" }, { "value": "4/5", "label": "4:5" }, { "value": "1/1", "label": "1:1" }
-    ]},
-    { "type": "select", "id": "media_fit", "label": "Media object-fit", "default": "cover", "options": [
-      { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" }, { "value": "fill", "label": "Fill" }
+    { "type": "image_picker", "id": "media_image", "label": "Right image" },
+
+    { "type": "select", "id": "icon_size", "label": "Icon size", "default": "md", "options": [
+      { "value": "sm", "label": "Small" },
+      { "value": "md", "label": "Medium" },
+      { "value": "lg", "label": "Large" }
     ]}
   ],
   "blocks": [
@@ -226,7 +270,7 @@
   "presets": [
     {
       "name": "Ai powered production",
-      "blocks": [{ "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" }]
+      "blocks": [ { "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" } ]
     }
   ]
 }
