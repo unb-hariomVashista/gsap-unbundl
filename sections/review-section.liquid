@@ -1,0 +1,121 @@
+<style>
+    .review-cards-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 35px; /* space between cards */
+        margin: 80px auto;
+        justify-content: center;
+    }
+    .review-cards {
+        width: 373.33px;
+        padding: 24px;
+        background-color: rgba(255, 255, 255, 1);
+        border: 1px solid rgba(237, 240, 255, 0.3); /* ✅ border */
+        box-shadow: 5px 5px 15px rgba(33, 70, 255, 0.08); /* ✅ box shadow */
+        border-radius: 8px;
+        text-decoration: none; /* remove underline from link */
+        display: block;
+        transition: transform 0.2s ease;
+    }
+    .review-cards:hover {
+        transform: translateY(-5px); /* hover effect */
+    }
+    .heading-img {
+        text-align: center;
+        margin-bottom: 8px;
+    }
+    .heading-img img {
+        width: 176px;
+        height: 60px;
+    }
+    .rating-img {
+        text-align: center;
+    }
+    .rating-img img {
+        width: 158.18px;
+        margin-top: 8px;
+    }
+
+    /* ✅ Mobile view (max 767px) */
+    @media (max-width: 767px) {
+        .review-cards {
+            width: 167px;
+            padding: 16px;
+            display: block;
+        }
+
+        /* 1st and 2nd card always 167px */
+        .review-cards:nth-child(1),
+        .review-cards:nth-child(2) {
+            width: 167px;
+        }
+
+        /* Exception: if there is a 4th card (next to 3rd), both 3rd and 4th become 167px */
+        .review-cards:nth-child(4n-1),
+        .review-cards:nth-child(4n) {
+            width: 350px !important;
+        }
+
+        /* Images adjust */
+        .heading-img img {
+            width: 120px;
+            height: auto;
+        }
+        .rating-img img {
+            width: 120px;
+        }
+    }
+</style>
+
+<div class="review-cards-wrapper">
+  {% for block in section.blocks %}
+    <a href="{{ block.settings.link }}" target="_blank" class="review-cards">
+        <div class="heading-img">
+          {% if block.settings.heading_image != blank %}
+            <img src="{{ block.settings.heading_image | img_url: 'medium' }}" alt="Heading Image">
+          {% endif %}
+        </div>
+        <div class="rating-img">
+          {% if block.settings.rating_image != blank %}
+            <img src="{{ block.settings.rating_image | img_url: 'medium' }}" alt="Rating Image">
+          {% endif %}
+        </div>
+    </a>
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "Review Cards",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "review_card",
+      "name": "Review Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "heading_image",
+          "label": "Heading Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "rating_image",
+          "label": "Rating Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Card Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Review Cards",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
