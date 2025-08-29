@@ -5,11 +5,12 @@
 
 {%- assign top_pad    = section.settings.pad_top    | default: 80 -%}
 {%- assign bottom_pad = section.settings.pad_bottom | default: 80 -%}
+{%- assign bg_color   = section.settings.bg_color   | default: '#FFFFFF' -%}
 
 <style>
   /* Container */
   #scrolling-statics-{{ section.id }} {
-    --bg-light: #FFFFFF;
+    --bg-light: {{ bg_color }};
     background: var(--bg-light);
     padding: {{ top_pad }}px 20px {{ bottom_pad }}px;
     overflow: hidden;
@@ -95,6 +96,12 @@
 {
   "name": "Scrolling Statics",
   "settings": [
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
     {
       "type": "range",
       "id": "pad_top",
