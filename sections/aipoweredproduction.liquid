@@ -23,6 +23,9 @@
   {%- when 'lg' -%}
     {%- assign _icon_bubble = 72 -%}
     {%- assign _icon_inner  = 36 -%}
+  {%- when 'xl' -%}
+    {%- assign _icon_bubble = 84 -%}
+    {%- assign _icon_inner  = 42 -%}
   {%- else -%}
     {%- assign _icon_bubble = 64 -%}
     {%- assign _icon_inner  = 32 -%}
@@ -96,7 +99,7 @@
     padding: 14px 28px; letter-spacing: .02em;
     border: 2px solid currentColor;
     color: var(--text); background: transparent;
-    transition: transform .2s ease, color .2s ease, border-color .2s ease;
+    transition: transform .2s ease, color .2s ease, border-color .2s ease, background-color .2s ease;
   }
   #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
   #ub-csf-{{ sid }} .ub-cta::after{
@@ -112,30 +115,22 @@
   /* features */
   #ub-csf-{{ sid }} .ub__features{ display:grid; gap:18px; margin-top: 26px; }
   @media(min-width:700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2,1fr); } }
-
-  #ub-csf-{{ sid }} .ub-card{
-    display:grid; grid-template-columns: var(--icon-bubble) 1fr;
-    gap: 18px; align-items: start;
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--surface-muted);
-    border-radius: var(--radius-xl);
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  /* details-based accordion card */
+  #ub-csf-{{ sid }} details.ub-card{
+    background: var(--surface); border:1px solid var(--surface-muted); border-radius: var(--radius-xl); padding: 0; overflow:hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  #ub-csf-{{ sid }} .ub-card:hover{
-    transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.08);
-    border-color: var(--accent);
-  }
-  #ub-csf-{{ sid }} .ub-card__icon{
-    width: var(--icon-bubble); height: var(--icon-bubble);
-    border-radius: 16px; display: grid; place-items: center;
-    background: var(--surface-muted);
-  }
-  #ub-csf-{{ sid }} .ub-card__icon img{
-    width: var(--icon-inner); height: var(--icon-inner); object-fit: contain;
-  }
-  #ub-csf-{{ sid }} .ub-card__title{ margin: 4px 0 6px; font-weight: 800; font-size: 18px; color: var(--text); }
-  #ub-csf-{{ sid }} .ub-card__desc{ margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  #ub-csf-{{ sid }} details.ub-card:hover{ transform: translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.08); border-color: var(--accent); }
+  #ub-csf-{{ sid }} details.ub-card[open]{ border-color: var(--accent); }
+  #ub-csf-{{ sid }} .ub-card__summary{ list-style:none; display:grid; grid-template-columns: var(--icon-bubble) 1fr auto; gap:18px; align-items:center; padding: 16px 20px; cursor:pointer; }
+  #ub-csf-{{ sid }} .ub-card__summary::-webkit-details-marker{ display:none; }
+  #ub-csf-{{ sid }} .ub-card__icon{ width: var(--icon-bubble); height: var(--icon-bubble); border-radius:16px; display:grid; place-items:center; background: var(--surface-muted); }
+  #ub-csf-{{ sid }} .ub-card__icon img{ width: var(--icon-inner); height: var(--icon-inner); object-fit:contain; }
+  #ub-csf-{{ sid }} .ub-card__title{ margin:0; font-weight:800; font-size:18px; color: var(--text); }
+  #ub-csf-{{ sid }} .ub-card__chev{ width:16px; height:16px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform: rotate(-45deg); opacity:.7; transition: transform .18s ease, opacity .18s ease; }
+  #ub-csf-{{ sid }} details.ub-card[open] .ub-card__chev{ transform: rotate(45deg); opacity:1; }
+  #ub-csf-{{ sid }} .ub-card__content{ padding: 0 20px 18px 20px; display:none; }
+  #ub-csf-{{ sid }} details.ub-card[open] .ub-card__content{ display:block; }
+  #ub-csf-{{ sid }} .ub-card__desc{ margin:0; color: var(--muted); font-size:15px; line-height:1.5; }
 
   /* media col */
   #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
@@ -170,30 +165,32 @@
         <div class="ub__body">{{ section.settings.body_html }}</div>
       {% endif %}
 
-      {% if section.settings.show_cta %}
-        <a href="{{ section.settings.cta_link | default: routes.contact_url }}"
-           class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}">
-           <span>{{ section.settings.cta_text }}</span>
-        </a>
-      {% endif %}
-
       {% if section.blocks.size > 0 %}
         <div class="ub__features">
           {% for block in section.blocks %}
-            <div class="ub-card" {{ block.shopify_attributes }}>
-              <div class="ub-card__icon">
-                {% if block.settings.icon != blank %}
-                  {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
-                {% else %}
-                  <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
-                {% endif %}
-              </div>
-              <div>
-                <div class="ub-card__title">{{ block.settings.title }}</div>
+            <details class="ub-card" {{ block.shopify_attributes }}>
+              <summary class="ub-card__summary">
+                <div class="ub-card__icon">
+                  {% if block.settings.icon != blank %}
+                    {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
+                  {% else %}
+                    <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                  {% endif %}
+                </div>
+                <h3 class="ub-card__title">{{ block.settings.title }}</h3>
+                <i class="ub-card__chev" aria-hidden="true"></i>
+              </summary>
+              <div class="ub-card__content">
                 <p class="ub-card__desc">{{ block.settings.desc }}</p>
               </div>
-            </div>
+            </details>
           {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_cta %}
+        <div style="margin-top: 20px;">
+          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></a>
         </div>
       {% endif %}
     </div>
@@ -253,7 +250,8 @@
     { "type": "select", "id": "icon_size", "label": "Icon size", "default": "md", "options": [
       { "value": "sm", "label": "Small" },
       { "value": "md", "label": "Medium" },
-      { "value": "lg", "label": "Large" }
+      { "value": "lg", "label": "Large" },
+      { "value": "xl", "label": "X-Large" }
     ]}
   ],
   "blocks": [
