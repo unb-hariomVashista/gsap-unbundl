@@ -42,12 +42,126 @@
       "type": "career-life-section",
       "name": "Career Life Section",
       "settings": {
+        "top-right-icon": "shopify://shop_images/top-right.png",
+        "bottom-left-icon": "shopify://shop_images/bottom-left.png",
         "para": "Brainstorms that feel like jam sessions.<br>Celebrations that feel like family.<br>And challenges that feel like opportunities.<br><span class='highlight'>That's life here.</span>"
       }
     },
     "career_brands_and_departments_VEDJnx": {
       "type": "career-brands-and-departments",
-      "disabled": true,
+      "blocks": {
+        "brand_first_jtVX7E": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/faber-brand.png"
+          }
+        },
+        "brand_first_kytQKn": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/sheen.png"
+          }
+        },
+        "brand_first_FAxMpR": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/july.png"
+          }
+        },
+        "brand_first_RF9NBP": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/mobiboost_345ac826-0038-4f54-bf7b-802c51f4cc0f.png"
+          }
+        },
+        "brand_first_xqiLWb": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/clove.png"
+          }
+        },
+        "brand_first_n36dfX": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/Frame_7697_3c0846c6-58e6-4954-9545-a7b41d6afa2a.png"
+          }
+        },
+        "brand_second_aincGc": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/saral.png"
+          }
+        },
+        "brand_second_bjMXB6": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427319765_3ffb810b-d04a-4827-86fd-7b7f9ee28bff.png"
+          }
+        },
+        "brand_second_nEBzGC": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/et.png"
+          }
+        },
+        "brand_second_L9q3cX": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/color-logo_1.svg"
+          }
+        },
+        "brand_second_BF8HBn": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/Frame_af2d88ea-5ec6-4354-ba00-fdf6f3c5d790.png"
+          }
+        },
+        "department_RcGmaz": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/design-depart.png",
+            "department": "Design"
+          }
+        },
+        "department_UntJNR": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/dev.png",
+            "department": "Development"
+          }
+        },
+        "department_XgLWBG": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/marketing.png",
+            "department": "Marketing"
+          }
+        },
+        "department_3cpE7e": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/seo_1bef5d2a-61f9-4bd2-837c-467599501266.png",
+            "department": "SEO"
+          }
+        }
+      },
+      "block_order": [
+        "brand_first_jtVX7E",
+        "brand_first_kytQKn",
+        "brand_first_FAxMpR",
+        "brand_first_RF9NBP",
+        "brand_first_xqiLWb",
+        "brand_first_n36dfX",
+        "brand_second_aincGc",
+        "brand_second_bjMXB6",
+        "brand_second_nEBzGC",
+        "brand_second_L9q3cX",
+        "brand_second_BF8HBn",
+        "department_RcGmaz",
+        "department_UntJNR",
+        "department_XgLWBG",
+        "department_3cpE7e"
+      ],
       "name": "Career Brands and Dep",
       "settings": {
         "top_content": "We’re not just a digital agency—we’re growth partners. With <span class='blue'>60+ experts</span> across SEO, social media, design, production, development, and lead generation, we’ve helped <span class='blue'>200+ brands</span> scale smarter and faster."
@@ -60,6 +174,34 @@
     },
     "career_why_section_J3Aqe4": {
       "type": "career-why-section",
+      "blocks": {
+        "faq_98xaE8": {
+          "type": "Faq",
+          "settings": {
+            "question": "Good Food, Good Mood",
+            "answer": "We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas."
+          }
+        },
+        "faq_6V4EiU": {
+          "type": "Faq",
+          "settings": {
+            "question": "Good Food, Good Mood",
+            "answer": "We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas."
+          }
+        },
+        "faq_efa4t9": {
+          "type": "Faq",
+          "settings": {
+            "question": "Good Food, Good Mood",
+            "answer": "We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas."
+          }
+        }
+      },
+      "block_order": [
+        "faq_98xaE8",
+        "faq_6V4EiU",
+        "faq_efa4t9"
+      ],
       "name": "Career why section",
       "settings": {
         "right-image": "shopify://shop_images/right-img.png"
@@ -69,6 +211,154 @@
       "type": "hiring-section",
       "name": "Career hiring section",
       "settings": {}
+    },
+    "career_social_TpQ4Xa": {
+      "type": "career-social",
+      "blocks": {
+        "social_HUctCg": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/ins-hd.png",
+            "url": "",
+            "mobile_height": 40
+          }
+        },
+        "social_XJ9LG8": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/new.png",
+            "url": "",
+            "mobile_height": 30
+          }
+        },
+        "social_k9PV3r": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/link.png",
+            "url": "",
+            "mobile_height": 25
+          }
+        },
+        "social_GJQnw4": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/abm.png",
+            "url": "",
+            "mobile_height": 20
+          }
+        },
+        "social_hVJFM8": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/gl.png",
+            "url": "",
+            "mobile_height": 25
+          }
+        },
+        "social_MkWmYH": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/internd.png",
+            "url": "",
+            "mobile_height": 30
+          }
+        }
+      },
+      "block_order": [
+        "social_HUctCg",
+        "social_XJ9LG8",
+        "social_k9PV3r",
+        "social_GJQnw4",
+        "social_hVJFM8",
+        "social_MkWmYH"
+      ],
+      "name": "Career social section",
+      "settings": {
+        "heading": "See what life at Unbundl looks like outside the website."
+      }
+    },
+    "career_faq_4fhr8d": {
+      "type": "career-faq",
+      "blocks": {
+        "faq_icbThq": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_FzMk4L": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_rYa7Ei": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_DgAT9A": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_a4aF7G": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_mTJJFW": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_Pj4qrK": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_KnPBKP": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        },
+        "faq_wYGyTq": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is SEO and why do I need it for my business?",
+            "answer": "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quis eum praesentium ab molestiae quidem magni? Quibusdam nobis saepe modi aliquid adipisci doloribus. Fugiat rerum officiis doloribus quod, repellat officia quos perferendis nesciunt dolorum nobis aliquam, dolore tenetur illo qui recusandae!"
+          }
+        }
+      },
+      "block_order": [
+        "faq_icbThq",
+        "faq_FzMk4L",
+        "faq_rYa7Ei",
+        "faq_DgAT9A",
+        "faq_a4aF7G",
+        "faq_mTJJFW",
+        "faq_Pj4qrK",
+        "faq_KnPBKP",
+        "faq_wYGyTq"
+      ],
+      "name": "Career Faq",
+      "settings": {
+        "heading": "Frequently Asked <br class=\"mob-none\"> Questions"
+      }
     }
   },
   "order": [
@@ -78,6 +368,8 @@
     "career_brands_and_departments_VEDJnx",
     "career_apply_section_bQM3aJ",
     "career_why_section_J3Aqe4",
-    "hiring_section_KcByfe"
+    "hiring_section_KcByfe",
+    "career_social_TpQ4Xa",
+    "career_faq_4fhr8d"
   ]
 }

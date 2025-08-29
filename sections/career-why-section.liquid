@@ -54,21 +54,28 @@
     justify-content: space-between;
   }
   .why-good-food {
-    color: #6F2FFC;
     margin-bottom: 2px;
     font-weight: 700;
     display: block;
   }
   .why-accordion-content {
-    display: none;
-    padding-bottom: 18px;
+    max-height: 0;
+    overflow: hidden;
     color: #444;
     font-size: 2rem;
     line-height: 1.5;
+    transition: max-height 0.4s ease
+    , padding 0.4s ease;
+    padding: 0;
+  }
+  .why-accordion-title[aria-expanded="true"] {
+    color: #6F2FFC;
   }
   .why-accordion-title[aria-expanded="true"] + .why-accordion-content {
-    display: block;
+    max-height: 1000px;
+    padding-bottom: 18px;
   }
+
   @media (max-width: 900px) {
     .why-section {
       flex-direction: column;
@@ -85,79 +92,70 @@
       font-size: 3.2rem;
       margin-bottom: 16px;
     }
-    .why-content {
-      max-width: 100%;
+  }
+  @media screen and (max-width: 768px) {
+    .why-accordion-title,
+    .why-accordion-content {
+      font-size: 1.8rem;
     }
   }
 
-  @media screen and (max-width: 768px) {
-    .why-accordion-title {
-        font-size: 1.8rem;
-    }
-    .why-accordion-content {
-        font-size: 1.8rem;
-    }
-  }
 </style>
+
 
 <div class="why-section">
   <div class="why-content">
     <div class="why-head">Why We’re the Right Place for You?</div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="true">
-        <span class="why-good-food">Good Food, Good Mood</span>
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content">
-        We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas.
+
+    {% for block in section.blocks %}
+      <div class="why-accordion-section">
+        <button
+          class="why-accordion-title"
+          {% if forloop.first %}
+          aria-expanded="true"
+          {% endif %}>
+          <span class="why-good-food">{{ block.settings.question }}</span>
+          <span>
+            <svg
+              width="14"
+              height="9"
+              viewBox="0 0 14 9"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M13 1.09814L7 7.09814L1 1.09814"
+                stroke="#1A1A1A"
+                stroke-width="2" />
+            </svg>
+          </span>
+        </button>
+        <div class="why-accordion-content">
+          {{ block.settings.answer }}
+        </div>
       </div>
-    </div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="false">Celebrations That Count
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content"></div>
-    </div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="false">Open Door Policy
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content"></div>
-    </div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="false">Young and Vibrant Team
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content"></div>
-    </div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="false">Flexibility & Work-Life Balance
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content"></div>
-    </div>
-    <div class="why-accordion-section">
-      <button class="why-accordion-title" aria-expanded="false">Empowering Every Journey
-        <span>⌄</span>
-      </button>
-      <div class="why-accordion-content"></div>
-    </div>
+    {% endfor %}
+
   </div>
   <div class="why-image-box">
-    <img src="{{ section.settings.right-image |  image_url  }}" alt="Right image" />
+    <img src="{{ section.settings.right-image | image_url }}" alt="Right image" />
   </div>
 </div>
 
+
 <script>
-    document.querySelectorAll('.why-accordion-title').forEach(btn => {
-      btn.addEventListener('click', function () {
-        const expanded = btn.getAttribute('aria-expanded') === 'true';
-        document.querySelectorAll('.why-accordion-title').forEach(b => b.setAttribute('aria-expanded', 'false'));
-        if (!expanded) {
-          btn.setAttribute('aria-expanded', 'true');
-        }
-      });
+  document.querySelectorAll('.why-accordion-title').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const currentlyExpanded = this.getAttribute('aria-expanded') === 'true';
+    // Close all accordions
+    document.querySelectorAll('.why-accordion-title').forEach(b => {
+      b.setAttribute('aria-expanded', 'false');
     });
+    // Open this one if it was closed
+    if (!currentlyExpanded) {
+      this.setAttribute('aria-expanded', 'true');
+    }
+  });
+  });
 </script>
 
 {% schema %}
@@ -168,6 +166,23 @@
         "type": "image_picker",
         "id": "right-image",
         "label": "Right Image"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "Faq",
+        "name": "faq",
+        "settings": [
+          {
+            "type": "liquid",
+            "id": "question",
+            "label": "Question"
+          }, {
+            "type": "liquid",
+            "id": "answer",
+            "label": "Answer"
+          }
+        ]
       }
     ],
     "presets": [
