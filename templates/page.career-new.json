@@ -11,13 +11,73 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 100,
         "padding_bottom": 28
       }
+    },
+    "career_banner_kBiyhU": {
+      "type": "career-banner",
+      "name": "Career Banner",
+      "settings": {
+        "banner_image": "shopify://shop_images/bg.webp",
+        "top_heading": "At Unbundl, you don't just build brands.",
+        "main_heading": "You build",
+        "highlight_1": "careers.",
+        "highlight_1_color": "yellow",
+        "highlight_2": "ideas.",
+        "highlight_2_color": "red",
+        "highlight_3": "leaders.",
+        "highlight_3_color": "green",
+        "highlight_4": "the Future.",
+        "highlight_4_color": "blue",
+        "button_1_text": "Life @ Unbundl",
+        "button_1_link": "",
+        "button_2_text": "Job Openings",
+        "button_2_link": ""
+      }
+    },
+    "career_life_section_aQdTnQ": {
+      "type": "career-life-section",
+      "name": "Career Life Section",
+      "settings": {
+        "para": "Brainstorms that feel like jam sessions.<br>Celebrations that feel like family.<br>And challenges that feel like opportunities.<br><span class='highlight'>That's life here.</span>"
+      }
+    },
+    "career_brands_and_departments_VEDJnx": {
+      "type": "career-brands-and-departments",
+      "disabled": true,
+      "name": "Career Brands and Dep",
+      "settings": {
+        "top_content": "We’re not just a digital agency—we’re growth partners. With <span class='blue'>60+ experts</span> across SEO, social media, design, production, development, and lead generation, we’ve helped <span class='blue'>200+ brands</span> scale smarter and faster."
+      }
+    },
+    "career_apply_section_bQM3aJ": {
+      "type": "career-apply-section",
+      "name": "Career apply section",
+      "settings": {}
+    },
+    "career_why_section_J3Aqe4": {
+      "type": "career-why-section",
+      "name": "Career why section",
+      "settings": {
+        "right-image": "shopify://shop_images/right-img.png"
+      }
+    },
+    "hiring_section_KcByfe": {
+      "type": "hiring-section",
+      "name": "Career hiring section",
+      "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "career_banner_kBiyhU",
+    "career_life_section_aQdTnQ",
+    "career_brands_and_departments_VEDJnx",
+    "career_apply_section_bQM3aJ",
+    "career_why_section_J3Aqe4",
+    "hiring_section_KcByfe"
   ]
 }
