@@ -1,0 +1,179 @@
+<style>
+  .why-section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 40px 120px;
+    gap: 48px;
+    background: #fff;
+  }
+  .why-image-box {
+    flex-basis: 440px;
+    min-width: 340px;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .why-image-box img {
+    width: 100%;
+    height: auto;
+    border-radius: 22px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+    display: block;
+  }
+  .why-content {
+    flex: 1;
+  }
+  .why-head {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: #15120E;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .why-accordion-section {
+    margin-bottom: 18px;
+    border-bottom: 1px solid #eee;
+  }
+  .why-accordion-title {
+    font-weight: 700;
+    cursor: pointer;
+    padding: 14px 0;
+    font-size: 2rem;
+    outline: none;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .why-good-food {
+    color: #6F2FFC;
+    margin-bottom: 2px;
+    font-weight: 700;
+    display: block;
+  }
+  .why-accordion-content {
+    display: none;
+    padding-bottom: 18px;
+    color: #444;
+    font-size: 2rem;
+    line-height: 1.5;
+  }
+  .why-accordion-title[aria-expanded="true"] + .why-accordion-content {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    .why-section {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 18px 20px;
+      gap: 24px;
+    }
+    .why-image-box {
+      min-width: 200px;
+      margin-bottom: 12px;
+      max-width: 100%;
+    }
+    .why-head {
+      font-size: 3.2rem;
+      margin-bottom: 16px;
+    }
+    .why-content {
+      max-width: 100%;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .why-accordion-title {
+        font-size: 1.8rem;
+    }
+    .why-accordion-content {
+        font-size: 1.8rem;
+    }
+  }
+</style>
+
+<div class="why-section">
+  <div class="why-content">
+    <div class="why-head">Why We’re the Right Place for You?</div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="true">
+        <span class="why-good-food">Good Food, Good Mood</span>
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content">
+        We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas.
+      </div>
+    </div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="false">Celebrations That Count
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content"></div>
+    </div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="false">Open Door Policy
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content"></div>
+    </div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="false">Young and Vibrant Team
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content"></div>
+    </div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="false">Flexibility & Work-Life Balance
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content"></div>
+    </div>
+    <div class="why-accordion-section">
+      <button class="why-accordion-title" aria-expanded="false">Empowering Every Journey
+        <span>⌄</span>
+      </button>
+      <div class="why-accordion-content"></div>
+    </div>
+  </div>
+  <div class="why-image-box">
+    <img src="{{ section.settings.right-image |  image_url  }}" alt="Right image" />
+  </div>
+</div>
+
+<script>
+    document.querySelectorAll('.why-accordion-title').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        document.querySelectorAll('.why-accordion-title').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        if (!expanded) {
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+</script>
+
+{% schema %}
+  {
+    "name": "Career why section",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "right-image",
+        "label": "Right Image"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career why section"
+      }
+    ]
+  }
+{% endschema %}

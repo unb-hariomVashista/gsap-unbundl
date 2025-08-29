@@ -1,0 +1,151 @@
+<style>
+  .hiring-section {
+    background: #18171b;
+    color: #fff;
+    padding: 60px 120px;
+  }
+  .hiring-section__head-block {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .hiring-section__head {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .hiring-section__subhead {
+    font-size: 2rem;
+    color: #d4d4d6;
+    font-weight: 400;
+  }
+  .hiring-section__cards {
+    display: flex;
+    flex-direction: row;
+    gap: 32px;
+    justify-content: center;
+    align-items: stretch;
+  }
+  .hiring-section__card {
+    background: rgba(40, 40, 45, 0.93);
+    border-radius: 12px;
+    box-shadow: 0 2px 22px 0 rgba(0, 0, 0, 0.09);
+    padding: 32px 24px 28px;
+    flex: 1 1 0;
+    min-width: 230px;
+    max-width: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .hiring-section__card-number {
+    background: #28282d;
+    color: #b6b7bb;
+    display: inline-block;
+    font-size: 2rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+  }
+  .hiring-section__card-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    line-height: 125%;
+  }
+  .hiring-section__card-desc {
+    color: #d4d4d6;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 140%;
+  }
+
+  /* Mobile - stack cards vertically */
+  @media (max-width: 768px) {
+    .hiring-section__card-number {
+      font-size: 1.8rem;
+    }
+    .hiring-section {
+      padding: 32px 20px;
+    }
+    .hiring-section__head {
+      font-size: 3.2rem;
+    }
+    .hiring-section__subhead {
+      font-size: 1.6rem;
+    }
+    .hiring-section__cards {
+      flex-direction: column;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .hiring-section__card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .hiring-section__card-title {
+      font-size: 2rem;
+    }
+    .hiring-section__card-desc {
+      font-size: 1.8rem;
+    }
+
+  }
+
+
+</style>
+
+<div class="hiring-section">
+  <div class="hiring-section__head-block">
+    <h2 class="hiring-section__head">Unbundl’s Hiring, Simplified</h2>
+    <div class="hiring-section__subhead">
+      Our process is fast, transparent, and designed to respect your time.
+    </div>
+  </div>
+  <div class="hiring-section__cards">
+    <div class="hiring-section__card">
+      <div class="hiring-section__card-number">01</div>
+      <div class="hiring-section__card-title">Application Stage</div>
+      <div class="hiring-section__card-desc">
+        The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.
+      </div>
+    </div>
+    <div class="hiring-section__card">
+      <div class="hiring-section__card-number">02</div>
+      <div class="hiring-section__card-title">Role-Related Assessment</div>
+      <div class="hiring-section__card-desc">
+        Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.
+      </div>
+    </div>
+    <div class="hiring-section__card">
+      <div class="hiring-section__card-number">03</div>
+      <div class="hiring-section__card-title">Interview Stage</div>
+      <div class="hiring-section__card-desc">
+        This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.
+      </div>
+    </div>
+    <div class="hiring-section__card">
+      <div class="hiring-section__card-number">04</div>
+      <div class="hiring-section__card-title">Offer Initiation</div>
+      <div class="hiring-section__card-desc">
+        Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+  {
+    "name": "Career hiring section",
+    "settings": [],
+    "presets": [
+      {
+        "name": "Career hiring section"
+      }
+    ]
+  }
+{% endschema %}
