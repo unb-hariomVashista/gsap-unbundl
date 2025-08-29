@@ -2,7 +2,7 @@
     .review-cards-wrapper {
         display: flex;
         flex-wrap: wrap;
-        gap: 24px; /* space between cards */
+        gap: 35px; /* space between cards */
         margin: 80px auto;
         justify-content: center;
     }
@@ -21,35 +21,47 @@
         transform: translateY(-5px); /* hover effect */
     }
     .heading-img {
-        margin-left: 5rem;
+        text-align: center;
+        margin-bottom: 8px;
     }
     .heading-img img {
         width: 176px;
         height: 60px;
     }
+    .rating-img {
+        text-align: center;
+    }
     .rating-img img {
-        margin-left: 6rem;
         width: 158.18px;
         margin-top: 8px;
     }
 
-    /* ✅ Mobile view (cards shrink to 167px) */
+    /* ✅ Mobile view (max 767px) */
     @media (max-width: 767px) {
         .review-cards {
             width: 167px;
-            padding: 16px; /* optional: smaller padding on mobile */
-            display: flex;
-            flex-wrap: wrap;
+            padding: 16px;
+            display: block;
         }
-        .heading-img {
-            margin-left: 1rem; /* adjust alignment */
+
+        /* 1st and 2nd card always 167px */
+        .review-cards:nth-child(1),
+        .review-cards:nth-child(2) {
+            width: 167px;
         }
+
+        /* Exception: if there is a 4th card (next to 3rd), both 3rd and 4th become 167px */
+        .review-cards:nth-child(4n-1),
+        .review-cards:nth-child(4n) {
+            width: 350px !important;
+        }
+
+        /* Images adjust */
         .heading-img img {
             width: 120px;
             height: auto;
         }
         .rating-img img {
-            margin-left: 1.5rem;
             width: 120px;
         }
     }
