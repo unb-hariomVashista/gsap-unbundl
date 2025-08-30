@@ -1,0 +1,215 @@
+<style>
+  .career-image-scroller {
+    background-color: #0A0A0F;
+    padding: 40px 0;
+    overflow: hidden;
+  }
+  .career-image-scroller .first-scroller {
+    margin-bottom: 40px;
+  }
+
+  .career-image-scroller .first-scroller,
+  .career-image-scroller .second-scroller {
+    display: flex;
+    gap: 40px;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    flex-shrink: 0;
+  }
+
+  .career-image-scroller .first-scroller .image,
+  .career-image-scroller .second-scroller .image {
+    height: 100%;
+  }
+
+  .career-image-scroller .first-scroller .image-contain,
+  .career-image-scroller .second-scroller .image-contain {
+    position: relative;
+    height: 295px;
+  }
+
+  .career-image-scroller .text-contain p {
+    color: #fff;
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 2.2rem;
+    font-family: var(--mulish-extraBold);
+    line-height: 120%;
+  }
+
+  .career-image-scroller .text-contain {
+    position: relative;
+    padding: 20px;
+    display: flex;
+    align-items: end;
+  }
+
+  .career-image-scroller .text-contain .bg-image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .career-image-scroller .first-scroller {
+      animation: imageScroll 40s linear infinite;
+    }
+
+    .career-image-scroller .second-scroller {
+      animation: imageScrollOpposite 40s linear infinite;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .career-image-scroller .first-scroller {
+      animation: imageScroll 20s linear infinite;
+    }
+
+    .career-image-scroller .second-scroller {
+      animation: imageScrollOpposite 20s linear infinite;
+    }
+  }
+
+
+  @keyframes imageScroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-100% - 40px));
+    }
+  }
+
+  @keyframes imageScrollOpposite {
+    0% {
+      transform: translateX(calc(-100% - 40px));
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+</style>
+
+<div class="career-image-scroller">
+  <div class="first-scroller">
+
+    {% for i in (1..4) %}
+      {% for block in section.blocks %}
+        {% if block.type == 'ImageFirst' %}
+          <div class="image-contain">
+            <img
+              class="image"
+              src="{{ block.settings.image |  image_url }}"
+              alt="">
+          </div>
+        {% elsif block.type == 'TextFirst' %}
+          <div class="text-contain" style="min-width: {{ block.settings.min-width }}px">
+            <img
+              class="bg-image"
+              src="{{ block.settings.bg-image | image_url  }}"
+              alt="">
+            <p>{{ block.settings.text }}</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+
+  </div>
+  <div class="second-scroller">
+
+    {% for i in (1..4) %}
+      {% for block in section.blocks %}
+        {% if block.type == 'ImageSecond' %}
+          <div class="image-contain">
+            <img
+              class="image"
+              src="{{ block.settings.image |  image_url }}"
+              alt="">
+          </div>
+        {% elsif block.type == 'TextSecond' %}
+          <div class="text-contain" style="min-width: {{ block.settings.min-width }}px">
+            <img
+              class="bg-image"
+              src="{{ block.settings.bg-image |  image_url  }}"
+              alt="">
+            <p>{{ block.settings.text }}</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Career Image scroller",
+    "blocks": [
+      {
+        "type": "ImageFirst",
+        "name": "Image First",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          }
+        ]
+      }, {
+        "type": "TextFirst",
+        "name": "Text First",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "bg-image",
+            "label": "Bg Image"
+          }, {
+            "type": "text",
+            "id": "text",
+            "label": "Text"
+          }, {
+            "type": "number",
+            "id": "min-width",
+            "label": "Min width"
+          }
+        ]
+      }, {
+        "type": "ImageSecond",
+        "name": "Image Second",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          }
+        ]
+      }, {
+        "type": "TextSecond",
+        "name": "Text Second",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "bg-image",
+            "label": "Bg Image"
+          }, {
+            "type": "text",
+            "id": "text",
+            "label": "Text"
+          }, {
+            "type": "number",
+            "id": "min-width",
+            "label": "Min width"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career Image scroller"
+      }
+    ]
+  }
+{% endschema %}
