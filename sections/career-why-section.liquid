@@ -78,10 +78,13 @@
 
   @media (max-width: 900px) {
     .why-section {
-      flex-direction: column;
+      flex-direction: column-reverse;
       align-items: stretch;
       padding: 18px 20px;
       gap: 24px;
+    }
+    .why-image-box {
+      flex-basis: unset;
     }
     .why-image-box {
       min-width: 200px;
@@ -105,7 +108,7 @@
 
 <div class="why-section">
   <div class="why-content">
-    <div class="why-head">Why We’re the Right Place for You?</div>
+    <div class="why-head">{{ section.settings.heading }}</div>
 
     {% for block in section.blocks %}
       <div class="why-accordion-section">
@@ -143,21 +146,7 @@
 
 
 <script>
-  // document.querySelectorAll('.why-accordion-title').forEach(btn => {
-  // btn.addEventListener('click', function () {
-  //   const currentlyExpanded = this.getAttribute('aria-expanded') === 'true';
-  //   // Close all accordions
-  //   document.querySelectorAll('.why-accordion-title').forEach(b => {
-  //     b.setAttribute('aria-expanded', 'false');
-  //   });
-  //   // Open this one if it was closed
-  //   if (!currentlyExpanded) {
-  //     this.setAttribute('aria-expanded', 'true');
-  //   }
-  // });
-  // });
  document.querySelectorAll('.why-accordion-title').forEach(btn => {
-  // Initialize the first accordion to be open with transition (if needed)
   if (btn.getAttribute('aria-expanded') === 'true') {
     const content = btn.nextElementSibling;
     if (content) {
@@ -170,29 +159,24 @@
     const currentlyExpanded = this.getAttribute('aria-expanded') === 'true';
     const content = this.nextElementSibling;
 
-    // Close all others with animation, except the one being clicked
     document.querySelectorAll('.why-accordion-title').forEach(b => {
       if (b !== this && b.getAttribute('aria-expanded') === 'true') {
         const c = b.nextElementSibling;
-        // Start the closing transition
         c.style.maxHeight = c.scrollHeight + 'px';
-        void c.offsetHeight; // Trigger reflow to ensure transition starts
+        void c.offsetHeight;
         c.style.maxHeight = '0';
         c.style.paddingBottom = '0';
         b.setAttribute('aria-expanded', 'false');
       }
     });
 
-    // Toggle the clicked accordion smoothly
     if (currentlyExpanded) {
-      // Close this accordion
       content.style.maxHeight = content.scrollHeight + 'px';
       void content.offsetHeight;
       content.style.maxHeight = '0';
       content.style.paddingBottom = '0';
       this.setAttribute('aria-expanded', 'false');
     } else {
-      // Open this accordion
       this.setAttribute('aria-expanded', 'true');
       content.style.maxHeight = content.scrollHeight + 'px';
       content.style.paddingBottom = '18px';
@@ -211,6 +195,10 @@
         "type": "image_picker",
         "id": "right-image",
         "label": "Right Image"
+      }, {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading"
       }
     ],
     "blocks": [

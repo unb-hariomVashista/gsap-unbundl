@@ -42,10 +42,79 @@
       "type": "career-life-section",
       "name": "Career Life Section",
       "settings": {
-        "top-right-icon": "shopify://shop_images/top-right.png",
-        "bottom-left-icon": "shopify://shop_images/bottom-left.png",
+        "top-right-icon": "shopify://shop_images/top-right-removebg-preview.png",
+        "bottom-left-icon": "shopify://shop_images/bottom-left-removebg-preview.png",
         "para": "Brainstorms that feel like jam sessions.<br>Celebrations that feel like family.<br>And challenges that feel like opportunities.<br><span class='highlight'>That's life here.</span>"
       }
+    },
+    "career_image_scroller_WQmUpT": {
+      "type": "career-image-scroller",
+      "blocks": {
+        "text_first_ghg48R": {
+          "type": "TextFirst",
+          "settings": {
+            "bg-image": "shopify://shop_images/bg-text.png",
+            "text": "Ideas don’t come from titles here—they come from everywhere.",
+            "min-width": 235
+          }
+        },
+        "image_first_FRw3kn": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/all.png"
+          }
+        },
+        "image_first_Hfm39j": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427320029.png"
+          }
+        },
+        "image_first_QNH7pg": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427320028.png"
+          }
+        },
+        "image_second_NCpwa4": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new_559c42bf-62d9-44af-940c-05b63a8c2cb6.png"
+          }
+        },
+        "image_second_z43WiT": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new-2.png"
+          }
+        },
+        "text_second_WQKYmw": {
+          "type": "TextSecond",
+          "settings": {
+            "bg-image": "shopify://shop_images/bg-text-2.png",
+            "text": "From late-night brainstorms to big campaign launches—teamwork fuels it all.",
+            "min-width": 295
+          }
+        },
+        "image_second_8dmTnQ": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new-3.png"
+          }
+        }
+      },
+      "block_order": [
+        "text_first_ghg48R",
+        "image_first_FRw3kn",
+        "image_first_Hfm39j",
+        "image_first_QNH7pg",
+        "image_second_NCpwa4",
+        "image_second_z43WiT",
+        "text_second_WQKYmw",
+        "image_second_8dmTnQ"
+      ],
+      "name": "Career Image scroller",
+      "settings": {}
     },
     "career_brands_and_departments_VEDJnx": {
       "type": "career-brands-and-departments",
@@ -365,6 +434,7 @@
     "main",
     "career_banner_kBiyhU",
     "career_life_section_aQdTnQ",
+    "career_image_scroller_WQmUpT",
     "career_brands_and_departments_VEDJnx",
     "career_apply_section_bQM3aJ",
     "career_why_section_J3Aqe4",

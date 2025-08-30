@@ -9,6 +9,10 @@
     gap: 40px;
   }
 
+  .career-faq b {
+    font-weight: 700;
+  }
+
   .career-faq__title {
     font-size: 4rem;
     font-weight: 800;
@@ -81,13 +85,20 @@
   }
 
   /* Responsive styles */
-  @media (max-width: 768px) {
+  @media (max-width: 1200px) {
     .career-faq {
       max-width: 100%;
       padding: 40px 20px;
       flex-direction: column;
       gap: 0;
     }
+    .career-faq .mob-none {
+      display: none;
+    }
+
+  }
+  @media (max-width: 768px) {
+
     .career-faq__answer {
       font-size: 1.8rem;
     }
@@ -97,10 +108,6 @@
     .career-faq__view-more {
       display: block;
     }
-    .mob-none {
-      display: none;
-    }
-
     .faq-extra {
       display: none;
     }

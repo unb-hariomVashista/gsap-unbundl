@@ -103,52 +103,97 @@
 
 <div class="hiring-section">
   <div class="hiring-section__head-block">
-    <h2 class="hiring-section__head">Unbundl’s Hiring, Simplified</h2>
+    <h2 class="hiring-section__head">{{ section.settings.heading | default: "Unbundl’s Hiring, Simplified" }}</h2>
     <div class="hiring-section__subhead">
-      Our process is fast, transparent, and designed to respect your time.
+      {{ section.settings.subheading | default: "Our process is fast, transparent, and designed to respect your time." }}
     </div>
   </div>
   <div class="hiring-section__cards">
-    <div class="hiring-section__card">
-      <div class="hiring-section__card-number">01</div>
-      <div class="hiring-section__card-title">Application Stage</div>
-      <div class="hiring-section__card-desc">
-        The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.
+    {% for card in section.blocks %}
+      <div class="hiring-section__card">
+        <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
+        <div class="hiring-section__card-title">{{ card.settings.title }}</div>
+        <div class="hiring-section__card-desc">{{ card.settings.description }}</div>
       </div>
-    </div>
-    <div class="hiring-section__card">
-      <div class="hiring-section__card-number">02</div>
-      <div class="hiring-section__card-title">Role-Related Assessment</div>
-      <div class="hiring-section__card-desc">
-        Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.
-      </div>
-    </div>
-    <div class="hiring-section__card">
-      <div class="hiring-section__card-number">03</div>
-      <div class="hiring-section__card-title">Interview Stage</div>
-      <div class="hiring-section__card-desc">
-        This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.
-      </div>
-    </div>
-    <div class="hiring-section__card">
-      <div class="hiring-section__card-number">04</div>
-      <div class="hiring-section__card-title">Offer Initiation</div>
-      <div class="hiring-section__card-desc">
-        Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.
-      </div>
-    </div>
+    {% endfor %}
   </div>
 </div>
 
-
 {% schema %}
-  {
-    "name": "Career hiring section",
-    "settings": [],
-    "presets": [
-      {
-        "name": "Career hiring section"
-      }
-    ]
-  }
+{
+  "name": "Career hiring section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Unbundl’s Hiring, Simplified"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Section Subheading",
+      "default": "Our process is fast, transparent, and designed to respect your time."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Hiring Step Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title",
+          "default": "Application Stage"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Card Description",
+          "default": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Career hiring section",
+      "settings": {
+        "heading": "Unbundl’s Hiring, Simplified",
+        "subheading": "Our process is fast, transparent, and designed to respect your time."
+      },
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
 {% endschema %}
