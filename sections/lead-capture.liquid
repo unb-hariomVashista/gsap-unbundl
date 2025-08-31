@@ -1,193 +1,139 @@
 {% comment %}
-  sections/lead-capture.liquid
-  Two-column contact form with animated vector graphic
+  Lead Capture — Unbundl DS v2
+  - Consistent tokens with aiheader and Ai powered production
+  - Floating-label inputs, accent focus, subtle motion
+  - CTA: outline → fill hover (same as header)
 {% endcomment %}
+{%- assign sid = section.id -%}
 
 <style>
-  /* ─── TOKENS & RESET ────────────────────────────────────────── */
-  .lead-capture {
-    --accent:       #6A83FF;
-    --bg-dark:      #0B0E1C;
-    --fg-light:     #FFFFFF;
-    --fg-input:     #AAA;
-    --border-input: #555;
-    background: var(--bg-dark);
-    color: var(--fg-light);
-    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    padding: 100px 24px;
-  }
-  .lead-capture a { color: inherit; text-decoration: none; }
-  .lead-capture .visually-hidden {
-    position: absolute; width:1px; height:1px;
-    padding:0; margin:-1px; overflow:hidden;
-    clip: rect(0,0,0,0); white-space:nowrap; border:0;
-  }
+  #lead-capture-{{ sid }}{
+    --bg: {{ section.settings.bg | default: '#0B0E1C' }};
+    --text: {{ section.settings.text | default: '#FFFFFF' }};
+    --muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
+    --accent: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.accent | default: '#2146FF' }}{% endif %};
+    --surface: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
+    --border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
+    --radius: {{ section.settings.radius | default: 14 }}px;
+    --pad-t: {{ section.settings.pad_t | default: 96 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 96 }}px;
 
-  /* ─── LAYOUT ───────────────────────────────────────────────── */
-  .lc-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
+    background: var(--bg);
+    color: var(--text);
+    padding: var(--pad-t) 24px var(--pad-b);
+    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   }
+  #lead-capture-{{ sid }} .lc__inner{ max-width: 1200px; margin:0 auto; display:grid; grid-template-columns: 1fr; gap:48px; }
+  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__inner{ grid-template-columns: repeat(12,1fr); gap:64px; } }
 
-  /* ─── LEFT COLUMN ─────────────────────────────────────────── */
-  .lc-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-  .lc-graphic img {
-    max-width: 100%;
-    height: auto;
-    animation: nudge 4s ease-in-out infinite;
-  }
-  .lc-heading {
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    font-weight: 700;
-    line-height: 1.1;
-    margin: 0;
-  }
+  /* Copy */
+  #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; }
+  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / 6; display:flex; flex-direction:column; gap:18px; justify-content:center; } }
+  #lead-capture-{{ sid }} .lc__eyebrow{ color: var(--accent); text-transform: uppercase; letter-spacing:.08em; font-weight:700; font-size:14px; margin:0 0 10px; }
+  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(32px,5vw,56px); font-weight:800; line-height:1.08; margin:0; }
+  #lead-capture-{{ sid }} .lc__body{ color: var(--muted); font-size: clamp(16px,2.2vw,18px); line-height:1.6; max-width: 60ch; margin-top: 14px; }
+  #lead-capture-{{ sid }} .lc__art img{ max-width:100%; height:auto; filter: drop-shadow(0 12px 32px rgba(0,0,0,.25)); }
 
-  /* ─── RIGHT COLUMN (SHOPIFY FORM) ─────────────────────────── */
-  .lc-right form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .lc-right input,
-  .lc-right textarea {
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--border-input);
-    color: var(--fg-light);
-    padding: .5rem 0;
-    font-size: 1rem;
-    width: 100%;
-    resize: vertical;
-  }
-  .lc-right input::placeholder,
-  .lc-right textarea::placeholder {
-    color: var(--fg-input);
-  }
-  .lc-right button {
-    background: var(--accent);
-    color: var(--fg-light);
-    padding: 1rem 2rem;
-    border: none;
-    font-size: 1rem;
-    cursor: pointer;
-    align-self: flex-start;
-    transition: background .3s ease;
-  }
-  .lc-right button:hover {
-    background: darken(var(--accent), 10%);
-  }
+  /* Form */
+  #lead-capture-{{ sid }} .lc__form{ grid-column: 1 / -1; }
+  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__form{ grid-column: 6 / -1; }}
+  #lead-capture-{{ sid }} .lc__card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 24px; backdrop-filter: blur(6px); }
+  #lead-capture-{{ sid }} .lc__fields{ display:grid; grid-template-columns: 1fr; gap:16px; }
+  @media(min-width: 640px){ #lead-capture-{{ sid }} .lc__fields{ grid-template-columns: 1fr 1fr; } }
 
-  /* ─── ANIMATION ───────────────────────────────────────────── */
-  @keyframes nudge {
-    0%, 100% { transform: translateY(0); }
-    50%     { transform: translateY(-6px); }
+  #lead-capture-{{ sid }} .field{ position:relative; }
+  #lead-capture-{{ sid }} .field input,
+  #lead-capture-{{ sid }} .field textarea{
+    width:100%; border:1px solid var(--border); background: rgba(255,255,255,0.02); color:var(--text);
+    border-radius: 12px; padding: 14px 14px 14px 14px; font-size: 15px; outline:none; transition: border-color .18s ease, box-shadow .18s ease;
   }
+  #lead-capture-{{ sid }} .field textarea{ grid-column: 1 / -1; min-height: 120px; resize: vertical; }
+  #lead-capture-{{ sid }} .field label{ position:absolute; left:12px; top:12px; padding:0 6px; background: var(--surface); color: rgba(255,255,255,.7); font-size: 13px; transform: translateY(-10px); border-radius: 8px; }
+  #lead-capture-{{ sid }} .field input:focus,
+  #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
-  /* ─── REDUCED MOTION ──────────────────────────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-    .lc-graphic img { animation: none; }
-  }
+  #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; }
+  /* CTA same behavior as header */
+  #lead-capture-{{ sid }} .ub-cta{ position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius: 50px; font:700 14px/1 'Mulish',sans-serif; padding:12px 24px; letter-spacing:.08em; border:2px solid currentColor; color:var(--text); background:transparent; transition: transform .18s ease, color .18s ease, border-color .18s ease; }
+  #lead-capture-{{ sid }} .ub-cta>span{ position:relative; z-index:1; }
+  #lead-capture-{{ sid }} .ub-cta::after{ content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .28s ease; }
+  #lead-capture-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
+  #lead-capture-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
+  #lead-capture-{{ sid }} .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
+  #lead-capture-{{ sid }} .ub-cta--primary::after{ display:none; }
 
-  /* ─── RESPONSIVE ───────────────────────────────────────────── */
-  @media (max-width: 1024px) {
-    .lead-capture { padding: 80px 20px; }
-    .lc-inner    { gap: 60px; }
-  }
-  @media (max-width: 768px) {
-    .lead-capture { padding: 60px 16px; }
-    .lc-inner    { display: block; }
-    .lc-right    { margin-top: 2rem; }
-  }
+  #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; }
+  #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta{ transition: none; } }
 </style>
 
-<section id="lead-capture-{{ section.id }}" class="lead-capture">
-  <div class="lc-inner">
-
-    <!-- LEFT: vector + heading -->
-    <div class="lc-left">
-      {% if section.settings.vector %}
-        <div class="lc-graphic">
-          <img
-            src="{{ section.settings.vector | image_url: width: 800 }}"
-            alt=""
-            loading="lazy"
-          >
-        </div>
+<section id="lead-capture-{{ sid }}">
+  <div class="lc__inner">
+    <div class="lc__copy">
+      {% if section.settings.eyebrow != blank %}
+        <p class="lc__eyebrow">{{ section.settings.eyebrow }}</p>
       {% endif %}
-      <h2 class="lc-heading">{{ section.settings.heading }}</h2>
+      {% if section.settings.heading != blank %}
+        <h2 class="lc__title">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.body_html != blank %}
+        <div class="lc__body">{{ section.settings.body_html }}</div>
+      {% endif %}
+      {% if section.settings.vector %}
+        <div class="lc__art" aria-hidden="true">{{ section.settings.vector | image_url: width: 1000 | image_tag: loading: 'lazy' }}</div>
+      {% endif %}
     </div>
 
-    <!-- RIGHT: Shopify contact form -->
-    <div class="lc-right">
-      {% form 'contact', id: "contact_{{ section.id }}", class: 'contact-form' %}
-        {% if form.posted_successfully? %}
-          <p class="form-success" style="color:var(--accent);">Thanks for reaching out! We’ll get back to you soon.</p>
-        {% endif %}
+    <div class="lc__form">
+      <div class="lc__card">
+        {% form 'contact', id: 'contact_' | append: sid, class: 'contact-form' %}
+          {% if form.posted_successfully? %}
+            <p class="form-success" style="color:var(--accent);">Thanks for reaching out! We’ll get back to you soon.</p>
+          {% endif %}
+          {% if form.errors %}
+            <div class="error" role="alert">Please check the highlighted fields.</div>
+          {% endif %}
 
-        <div>
-          <label for="ContactName-{{ section.id }}" class="visually-hidden">Name</label>
-          <input
-            type="text"
-            id="ContactName-{{ section.id }}"
-            name="contact[name]"
-            placeholder="Name"
-            required
-          >
-        </div>
+          <div class="lc__fields">
+            <div class="field">
+              <label for="ContactName-{{ sid }}">Name</label>
+              <input id="ContactName-{{ sid }}" type="text" name="contact[name]" required aria-required="true" value="{{ form.name | default: customer.name }}">
+            </div>
+            <div class="field">
+              <label for="ContactEmail-{{ sid }}">Company Email</label>
+              <input id="ContactEmail-{{ sid }}" type="email" name="contact[email]" required aria-required="true" value="{{ form.email | default: customer.email }}">
+            </div>
+            <div class="field">
+              <label for="ContactCompany-{{ sid }}">Company</label>
+              <input id="ContactCompany-{{ sid }}" type="text" name="contact[company]">
+            </div>
+            <div class="field">
+              <label for="ContactPhone-{{ sid }}">Phone</label>
+              <input id="ContactPhone-{{ sid }}" type="tel" name="contact[phone]">
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label for="ContactMessage-{{ sid }}">How can we help?</label>
+              <textarea id="ContactMessage-{{ sid }}" name="contact[body]" rows="4"></textarea>
+            </div>
+          </div>
 
-        <div>
-          <label for="ContactEmail-{{ section.id }}" class="visually-hidden">Email</label>
-          <input
-            type="email"
-            id="ContactEmail-{{ section.id }}"
-            name="contact[email]"
-            placeholder="Company Email"
-            required
-          >
-        </div>
+          {% if section.settings.show_consent %}
+            <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+              <input id="ContactConsent-{{ sid }}" type="checkbox" name="contact[consent]" {% if section.settings.consent_required %}required aria-required="true"{% endif %}>
+              <label for="ContactConsent-{{ sid }}" style="margin:0; color:var(--muted); font-size:13px;">{{ section.settings.consent_label }}</label>
+            </div>
+          {% endif %}
 
-        <div>
-          <label for="ContactPhone-{{ section.id }}" class="visually-hidden">Phone</label>
-          <input
-            type="tel"
-            id="ContactPhone-{{ section.id }}"
-            name="contact[phone]"
-            placeholder="Phone Number"
-          >
-        </div>
-
-        <div>
-          <label for="ContactCompany-{{ section.id }}" class="visually-hidden">Company</label>
-          <input
-            type="text"
-            id="ContactCompany-{{ section.id }}"
-            name="contact[company]"
-            placeholder="Company Name"
-          >
-        </div>
-
-        <div>
-          <label for="ContactMessage-{{ section.id }}" class="visually-hidden">Message</label>
-          <textarea
-            id="ContactMessage-{{ section.id }}"
-            name="contact[body]"
-            placeholder="Your Message"
-            rows="4"
-          ></textarea>
-        </div>
-
-        <button type="submit">Let’s Connect</button>
-      {% endform %}
+          <div class="lc__submit">
+            <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></button>
+            {% if section.settings.fineprint != blank %}
+              <div class="lc__fineprint">{{ section.settings.fineprint }}</div>
+            {% endif %}
+          </div>
+        {% endform %}
+      </div>
     </div>
-
   </div>
 </section>
 
@@ -195,22 +141,36 @@
 {
   "name": "Lead Capture",
   "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Ready to unbundle greatness?"
-    },
-    {
-      "type": "image_picker",
-      "id": "vector",
-      "label": "Vector Graphic (SVG/PNG)"
-    }
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#B8C0CC" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
+    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": true },
+    { "type": "color", "id": "surface", "label": "Form surface", "default": "rgba(255,255,255,0.05)" },
+    { "type": "color", "id": "border", "label": "Form border", "default": "rgba(255,255,255,0.2)" },
+
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "radius", "label": "Form radius (px)", "min": 0, "max": 30, "step": 1, "default": 14 },
+
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "GET IN TOUCH" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Let’s build something legendary" },
+    { "type": "richtext", "id": "body_html", "label": "Intro copy", "default": "<p>Share a few details and our team will reach out fast.</p>" },
+    { "type": "image_picker", "id": "vector", "label": "Optional illustration" },
+
+    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Request a callback" },
+    { "type": "select", "id": "cta_style", "label": "CTA style", "default": "primary", "options": [
+      {"value":"primary","label":"Primary (filled)"},
+      {"value":"ghost","label":"Ghost (outline)"}
+    ]},
+
+    { "type": "checkbox", "id": "show_consent", "label": "Show consent checkbox", "default": true },
+    { "type": "checkbox", "id": "consent_required", "label": "Consent required", "default": false },
+    { "type": "text", "id": "consent_label", "label": "Consent label", "default": "I agree to be contacted at the details provided." },
+    { "type": "text", "id": "fineprint", "label": "Fine print (below button)", "default": "We reply within one business day." }
   ],
   "presets": [
-    {
-      "name": "Lead Capture"
-    }
+    { "name": "Lead Capture" }
   ]
 }
 {% endschema %}
