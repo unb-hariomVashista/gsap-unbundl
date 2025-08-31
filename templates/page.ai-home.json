@@ -596,10 +596,17 @@
     "scroller": {
       "type": "scrolling-statics",
       "blocks": {
-        "image_zrJCX8": {
+        "image_iyRgtF": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp",
+            "image": "shopify://shop_images/Ai_Consulting.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_AUYQtr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/packaging.jpg",
             "alt": "Scrolling image"
           }
         },
@@ -654,7 +661,8 @@
         }
       },
       "block_order": [
-        "image_zrJCX8",
+        "image_iyRgtF",
+        "image_AUYQtr",
         "image_6BLL6N",
         "image_rAeywH",
         "image_7yXaVr",
