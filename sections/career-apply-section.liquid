@@ -14,12 +14,12 @@
     text-align: center;
     margin-bottom: 40px;
     line-height: 1.2;
+    font-family: var(--mulish-extraBold);
   }
 
   .positions-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
   }
 
   .position-card {
@@ -46,6 +46,7 @@
     color: #1a1a1a;
     margin-bottom: 8px;
     line-height: 1.3;
+    font-family: var(--mulish-bold);
   }
 
   .position-details {
@@ -59,7 +60,7 @@
   .location,
   .employment-type {
     font-size: 14px;
-    color: #6b7280;
+    color: #3E3E3E;
     font-weight: 400;
   }
 
@@ -74,11 +75,12 @@
     border: none;
     padding: 12px 24px;
     border-radius: 4px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s ease;
     flex-shrink: 0;
+    font-family: var(--mulish-bold);
   }
 
   .apply-btn:hover {
@@ -101,12 +103,12 @@
 
     .main-heading {
       font-size: 28px;
-      margin-bottom: 30px;
+      margin-bottom: 8px;
     }
 
     .position-card {
       gap: 16px;
-      padding: 20px;
+      padding: 16px 0;
     }
 
     .position-details {
@@ -115,6 +117,7 @@
 
     .apply-btn {
       padding: 10px 20px;
+      font-size: 16px;
     }
   }
 
@@ -125,27 +128,23 @@
 
     .main-heading {
       font-size: 24px;
-      margin-bottom: 24px;
-    }
-
-    .position-card {
-      padding: 16px;
+      margin-bottom: 8px;
     }
 
     .position-title {
-      font-size: 16px;
+      font-size: 20px;
     }
 
     .department,
     .location,
     .employment-type {
-      font-size: 13px;
+      font-size: 14px;
     }
   }
 
 </style>
 
-<section class="open-roles-section">
+<section id="openRolesSection" class="open-roles-section">
   <h1 class="main-heading">Open Roles at Unbundl</h1>
 
   <div class="positions-container">

@@ -20,7 +20,7 @@
   .why-image-box img {
     width: 100%;
     height: auto;
-    border-radius: 22px;
+    border-radius: 16px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
     display: block;
   }
@@ -69,7 +69,10 @@
     padding: 0;
   }
   .why-accordion-title[aria-expanded="true"] {
-    color: #6F2FFC;
+    background: linear-gradient(to right, #8A38F5, #2146FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
   .why-accordion-title[aria-expanded="true"] + .why-accordion-content {
     max-height: 1000px;
@@ -94,6 +97,9 @@
     .why-head {
       font-size: 3.2rem;
       margin-bottom: 16px;
+    }
+    .why-image-box img {
+      border-radius: 12px;
     }
   }
   @media screen and (max-width: 768px) {
@@ -146,7 +152,7 @@
 
 
 <script>
- document.querySelectorAll('.why-accordion-title').forEach(btn => {
+   document.querySelectorAll('.why-accordion-title').forEach(btn => {
   if (btn.getAttribute('aria-expanded') === 'true') {
     const content = btn.nextElementSibling;
     if (content) {
@@ -182,7 +188,7 @@
       content.style.paddingBottom = '18px';
     }
   });
-});
+  });
 
 
 </script>
