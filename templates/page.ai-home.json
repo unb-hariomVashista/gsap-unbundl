@@ -718,6 +718,20 @@
             "question": "How do you measure success (beyond “it looks good”)?",
             "answer_html": "Hard metrics by default: TTC (time-to-creative), cost/asset, asset acceptance rate, percent on-brand, and the first downstream signal available (CTR, thumb-stop, view-through). For lifecycle work we track ROAS/CPA deltas once there’s meaningful spend."
           }
+        },
+        "faq_QGabXa": {
+          "type": "faq",
+          "settings": {
+            "question": "Is our data safe? What about compliance?",
+            "answer_html": "We keep production inside controlled tenants; never train foundation models on your assets; and separate your Brand Graph from other clients. NDAs, DPAs, and least-privilege access are standard. We honor PII-free inputs, redact sensitive fields, and route anything regulated through human-only workflows."
+          }
+        },
+        "faq_Dg9WeG": {
+          "type": "faq",
+          "settings": {
+            "question": "Who owns the IP of AI-assisted work?",
+            "answer_html": "You do. Deliverables are licensed or assigned per MSA/SOW for full commercial use. We don’t resell your Brand Graph, style packs, prompts, or custom assets to anyone else. Any third-party stock or model T&Cs are disclosed up front."
+          }
         }
       },
       "block_order": [
@@ -725,7 +739,9 @@
         "faq_rpxTdd",
         "faq_L947jw",
         "faq_etLxMj",
-        "faq_BBJfCK"
+        "faq_BBJfCK",
+        "faq_QGabXa",
+        "faq_Dg9WeG"
       ],
       "name": "FAQ Accordion",
       "settings": {
