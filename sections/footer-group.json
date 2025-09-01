@@ -13,51 +13,38 @@
   "sections": {
     "aifooter_WY3dd4": {
       "type": "aifooter",
-      "blocks": {
-        "nav_column_Pc8kU6": {
-          "type": "nav_column",
-          "settings": {
-            "heading": "Company",
-            "menu": "footer"
-          }
-        },
-        "nav_column_pyUVNb": {
-          "type": "nav_column",
-          "settings": {
-            "heading": "Company",
-            "menu": ""
-          }
-        }
-      },
-      "block_order": [
-        "nav_column_Pc8kU6",
-        "nav_column_pyUVNb"
-      ],
       "name": "AI Footer",
       "settings": {
-        "bg": "#0b0e1c",
-        "text": "#ffffff",
-        "muted": "#a0a7b5",
-        "border": "#2a2e37",
-        "accent": "#2146ff",
-        "use_theme_button_color": false,
-        "surface": "#ffffff0d",
-        "radius": 4,
-        "pad_t": 80,
-        "pad_b": 40,
-        "logo": "shopify://shop_images/unbundl-logo1.svg",
-        "logo_width": 216,
-        "tagline": "",
+        "footer_bg_color": "#1a1a2e",
+        "footer_text_color": "#ffffff",
+        "footer_accent_color": "#2146ff",
+        "footer_accent_hover_color": "#2146ff",
+        "footer_border_color": "#333333",
+        "footer_max_width": 1200,
+        "footer_gutter_space": 20,
+        "footer_vertical_margin": 60,
+        "footer_padding_top": 80,
+        "footer_padding_bottom": 60,
+        "enable_wave_animation": true,
+        "animation_speed": 3,
         "show_newsletter": true,
-        "newsletter_heading": "Join the mailing list",
-        "newsletter_subheading": "Get updates from our team.",
-        "btn_bg": "#2146ff",
-        "btn_text": "#ffffff",
-        "btn_bg_hover": "#1b37c9",
-        "btn_text_hover": "#ffffff",
-        "btn_radius": 4,
-        "show_social_icons": true,
-        "show_wireframe_shape": true
+        "newsletter_title": "Stay in the Loop",
+        "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
+        "newsletter_placeholder": "Enter your email address",
+        "newsletter_button_text": "Subscribe",
+        "newsletter_title_size": 32,
+        "accordion_header_size": 18,
+        "show_social": true,
+        "social_title": "Follow Us",
+        "social_title_size": 20,
+        "social_icon_size": 50,
+        "social_icon_font_size": 20,
+        "copyright_text": "All rights reserved.",
+        "copyright_font_size": 14,
+        "privacy_policy_url": "",
+        "terms_of_service_url": "",
+        "shipping_policy_url": "",
+        "refund_policy_url": ""
       }
     },
     "footer": {
