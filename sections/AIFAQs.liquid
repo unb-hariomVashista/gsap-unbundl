@@ -215,11 +215,14 @@
     });
 
     // "View More" functionality
-    const viewMoreBtn = document.getElementById('view-more-{{ sid }}');
+    const viewMoreBtn = document.getElementById('view-more-{{ section.id }}');
     if (viewMoreBtn) {
       viewMoreBtn.addEventListener('click', () => {
         container.querySelectorAll('.faq__item--hidden').forEach(item => {
-          item.style.display = 'block';
+          // Use a more robust way to show the item to respect CSS rules
+          item.classList.remove('faq__item--hidden');
+          // We might need to re-trigger the animation observer if it was already hidden
+          // but for simplicity, we'll just make it visible.
         });
         viewMoreBtn.style.display = 'none';
       });
@@ -248,11 +251,11 @@
     { "type":"text",    "id":"eyebrow",               "label":"Eyebrow",                        "default":"FAQs" },
     { "type":"text",    "id":"heading",               "label":"Heading",                        "default":"Frequently asked questions" },
     { "type":"textarea","id":"subheading",            "label":"Subheading",                     "default":"Here are some of our most commonly asked questions. If you have others, feel free to reach out." },
-    { "type":"color",   "id":"bg_color",              "label":"Background color",               "default":"#0B0E1C" },
-    { "type":"color",   "id":"text_color",            "label":"Text color",                     "default":"#FFFFFF" },
-    { "type":"color",   "id":"muted_color",           "label":"Muted/Answer color",             "default":"#B8C0CC" },
+    { "type":"color",   "id":"bg_color",              "label":"Background color",               "default":"#FFFFFF" },
+    { "type":"color",   "id":"text_color",            "label":"Text color",                     "default":"#0B0E1C" },
+    { "type":"color",   "id":"muted_color",           "label":"Muted/Answer color",             "default":"#5A5D7F" },
     { "type":"color",   "id":"accent_color",          "label":"Accent/Active color",            "default":"#2146FF" },
-    { "type":"color",   "id":"border_color",          "label":"Divider color",                  "default":"rgba(255, 255, 255, 0.1)" },
+    { "type":"color",   "id":"border_color",          "label":"Divider color",                  "default":"#E5E7EB" },
     { "type":"range",   "id":"pad_t",                 "label":"Padding top (px)",               "min":0,  "max":240, "step":4, "unit":"px", "default":96 },
     { "type":"range",   "id":"pad_b",                 "label":"Padding bottom (px)",            "min":0,  "max":240, "step":4, "unit":"px", "default":96 }
   ],
@@ -270,6 +273,12 @@
   "presets":[
     {
       "name":"FAQ Accordion",
+      "settings": {
+        "bg_color": "#0B0E1C",
+        "text_color": "#FFFFFF",
+        "muted_color": "#B8C0CC",
+        "border_color": "rgba(255, 255, 255, 0.1)"
+      },
       "blocks": [
         { "type": "faq" },
         { "type": "faq" },
@@ -284,3 +293,4 @@
   ]
 }
 {% endschema %}
+
