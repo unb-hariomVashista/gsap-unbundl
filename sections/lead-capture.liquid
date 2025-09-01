@@ -23,20 +23,27 @@
     padding: var(--pad-t) 24px var(--pad-b);
     font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   }
-  #lead-capture-{{ sid }} .lc__inner{ max-width: 1200px; margin:0 auto; display:grid; grid-template-columns: 1fr; gap:48px; }
+  #lead-capture-{{ sid }} .lc__inner{ max-width: 1200px; margin:0 auto; display:grid; grid-template-columns: 1fr; gap:48px; position:relative; }
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__inner{ grid-template-columns: repeat(12,1fr); gap:64px; } }
 
   /* Copy */
   #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; }
-  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / 6; display:flex; flex-direction:column; gap:18px; justify-content:center; } }
+  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / {{ section.settings.grid_split_desktop | default: 6 }}; display:flex; flex-direction:column; gap:18px; justify-content:center; padding-left: {{ section.settings.left_inset_desktop | default: 120 }}px; } }
   #lead-capture-{{ sid }} .lc__eyebrow{ color: var(--accent); text-transform: uppercase; letter-spacing:.08em; font-weight:700; font-size:14px; margin:0 0 10px; }
-  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(32px,5vw,56px); font-weight:800; line-height:1.08; margin:0; }
+  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(32px,5vw,56px); font-weight:800; line-height:1.08; margin:0; max-width: 62ch; }
   #lead-capture-{{ sid }} .lc__body{ color: var(--muted); font-size: clamp(16px,2.2vw,18px); line-height:1.6; max-width: 60ch; margin-top: 14px; }
   #lead-capture-{{ sid }} .lc__art img{ max-width:100%; height:auto; filter: drop-shadow(0 12px 32px rgba(0,0,0,.25)); }
+  #lead-capture-{{ sid }} .lc__copy-content{ max-width: 640px; }
+  #lead-capture-{{ sid }} .lc__mini{ display:grid; gap:14px; margin-top: 24px; }
+  #lead-capture-{{ sid }} .mini-card{ background: var(--surface); border:1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; }
+  #lead-capture-{{ sid }} .mini-card__title{ font-weight:800; font-size: 18px; margin:0 0 6px; }
+  #lead-capture-{{ sid }} .mini-card__body{ color: var(--muted); font-size: 14px; margin:0 0 10px; }
+  #lead-capture-{{ sid }} .mini-card__link{ color: var(--accent); text-decoration:none; }
+  #lead-capture-{{ sid }} .mini-card__link:hover{ text-decoration: underline; }
 
   /* Form */
   #lead-capture-{{ sid }} .lc__form{ grid-column: 1 / -1; }
-  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__form{ grid-column: 6 / -1; }}
+  @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__form{ grid-column: {{ section.settings.grid_split_desktop | default: 6 }} / -1; }}
   #lead-capture-{{ sid }} .lc__card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 24px; backdrop-filter: blur(6px); }
   #lead-capture-{{ sid }} .lc__fields{ display:grid; grid-template-columns: 1fr; gap:16px; }
   @media(min-width: 640px){ #lead-capture-{{ sid }} .lc__fields{ grid-template-columns: 1fr 1fr; } }
@@ -66,6 +73,9 @@
   #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
 
   @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta{ transition: none; } }
+
+  /* decorative wireframe accent */
+  #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
 </style>
 
 <section id="lead-capture-{{ sid }}">
@@ -74,15 +84,30 @@
       {% if section.settings.eyebrow != blank %}
         <p class="lc__eyebrow">{{ section.settings.eyebrow }}</p>
       {% endif %}
-      {% if section.settings.heading != blank %}
-        <h2 class="lc__title">{{ section.settings.heading }}</h2>
-      {% endif %}
-      {% if section.settings.body_html != blank %}
-        <div class="lc__body">{{ section.settings.body_html }}</div>
-      {% endif %}
-      {% if section.settings.vector %}
-        <div class="lc__art" aria-hidden="true">{{ section.settings.vector | image_url: width: 1000 | image_tag: loading: 'lazy' }}</div>
-      {% endif %}
+      <div class="lc__copy-content">
+        {% if section.settings.heading != blank %}
+          <h2 class="lc__title">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.body_html != blank %}
+          <div class="lc__body">{{ section.settings.body_html }}</div>
+        {% endif %}
+        {% if section.settings.vector %}
+          <div class="lc__art" aria-hidden="true">{{ section.settings.vector | image_url: width: 1000 | image_tag: loading: 'lazy' }}</div>
+        {% endif %}
+        {% if section.blocks.size > 0 %}
+          <div class="lc__mini">
+            {% for block in section.blocks %}
+              <div class="mini-card" {{ block.shopify_attributes }}>
+                {% if block.settings.title != blank %}<div class="mini-card__title">{{ block.settings.title }}</div>{% endif %}
+                {% if block.settings.body != blank %}<div class="mini-card__body">{{ block.settings.body }}</div>{% endif %}
+                {% if block.settings.cta_text != blank and block.settings.cta_link != blank %}
+                  <a class="mini-card__link" href="{{ block.settings.cta_link }}">{{ block.settings.cta_text }}</a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
     </div>
 
     <div class="lc__form">
@@ -101,22 +126,38 @@
               <label for="ContactName-{{ sid }}">Name</label>
               <input id="ContactName-{{ sid }}" type="text" name="contact[name]" required aria-required="true" value="{{ form.name | default: customer.name }}">
             </div>
+            {% if section.settings.include_last_name %}
+            <div class="field">
+              <label for="ContactLast-{{ sid }}">Last name</label>
+              <input id="ContactLast-{{ sid }}" type="text" name="contact[last_name]">
+            </div>
+            {% endif %}
             <div class="field">
               <label for="ContactEmail-{{ sid }}">Company Email</label>
               <input id="ContactEmail-{{ sid }}" type="email" name="contact[email]" required aria-required="true" value="{{ form.email | default: customer.email }}">
             </div>
+            {% if section.settings.include_company %}
             <div class="field">
               <label for="ContactCompany-{{ sid }}">Company</label>
               <input id="ContactCompany-{{ sid }}" type="text" name="contact[company]">
             </div>
+            {% endif %}
+            {% if section.settings.include_phone %}
             <div class="field">
               <label for="ContactPhone-{{ sid }}">Phone</label>
               <input id="ContactPhone-{{ sid }}" type="tel" name="contact[phone]">
             </div>
+            {% endif %}
             <div class="field" style="grid-column:1/-1;">
               <label for="ContactMessage-{{ sid }}">How can we help?</label>
               <textarea id="ContactMessage-{{ sid }}" name="contact[body]" rows="4"></textarea>
             </div>
+            {% if section.settings.how_heard_toggle %}
+            <div class="field" style="grid-column:1/-1;">
+              <label for="ContactHow-{{ sid }}">{{ section.settings.how_heard_label | default: 'How did you hear about us?' }}</label>
+              <input id="ContactHow-{{ sid }}" type="text" name="contact[how_heard]">
+            </div>
+            {% endif %}
           </div>
 
           {% if section.settings.show_consent %}
@@ -127,7 +168,7 @@
           {% endif %}
 
           <div class="lc__submit">
-            <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></button>
+            <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span></button>
             {% if section.settings.fineprint != blank %}
               <div class="lc__fineprint">{{ section.settings.fineprint }}</div>
             {% endif %}
@@ -136,6 +177,12 @@
       </div>
     </div>
   </div>
+  {% if section.settings.show_wireframe_shape %}
+    <svg class="lc__shape" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20 20h160v160H20z" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 10"/>
+      <circle cx="100" cy="100" r="46" stroke="var(--accent)" stroke-width="2"/>
+    </svg>
+  {% endif %}
 </section>
 
 {% schema %}
@@ -153,25 +200,45 @@
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "radius", "label": "Form radius (px)", "min": 0, "max": 30, "step": 1, "default": 14 },
+    { "type": "range", "id": "left_inset_desktop", "label": "Left inset on desktop (px)", "min": 0, "max": 240, "step": 8, "default": 120 },
+    { "type": "range", "id": "grid_split_desktop", "label": "Copy column width (out of 12)", "min": 4, "max": 8, "step": 1, "default": 6 },
 
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "GET IN TOUCH" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Let’s build something legendary" },
     { "type": "richtext", "id": "body_html", "label": "Intro copy", "default": "<p>Share a few details and our team will reach out fast.</p>" },
     { "type": "image_picker", "id": "vector", "label": "Optional illustration" },
 
-    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Request a callback" },
+    { "type": "text", "id": "cta_text", "label": "Button text (fallback)", "default": "Request a callback" },
+    { "type": "text", "id": "submit_text", "label": "Submit button text", "default": "Request a callback" },
     { "type": "select", "id": "cta_style", "label": "CTA style", "default": "primary", "options": [
       {"value":"primary","label":"Primary (filled)"},
       {"value":"ghost","label":"Ghost (outline)"}
     ]},
+    { "type": "checkbox", "id": "include_last_name", "label": "Include last name", "default": false },
+    { "type": "checkbox", "id": "include_phone", "label": "Include phone", "default": true },
+    { "type": "checkbox", "id": "include_company", "label": "Include company", "default": true },
+    { "type": "checkbox", "id": "how_heard_toggle", "label": "Include 'How did you hear?' field", "default": false },
+    { "type": "text", "id": "how_heard_label", "label": "How-heard label", "default": "How did you hear about us?" },
 
     { "type": "checkbox", "id": "show_consent", "label": "Show consent checkbox", "default": true },
     { "type": "checkbox", "id": "consent_required", "label": "Consent required", "default": false },
     { "type": "text", "id": "consent_label", "label": "Consent label", "default": "I agree to be contacted at the details provided." },
-    { "type": "text", "id": "fineprint", "label": "Fine print (below button)", "default": "We reply within one business day." }
+    { "type": "text", "id": "fineprint", "label": "Fine print (below button)", "default": "We reply within one business day." },
+    { "type": "checkbox", "id": "show_wireframe_shape", "label": "Show decorative wireframe", "default": true }
   ],
-  "presets": [
-    { "name": "Lead Capture" }
-  ]
+  "blocks": [
+    {
+      "type": "mini",
+      "name": "Sidebar mini-card",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Want to work with us?" },
+        { "type": "textarea", "id": "body", "label": "Body", "default": "Tell us about your goals and we’ll suggest the best next step." },
+        { "type": "text", "id": "cta_text", "label": "Link text", "default": "Contact us" },
+        { "type": "url", "id": "cta_link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Lead Capture", "blocks": [ {"type":"mini"}, {"type":"mini"} ] } ]
 }
 {% endschema %}
