@@ -145,75 +145,83 @@
 </style>
 
 <section id="openRolesSection" class="open-roles-section">
-  <h1 class="main-heading">Open Roles at Unbundl</h1>
+  <h2 class="main-heading">{{ section.settings.section_heading }}</h2>
 
-  <div class="positions-container">
-    
-    <div class="position-card">
+  {% for block in section.blocks %}
+    <div class="position-card" {{ block.shopify_attributes }}>
       <div class="left-content">
-        <h3 class="position-title">Position</h3>
+        <h3 class="position-title">{{ block.settings.position_title }}</h3>
         <div class="position-details">
-          <span class="department">Department</span>
+          <span class="department">{{ block.settings.department }}</span>
           <span class="separator">•</span>
-          <span class="location">On-site</span>
+          <span class="location">{{ block.settings.location }}</span>
           <span class="separator">•</span>
-          <span class="employment-type">Full-time Employment</span>
+          <span class="employment-type">{{ block.settings.employment_type }}</span>
         </div>
       </div>
-      <button class="apply-btn">Apply</button>
+      <a class="apply-btn" href="{{ block.settings.apply_link }}">Apply</a>
     </div>
-
-    <div class="position-card">
-      <div class="left-content">
-        <h3 class="position-title">Position</h3>
-        <div class="position-details">
-          <span class="department">Department</span>
-          <span class="separator">•</span>
-          <span class="location">On-site</span>
-          <span class="separator">•</span>
-          <span class="employment-type">Full-time Employment</span>
-        </div>
-      </div>
-      <button class="apply-btn">Apply</button>
-    </div>
-
-    <div class="position-card">
-      <div class="left-content">
-        <h3 class="position-title">Position</h3>
-        <div class="position-details">
-          <span class="department">Department</span>
-          <span class="separator">•</span>
-          <span class="location">On-site</span>
-          <span class="separator">•</span>
-          <span class="employment-type">Full-time Employment</span>
-        </div>
-      </div>
-      <button class="apply-btn">Apply</button>
-    </div>
-
-    <div class="position-card">
-      <div class="left-content">
-        <h3 class="position-title">Position</h3>
-        <div class="position-details">
-          <span class="department">Department</span>
-          <span class="separator">•</span>
-          <span class="location">On-site</span>
-          <span class="separator">•</span>
-          <span class="employment-type">Full-time Employment</span>
-        </div>
-      </div>
-      <button class="apply-btn">Apply</button>
-    </div>
-
-  </div>
+  {% endfor %}
 </section>
+
+
 
 {% schema %}
   {
-    "name": "Career apply section",
+    "name": "Career Apply Section",
     "presets": [
       {
-        "name": "Career apply section"
+        "name": "Career Apply Section",
+        "category": "Custom"
+      }
+    ],
+    "settings": [
+      {
+        "type": "header",
+        "content": "Section Heading"
+      },
+      {
+        "type": "text",
+        "id": "section_heading",
+        "label": "Heading",
+        "default": "Open Roles at Unbundl"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "Job Position",
+        "type": "job",
+        "settings": [
+          {
+            "type": "text",
+            "id": "position_title",
+            "label": "Position Title",
+            "default": "Position"
+          },
+          {
+            "type": "text",
+            "id": "department",
+            "label": "Department",
+            "default": "Department"
+          },
+          {
+            "type": "text",
+            "id": "location",
+            "label": "Location",
+            "default": "On-site"
+          },
+          {
+            "type": "text",
+            "id": "employment_type",
+            "label": "Employment Type",
+            "default": "Full-time Employment"
+          },
+          {
+            "type": "url",
+            "id": "apply_link",
+            "label": "Application Link"
+          }
+        ]
       }
     ]
   }
