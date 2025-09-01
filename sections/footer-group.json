@@ -11,21 +11,43 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "aifooter_AGfKVw": {
+    "aifooter_JFeCAb": {
       "type": "aifooter",
       "blocks": {
-        "contact_column_cp9kmD": {
-          "type": "contact_column",
+        "link_list_column_Nq7WTw": {
+          "type": "link_list_column",
           "settings": {
-            "title": "Get in Touch",
-            "address": "",
-            "phone": "",
-            "email": ""
+            "title": "Strategy",
+            "menu": "footer"
+          }
+        },
+        "link_list_column_D6b9W4": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Design",
+            "menu": "footer"
+          }
+        },
+        "link_list_column_4hBjmU": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Software",
+            "menu": "footer"
+          }
+        },
+        "link_list_column_yBF78P": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Hardware",
+            "menu": "footer"
           }
         }
       },
       "block_order": [
-        "contact_column_cp9kmD"
+        "link_list_column_Nq7WTw",
+        "link_list_column_D6b9W4",
+        "link_list_column_4hBjmU",
+        "link_list_column_yBF78P"
       ],
       "name": "Ubundl Footer V2",
       "settings": {
@@ -43,10 +65,10 @@
         "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_text": "Subscribe",
-        "primary_nav_menu": "main-menu",
-        "social_facebook": "https://facebook.com/unbundl",
-        "social_instagram": "https://instagram.com/weunbundl",
-        "social_youtube": "https://youtube.com.unbundl",
+        "primary_nav_menu": "",
+        "social_facebook": "",
+        "social_instagram": "",
+        "social_youtube": "",
         "show_back_to_top": true,
         "show_wireframe_shape": true
       }
@@ -84,7 +106,7 @@
     }
   },
   "order": [
-    "aifooter_AGfKVw",
+    "aifooter_JFeCAb",
     "footer"
   ]
 }
