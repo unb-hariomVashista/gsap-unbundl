@@ -44,24 +44,29 @@
   /* Form */
   #lead-capture-{{ sid }} .lc__form{ grid-column: 1 / -1; }
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__form{ grid-column: {{ section.settings.grid_split_desktop | default: 6 }} / -1; }}
-  #lead-capture-{{ sid }} .lc__card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 24px; backdrop-filter: blur(6px); }
+  #lead-capture-{{ sid }} .lc__card{ position:relative; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 24px; backdrop-filter: blur(6px); }
+  #lead-capture-{{ sid }} .lc__card::before{ content:""; position:absolute; inset:-1px; border-radius: inherit; background: radial-gradient(80% 80% at 100% 0%, color-mix(in srgb, var(--accent) 60%, transparent) 0%, transparent 70%); opacity:.18; filter: blur(18px); pointer-events:none; }
   #lead-capture-{{ sid }} .lc__fields{ display:grid; grid-template-columns: 1fr; gap:16px; }
   @media(min-width: 640px){ #lead-capture-{{ sid }} .lc__fields{ grid-template-columns: 1fr 1fr; } }
 
   #lead-capture-{{ sid }} .field{ position:relative; }
   #lead-capture-{{ sid }} .field input,
   #lead-capture-{{ sid }} .field textarea{
-    width:100%; border:1px solid var(--border); background: rgba(255,255,255,0.02); color:var(--text);
-    border-radius: 12px; padding: 14px 14px 14px 14px; font-size: 15px; outline:none; transition: border-color .18s ease, box-shadow .18s ease;
+    width:100%; height:56px; border:1px solid var(--border); background: rgba(255,255,255,0.04); color:var(--text);
+    border-radius: 12px; padding: 18px 16px 12px 16px; font-size: 15px; outline:none; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
   }
-  #lead-capture-{{ sid }} .field textarea{ grid-column: 1 / -1; min-height: 120px; resize: vertical; }
-  #lead-capture-{{ sid }} .field label{ position:absolute; left:12px; top:12px; padding:0 6px; background: var(--surface); color: rgba(255,255,255,.7); font-size: 13px; transform: translateY(-10px); border-radius: 8px; }
+  #lead-capture-{{ sid }} .field textarea{ grid-column: 1 / -1; min-height: 132px; height:auto; resize: vertical; padding-top: 22px; }
+  #lead-capture-{{ sid }} .field label{ position:absolute; left:14px; top:50%; transform: translateY(-50%); padding:0 6px; background: var(--surface); color: rgba(255,255,255,.65); font-size: 14px; border-radius: 8px; pointer-events:none; transition: all .18s ease; }
   #lead-capture-{{ sid }} .field input:focus,
-  #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); background: rgba(255,255,255,0.06); }
+  #lead-capture-{{ sid }} .field input:focus + label,
+  #lead-capture-{{ sid }} .field textarea:focus + label,
+  #lead-capture-{{ sid }} .field input:not(:placeholder-shown) + label,
+  #lead-capture-{{ sid }} .field textarea:not(:placeholder-shown) + label{ top:-8px; transform:none; font-size:12px; color: var(--accent); }
 
   #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; }
   /* CTA same behavior as header */
-  #lead-capture-{{ sid }} .ub-cta{ position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius: 50px; font:700 14px/1 'Mulish',sans-serif; padding:12px 24px; letter-spacing:.08em; border:2px solid currentColor; color:var(--text); background:transparent; transition: transform .18s ease, color .18s ease, border-color .18s ease; }
+  #lead-capture-{{ sid }} .ub-cta{ position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius: 50px; font:700 14px/1 'Mulish',sans-serif; padding:12px 24px; letter-spacing:.08em; border:2px solid var(--accent); color:var(--accent); background:transparent; transition: transform .18s ease, color .18s ease, border-color .18s ease; }
   #lead-capture-{{ sid }} .ub-cta>span{ position:relative; z-index:1; }
   #lead-capture-{{ sid }} .ub-cta::after{ content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .28s ease; }
   #lead-capture-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
@@ -123,39 +128,39 @@
 
           <div class="lc__fields">
             <div class="field">
+              <input id="ContactName-{{ sid }}" type="text" name="contact[name]" placeholder=" " required aria-required="true" value="{{ form.name | default: customer.name }}">
               <label for="ContactName-{{ sid }}">Name</label>
-              <input id="ContactName-{{ sid }}" type="text" name="contact[name]" required aria-required="true" value="{{ form.name | default: customer.name }}">
             </div>
             {% if section.settings.include_last_name %}
             <div class="field">
+              <input id="ContactLast-{{ sid }}" type="text" name="contact[last_name]" placeholder=" ">
               <label for="ContactLast-{{ sid }}">Last name</label>
-              <input id="ContactLast-{{ sid }}" type="text" name="contact[last_name]">
             </div>
             {% endif %}
             <div class="field">
+              <input id="ContactEmail-{{ sid }}" type="email" name="contact[email]" placeholder=" " required aria-required="true" value="{{ form.email | default: customer.email }}">
               <label for="ContactEmail-{{ sid }}">Company Email</label>
-              <input id="ContactEmail-{{ sid }}" type="email" name="contact[email]" required aria-required="true" value="{{ form.email | default: customer.email }}">
             </div>
             {% if section.settings.include_company %}
             <div class="field">
+              <input id="ContactCompany-{{ sid }}" type="text" name="contact[company]" placeholder=" ">
               <label for="ContactCompany-{{ sid }}">Company</label>
-              <input id="ContactCompany-{{ sid }}" type="text" name="contact[company]">
             </div>
             {% endif %}
             {% if section.settings.include_phone %}
             <div class="field">
+              <input id="ContactPhone-{{ sid }}" type="tel" name="contact[phone]" placeholder=" ">
               <label for="ContactPhone-{{ sid }}">Phone</label>
-              <input id="ContactPhone-{{ sid }}" type="tel" name="contact[phone]">
             </div>
             {% endif %}
             <div class="field" style="grid-column:1/-1;">
+              <textarea id="ContactMessage-{{ sid }}" name="contact[body]" placeholder=" " rows="4"></textarea>
               <label for="ContactMessage-{{ sid }}">How can we help?</label>
-              <textarea id="ContactMessage-{{ sid }}" name="contact[body]" rows="4"></textarea>
             </div>
             {% if section.settings.how_heard_toggle %}
             <div class="field" style="grid-column:1/-1;">
+              <input id="ContactHow-{{ sid }}" type="text" name="contact[how_heard]" placeholder=" ">
               <label for="ContactHow-{{ sid }}">{{ section.settings.how_heard_label | default: 'How did you hear about us?' }}</label>
-              <input id="ContactHow-{{ sid }}" type="text" name="contact[how_heard]">
             </div>
             {% endif %}
           </div>
