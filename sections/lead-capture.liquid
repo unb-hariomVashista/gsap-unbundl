@@ -32,13 +32,13 @@
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__inner{ grid-template-columns: repeat(12,1fr); gap:64px; } }
 
   /* Copy */
-  #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; text-align: center; }
+  #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; text-align: left; }
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / {{ section.settings.grid_split_desktop | default: 6 }}; display:flex; flex-direction:column; gap:18px; justify-content:center; padding-left: {{ section.settings.left_inset_desktop | default: 120 }}px; } }
   #lead-capture-{{ sid }} .lc__eyebrow{ color: var(--accent); text-transform: uppercase; letter-spacing:.08em; font-weight:700; font-size:14px; margin:0 0 10px; }
-  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(36px,6vw,62px); font-weight:800; line-height:1.08; margin:0 0 6px; max-width: 18ch; color: var(--text); margin-inline: auto; text-wrap: balance; }
+  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(36px,6vw,62px); font-weight:800; line-height:1.08; margin:0 0 6px; max-width: 18ch; color: var(--text); margin-inline: 0; text-wrap: balance; }
   #lead-capture-{{ sid }} .lc__body{ color: var(--muted); font-size: clamp(16px,2.2vw,18px); line-height:1.6; max-width: 60ch; margin-top: 14px; }
   #lead-capture-{{ sid }} .lc__art img{ max-width:100%; height:auto; filter: drop-shadow(0 12px 32px rgba(0,0,0,.25)); }
-  #lead-capture-{{ sid }} .lc__copy-content{ max-width: 640px; margin-inline: auto; }
+  #lead-capture-{{ sid }} .lc__copy-content{ max-width: 640px; margin-inline: 0; }
   #lead-capture-{{ sid }} .lc__mini{ display:grid; gap:14px; margin-top: 24px; }
   #lead-capture-{{ sid }} .mini-card{ background: var(--surface); border:1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; }
   /* On mobile, mini-cards are full-width text blocks (no card chrome) */
@@ -76,7 +76,7 @@
   #lead-capture-{{ sid }} .field input:focus,
   #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); background: rgba(255,255,255,0.08); }
 
-  #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; }
+  #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; display:flex; flex-direction:column; align-items:center; gap:10px; }
   /* CTA – filled brand button (with hover color) */
   #lead-capture-{{ sid }}{ --btn-radius: {{ section.settings.btn_radius | default: 4 }}px; }
   #lead-capture-{{ sid }} .ub-cta{ position:relative; display:inline-flex; align-items:center; gap:10px; overflow:hidden; text-decoration:none; border-radius: var(--btn-radius); min-height:56px; font:700 16px/1 'Mulish',sans-serif; padding:14px 24px; letter-spacing:.02em; border:2px solid var(--btn-bg); color: var(--btn-text); background: var(--btn-bg); transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease; }
@@ -86,7 +86,7 @@
   #lead-capture-{{ sid }} .ub-cta:hover::before{ transform: translateX(120%); }
   #lead-capture-{{ sid }} .ub-cta--primary{ background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
 
-  #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; }
+  #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; align-self: flex-start; }
   #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
 
   .cta-arrow{ opacity:.65; transform:translateX(0) scaleX(.85); transition:transform .28s ease, opacity .2s ease; }
@@ -181,12 +181,7 @@
             {% endif %}
           </div>
 
-          {% if section.settings.show_consent %}
-            <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
-              <input id="ContactConsent-{{ sid }}" type="checkbox" name="contact[consent]" {% if section.settings.consent_required %}required aria-required="true"{% endif %}>
-              <label for="ContactConsent-{{ sid }}" style="margin:0; color:var(--muted); font-size:13px;">{{ section.settings.consent_label }}</label>
-            </div>
-          {% endif %}
+          {%- comment -%} Consent checkbox removed as requested {%- endcomment -%}
 
           <div class="lc__submit">
             <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span><span class="cta-arrow" aria-hidden="true">→</span></button>
