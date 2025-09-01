@@ -1,0 +1,233 @@
+<style>
+  .why-section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 40px 120px;
+    gap: 48px;
+    background: #fff;
+  }
+  .why-image-box {
+    flex-basis: 440px;
+    min-width: 340px;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .why-image-box img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+    display: block;
+  }
+  .why-content {
+    flex: 1;
+  }
+  .why-head {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: #15120E;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .why-accordion-section {
+    margin-bottom: 18px;
+    border-bottom: 1px solid #eee;
+  }
+  .why-accordion-title {
+    font-weight: 700;
+    cursor: pointer;
+    padding: 14px 0;
+    font-size: 2rem;
+    outline: none;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .why-good-food {
+    margin-bottom: 2px;
+    font-weight: 700;
+    display: block;
+  }
+  .why-accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    color: #444;
+    font-size: 2rem;
+    line-height: 1.5;
+    transition: max-height 0.4s ease
+    , padding 0.4s ease;
+    padding: 0;
+  }
+  .why-accordion-title[aria-expanded="true"] {
+    background: linear-gradient(to right, #8A38F5, #2146FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .why-accordion-title[aria-expanded="true"] + .why-accordion-content {
+    max-height: 1000px;
+    padding-bottom: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .why-section {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      padding: 18px 20px;
+      gap: 24px;
+    }
+    .why-image-box {
+      flex-basis: unset;
+    }
+    .why-image-box {
+      min-width: 200px;
+      margin-bottom: 12px;
+      max-width: 100%;
+    }
+    .why-head {
+      font-size: 3.2rem;
+      margin-bottom: 16px;
+    }
+    .why-image-box img {
+      border-radius: 12px;
+    }
+  }
+  @media screen and (max-width: 768px) {
+    .why-accordion-title,
+    .why-accordion-content {
+      font-size: 1.8rem;
+    }
+  }
+
+</style>
+
+
+<div class="why-section">
+  <div class="why-content">
+    <div class="why-head">{{ section.settings.heading }}</div>
+
+    {% for block in section.blocks %}
+      <div class="why-accordion-section">
+        <button
+          class="why-accordion-title"
+          {% if forloop.first %}
+          aria-expanded="true"
+          {% endif %}>
+          <span class="why-good-food">{{ block.settings.question }}</span>
+          <span>
+            <svg
+              width="14"
+              height="9"
+              viewBox="0 0 14 9"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M13 1.09814L7 7.09814L1 1.09814"
+                stroke="#1A1A1A"
+                stroke-width="2" />
+            </svg>
+          </span>
+        </button>
+        <div class="why-accordion-content">
+          {{ block.settings.answer }}
+        </div>
+      </div>
+    {% endfor %}
+
+  </div>
+  <div class="why-image-box">
+    <img src="{{ section.settings.right-image | image_url }}" alt="Right image" />
+  </div>
+</div>
+
+
+<script>
+   document.querySelectorAll('.why-accordion-title').forEach(btn => {
+  if (btn.getAttribute('aria-expanded') === 'true') {
+    const content = btn.nextElementSibling;
+    if (content) {
+      content.style.maxHeight = content.scrollHeight + 'px';
+      content.style.paddingBottom = '18px';
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    const currentlyExpanded = this.getAttribute('aria-expanded') === 'true';
+    const content = this.nextElementSibling;
+
+    document.querySelectorAll('.why-accordion-title').forEach(b => {
+      if (b !== this && b.getAttribute('aria-expanded') === 'true') {
+        const c = b.nextElementSibling;
+        c.style.maxHeight = c.scrollHeight + 'px';
+        void c.offsetHeight;
+        c.style.maxHeight = '0';
+        c.style.paddingBottom = '0';
+        b.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    if (currentlyExpanded) {
+      content.style.maxHeight = content.scrollHeight + 'px';
+      void content.offsetHeight;
+      content.style.maxHeight = '0';
+      content.style.paddingBottom = '0';
+      this.setAttribute('aria-expanded', 'false');
+    } else {
+      this.setAttribute('aria-expanded', 'true');
+      content.style.maxHeight = content.scrollHeight + 'px';
+      content.style.paddingBottom = '18px';
+    }
+  });
+  });
+
+
+</script>
+
+{% schema %}
+  {
+    "name": "Career why section",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "right-image",
+        "label": "Right Image"
+      }, {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "Faq",
+        "name": "faq",
+        "settings": [
+          {
+            "type": "liquid",
+            "id": "question",
+            "label": "Question"
+          }, {
+            "type": "liquid",
+            "id": "answer",
+            "label": "Answer"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career why section"
+      }
+    ]
+  }
+{% endschema %}
