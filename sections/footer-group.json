@@ -11,6 +11,55 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "aifooter_f7MzrV": {
+      "type": "aifooter",
+      "name": "Ubundl Premium Footer",
+      "settings": {
+        "footer_bg_color": "#1a1a2e",
+        "footer_text_color": "#ffffff",
+        "footer_accent_color": "#ff6b6b",
+        "footer_accent_hover_color": "#ff5252",
+        "footer_border_color": "#333333",
+        "footer_max_width": 1200,
+        "footer_gutter_space": 20,
+        "footer_vertical_margin": 60,
+        "footer_padding_top": 80,
+        "footer_padding_bottom": 60,
+        "enable_wave_animation": true,
+        "animation_speed": 3,
+        "show_newsletter": true,
+        "newsletter_title": "Stay in the Loop",
+        "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
+        "newsletter_placeholder": "Enter your email address",
+        "newsletter_button_text": "Subscribe",
+        "newsletter_title_size": 32,
+        "accordion_header_size": 18,
+        "accordion_icon_color": "#ffffff",
+        "show_social": true,
+        "social_title": "Follow Us",
+        "social_title_size": 20,
+        "social_icon_size": 50,
+        "social_icon_font_size": 20,
+        "social_icon_color": "#ffffff",
+        "social_icon_hover_color": "#ffffff",
+        "facebook_link": "",
+        "facebook_svg": "",
+        "twitter_link": "",
+        "twitter_svg": "",
+        "instagram_link": "",
+        "instagram_svg": "",
+        "youtube_link": "",
+        "youtube_svg": "",
+        "linkedin_link": "",
+        "linkedin_svg": "",
+        "copyright_text": "All rights reserved.",
+        "copyright_font_size": 14,
+        "privacy_policy_url": "",
+        "terms_of_service_url": "",
+        "shipping_policy_url": "",
+        "refund_policy_url": ""
+      }
+    },
     "footer": {
       "type": "footer",
       "blocks": {
@@ -44,6 +93,7 @@
     }
   },
   "order": [
+    "aifooter_f7MzrV",
     "footer"
   ]
 }
