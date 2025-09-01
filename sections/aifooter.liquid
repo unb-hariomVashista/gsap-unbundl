@@ -17,10 +17,10 @@
     --footer-surface: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 96 }}px;
-    --footer-pad-b: {{ section.settings.pad_b | default: 96 }}px;
-    --btn-bg: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg | default: section.settings.accent | default: '#2146FF' }}{% endif %};
+    --footer-pad-b: {{ section.settings.pad_b | default: 48 }}px;
+    --btn-bg: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.accent | default: '#2146FF' }}{% endif %};
     --btn-text: {{ section.settings.btn_text | default: '#FFFFFF' }};
-    --btn-bg-hover: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg_hover | default: section.settings.accent | default: '#2146FF' }}{% endif %};
+    --btn-bg-hover: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg_hover | default: section.settings.accent | default: '#1B37C9' }}{% endif %};
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
@@ -87,6 +87,34 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
   }
 
+  /* Primary Navigation */
+  .ub-footer__primary-nav {
+    margin-bottom: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--footer-border);
+  }
+  
+  .ub-footer__primary-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  .ub-footer__primary-nav-list a {
+    color: var(--footer-text);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    transition: color .18s ease;
+  }
+
+  .ub-footer__primary-nav-list a:hover {
+    color: var(--footer-accent);
+  }
+
   /* Main Grid Layout */
   .ub-footer__grid {
     display: grid;
@@ -106,8 +134,6 @@
     font-weight: 700;
     color: var(--footer-text);
     margin: 0 0 20px;
-    text-transform: uppercase;
-    letter-spacing: .05em;
   }
   
   .ub-footer__links {
@@ -120,12 +146,13 @@
   }
 
   .ub-footer__links a,
-  .ub-footer__text-content,
+  .ub-footer__text-content p,
   .ub-footer__contact-info p {
     color: var(--footer-muted);
     text-decoration: none;
     font-size: 15px;
     transition: color .18s ease;
+    margin: 0 0 8px;
   }
 
   .ub-footer__links a:hover {
@@ -134,10 +161,11 @@
   
   .ub-footer__contact-info a {
       color: var(--footer-muted);
-      text-decoration: underline;
+      text-decoration: none;
   }
   .ub-footer__contact-info a:hover {
       color: var(--footer-accent);
+      text-decoration: underline;
   }
 
 
@@ -146,7 +174,7 @@
     padding-top: 32px;
     border-top: 1px solid var(--footer-border);
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
     gap: 24px;
   }
@@ -181,10 +209,12 @@
   .ub-footer__social-icon svg {
     width: 24px;
     height: 24px;
+    fill: currentColor;
   }
 
   /* CTA Button Style (from Lead Capture) */
   .ub-cta {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -198,13 +228,23 @@
     color: var(--btn-text);
     background: var(--btn-bg);
     cursor: pointer;
-    transition: transform .18s ease, background-color .18s ease;
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
   }
   .ub-cta:hover {
     transform: translateY(-2px);
     background: var(--btn-bg-hover);
     border-color: var(--btn-bg-hover);
   }
+  .ub-cta .cta-arrow {
+    opacity:.65;
+    transform:translateX(0) scaleX(.85);
+    transition:transform .28s ease, opacity .2s ease;
+  }
+  .ub-cta:hover .cta-arrow{
+    opacity:1;
+    transform:translateX(4px) scaleX(1);
+  }
+
 
   /* Back to Top Button */
   .back-to-top {
@@ -245,7 +285,7 @@
   @media (max-width: 768px) {
     #ubundl-footer-{{ sid }} {
        --footer-pad-t: 64px;
-       --footer-pad-b: 64px;
+       --footer-pad-b: 32px;
     }
     .ub-footer__newsletter {
       padding: 32px 24px;
@@ -254,7 +294,7 @@
     .ub-footer__newsletter-form {
       flex-direction: column;
     }
-    .ub-footer__newsletter-btn {
+    .ub-cta {
       width: 100%;
     }
     .ub-footer__grid {
@@ -292,10 +332,22 @@
           >
           <button type="submit" class="ub-cta">
             <span>{{ section.settings.newsletter_button_text }}</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
           </button>
         {%- endform -%}
       </div>
     {% endif %}
+
+    <!-- Primary Navigation -->
+    {%- if section.settings.primary_nav_menu != blank -%}
+      <nav class="ub-footer__primary-nav" aria-label="Primary footer navigation">
+        <ul class="ub-footer__primary-nav-list">
+          {%- for link in section.settings.primary_nav_menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
 
     <!-- Footer Links Grid -->
     <div class="ub-footer__grid">
@@ -341,25 +393,33 @@
         &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All Rights Reserved.
       </div>
       
-      {%- if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank -%}
-        <div class="ub-footer__social-icons">
-          {%- if settings.social_facebook_link != blank -%}
-            <a href="{{ settings.social_facebook_link }}" class="ub-footer__social-icon" aria-label="Facebook">{%- render 'icon-facebook' -%}</a>
-          {%- endif -%}
-          {%- if settings.social_instagram_link != blank -%}
-            <a href="{{ settings.social_instagram_link }}" class="ub-footer__social-icon" aria-label="Instagram">{%- render 'icon-instagram' -%}</a>
-          {%- endif -%}
-          {%- if settings.social_twitter_link != blank -%}
-            <a href="{{ settings.social_twitter_link }}" class="ub-footer__social-icon" aria-label="Twitter">{%- render 'icon-twitter' -%}</a>
-          {%- endif -%}
-          {%- if settings.social_tiktok_link != blank -%}
-            <a href="{{ settings.social_tiktok_link }}" class="ub-footer__social-icon" aria-label="TikTok">{%- render 'icon-tiktok' -%}</a>
-          {%- endif -%}
-          {%- if settings.social_youtube_link != blank -%}
-            <a href="{{ settings.social_youtube_link }}" class="ub-footer__social-icon" aria-label="YouTube">{%- render 'icon-youtube' -%}</a>
-          {%- endif -%}
-        </div>
-      {%- endif -%}
+      <div class="ub-footer__social-icons">
+        {%- if section.settings.social_facebook != blank -%}
+          <a href="{{ section.settings.social_facebook }}" class="ub-footer__social-icon" aria-label="Facebook" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.social_instagram != blank -%}
+          <a href="{{ section.settings.social_instagram }}" class="ub-footer__social-icon" aria-label="Instagram" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153a4.908 4.908 0 0 1 1.153 1.772c.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122s-.013 3.056-.06 4.122c-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772 4.915 4.915 0 0 1-1.772 1.153c-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06s-3.056-.013-4.122-.06c-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12s.013-3.056.06-4.122c.05-1.065.217-1.79.465-2.428a4.88 4.88 0 0 1 1.153-1.772A4.912 4.912 0 0 1 5.398 2.52c.637-.247 1.363-.415 2.428-.465C8.944 2.013 9.283 2 12 2zm0 1.8a9.633 9.633 0 0 0-4.043.058c-1.002.045-1.54.2-1.93.363-.43.176-.78.42-1.125.765a3.01 3.01 0 0 0-.765 1.125c-.163.39-.318.928-.363 1.93-.055 1.03-.058 1.35-.058 4.043s.003 3.013.058 4.043c.045 1.002.2 1.54.363 1.93.176.43.42.78.765 1.125a3.012 3.012 0 0 0 1.125.765c.39.163.928.318 1.93.363 1.03.055 1.35.058 4.043.058s3.013-.003 4.043-.058c1.002-.045 1.54-.2 1.93-.363.43-.176.78-.42 1.125-.765a3.014 3.014 0 0 0 .765-1.125c.163-.39.318-.928.363-1.93.055-1.03.058-1.35.058-4.043s-.003-3.013-.058-4.043c-.045-1.002-.2-1.54-.363-1.93-.176-.43-.42-.78-.765-1.125a3.011 3.011 0 0 0-1.125-.765c-.39-.163-.928-.318-1.93-.363C15.013 3.803 14.717 3.8 12 3.8zm0 3.39a4.805 4.805 0 1 0 0 9.61 4.805 4.805 0 0 0 0-9.61zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.805-7.805a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.social_twitter != blank -%}
+          <a href="{{ section.settings.social_twitter }}" class="ub-footer__social-icon" aria-label="Twitter" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M22.46,6C21.71,6.33 20.91,6.55 20.06,6.65C20.94,6.11 21.62,5.26 21.93,4.25C21.1,4.75 20.2,5.12 19.23,5.32C18.45,4.5 17.31,4 16.03,4C13.58,4 11.6,5.96 11.6,8.4C11.6,8.76 11.64,9.1 11.72,9.42C8.13,9.25 4.96,7.63 2.7,5.29C2.32,5.93 2.1,6.7 2.1,7.54C2.1,9.13 2.94,10.54 4.23,11.35C3.54,11.33 2.9,11.15 2.33,10.82C2.33,10.84 2.33,10.86 2.33,10.88C2.33,13.06 3.85,14.9 5.96,15.34C5.59,15.44 5.2,15.5 4.79,15.5C4.51,15.5 4.23,15.47 3.97,15.42C4.54,17.21 6.22,18.5 8.24,18.54C6.73,19.72 4.83,20.44 2.78,20.44C2.42,20.44 2.06,20.42 1.72,20.38C3.77,21.69 6.16,22.4 8.76,22.4C16.02,22.4 20.3,16.48 20.3,11.33C20.3,11.15 20.29,10.97 20.28,10.79C21.08,10.25 21.84,9.52 22.46,8.68V6Z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.social_tiktok != blank -%}
+          <a href="{{ section.settings.social_tiktok }}" class="ub-footer__social-icon" aria-label="TikTok" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51-2.91 3.22-2.91v4.38c-1.3 0-2.55.58-3.48 1.51s-1.38 2.2-1.38 3.55v5.37h-4.38v-15s.51-2.91 3.22-2.91v4.38c-1.3 0-2.55.58-3.48 1.51s-1.38 2.2-1.38 3.55v5.37h-4.38v-1.7c0-4.72 3.55-8.48 7.85-8.48h.53z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.social_youtube != blank -%}
+          <a href="{{ section.settings.social_youtube }}" class="ub-footer__social-icon" aria-label="YouTube" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
     </div>
   </div>
 
@@ -421,7 +481,7 @@
       "content": "Layout & Spacing"
     },
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 48 },
     {
       "type": "header",
       "content": "Newsletter Section"
@@ -456,6 +516,25 @@
       "label": "Button Text",
       "default": "Subscribe"
     },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "primary_nav_menu",
+      "label": "Primary Navigation Menu",
+      "info": "Displays main site links above the columns."
+    },
+    {
+      "type": "header",
+      "content": "Social Media Links"
+    },
+    { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+    { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
+    { "type": "url", "id": "social_tiktok", "label": "TikTok URL" },
+    { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
     {
       "type": "header",
       "content": "Features"
@@ -545,25 +624,25 @@
         {
           "type": "link_list_column",
           "settings": {
-            "title": "Shop"
+            "title": "Strategy"
           }
         },
         {
           "type": "link_list_column",
           "settings": {
-            "title": "Information"
+            "title": "Design"
           }
         },
         {
-          "type": "contact_column",
+          "type": "link_list_column",
           "settings": {
-            "title": "Contact Us"
+            "title": "Software"
           }
         },
         {
-          "type": "text_column",
+          "type": "link_list_column",
           "settings": {
-            "title": "Our Mission"
+            "title": "Hardware"
           }
         }
       ]
