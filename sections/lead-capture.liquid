@@ -56,7 +56,10 @@
     border-radius: 12px; padding: 18px 16px 12px 16px; font-size: 15px; outline:none; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
   }
   #lead-capture-{{ sid }} .field textarea{ grid-column: 1 / -1; min-height: 132px; height:auto; resize: vertical; padding-top: 22px; }
-  #lead-capture-{{ sid }} .field label{ position:absolute; left:14px; top:50%; transform: translateY(-50%); padding:0 6px; background: var(--surface); color: rgba(255,255,255,.65); font-size: 14px; border-radius: 8px; pointer-events:none; transition: all .18s ease; }
+  #lead-capture-{{ sid }} .field label{ position:absolute; left:14px; top:50%; transform: translateY(-50%); padding:0 6px; background: var(--surface); color: var(--muted); font-size: 14px; border-radius: 8px; pointer-events:none; transition: all .18s ease; }
+  #lead-capture-{{ sid }} .field:hover input,
+  #lead-capture-{{ sid }} .field:hover textarea{ background: rgba(255,255,255,0.06); }
+  #lead-capture-{{ sid }} .field [aria-invalid="true"]{ border-color:#ff6b6b; box-shadow:0 0 0 2px rgba(255,107,107,.25); }
   #lead-capture-{{ sid }} .field input:focus,
   #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); background: rgba(255,255,255,0.06); }
   #lead-capture-{{ sid }} .field input:focus + label,
@@ -77,7 +80,10 @@
   #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; }
   #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
 
-  @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta{ transition: none; } }
+  .cta-arrow{ opacity:.65; transform:translateX(0) scaleX(.85); transition:transform .28s ease, opacity .2s ease; }
+  #lead-capture-{{ sid }} .ub-cta{ display:inline-flex; align-items:center; gap:10px; }
+  #lead-capture-{{ sid }} .ub-cta:hover .cta-arrow{ opacity:1; transform:translateX(4px) scaleX(1); }
+  @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta, #lead-capture-{{ sid }} .ub-cta::after, #lead-capture-{{ sid }} .cta-arrow{ transition:none; transform:none; } }
 
   /* decorative wireframe accent */
   #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
@@ -173,7 +179,7 @@
           {% endif %}
 
           <div class="lc__submit">
-            <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span></button>
+            <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span><span class="cta-arrow" aria-hidden="true">→</span></button>
             {% if section.settings.fineprint != blank %}
               <div class="lc__fineprint">{{ section.settings.fineprint }}</div>
             {% endif %}
