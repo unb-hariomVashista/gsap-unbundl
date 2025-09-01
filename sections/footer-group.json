@@ -11,16 +11,39 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "aifooter_WY3dd4": {
+    "aifooter_tPbn4J": {
       "type": "aifooter",
-      "name": "AI Footer",
+      "blocks": {
+        "accordion_menu_L3xMBa": {
+          "type": "accordion_menu",
+          "settings": {
+            "title": "Shop",
+            "menu": "main-menu"
+          }
+        },
+        "contact_info_yp9t6n": {
+          "type": "contact_info",
+          "settings": {
+            "title": "Get in Touch",
+            "address": "123 Main Street\nNew York, NY 10001",
+            "phone": "+1 (555) 123-4567",
+            "email": "hello@ubundl.com",
+            "hours": "Mon-Fri: 9AM-6PM\nSat-Sun: Closed"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_menu_L3xMBa",
+        "contact_info_yp9t6n"
+      ],
+      "name": "Ubundl Premium Footer",
       "settings": {
-        "footer_bg_color": "#1a1a2e",
+        "footer_bg_color": "#0b0e1c",
         "footer_text_color": "#ffffff",
         "footer_accent_color": "#2146ff",
         "footer_accent_hover_color": "#2146ff",
         "footer_border_color": "#333333",
-        "footer_max_width": 1200,
+        "footer_max_width": 1600,
         "footer_gutter_space": 20,
         "footer_vertical_margin": 60,
         "footer_padding_top": 80,
@@ -80,7 +103,7 @@
     }
   },
   "order": [
-    "aifooter_WY3dd4",
+    "aifooter_tPbn4J",
     "footer"
   ]
 }
