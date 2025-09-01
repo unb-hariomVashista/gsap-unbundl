@@ -144,8 +144,8 @@
           <div class="lc__fields">
             
             <div class="field">
-              <label class="vh" for="ContactName-{{ sid }}">Your Name</label>
-              <input id="ContactName-{{ sid }}" type="text" name="contact[name]" placeholder="First Name" required aria-required="true" value="{{ form.name | default: customer.name }}">
+              <label class="vh" for="ContactName-{{ sid }}">First Name</label>
+              <input id="ContactName-{{ sid }}" type="text" name="contact[name]" placeholder="Your Name" required aria-required="true" value="{{ form.name | default: customer.name }}">
             </div>
             {% if section.settings.include_last_name %}
             <div class="field">
