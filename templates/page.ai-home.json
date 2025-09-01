@@ -683,8 +683,50 @@
     },
     "lead-capture": {
       "type": "lead-capture",
+      "blocks": {
+        "mini_djTUbc": {
+          "type": "mini",
+          "settings": {
+            "title": "Want to work with us?",
+            "body": "Tell us about your goals and we’ll suggest the best next step.",
+            "cta_text": "Contact us",
+            "cta_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "mini_djTUbc"
+      ],
       "settings": {
-        "heading": "Ready to unbundle greatness?"
+        "bg": "#060606",
+        "text": "#ffffff",
+        "muted": "#ffffff",
+        "accent": "#2146ff",
+        "use_theme_button_color": true,
+        "surface": "#ffffff0d",
+        "border": "#ffffff33",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Ready to unbundle greatness?",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_radius": 2,
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day.",
+        "show_wireframe_shape": true
       }
     },
     "aifa_qs_GF47YC": {
