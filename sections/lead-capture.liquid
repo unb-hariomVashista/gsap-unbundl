@@ -142,10 +142,7 @@
           {% endif %}
 
           <div class="lc__fields">
-            <div class="field" style="grid-column:1/-1;">
-              <label class="vh" for="ContactSubject-{{ sid }}">Subject</label>
-              <input id="ContactSubject-{{ sid }}" type="text" name="contact[subject]" placeholder="{{ section.settings.subject_placeholder | default: 'I Have a Project' }}">
-            </div>
+            
             <div class="field">
               <label class="vh" for="ContactName-{{ sid }}">First Name</label>
               <input id="ContactName-{{ sid }}" type="text" name="contact[name]" placeholder="First Name" required aria-required="true" value="{{ form.name | default: customer.name }}">
