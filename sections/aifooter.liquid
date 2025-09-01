@@ -1,345 +1,997 @@
 {% comment %}
-  Footer — Unbundl DS v2
-  Version: 3.0
-  Author: Gemini
-  Notes: A complete rewrite to align with the modern design system established
-         in the lead-capture and hero sections. Implements a consistent layout,
-         component styling, and a more intuitive schema.
+  Section: Ubundl Premium Footer
+  Features: Accordions, Animations, Full Theme Customizer Control
+  Design System: Following Ubundl design standards
 {% endcomment %}
 
-{%- liquid
-  assign sid = section.id
-
-  assign bg_color = section.settings.bg
-  assign text_color = section.settings.text
-  assign muted_color = section.settings.muted
-  assign border_color = section.settings.border
-
-  if section.settings.use_theme_button_color
-    assign accent_color = 'rgb(var(--color-button))'
-  else
-    assign accent_color = section.settings.accent
-  endif
--%}
-
-<style>
-  #aifooter-{{ sid }} {
-    --bg: {{ bg_color | default: '#0B0E1C' }};
-    --text: {{ text_color | default: '#FFFFFF' }};
-    --muted: {{ muted_color | default: '#A0A7B5' }};
-    --accent: {{ accent_color | default: '#2146FF' }};
-    --border: {{ border_color | default: 'rgba(255,255,255,0.1)' }};
+{%- style -%}
+  .ubundl-footer {
+    --footer-bg: {{ section.settings.footer_bg_color }};
+    --footer-text: {{ section.settings.footer_text_color }};
+    --footer-accent: {{ section.settings.footer_accent_color }};
+    --footer-accent-hover: {{ section.settings.footer_accent_hover_color }};
+    --footer-border: {{ section.settings.footer_border_color }};
+    --footer-gutter: {{ section.settings.footer_gutter_space }}px;
+    --footer-margin: {{ section.settings.footer_vertical_margin }}px;
+    --footer-animation-speed: {{ section.settings.animation_speed }}s;
     
-    --pad-t: {{ section.settings.pad_t | default: 80 }}px;
-    --pad-b: {{ section.settings.pad_b | default: 40 }}px;
-
-    background-color: var(--bg);
-    color: var(--text);
-    font-family: 'Mulish', sans-serif;
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    padding: {{ section.settings.footer_padding_top }}px 0 {{ section.settings.footer_padding_bottom }}px;
+    margin-top: var(--footer-margin);
     position: relative;
     overflow: hidden;
   }
 
-  .aifooter__inner-{{ sid }} {
-    max-width: 1200px;
+  /* Animated Background Wave */
+  {% if section.settings.enable_wave_animation %}
+  .ubundl-footer::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    left: 0;
+    width: 200%;
+    height: 100px;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgba(255,255,255,0.1) 25%, 
+      rgba(255,255,255,0.15) 50%, 
+      rgba(255,255,255,0.1) 75%, 
+      transparent 100%);
+    animation: waveSlide var(--footer-animation-speed) infinite linear;
+    pointer-events: none;
+  }
+  
+  @keyframes waveSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(0%); }
+  }
+  {% endif %}
+
+  .ubundl-footer__container {
+    max-width: {{ section.settings.footer_max_width }}px;
     margin: 0 auto;
-    padding: var(--pad-t) 24px var(--pad-b);
+    padding: 0 var(--footer-gutter);
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
-  .aifooter__main-{{ sid }} {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 48px;
-    padding-bottom: 48px;
-    margin-bottom: 48px;
-    border-bottom: 1px solid var(--border);
+  /* Newsletter Section with Glow Effect */
+  .ubundl-footer__newsletter {
+    text-align: center;
+    margin-bottom: 60px;
+    padding: 40px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all var(--footer-animation-speed) ease;
   }
 
-  @media (min-width: 768px) {
-    .aifooter__main-{{ sid }} {
-      grid-template-columns: 2fr repeat(auto-fit, minmax(160px, 1fr));
-    }
+  .ubundl-footer__newsletter:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    border-color: var(--footer-accent);
   }
 
-  .aifooter__brand-col-{{ sid }} {
-    max-width: 280px;
-  }
-
-  .aifooter__logo-{{ sid }} {
-    display: block;
-    max-width: {{ section.settings.logo_width | default: 120 }}px;
-    margin-bottom: 16px;
-  }
-
-  .aifooter__tagline-{{ sid }} {
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  .aifooter__nav-heading-{{ sid }} {
-    font-size: 16px;
+  .ubundl-footer__newsletter-title {
+    font-size: {{ section.settings.newsletter_title_size }}px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    margin: 0 0 20px;
+    margin-bottom: 15px;
+    background: linear-gradient(135deg, var(--footer-accent), var(--footer-accent-hover));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  .aifooter__nav-list-{{ sid }} {
+  .ubundl-footer__newsletter-form {
+    display: flex;
+    max-width: 400px;
+    margin: 0 auto;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ubundl-footer__newsletter-input {
+    flex: 1;
+    padding: 15px 20px;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background: rgba(255,255,255,0.1);
+    color: var(--footer-text);
+    font-size: 16px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+  }
+
+  .ubundl-footer__newsletter-input:focus {
+    outline: none;
+    border-color: var(--footer-accent);
+    background: rgba(255,255,255,0.15);
+    transform: scale(1.02);
+  }
+
+  .ubundl-footer__newsletter-btn {
+    padding: 15px 30px;
+    background: linear-gradient(135deg, var(--footer-accent), var(--footer-accent-hover));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ubundl-footer__newsletter-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    transition: all 0.6s ease;
+    transform: translate(-50%, -50%);
+  }
+
+  .ubundl-footer__newsletter-btn:hover::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .ubundl-footer__newsletter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  /* Accordion Grid Layout */
+  .ubundl-footer__accordion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--footer-gutter);
+    margin-bottom: 50px;
+  }
+
+  /* Accordion Styling */
+  .ubundl-footer__accordion-item {
+    background: rgba(255,255,255,0.03);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    transition: all var(--footer-animation-speed) ease;
+  }
+
+  .ubundl-footer__accordion-item:hover {
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+  }
+
+  .ubundl-footer__accordion-header {
+    padding: 25px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: {{ section.settings.accordion_header_size }}px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .ubundl-footer__accordion-header:hover {
+    color: var(--footer-accent);
+  }
+
+  .ubundl-footer__accordion-icon {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+    opacity: 0.7;
+  }
+
+  .ubundl-footer__accordion-item.active .ubundl-footer__accordion-icon {
+    transform: rotate(45deg);
+    opacity: 1;
+    color: var(--footer-accent);
+  }
+
+  .ubundl-footer__accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+    background: rgba(0,0,0,0.1);
+  }
+
+  .ubundl-footer__accordion-item.active .ubundl-footer__accordion-content {
+    max-height: 500px;
+    padding: 0 20px 25px 20px;
+  }
+
+  .ubundl-footer__accordion-content ul {
     list-style: none;
     padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    margin: 15px 0 0 0;
   }
 
-  .aifooter__nav-link-{{ sid }} {
-    color: var(--muted);
+  .ubundl-footer__accordion-content li {
+    margin-bottom: 12px;
+  }
+
+  .ubundl-footer__accordion-content a {
+    color: var(--footer-text);
     text-decoration: none;
-    font-size: 15px;
-    transition: color .2s ease;
-  }
-
-  .aifooter__nav-link-{{ sid }}:hover {
-    color: var(--text);
-  }
-
-  /* Newsletter Form Styles (from lead-capture) */
-  .aifooter__newsletter-heading-{{ sid }} { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
-  .aifooter__newsletter-subheading-{{ sid }} { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
-
-  .aifooter-field-{{ sid }} {
+    transition: all 0.3s ease;
+    display: inline-block;
     position: relative;
+    padding: 5px 0;
   }
-  .aifooter-field-{{ sid }} input {
+
+  .ubundl-footer__accordion-content a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background: var(--footer-accent);
+    transition: width 0.3s ease;
+  }
+
+  .ubundl-footer__accordion-content a:hover {
+    color: var(--footer-accent);
+    transform: translateX(5px);
+  }
+
+  .ubundl-footer__accordion-content a:hover::after {
     width: 100%;
-    height: 52px;
-    border: 1px solid var(--border);
-    background-color: rgba(255,255,255,0.04);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 16px;
-    font-size: 16px;
-    font-family: inherit;
-    outline: none;
-    transition: border-color .2s ease, box-shadow .2s ease;
   }
-  .aifooter-field-{{ sid }} input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .aifooter-field-{{ sid }} label { display: none; } /* Using placeholder only for simplicity in footer */
 
-  .aifooter__form-{{ sid }} {
+  /* Social Media Icons with Morphing Effect */
+  .ubundl-footer__social {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ubundl-footer__social-title {
+    font-size: {{ section.settings.social_title_size }}px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    opacity: 0.9;
+  }
+
+  .ubundl-footer__social-icons {
     display: flex;
-    gap: 8px;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
   }
-  .aifooter__form-{{ sid }} .aifooter-field-{{ sid }} { flex-grow: 1; }
-  .aifooter__form-{{ sid }} .ub-cta-{{ sid }} { height: 52px; padding: 12px 20px; }
 
-  /* CTA Button Styles (from lead-capture) */
-  .ub-cta-{{ sid }} {
-    position: relative;
-    display: inline-flex;
+  .ubundl-footer__social-icon {
+    width: {{ section.settings.social_icon_size }}px;
+    height: {{ section.settings.social_icon_size }}px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    border-radius: 10px;
-    font: 700 16px/1 'Mulish', sans-serif;
-    border: 2px solid var(--accent);
-    color: #fff;
-    background-color: var(--accent);
+    color: var(--footer-text);
     text-decoration: none;
-    transition: transform .2s ease, filter .2s ease;
-    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    position: relative;
+    overflow: hidden;
   }
-  .ub-cta-{{ sid }}:hover { transform: translateY(-2px); filter: brightness(1.1); }
 
-  .aifooter__bottom-{{ sid }} {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 24px;
-    text-align: center;
+  .ubundl-footer__social-icon::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: var(--footer-accent);
+    border-radius: 50%;
+    transition: all 0.4s ease;
+    transform: translate(-50%, -50%);
   }
-  @media (min-width: 768px) {
-    .aifooter__bottom-{{ sid }} {
-      flex-direction: row;
-      justify-content: space-between;
+
+  .ubundl-footer__social-icon:hover::before {
+    width: 120%;
+    height: 120%;
+  }
+
+  .ubundl-footer__social-icon:hover {
+    transform: scale(1.2) rotate(10deg);
+    color: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  .ubundl-footer__social-icon svg,
+  .ubundl-footer__social-icon i {
+    position: relative;
+    z-index: 2;
+    font-size: {{ section.settings.social_icon_font_size }}px;
+  }
+
+  /* Bottom Bar with Sliding Border */
+  .ubundl-footer__bottom {
+    text-align: center;
+    padding-top: 30px;
+    border-top: 1px solid var(--footer-border);
+    position: relative;
+  }
+
+  .ubundl-footer__bottom::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--footer-accent), transparent);
+    transition: all 2s ease;
+    transform: translateX(-50%);
+  }
+
+  .ubundl-footer:hover .ubundl-footer__bottom::before {
+    width: 200px;
+  }
+
+  .ubundl-footer__copyright {
+    font-size: {{ section.settings.copyright_font_size }}px;
+    opacity: 0.8;
+    margin-bottom: 15px;
+  }
+
+  .ubundl-footer__legal-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  .ubundl-footer__legal-links a {
+    color: var(--footer-text);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .ubundl-footer__legal-links a:hover {
+    color: var(--footer-accent);
+  }
+
+  /* Mobile Optimizations */
+  @media (max-width: 768px) {
+    .ubundl-footer__newsletter-form {
+      flex-direction: column;
+    }
+    
+    .ubundl-footer__newsletter-input,
+    .ubundl-footer__newsletter-btn {
+      width: 100%;
+    }
+
+    .ubundl-footer__accordion-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ubundl-footer__social-icons {
+      gap: 15px;
+    }
+
+    .ubundl-footer__legal-links {
+      flex-direction: column;
+      gap: 15px;
     }
   }
 
-  .aifooter__copyright-{{ sid }} {
-    font-size: 14px;
-    color: var(--muted);
+  /* Scroll-triggered animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  .aifooter__social-list-{{ sid }} {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    gap: 20px;
+  .ubundl-footer.in-view .ubundl-footer__newsletter {
+    animation: fadeInUp 0.8s ease-out;
   }
 
-  .aifooter__social-link-{{ sid }} {
-    color: var(--muted);
-    transition: color .2s ease;
+  .ubundl-footer.in-view .ubundl-footer__accordion-item {
+    animation: fadeInUp 0.8s ease-out;
+    animation-fill-mode: both;
   }
-  .aifooter__social-link-{{ sid }}:hover { color: var(--text); }
-  .aifooter__social-link-{{ sid }} svg { width: 24px; height: 24px; }
 
-</style>
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(1) { animation-delay: 0.1s; }
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(2) { animation-delay: 0.2s; }
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(3) { animation-delay: 0.3s; }
+  .ubundl-footer.in-view .ubundl-footer__accordion-item:nth-child(4) { animation-delay: 0.4s; }
+{%- endstyle -%}
 
-<footer id="aifooter-{{ sid }}">
-  <div class="aifooter__inner-{{ sid }}">
-    <div class="aifooter__main-{{ sid }}">
-      <div class="aifooter__brand-col-{{ sid }}">
-        {%- if section.settings.logo -%}
-          <a href="{{ routes.root_url }}" class="aifooter__logo-{{ sid }}">
-            <img 
-              src="{{ section.settings.logo | image_url: width: 240 }}" 
-              alt="{{ shop.name }}"
-              width="{{ section.settings.logo_width }}"
-              height="{{ section.settings.logo.height }}"
-              loading="lazy">
-          </a>
-        {%- endif -%}
-        {%- if section.settings.tagline != blank -%}
-          <p class="aifooter__tagline-{{ sid }}">{{ section.settings.tagline }}</p>
-        {%- endif -%}
+<footer class="ubundl-footer" id="ubundlFooter">
+  <div class="ubundl-footer__container">
+    
+    <!-- Newsletter Section -->
+    {% if section.settings.show_newsletter %}
+      <div class="ubundl-footer__newsletter">
+        <h3 class="ubundl-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+        <p class="ubundl-footer__newsletter-description">{{ section.settings.newsletter_description }}</p>
+        {%- form 'customer', id: 'ubundl-newsletter', class: 'ubundl-footer__newsletter-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input 
+            type="email" 
+            name="contact[email]" 
+            class="ubundl-footer__newsletter-input" 
+            placeholder="{{ section.settings.newsletter_placeholder }}"
+            required
+          >
+          <button type="submit" class="ubundl-footer__newsletter-btn">
+            <span>{{ section.settings.newsletter_button_text }}</span>
+          </button>
+        {%- endform -%}
       </div>
+    {% endif %}
 
+    <!-- Accordion Grid -->
+    <div class="ubundl-footer__accordion-grid">
       {%- for block in section.blocks -%}
-        {%- if block.type == 'nav_column' and block.settings.menu != blank -%}
-          <div class="aifooter__nav-col-{{ sid }}" {{ block.shopify_attributes }}>
-            {%- if block.settings.heading != blank -%}
-              <h4 class="aifooter__nav-heading-{{ sid }}">{{ block.settings.heading }}</h4>
-            {%- endif -%}
-            <ul class="aifooter__nav-list-{{ sid }}">
-              {%- for link in block.settings.menu.links -%}
-                <li>
-                  <a href="{{ link.url }}" class="aifooter__nav-link-{{ sid }}">{{ link.title }}</a>
-                </li>
-              {%- endfor -%}
-            </ul>
-          </div>
-        {%- endif -%}
-      {%- endfor -%}
-
-      {%- if section.settings.show_newsletter -%}
-        <div class="aifooter__newsletter-col-{{ sid }}">
-          {%- if section.settings.newsletter_heading != blank -%}
-            <h4 class="aifooter__nav-heading-{{ sid }}">{{ section.settings.newsletter_heading }}</h4>
-          {%- endif -%}
-          {%- if section.settings.newsletter_subheading != blank -%}
-            <p class="aifooter__newsletter-subheading-{{ sid }}">{{ section.settings.newsletter_subheading }}</p>
-          {%- endif -%}
-          {%- form 'customer', class: 'aifooter__form-' | append: sid -%}
-            <input type="hidden" name="contact[tags]" value="newsletter">
-            <div class="aifooter-field-{{ sid }}">
-              <label for="NewsletterForm--{{ section.id }}" class="visually-hidden">Your email</label>
-              <input 
-                id="NewsletterForm--{{ section.id }}"
-                type="email" 
-                name="contact[email]" 
-                placeholder="Your email address"
-                required
-                aria-required="true"
-                autocorrect="off"
-                autocapitalize="off"
-                autocomplete="email">
+        {%- case block.type -%}
+          {%- when 'accordion_menu' -%}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <div class="ubundl-footer__accordion-icon">+</div>
+              </div>
+              <div class="ubundl-footer__accordion-content">
+                {%- if block.settings.menu != blank -%}
+                  <ul>
+                    {%- for link in linklists[block.settings.menu].links -%}
+                      <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
             </div>
-            <button type="submit" class="ub-cta-{{ sid }}">
-              <span>Sign Up</span>
-            </button>
-          {%- endform -%}
-        </div>
-      {%- endif -%}
+
+          {%- when 'text_content' -%}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <div class="ubundl-footer__accordion-icon">+</div>
+              </div>
+              <div class="ubundl-footer__accordion-content">
+                <div class="ubundl-footer__text-content">
+                  {{ block.settings.content }}
+                </div>
+              </div>
+            </div>
+
+          {%- when 'contact_info' -%}
+            <div class="ubundl-footer__accordion-item" {{ block.shopify_attributes }}>
+              <div class="ubundl-footer__accordion-header" onclick="toggleAccordion(this)">
+                <span>{{ block.settings.title }}</span>
+                <div class="ubundl-footer__accordion-icon">+</div>
+              </div>
+              <div class="ubundl-footer__accordion-content">
+                <div class="ubundl-footer__contact-info">
+                  {% if block.settings.address != blank %}
+                    <p><strong>Address:</strong><br>{{ block.settings.address }}</p>
+                  {% endif %}
+                  {% if block.settings.phone != blank %}
+                    <p><strong>Phone:</strong><br><a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></p>
+                  {% endif %}
+                  {% if block.settings.email != blank %}
+                    <p><strong>Email:</strong><br><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
+                  {% endif %}
+                  {% if block.settings.hours != blank %}
+                    <p><strong>Hours:</strong><br>{{ block.settings.hours }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
     </div>
 
-    <div class="aifooter__bottom-{{ sid }}">
-      <div class="aifooter__copyright-{{ sid }}">
-        &copy; {{ 'now' | date: "%Y" }}, {{ shop.name | link_to: routes.root_url }}
+    <!-- Social Media Section -->
+    {% if section.settings.show_social %}
+      <div class="ubundl-footer__social">
+        <h4 class="ubundl-footer__social-title">{{ section.settings.social_title }}</h4>
+        <div class="ubundl-footer__social-icons">
+          {% if settings.social_facebook_link != blank %}
+            <a href="{{ settings.social_facebook_link }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_twitter_link != blank %}
+            <a href="{{ settings.social_twitter_link }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_instagram_link != blank %}
+            <a href="{{ settings.social_instagram_link }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987 6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM15.156 7.987c.03-.184.06-.367.06-.555 0-2.172-1.747-3.928-3.901-3.928-2.155 0-3.901 1.756-3.901 3.928 0 .188.03.371.06.555C4.156 9.48 2.17 12.017 2.17 15.156c0 5.445 4.382 9.828 9.847 9.828 5.465 0 9.847-4.383 9.847-9.828 0-3.139-1.986-5.675-5.304-7.169zm-3.139 12.015c-2.666 0-4.84-2.173-4.84-4.84 0-2.666 2.174-4.84 4.84-4.84 2.667 0 4.84 2.174 4.84 4.84 0 2.667-2.173 4.84-4.84 4.84z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_youtube_link != blank %}
+            <a href="{{ settings.social_youtube_link }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_linkedin_link != blank %}
+            <a href="{{ settings.social_linkedin_link }}" class="ubundl-footer__social-icon" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
+          {% endif %}
+        </div>
       </div>
+    {% endif %}
 
-      {%- if section.settings.show_social_icons -%}
-        <ul class="aifooter__social-list-{{ sid }}">
-          {%- if settings.social_twitter_link != blank -%}
-            <li><a href="{{ settings.social_twitter_link }}" class="aifooter__social-link-{{ sid }}" target="_blank" rel="noopener">{%- render 'icon-twitter' -%}</a></li>
-          {%- endif -%}
-          {%- if settings.social_facebook_link != blank -%}
-            <li><a href="{{ settings.social_facebook_link }}" class="aifooter__social-link-{{ sid }}" target="_blank" rel="noopener">{%- render 'icon-facebook' -%}</a></li>
-          {%- endif -%}
-          {%- if settings.social_instagram_link != blank -%}
-            <li><a href="{{ settings.social_instagram_link }}" class="aifooter__social-link-{{ sid }}" target="_blank" rel="noopener">{%- render 'icon-instagram' -%}</a></li>
-          {%- endif -%}
-        </ul>
-      {%- endif -%}
+    <!-- Bottom Bar -->
+    <div class="ubundl-footer__bottom">
+      <div class="ubundl-footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.copyright_text }}
+      </div>
+      <div class="ubundl-footer__legal-links">
+        {% if section.settings.privacy_policy_url != blank %}
+          <a href="{{ section.settings.privacy_policy_url }}">Privacy Policy</a>
+        {% endif %}
+        {% if section.settings.terms_of_service_url != blank %}
+          <a href="{{ section.settings.terms_of_service_url }}">Terms of Service</a>
+        {% endif %}
+        {% if section.settings.shipping_policy_url != blank %}
+          <a href="{{ section.settings.shipping_policy_url }}">Shipping Policy</a>
+        {% endif %}
+        {% if section.settings.refund_policy_url != blank %}
+          <a href="{{ section.settings.refund_policy_url }}">Refund Policy</a>
+        {% endif %}
+      </div>
     </div>
   </div>
 </footer>
 
+<script>
+  // Accordion Functionality
+  function toggleAccordion(header) {
+    const item = header.parentNode;
+    const isActive = item.classList.contains('active');
+    
+    // Close all accordions
+    document.querySelectorAll('.ubundl-footer__accordion-item').forEach(accordion => {
+      accordion.classList.remove('active');
+    });
+    
+    // Open clicked accordion if it wasn't active
+    if (!isActive) {
+      item.classList.add('active');
+    }
+  }
+
+  // Scroll Animation Observer
+  const footer = document.getElementById('ubundlFooter');
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+      }
+    });
+  }, {
+    threshold: 0.1
+  });
+
+  if (footer) {
+    observer.observe(footer);
+  }
+
+  // Newsletter Form Enhancement
+  const newsletterForm = document.getElementById('ubundl-newsletter');
+  if (newsletterForm) {
+    newsletterForm.addEventListener('submit', function(e) {
+      const button = this.querySelector('.ubundl-footer__newsletter-btn');
+      const originalText = button.querySelector('span').textContent;
+      button.querySelector('span').textContent = 'Subscribing...';
+      button.disabled = true;
+      
+      setTimeout(() => {
+        button.querySelector('span').textContent = originalText;
+        button.disabled = false;
+      }, 2000);
+    });
+  }
+
+  // Auto-close accordions on mobile scroll
+  let scrollTimeout;
+  window.addEventListener('scroll', function() {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(function() {
+      if (window.innerWidth <= 768) {
+        document.querySelectorAll('.ubundl-footer__accordion-item').forEach(accordion => {
+          accordion.classList.remove('active');
+        });
+      }
+    }, 1000);
+  });
+</script>
+
 {% schema %}
 {
-  "name": "AI Footer",
+  "name": "Ubundl Premium Footer",
   "settings": [
     {
       "type": "header",
-      "content": "Color Settings"
+      "content": "Design & Layout"
     },
-    { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
-    { "type": "color", "id": "text", "label": "Primary Text", "default": "#FFFFFF" },
-    { "type": "color", "id": "muted", "label": "Muted & Link Text", "default": "#A0A7B5" },
-    { "type": "color", "id": "border", "label": "Border Color", "default": "#2A2E37" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
-    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": false },
+    {
+      "type": "color",
+      "id": "footer_bg_color",
+      "label": "Background Color",
+      "default": "#1a1a2e"
+    },
+    {
+      "type": "color",
+      "id": "footer_text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "footer_accent_color",
+      "label": "Accent Color",
+      "default": "#ff6b6b"
+    },
+    {
+      "type": "color",
+      "id": "footer_accent_hover_color",
+      "label": "Accent Hover Color",
+      "default": "#ff5252"
+    },
+    {
+      "type": "color",
+      "id": "footer_border_color",
+      "label": "Border Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "footer_max_width",
+      "label": "Max Width (px)",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "footer_gutter_space",
+      "label": "Gutter Space (px)",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "footer_vertical_margin",
+      "label": "Top Margin (px)",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "footer_padding_top",
+      "label": "Padding Top (px)",
+      "min": 20,
+      "max": 150,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "footer_padding_bottom",
+      "label": "Padding Bottom (px)",
+      "min": 20,
+      "max": 150,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "Animation Settings"
     },
-    { "type": "range", "id": "pad_t", "label": "Padding Top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
-    { "type": "range", "id": "pad_b", "label": "Padding Bottom (px)", "min": 0, "max": 80, "step": 4, "default": 40 },
+    {
+      "type": "checkbox",
+      "id": "enable_wave_animation",
+      "label": "Enable Wave Animation",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "label": "Animation Speed (seconds)",
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "unit": "s",
+      "default": 3
+    },
     {
       "type": "header",
-      "content": "Brand & Copyright"
+      "content": "Newsletter Section"
     },
-    { "type": "image_picker", "id": "logo", "label": "Logo" },
-    { "type": "range", "id": "logo_width", "label": "Logo Width (px)", "min": 40, "max": 240, "step": 4, "default": 120 },
-    { "type": "textarea", "id": "tagline", "label": "Tagline / Short Description" },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show Newsletter Signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_title",
+      "label": "Newsletter Title",
+      "default": "Stay in the Loop"
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_description",
+      "label": "Newsletter Description",
+      "default": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Email Placeholder",
+      "default": "Enter your email address"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_text",
+      "label": "Button Text",
+      "default": "Subscribe"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_title_size",
+      "label": "Title Font Size (px)",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
     {
       "type": "header",
-      "content": "Newsletter"
+      "content": "Accordion Settings"
     },
-    { "type": "checkbox", "id": "show_newsletter", "label": "Show Newsletter Signup", "default": true },
-    { "type": "text", "id": "newsletter_heading", "label": "Newsletter Heading", "default": "Join the mailing list" },
-    { "type": "text", "id": "newsletter_subheading", "label": "Newsletter Subheading", "default": "Get updates from our team." },
+    {
+      "type": "range",
+      "id": "accordion_header_size",
+      "label": "Header Font Size (px)",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
     {
       "type": "header",
       "content": "Social Media"
     },
-    { "type": "checkbox", "id": "show_social_icons", "label": "Show Social Media Icons", "default": true, "info": "Icons and links are edited in Theme Settings." }
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show Social Media",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "social_title",
+      "label": "Social Media Title",
+      "default": "Follow Us"
+    },
+    {
+      "type": "range",
+      "id": "social_title_size",
+      "label": "Social Title Font Size (px)",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "social_icon_size",
+      "label": "Social Icon Size (px)",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "social_icon_font_size",
+      "label": "Social Icon Font Size (px)",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Legal Links"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright Text",
+      "default": "All rights reserved."
+    },
+    {
+      "type": "range",
+      "id": "copyright_font_size",
+      "label": "Copyright Font Size (px)",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "url",
+      "id": "privacy_policy_url",
+      "label": "Privacy Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "terms_of_service_url",
+      "label": "Terms of Service URL"
+    },
+    {
+      "type": "url",
+      "id": "shipping_policy_url",
+      "label": "Shipping Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "refund_policy_url",
+      "label": "Refund Policy URL"
+    }
   ],
   "blocks": [
     {
-      "type": "nav_column",
-      "name": "Navigation Column",
-      "limit": 3,
+      "type": "accordion_menu",
+      "name": "Accordion Menu",
       "settings": [
-        { "type": "text", "id": "heading", "label": "Heading", "default": "Company" },
-        { "type": "link_list", "id": "menu", "label": "Menu" }
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Quick Links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "text_content",
+      "name": "Text Content",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "About Us"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add your custom text content here. This can include company information, mission statements, or any other text you'd like to display.</p>"
+        }
+      ]
+    },
+    {
+      "type": "contact_info",
+      "name": "Contact Information",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Contact Info"
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone Number"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email Address"
+        },
+        {
+          "type": "textarea",
+          "id": "hours",
+          "label": "Business Hours"
+        }
       ]
     }
   ],
   "presets": [
     {
-      "name": "AI Footer",
+      "name": "Ubundl Premium Footer",
+      "category": "Footer",
       "blocks": [
-        { "type": "nav_column" },
-        { "type": "nav_column" }
+        {
+          "type": "accordion_menu",
+          "settings": {
+            "title": "Shop",
+            "menu": "footer"
+          }
+        },
+        {
+          "type": "accordion_menu",
+          "settings": {
+            "title": "Support",
+            "menu": "footer"
+          }
+        },
+        {
+          "type": "text_content",
+          "settings": {
+            "title": "About Ubundl",
+            "content": "<p>We're passionate about creating exceptional digital experiences that drive results for our clients.</p>"
+          }
+        },
+        {
+          "type": "contact_info",
+          "settings": {
+            "title": "Get in Touch",
+            "address": "123 Main Street\nNew York, NY 10001",
+            "phone": "+1 (555) 123-4567",
+            "email": "hello@ubundl.com",
+            "hours": "Mon-Fri: 9AM-6PM\nSat-Sun: Closed"
+          }
+        }
       ]
     }
   ]
