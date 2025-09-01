@@ -586,7 +586,7 @@
 
 {% schema %}
 {
-  "name": "Unbundl Premium Footer",
+  "name": "Ubundl Premium Footer",
   "settings": [
     {
       "type": "header",
@@ -594,54 +594,33 @@
     },
     {
       "type": "color",
-      "id": "footer_bg",
+      "id": "footer_bg_color",
       "label": "Background Color",
-      "default": "#0B0E1C"
+      "default": "#1a1a2e"
     },
     {
       "type": "color",
-      "id": "footer_text",
-      "label": "Primary Text Color",
-      "default": "#FFFFFF"
+      "id": "footer_text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
     },
     {
       "type": "color",
-      "id": "footer_muted",
-      "label": "Muted Text Color",
-      "default": "#B8C0CC"
-    },
-    {
-      "type": "color",
-      "id": "footer_accent",
+      "id": "footer_accent_color",
       "label": "Accent Color",
-      "default": "#2146FF"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button_color",
-      "label": "Use theme button color for accent",
-      "default": true
+      "default": "#ff6b6b"
     },
     {
       "type": "color",
-      "id": "footer_surface",
-      "label": "Surface Color",
-      "default": "#1A1D2E"
+      "id": "footer_accent_hover_color",
+      "label": "Accent Hover Color",
+      "default": "#ff5252"
     },
     {
       "type": "color",
-      "id": "footer_border",
+      "id": "footer_border_color",
       "label": "Border Color",
       "default": "#333333"
-    },
-    {
-      "type": "range",
-      "id": "footer_radius",
-      "label": "Border Radius (px)",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "default": 14
     },
     {
       "type": "range",
@@ -695,37 +674,6 @@
     },
     {
       "type": "header",
-      "content": "Logo Section"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_logo",
-      "label": "Show Logo",
-      "default": true
-    },
-    {
-      "type": "image_picker",
-      "id": "footer_logo",
-      "label": "Footer Logo"
-    },
-    {
-      "type": "range",
-      "id": "logo_width",
-      "label": "Logo Width (px)",
-      "min": 100,
-      "max": 400,
-      "step": 10,
-      "unit": "px",
-      "default": 200
-    },
-    {
-      "type": "text",
-      "id": "footer_tagline",
-      "label": "Tagline",
-      "default": "Innovation as a Service"
-    },
-    {
-      "type": "header",
       "content": "Back to Top Button"
     },
     {
@@ -748,13 +696,13 @@
       "type": "text",
       "id": "newsletter_title",
       "label": "Newsletter Title",
-      "default": "Stay Updated"
+      "default": "Stay in the Loop"
     },
     {
       "type": "textarea",
       "id": "newsletter_description",
       "label": "Newsletter Description",
-      "default": "Get the latest updates and insights delivered to your inbox."
+      "default": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox."
     },
     {
       "type": "text",
@@ -797,21 +745,27 @@
       "content": "Social Media Icons"
     },
     {
+      "type": "checkbox",
+      "id": "use_blue_social_icons",
+      "label": "Make Social Icons Blue",
+      "default": false
+    },
+    {
       "type": "range",
       "id": "social_icon_size",
       "label": "Social Icon Size (px)",
       "min": 30,
-      "max": 60,
+      "max": 80,
       "step": 5,
       "unit": "px",
-      "default": 40
+      "default": 50
     },
     {
       "type": "range",
       "id": "social_icon_font_size",
       "label": "Social Icon Font Size (px)",
       "min": 16,
-      "max": 30,
+      "max": 32,
       "step": 2,
       "unit": "px",
       "default": 20
@@ -848,6 +802,11 @@
     },
     {
       "type": "url",
+      "id": "shipping_policy_url",
+      "label": "Shipping Policy URL"
+    },
+    {
+      "type": "url",
       "id": "refund_policy_url",
       "label": "Refund Policy URL"
     }
@@ -861,7 +820,7 @@
           "type": "text",
           "id": "title",
           "label": "Title",
-          "default": "Services"
+          "default": "Quick Links"
         },
         {
           "type": "link_list",
@@ -879,13 +838,13 @@
           "type": "text",
           "id": "title",
           "label": "Title",
-          "default": "About"
+          "default": "About Us"
         },
         {
           "type": "richtext",
           "id": "content",
           "label": "Content",
-          "default": "<p>Add your custom text content here.</p>"
+          "default": "<p>Add your custom text content here. This can include company information, mission statements, or any other text you'd like to display.</p>"
         }
       ]
     },
@@ -897,7 +856,7 @@
           "type": "text",
           "id": "title",
           "label": "Title",
-          "default": "Contact"
+          "default": "Contact Info"
         },
         {
           "type": "textarea",
@@ -923,7 +882,7 @@
     },
     {
       "type": "social_media_custom",
-      "name": "Social Media Icons",
+      "name": "Custom Social Media Icons",
       "limit": 1,
       "settings": [
         {
@@ -987,7 +946,7 @@
   ],
   "presets": [
     {
-      "name": "Unbundl Premium Footer",
+      "name": "Ubundl Premium Footer",
       "category": "Footer",
       "blocks": [
         {
