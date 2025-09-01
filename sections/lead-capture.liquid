@@ -32,13 +32,13 @@
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__inner{ grid-template-columns: repeat(12,1fr); gap:64px; } }
 
   /* Copy */
-  #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; }
+  #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / -1; text-align: center; }
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__copy{ grid-column: 1 / {{ section.settings.grid_split_desktop | default: 6 }}; display:flex; flex-direction:column; gap:18px; justify-content:center; padding-left: {{ section.settings.left_inset_desktop | default: 120 }}px; } }
   #lead-capture-{{ sid }} .lc__eyebrow{ color: var(--accent); text-transform: uppercase; letter-spacing:.08em; font-weight:700; font-size:14px; margin:0 0 10px; }
-  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(32px,5vw,56px); font-weight:800; line-height:1.08; margin:0; max-width: 62ch; color: var(--text); }
+  #lead-capture-{{ sid }} .lc__title{ font-size: clamp(36px,6vw,62px); font-weight:800; line-height:1.08; margin:0 0 6px; max-width: 18ch; color: var(--text); margin-inline: auto; text-wrap: balance; }
   #lead-capture-{{ sid }} .lc__body{ color: var(--muted); font-size: clamp(16px,2.2vw,18px); line-height:1.6; max-width: 60ch; margin-top: 14px; }
   #lead-capture-{{ sid }} .lc__art img{ max-width:100%; height:auto; filter: drop-shadow(0 12px 32px rgba(0,0,0,.25)); }
-  #lead-capture-{{ sid }} .lc__copy-content{ max-width: 640px; }
+  #lead-capture-{{ sid }} .lc__copy-content{ max-width: 640px; margin-inline: auto; }
   #lead-capture-{{ sid }} .lc__mini{ display:grid; gap:14px; margin-top: 24px; }
   #lead-capture-{{ sid }} .mini-card{ background: var(--surface); border:1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; }
   /* On mobile, mini-cards are full-width text blocks (no card chrome) */
@@ -96,7 +96,6 @@
 
   /* decorative wireframe accent */
   #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
-  
 </style>
 
 <section id="lead-capture-{{ sid }}">
