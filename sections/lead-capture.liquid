@@ -96,6 +96,37 @@
 
   /* decorative wireframe accent */
   #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
+  /* --- Heading polish --- */
+#lead-capture-{{ sid }} .lc__title{
+  /* keeps lines visually even, especially on small screens */
+  text-wrap: balance;
+}
+
+/* Desktop: nudge the headline slightly off the hard left edge so it doesn’t feel jammed */
+@media (min-width: 992px){
+  #lead-capture-{{ sid }} .lc__title{
+    padding-left: 8px;        /* tiny optical inset */
+    letter-spacing: -0.005em; /* subtle tightening for big sizes */
+  }
+}
+
+/* Mobile: size & rhythm that reads better */
+@media (max-width: 640px){
+  #lead-capture-{{ sid }} .lc__title{
+    font-size: clamp(32px, 9vw, 44px);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+}
+
+/* --- Mobile CTA centering --- */
+@media (max-width: 640px){
+  #lead-capture-{{ sid }} .lc__submit{
+    display: flex;
+    justify-content: center;   /* center the button */
+  }
+}
+
 </style>
 
 <section id="lead-capture-{{ sid }}">
