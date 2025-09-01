@@ -11,13 +11,610 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 100,
         "padding_bottom": 28
       }
+    },
+    "career_banner_kBiyhU": {
+      "type": "career-banner",
+      "name": "Career Banner",
+      "settings": {
+        "banner_image": "shopify://shop_images/bg.webp",
+        "top_heading": "At Unbundl, you don't just build brands.",
+        "main_heading": "You build",
+        "highlight_1": "careers.",
+        "highlight_1_color": "yellow",
+        "highlight_2": "ideas.",
+        "highlight_2_color": "red",
+        "highlight_3": "leaders.",
+        "highlight_3_color": "green",
+        "highlight_4": "the Future.",
+        "highlight_4_color": "blue",
+        "button_1_text": "Life @ Unbundl",
+        "button_1_link": "#careerImageScroller",
+        "button_2_text": "Job Openings",
+        "button_2_link": "#openRolesSection"
+      }
+    },
+    "career_life_section_aQdTnQ": {
+      "type": "career-life-section",
+      "name": "Career Life Section",
+      "settings": {
+        "top-right-icon": "shopify://shop_images/top-right-removebg-preview.png",
+        "bottom-left-icon": "shopify://shop_images/bottom-left-removebg-preview.png",
+        "para": "Brainstorms that feel like jam sessions.<br>Celebrations that feel like family.<br>And challenges that feel like opportunities.<br><span class='highlight'>That's life here.</span>"
+      }
+    },
+    "career_image_scroller_WQmUpT": {
+      "type": "career-image-scroller",
+      "blocks": {
+        "text_first_ghg48R": {
+          "type": "TextFirst",
+          "settings": {
+            "bg-image": "shopify://shop_images/bg-text.png",
+            "text": "Ideas don’t come from titles here—they come from everywhere.",
+            "min-width": 235
+          }
+        },
+        "image_first_FRw3kn": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/all.png"
+          }
+        },
+        "image_first_Hfm39j": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427320029.png"
+          }
+        },
+        "image_first_QNH7pg": {
+          "type": "ImageFirst",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427320028.png"
+          }
+        },
+        "image_second_NCpwa4": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new_559c42bf-62d9-44af-940c-05b63a8c2cb6.png"
+          }
+        },
+        "image_second_z43WiT": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new-2.png"
+          }
+        },
+        "text_second_WQKYmw": {
+          "type": "TextSecond",
+          "settings": {
+            "bg-image": "shopify://shop_images/bg-text-2.png",
+            "text": "From late-night brainstorms to big campaign launches—teamwork fuels it all.",
+            "min-width": 295
+          }
+        },
+        "image_second_8dmTnQ": {
+          "type": "ImageSecond",
+          "settings": {
+            "image": "shopify://shop_images/new-3.png"
+          }
+        }
+      },
+      "block_order": [
+        "text_first_ghg48R",
+        "image_first_FRw3kn",
+        "image_first_Hfm39j",
+        "image_first_QNH7pg",
+        "image_second_NCpwa4",
+        "image_second_z43WiT",
+        "text_second_WQKYmw",
+        "image_second_8dmTnQ"
+      ],
+      "name": "Career Image scroller",
+      "settings": {}
+    },
+    "career_brands_and_departments_VEDJnx": {
+      "type": "career-brands-and-departments",
+      "blocks": {
+        "brand_first_jtVX7E": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/faber.png"
+          }
+        },
+        "brand_first_kytQKn": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/2_8afe7301-3569-4854-95b3-d82aa124a564.png"
+          }
+        },
+        "brand_first_FAxMpR": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/4_32cf52db-a00d-4236-9eb8-cc4140ca8f70.png"
+          }
+        },
+        "brand_first_RF9NBP": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/5_fe48a156-2331-4b79-9bfd-a5360e70f5e4.png"
+          }
+        },
+        "brand_first_xqiLWb": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/6_af5fdcaa-8587-4269-b8ee-add8ef8b1b30.png"
+          }
+        },
+        "brand_first_n36dfX": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/7_9b285319-47fb-4c36-a24d-518d2073e7f5.png"
+          }
+        },
+        "brand_first_MMKw4K": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/8_fb27f14a-53e1-40df-bd13-dae3de9072d3.png"
+          }
+        },
+        "brand_first_8WwtVe": {
+          "type": "BrandFirst",
+          "settings": {
+            "image": "shopify://shop_images/9_ce6d5c0e-e524-4ac1-ab34-07ff2b38ae15.png"
+          }
+        },
+        "brand_second_aincGc": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/11.png"
+          }
+        },
+        "brand_second_bjMXB6": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/22_100acf5b-0b96-4e2d-a8ef-fca5e10b0665.png"
+          }
+        },
+        "brand_second_nEBzGC": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/33.png"
+          }
+        },
+        "brand_second_L9q3cX": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/44.png"
+          }
+        },
+        "brand_second_HGbRTd": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/55.png"
+          }
+        },
+        "brand_second_BF8HBn": {
+          "type": "BrandSecond",
+          "settings": {
+            "image": "shopify://shop_images/66.png"
+          }
+        },
+        "department_RcGmaz": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/design-depart.png",
+            "department": "Design"
+          }
+        },
+        "department_UntJNR": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/dev.png",
+            "department": "Development"
+          }
+        },
+        "department_XgLWBG": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/marketing.png",
+            "department": "Marketing"
+          }
+        },
+        "department_3cpE7e": {
+          "type": "department",
+          "settings": {
+            "image": "shopify://shop_images/seo_1bef5d2a-61f9-4bd2-837c-467599501266.png",
+            "department": "SEO"
+          }
+        }
+      },
+      "block_order": [
+        "brand_first_jtVX7E",
+        "brand_first_kytQKn",
+        "brand_first_FAxMpR",
+        "brand_first_RF9NBP",
+        "brand_first_xqiLWb",
+        "brand_first_n36dfX",
+        "brand_first_MMKw4K",
+        "brand_first_8WwtVe",
+        "brand_second_aincGc",
+        "brand_second_bjMXB6",
+        "brand_second_nEBzGC",
+        "brand_second_L9q3cX",
+        "brand_second_HGbRTd",
+        "brand_second_BF8HBn",
+        "department_RcGmaz",
+        "department_UntJNR",
+        "department_XgLWBG",
+        "department_3cpE7e"
+      ],
+      "name": "Career Brands and Dep",
+      "settings": {
+        "top_content": "We’re not just a digital agency—we’re growth partners. With <span class='blue'>60+ experts</span> across SEO, social media, design, production, development, and lead generation, we’ve helped <span class='blue'>200+ brands</span> scale smarter and faster."
+      }
+    },
+    "career_apply_section_bQM3aJ": {
+      "type": "career-apply-section",
+      "blocks": {
+        "job_7UhHUD": {
+          "type": "job",
+          "settings": {
+            "position_title": "Position",
+            "department": "Department",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": ""
+          }
+        },
+        "job_iD8fhy": {
+          "type": "job",
+          "settings": {
+            "position_title": "Position",
+            "department": "Department",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": ""
+          }
+        },
+        "job_DHMEDE": {
+          "type": "job",
+          "settings": {
+            "position_title": "Position",
+            "department": "Department",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": ""
+          }
+        },
+        "job_UpDyzG": {
+          "type": "job",
+          "settings": {
+            "position_title": "Position",
+            "department": "Department",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "job_7UhHUD",
+        "job_iD8fhy",
+        "job_DHMEDE",
+        "job_UpDyzG"
+      ],
+      "name": "Career apply section",
+      "settings": {
+        "section_heading": "Open Roles at Unbundl"
+      }
+    },
+    "career_why_section_J3Aqe4": {
+      "type": "career-why-section",
+      "blocks": {
+        "faq_98xaE8": {
+          "type": "Faq",
+          "settings": {
+            "question": "Good Food, Good Mood",
+            "answer": "We believe positivity comes from the little things. While not regular, we love treating our team to snacks and goodies during occasions — because good food shared always sparks smiles and ideas."
+          }
+        },
+        "faq_6V4EiU": {
+          "type": "Faq",
+          "settings": {
+            "question": "Celebrations That Count",
+            "answer": "Milestones and achievements are acknowledged and celebrated, fostering a sense of belonging and recognition. Whether it’s personal occasions or organisational successes, we value moments that bring the team together."
+          }
+        },
+        "faq_efa4t9": {
+          "type": "Faq",
+          "settings": {
+            "question": "Open Door Policy",
+            "answer": "Transparency and accessibility are at the core of our culture. Leadership maintains an open-door policy, encouraging employees to share ideas, voice concerns, and seek guidance without hesitation."
+          }
+        },
+        "faq_XLbDUY": {
+          "type": "Faq",
+          "settings": {
+            "question": "Young and Vibrant Team",
+            "answer": "Our workforce is dynamic, energetic, and collaborative. Being part of a young and vibrant team ensures an environment of innovation, enthusiasm, and continuous learning."
+          }
+        },
+        "faq_EKVDCV": {
+          "type": "Faq",
+          "settings": {
+            "question": "Flexibility & Work-Life Balance",
+            "answer": "We support adaptable schedules that help employees balance personal commitments with professional growth, ensuring both performance and long-term satisfaction."
+          }
+        },
+        "faq_prkDEt": {
+          "type": "Faq",
+          "settings": {
+            "question": "Empowering Every Journey",
+            "answer": "We embrace career gaps and welcome individuals looking to restart their journey, while promoting diversity, equity, and inclusion."
+          }
+        }
+      },
+      "block_order": [
+        "faq_98xaE8",
+        "faq_6V4EiU",
+        "faq_efa4t9",
+        "faq_XLbDUY",
+        "faq_EKVDCV",
+        "faq_prkDEt"
+      ],
+      "name": "Career why section",
+      "settings": {
+        "right-image": "shopify://shop_images/right-img.png",
+        "heading": "Why We’re the Right Place for You?"
+      }
+    },
+    "hiring_section_KcByfe": {
+      "type": "hiring-section",
+      "blocks": {
+        "card_jNei9d": {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+          }
+        },
+        "card_TdJdtT": {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>"
+          }
+        },
+        "card_Eygxjr": {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>"
+          }
+        },
+        "card_6K6VKw": {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_jNei9d",
+        "card_TdJdtT",
+        "card_Eygxjr",
+        "card_6K6VKw"
+      ],
+      "name": "Career hiring section",
+      "settings": {
+        "heading": "Unbundl’s Hiring, Simplified",
+        "subheading": "Our process is fast, transparent, and designed to respect your time."
+      }
+    },
+    "career_social_TpQ4Xa": {
+      "type": "career-social",
+      "blocks": {
+        "social_HUctCg": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/ins-hd.png",
+            "url": "",
+            "mobile_height": 40
+          }
+        },
+        "social_XJ9LG8": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/new.png",
+            "url": "",
+            "mobile_height": 30
+          }
+        },
+        "social_k9PV3r": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/link.png",
+            "url": "",
+            "mobile_height": 25
+          }
+        },
+        "social_GJQnw4": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/abm.png",
+            "url": "",
+            "mobile_height": 20
+          }
+        },
+        "social_hVJFM8": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/gl.png",
+            "url": "",
+            "mobile_height": 25
+          }
+        },
+        "social_MkWmYH": {
+          "type": "Social",
+          "settings": {
+            "logo": "shopify://shop_images/internd.png",
+            "url": "",
+            "mobile_height": 30
+          }
+        }
+      },
+      "block_order": [
+        "social_HUctCg",
+        "social_XJ9LG8",
+        "social_k9PV3r",
+        "social_GJQnw4",
+        "social_hVJFM8",
+        "social_MkWmYH"
+      ],
+      "name": "Career social section",
+      "settings": {
+        "heading": "See what life at Unbundl looks like outside the website."
+      }
+    },
+    "career_faq_4fhr8d": {
+      "type": "career-faq",
+      "blocks": {
+        "faq_icbThq": {
+          "type": "Faq",
+          "settings": {
+            "question": "What do we do?",
+            "answer": "At <b>Unbundl</b>, we help brands grow sustainably and quickly. We specialise in Shopify development, UI/UX design, SEO, quick-commerce ads, and performance marketing to deliver measurable results."
+          }
+        },
+        "faq_FzMk4L": {
+          "type": "Faq",
+          "settings": {
+            "question": "What kinds of roles do we hire for?",
+            "answer": "We hire for a variety of roles across marketing, design, content, strategy, and tech. Whether you’re a creative mind or an analytical thinker, there’s a place for you at Unbundl."
+          }
+        },
+        "faq_rYa7Ei": {
+          "type": "Faq",
+          "settings": {
+            "question": "Why choose us?",
+            "answer": "At Unbundl, we offer more than just a job — you’ll find a culture that values growth, creativity, flexibility, and balance. You’re part of a young, vibrant, and collaborative team."
+          }
+        },
+        "faq_a4aF7G": {
+          "type": "Faq",
+          "settings": {
+            "question": "How can I get hired?",
+            "answer": "There are a few key factors we look for when hiring at Unbundl. Keep your profile updated, showcase your communication skills, and highlight what makes you stand out. We value passion, initiative, and curiosity as much as technical expertise."
+          }
+        },
+        "faq_DgAT9A": {
+          "type": "Faq",
+          "settings": {
+            "question": "How can I connect with HR?",
+            "answer": "You can reach us at hr@unbundl.com or connect directly via our official contact number 8851916229. We’re always here to guide you through the process."
+          }
+        },
+        "faq_mTJJFW": {
+          "type": "Faq",
+          "settings": {
+            "question": "Can freshers apply?",
+            "answer": "Yes! Freshers are welcome to apply for internships and entry-level opportunities. We believe in nurturing talent and giving young professionals the chance to grow."
+          }
+        },
+        "faq_KnPBKP": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is the internship tenure?",
+            "answer": "Our internships run for a minimum of 6 months and are work-from-office at our Kirti Nagar office. It’s a great way to gain real-time experience and learn from the team."
+          }
+        },
+        "faq_wYGyTq": {
+          "type": "Faq",
+          "settings": {
+            "question": "Do we offer freelance opportunities?",
+            "answer": "No, currently, we’re focused on building a strong in-house team that thrives in collaboration and teamwork."
+          }
+        },
+        "faq_WWkBtN": {
+          "type": "Faq",
+          "settings": {
+            "question": "What is the working model?",
+            "answer": "We follow a 5-day work week from Monday to Friday, with alternate Saturdays working. Our model is work-from-office, giving you the chance to collaborate closely with the team."
+          }
+        },
+        "faq_UfMjE9": {
+          "type": "Faq",
+          "settings": {
+            "question": "Where can I find the JDs?",
+            "answer": "You can explore all our current openings along with detailed job descriptions in the Open Roles section of our careers page."
+          }
+        },
+        "faq_TUAPaF": {
+          "type": "Faq",
+          "settings": {
+            "question": "How soon can I hear back after applying?",
+            "answer": "Our team usually gets back within <b>7–10 days</b> of receiving your application. We ensure every application is reviewed carefully."
+          }
+        },
+        "faq_UKpnqB": {
+          "type": "Faq",
+          "settings": {
+            "question": "Are there any part-time roles for college students?",
+            "answer": "No, we do not offer part-time roles. However, students can explore our internship opportunities to gain valuable experience."
+          }
+        },
+        "faq_y7tkCP": {
+          "type": "Faq",
+          "settings": {
+            "question": "Are the internships paid?",
+            "answer": "Yes, our internships are paid. We believe in recognising the efforts and contributions of our interns fairly."
+          }
+        },
+        "faq_gFLjBx": {
+          "type": "Faq",
+          "settings": {
+            "question": "If I am not selected, can I reapply?",
+            "answer": "Yes. Candidates who are not selected may reapply after a <b>cooling period of 3 months</b>. This allows sufficient time to enhance skills and reapply with a stronger profile."
+          }
+        }
+      },
+      "block_order": [
+        "faq_icbThq",
+        "faq_FzMk4L",
+        "faq_rYa7Ei",
+        "faq_a4aF7G",
+        "faq_DgAT9A",
+        "faq_mTJJFW",
+        "faq_KnPBKP",
+        "faq_wYGyTq",
+        "faq_WWkBtN",
+        "faq_UfMjE9",
+        "faq_TUAPaF",
+        "faq_UKpnqB",
+        "faq_y7tkCP",
+        "faq_gFLjBx"
+      ],
+      "name": "Career Faq",
+      "settings": {
+        "heading": "Frequently Asked <br class=\"mob-none\"> Questions"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "career_banner_kBiyhU",
+    "career_life_section_aQdTnQ",
+    "career_image_scroller_WQmUpT",
+    "career_brands_and_departments_VEDJnx",
+    "career_apply_section_bQM3aJ",
+    "career_why_section_J3Aqe4",
+    "hiring_section_KcByfe",
+    "career_social_TpQ4Xa",
+    "career_faq_4fhr8d"
   ]
 }

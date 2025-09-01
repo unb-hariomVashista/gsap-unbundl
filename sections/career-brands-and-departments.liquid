@@ -1,0 +1,463 @@
+<style>
+  .career-brands-section {
+    overflow: hidden;
+    position: relative;
+    background-color: #000;
+  }
+
+  .career-brands-section .bg-image {
+    width: 100%;
+  }
+
+  .career-brands-section .career-container {
+    position: relative;
+    z-index: 1;
+    padding-top: 100px;
+    max-width: 100vw;
+  }
+
+  .hidden-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hidden-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .career-brands-section .top-content {
+    font-size: 4rem;
+    font-weight: bold;
+    line-height: 1.3;
+    margin: 0 0 100px;
+    text-align: center;
+    z-index: 1;
+    color: #fff;
+    padding: 0 118px;
+    line-height: 125%;
+  }
+
+  .career-brands-section .top-content .blue {
+    color: blue;
+  }
+
+  .marque-contain {
+    display: flex;
+    gap: 64px;
+  }
+
+  .logo-marque .marque-first {
+    margin-bottom: 80px;
+  }
+
+  .logo-marque {
+    overflow: hidden;
+    padding-bottom: 100px;
+  }
+
+  .departments {
+    padding: 20px;
+    margin-bottom: 60px;
+  }
+
+  .department-flex .depart .depart-img {
+    width: 100%;
+  }
+
+  .logo-marque .marque-first,
+  .logo-marque .marque-second {
+    display: flex;
+    gap: 64px;
+    height: 50px;
+  }
+
+  .marque-first,
+  .marque-second {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .logo-marque .marque-first {
+    animation: marquee 20s linear infinite;
+  }
+
+  .logo-marque .marque-second {
+    animation: marqueeOpposite 20s linear infinite;
+  }
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-100% - 64px));
+    }
+  }
+
+  @keyframes marqueeOpposite {
+    0% {
+      transform: translateX(calc(-100% - 64px));
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+
+
+  .career-brands-section .department {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .career-brands-section .department-flex {
+    display: flex;
+    overflow-x: scroll;
+    gap: 40px;
+    justify-self: center;
+  }
+
+  .bg-icon {
+    position: absolute;
+    z-index: 0;
+    width: 200px;
+    height: 200px;
+  }
+
+  .bg-icon.top-right {
+    top: 12%;
+    right: -4%;
+  }
+
+  .bg-icon.bottom-left {
+    bottom: 35%;
+    left: -4%;
+  }
+
+
+  .bg-icon-blur {
+    position: absolute;
+    z-index: 0;
+    width: 100%;
+    left: -37%;
+    top: -32%;
+  }
+
+  .bg-icon-blur-br {
+    position: absolute;
+    z-index: 0;
+    width: 100%;
+    bottom: -30%;
+    right: -32%;
+  }
+
+  .bg-icon-blur-tr {
+    position: absolute;
+    z-index: 0;
+    width: 100%;
+    top: -30%;
+    right: -20%;
+  }
+
+  .departments {
+    margin-top: 80px;
+  }
+
+  .departments .depart {
+    position: relative;
+  }
+
+  .departments .depart-text {
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    align-items: center;
+  }
+
+  .departments .depart-text p {
+    margin: 0;
+    font-weight: 700;
+    font-size: 2rem;
+  }
+
+  .departments .depart-text .spn {
+    display: flex;
+  }
+
+  .departments .head {
+    font-size: 4rem;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+  }
+
+  @media (max-width: 1024px) {
+    .career-brands-section .top-content {
+      font-size: 2.4rem;
+      margin-bottom: 60px;
+    }
+    .bg-icon {
+      width: 150px;
+      height: 150px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .career-brands-section .top-content {
+      font-size: 2.4rem;
+      padding: 0 20px;
+    }
+
+    .bg-icon {
+      width: 100px;
+      height: 100px;
+    }
+
+    .departments .depart-text {
+      padding: 12px;
+    }
+
+    .departments .head {
+      font-size: 2.4rem;
+      font-weight: 800;
+    }
+
+
+    .career-brands-section .department-flex {
+      gap: 16px;
+    }
+
+    .logo-marque .marque-first,
+    .logo-marque .marque-second {
+      display: flex;
+      gap: 40px;
+      height: 35px;
+    }
+    .logo-marque .marque-first {
+      margin-bottom: 52px;
+    }
+
+    .department-flex {
+      flex-wrap: wrap;
+    }
+    .department-flex .depart {
+      flex: 0 0 calc((100% / 2) - 10px);
+    }
+
+
+    .logo-marque {
+      padding-bottom: 0;
+    }
+
+
+    .departments {
+      margin-top: 40px;
+      align-self: flex-end;
+
+    }
+
+    .departments .depart-text p {
+      font-size: 1.8rem;
+    }
+
+    .bg-icon-blur {
+      position: absolute;
+      z-index: 0;
+      width: 200%;
+      left: -62%;
+      top: -4%;
+    }
+
+    .marque-contain {
+      gap: 40px;
+    }
+
+
+  }
+</style>
+
+<div class="career-brands-section">
+
+  <img
+    class="bg-icon top-right"
+    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/bg-icon-two.png?v=1756540983"
+    alt="background icon">
+  <img
+    class="bg-icon bottom-left"
+    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/bg-icon.png?v=1756540976"
+    alt="background icon">
+
+  <img
+    class="bg-icon-blur bg-blur"
+    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/bg-blue-blur.png?v=1756541743"
+    alt="background icon">
+
+  <img
+    class="bg-icon-blur-br bg-blur"
+    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/bg-blue-blur.png?v=1756541743"
+    alt="background icon">
+
+  <img
+    class="bg-icon-blur-tr bg-blur"
+    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/bg-blur-tr.png?v=1756542303"
+    alt="background icon">
+
+  <div class="career-container">
+    <div class="top-content">{{ section.settings.top_content }}</div>
+    <div class="logo-marque">
+      <div class="marque-contain">
+
+        <div class="marque-first hidden-scrollbar">
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandFirst' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="Brand logo">
+            {% endif %}
+          {% endfor %}
+
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandFirst' %}
+              <img src="{{ block.settings.image | image_url }}" alt="Brand logo">
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="marque-first hidden-scrollbar">
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandFirst' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="Brand logo">
+            {% endif %}
+          {% endfor %}
+
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandFirst' %}
+              <img src="{{ block.settings.image | image_url }}" alt="Brand logo">
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="marque-contain">
+
+        <div class="marque-second hidden-scrollbar">
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandSecond' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="">
+            {% endif %}
+          {% endfor %}
+
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandSecond' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="">
+            {% endif %}
+          {% endfor %}
+
+        </div>
+
+        <div class="marque-second hidden-scrollbar">
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandSecond' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="">
+            {% endif %}
+          {% endfor %}
+
+          {% for block in section.blocks %}
+            {% if block.type == 'BrandSecond' %}
+              <img src="{{ block.settings.image |  image_url  }}" alt="">
+            {% endif %}
+          {% endfor %}
+
+        </div>
+
+      </div>
+    </div>
+    <div class="departments">
+      <h2 class="head">Departments</h2>
+      <div class="department-flex hidden-scrollbar">
+        {% for block in section.blocks %}
+          {% if block.type == 'department' %}
+            <div class="depart">
+              <img
+                class="depart-img"
+                src="{{block.settings.image |  image_url }}"
+                alt="{{ block.department }}">
+              <div class="depart-text">
+                <p>{{ block.settings.department }}</p>
+                <span class="spn"><img
+                    width="24"
+                    height="24"
+                    src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/depart-png.png?v=1756383617"
+                    alt="arrow"></span>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% schema %}
+  {
+    "name": "Career Brands and Dep",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "background_image_desk",
+        "label": "Backgroud image desk"
+      }, {
+        "type": "image_picker",
+        "id": "background_image_mob",
+        "label": "Backgroud image mob"
+      }, {
+        "type": "liquid",
+        "id": "top_content",
+        "label": "Top Content",
+        "default": "We’re not just a digital agency—we’re growth partners. With <span class='blue'>60+ experts</span> across SEO, social media, design, production, development, and lead generation, we’ve helped <span class='blue'>200+ brands</span> scale smarter and faster."
+      }
+    ],
+    "blocks": [
+      {
+        "type": "department",
+        "name": "Department",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          }, {
+            "type": "text",
+            "id": "department",
+            "label": "Department"
+          }
+        ]
+      }, {
+        "type": "BrandFirst",
+        "name": "Brand First",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          }
+        ]
+      }, {
+        "type": "BrandSecond",
+        "name": "Brand Second",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Career Brands and Dep"
+      }
+    ]
+  }
+{% endschema %}
