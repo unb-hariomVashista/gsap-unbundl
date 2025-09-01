@@ -179,6 +179,39 @@
       text-decoration: underline;
   }
 
+  /* Collapsible Contact Column */
+  .ub-footer__collapsible-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .ub-footer__collapsible-header .ub-footer__column-title {
+    margin: 0;
+  }
+  .ub-footer__collapsible-header:hover .ub-footer__column-title {
+    color: var(--footer-accent);
+  }
+  .ub-footer__collapsible-icon {
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--footer-muted);
+    transition: transform 0.3s ease;
+    line-height: 1;
+  }
+  .ub-footer__column--collapsible.active .ub-footer__collapsible-icon {
+    transform: rotate(45deg);
+  }
+  .ub-footer__collapsible-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+  }
+  .ub-footer__column--collapsible.active .ub-footer__collapsible-content {
+    max-height: 300px; /* Estimated max height for content */
+    padding-top: 20px;
+  }
+
 
   /* Bottom Bar */
   .ub-footer__bottom {
@@ -264,9 +297,9 @@
     right: 20px;
     width: 44px;
     height: 44px;
-    background: var(--footer-accent);
-    color: white;
-    border: none;
+    background: var(--footer-surface);
+    color: var(--footer-text);
+    border: 1px solid var(--footer-border);
     border-radius: 50%;
     cursor: pointer;
     display: flex;
@@ -277,7 +310,7 @@
     visibility: hidden;
     transform: translateY(20px);
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   }
   .back-to-top svg {
     width: 20px;
@@ -290,9 +323,11 @@
   }
 
   .back-to-top:hover {
-    background: color-mix(in srgb, var(--footer-accent), #000 10%);
+    background: var(--footer-accent);
+    border-color: var(--footer-accent);
+    color: var(--btn-text);
     transform: scale(1.1) translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
   }
 
 
@@ -374,11 +409,11 @@
     <!-- Footer Links Grid -->
     <div class="ub-footer__grid">
       {%- for block in section.blocks -%}
-        <div class="ub-footer__column" {{ block.shopify_attributes }}>
-          <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+        <div class="ub-footer__column {% if block.type == 'contact_column' %}ub-footer__column--collapsible{% endif %}" {{ block.shopify_attributes }}>
           
           {%- case block.type -%}
             {%- when 'link_list_column' -%}
+              <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
               {%- if block.settings.menu != blank -%}
                 <ul class="ub-footer__links">
                   {%- for link in linklists[block.settings.menu].links -%}
@@ -388,21 +423,28 @@
               {%- endif -%}
 
             {%- when 'text_column' -%}
+              <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
               <div class="ub-footer__text-content">
                 {{ block.settings.content }}
               </div>
 
             {%- when 'contact_column' -%}
-              <div class="ub-footer__contact-info">
-                {% if block.settings.address != blank %}
-                  <p>{{ block.settings.address | newline_to_br }}</p>
-                {% endif %}
-                {% if block.settings.phone != blank %}
-                  <p><a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></p>
-                {% endif %}
-                {% if block.settings.email != blank %}
-                  <p><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
-                {% endif %}
+               <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
+                <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+                <span class="ub-footer__collapsible-icon">+</span>
+              </div>
+              <div class="ub-footer__collapsible-content">
+                <div class="ub-footer__contact-info">
+                  {% if block.settings.address != blank %}
+                    <p>{{ block.settings.address | newline_to_br }}</p>
+                  {% endif %}
+                  {% if block.settings.phone != blank %}
+                    <p><a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></p>
+                  {% endif %}
+                  {% if block.settings.email != blank %}
+                    <p><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
+                  {% endif %}
+                </div>
               </div>
           {%- endcase -%}
         </div>
@@ -461,6 +503,13 @@
 {% endif %}
 
 <script>
+  function toggleContactAccordion(header) {
+    const item = header.closest('.ub-footer__column--collapsible');
+    if (item) {
+      item.classList.toggle('active');
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     // Back to Top Button Functionality
     const backToTopButton = document.getElementById('backToTop-{{ sid }}');
