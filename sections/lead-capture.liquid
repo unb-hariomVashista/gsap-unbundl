@@ -76,7 +76,8 @@
   #lead-capture-{{ sid }} .field input:focus,
   #lead-capture-{{ sid }} .field textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); background: rgba(255,255,255,0.08); }
 
-  #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; }
+  #lead-capture-{{ sid }} .lc__submit{ margin-top: 16px; display:flex; }
+  @media(max-width: 640px){ #lead-capture-{{ sid }} .lc__submit{ justify-content:center; } }
   /* CTA – filled brand button (with hover color) */
   #lead-capture-{{ sid }}{ --btn-radius: {{ section.settings.btn_radius | default: 4 }}px; }
   #lead-capture-{{ sid }} .ub-cta{ position:relative; display:inline-flex; align-items:center; gap:10px; overflow:hidden; text-decoration:none; border-radius: var(--btn-radius); min-height:56px; font:700 16px/1 'Mulish',sans-serif; padding:14px 24px; letter-spacing:.02em; border:2px solid var(--btn-bg); color: var(--btn-text); background: var(--btn-bg); transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease; }
@@ -96,6 +97,9 @@
 
   /* decorative wireframe accent */
   #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
+  /* star canvas */
+  #stars-{{ sid }}.lc__stars{ position:absolute; top:0; left:0; right:0; width:100%; height:200px; z-index:0; pointer-events:none; }
+  #lead-capture-{{ sid }} .lc__copy, #lead-capture-{{ sid }} .lc__form{ position:relative; z-index:1; }
 </style>
 
 <section id="lead-capture-{{ sid }}">
@@ -206,6 +210,32 @@
   {% endif %}
 </section>
 
+<canvas id="stars-{{ sid }}" class="lc__stars"></canvas>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('stars-{{ sid }}');
+  if(!canvas) return; const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = 200; };
+  resize(); window.addEventListener('resize', resize);
+  const stars = Array.from({length: 60}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.8 + 0.5,
+    a: Math.random(),
+    da: Math.random()*0.02 + 0.005
+  }));
+  const draw = () => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const g = ctx.createLinearGradient(0,0,0,canvas.height);
+    g.addColorStop(0, '#0B0E1C'); g.addColorStop(1, '#05060F');
+    ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){ ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle = `rgba(33,70,255,${s.a})`; ctx.fill(); s.a += s.da; if(s.a<=0||s.a>=1) s.da*=-1; }
+    requestAnimationFrame(draw);
+  };
+  draw();
+});
+</script>
+
 {% schema %}
 {
   "name": "Lead Capture",
@@ -217,6 +247,8 @@
     { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": true },
     { "type": "color", "id": "surface", "label": "Form surface", "default": "rgba(255,255,255,0.05)" },
     { "type": "color", "id": "border", "label": "Form border", "default": "rgba(255,255,255,0.2)" },
+    { "type": "color", "id": "field_bg", "label": "Field background", "default": "rgba(255,255,255,0.08)" },
+    { "type": "color", "id": "field_bg_hover", "label": "Field background (hover)", "default": "rgba(255,255,255,0.10)" },
 
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
