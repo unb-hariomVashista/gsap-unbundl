@@ -1,660 +1,421 @@
 {% comment %}
-  Horizontal Scroll Section - UX Refined
-  • Desktop: Last slide holds for extra scroll before transitioning
-  • Mobile: Reduced padding between slides for better flow
+  Section: Arrow Slider – Static + Accessible
+  - No GSAP. Uses native scroll-snap + big SVG arrows.
+  - Mobile: swipeable; Desktop: arrows + wheel/trackpad scroll.
+  - Theme controls: card sizes, radius, gaps, colors, text sizes, alignment, etc.
 {% endcomment %}
 
+{%- assign top_pad    = section.settings.pad_top    | default: 60 -%}
+{%- assign bottom_pad = section.settings.pad_bottom | default: 60 -%}
+{%- assign bg_color   = section.settings.bg_color   | default: '#07081D' -%}
+
 <style>
-  
-  .hs-section-{{ section.id }} {
-    --mobile-bp: 900px;
-    --gutter-mobile: 12px; /* Reduced from 20px */
-    --gutter-desktop: 60px;
-    --container-width: 1400px;
-    --border-radius: 12px;
-    
-    position: relative;
-    overflow-x: hidden;
-    width: 100%;
+  /* ============== Tokens ============== */
+  #arrow-slider-{{ section.id }}{
+    --bg: {{ bg_color }};
+    --gap: {{ section.settings.gap }}px;
+    --radius: {{ section.settings.radius }}px;
+    --shadow: {% if section.settings.card_shadow %}0 14px 40px rgba(0,0,0,.35){% else %}none{% endif %};
+    --card-w-d: {{ section.settings.card_w_desktop }}px;
+    --card-h-d: {{ section.settings.card_h_desktop }}px;
+    --card-w-m: {{ section.settings.card_w_mobile }}px;
+    --card-h-m: {{ section.settings.card_h_mobile }}px;
+    --head-size: {{ section.settings.heading_size }}px;
+    --sub-size: {{ section.settings.sub_size }}px;
+    --text-align: {{ section.settings.text_align }};
+    --arrow-color: {{ section.settings.arrow_color }};
+    --arrow-thickness: {{ section.settings.arrow_thickness }}px;
+    --arrow-length: {{ section.settings.arrow_length }}px;
+    --dot-color: {{ section.settings.dot_color }};
+    --dot-active: {{ section.settings.dot_active }};
   }
 
-  /* Mobile First - Stack slides vertically */
-  .hs-wrapper-{{ section.id }} {
-    position: relative;
-    width: 100%;
-    background: #07081D;
-  }
-
-  .hs-container-{{ section.id }} {
-    position: relative;
-    width: 100%;
-    height: auto;
-  }
-
-  .hs-slider-{{ section.id }} {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 0;
-  }
-
-  .hs-slide-{{ section.id }} {
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile); /* Removed bottom padding */
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;<style>
-  }
-
-  /* Last slide on mobile gets bottom padding */
-  .hs-slide-{{ section.id }}:last-child {
-    padding-bottom: var(--gutter-mobile);
-  }
-
-  .hs-content-{{ section.id }} {
-    width: 100%;
-    max-width: 500px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px; /* Reduced from 20px */
-    text-align: center;
-  }
-
-  .hs-visual-{{ section.id }} {
-    width: 100%;
-    aspect-ratio: 4/3;
+  /* ============== Section wrapper ============== */
+  #arrow-slider-{{ section.id }}{
+    background: var(--bg);
+    padding: {{ top_pad }}px 0 {{ bottom_pad }}px;
     overflow: hidden;
-    border-radius: var(--border-radius);
-    background: rgba(255,255,255,0.1);
+    position: relative;
+  }
+  #arrow-slider-{{ section.id }} .as-inner{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
     position: relative;
   }
 
-  .hs-visual-{{ section.id }} img {
+  /* ============== Track ============== */
+  .as-viewport-{{ section.id }}{
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .as-viewport-{{ section.id }}::-webkit-scrollbar{ display: none; }
+
+  .as-track-{{ section.id }}{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(var(--card-w-m), 85vw);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+
+  /* Desktop card width */
+  @media (min-width: 900px){
+    .as-track-{{ section.id }}{
+      grid-auto-columns: var(--card-w-d);
+    }
+  }
+
+  /* ============== Card ============== */
+  .as-card-{{ section.id }}{
+    scroll-snap-align: start;
+    background: {{ section.settings.card_bg }};
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: var(--card-h-m);
+  }
+  @media (min-width: 900px){
+    .as-card-{{ section.id }}{ height: var(--card-h-d); }
+  }
+
+  .as-media{
+    position: relative;
+    height: 60%;
+    min-height: 160px;
+    overflow: hidden;
+  }
+  .as-media img{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
-    display: block;
+    display:block;
   }
-
-  .hs-text-{{ section.id }} {
-    display: flex;
-    flex-direction: column;
-    gap: 12px; /* Reduced from 16px */
-  }
-
-  .hs-heading-{{ section.id }} {
-    margin: 0;
-    font-size: clamp(24px, 6vw, 42px);
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  .hs-subheading-{{ section.id }} {
-    margin: 0;
-    font-size: clamp(16px, 3vw, 20px);
-    line-height: 1.5;
-    opacity: 0.9;
-  }
-
-  /* Desktop - Horizontal Scroll */
-  @media (min-width: 900px) {
-    .hs-wrapper-{{ section.id }} {
-      /* JS will set this dynamically with extra hold space */
-      height: 100vh;
-    }
-
-    .hs-container-{{ section.id }} {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: hidden;
-      width: 100%;
-    }
-
-    .hs-slider-{{ section.id }} {
-      flex-direction: row;
-      height: 100vh;
-      width: max-content;
-      will-change: transform;
-    }
-
-    .hs-slide-{{ section.id }} {
-      flex: 0 0 100vw;
-      min-height: 100vh;
-      padding: var(--gutter-desktop);
-    }
-
-    .hs-content-{{ section.id }} {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--gutter-desktop);
-      max-width: var(--container-width);
-      margin: 0 auto;
-      height: 100%;
-      align-items: center;
-      text-align: left;
-    }
-
-    .hs-visual-{{ section.id }} {
-      max-width: none;
-      height: 70vh;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    }
-
-    .hs-text-{{ section.id }} {
-      gap: 24px;
-    }
-
-    .hs-heading-{{ section.id }} {
-      font-size: clamp(36px, 4vw, 64px);
-    }
-
-    .hs-subheading-{{ section.id }} {
-      font-size: clamp(18px, 2vw, 22px);
-    }
-  }
-
-  /* Loading state */
-  .hs-visual-{{ section.id }}[data-loading="true"] {
-    display: flex;
-    align-items: center;
+  .as-body{
+    padding: 16px;
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
     justify-content: center;
-    background: rgba(255,255,255,0.05);
+    text-align: var(--text-align);
+  }
+  .as-heading{
+    margin:0;
+    font-weight: 800;
+    font-size: clamp(18px, 5vw, var(--head-size));
+    line-height: 1.15;
+    color: {{ section.settings.heading_color }};
+  }
+  .as-sub{
+    margin:0;
+    font-size: clamp(14px, 3.6vw, var(--sub-size));
+    line-height: 1.5;
+    color: {{ section.settings.sub_color }};
+    opacity: .9;
   }
 
-  .hs-visual-{{ section.id }}[data-loading="true"]::after {
-    content: 'Loading...';
-    color: rgba(255,255,255,0.6);
-    font-size: 14px;
+  .as-cta{
+    margin-top: auto;
+    display:inline-flex;
+    align-self: {% if section.settings.text_align == 'left' %}flex-start{% elsif section.settings.text_align == 'right' %}flex-end{% else %}center{% endif %};
+    gap:10px;
+    padding:10px 16px;
+    font-weight:700;
+    font-size:14px;
+    text-decoration:none;
+    border: 1px solid {{ section.settings.cta_border }};
+    color: {{ section.settings.cta_text }};
+    background: {{ section.settings.cta_bg }};
+    border-radius: 999px;
+  }
+  .as-cta:hover{ opacity:.9; }
+
+  /* ============== Giant McKinsey-style arrows ============== */
+  .as-arrow{
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: max(var(--arrow-length), 120px);
+    height: 64px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .as-arrow[disabled]{ opacity:.3; pointer-events:none; }
+
+  .as-arrow svg{
+    width: 100%;
+    height: 100%;
+  }
+  .as-arrow line,
+  .as-arrow path{
+    stroke: var(--arrow-color);
+    stroke-width: var(--arrow-thickness);
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
+  .as-prev{ left: 8px; }
+  .as-next{ right: 8px; }
 
-   .hs-section-{{ section.id }} {
-  --mobile-bp: 900px;
-- --gutter-mobile: 12px;
-+ --gutter-mobile: 8px;    /* Tighter overall slide padding */
-  --gutter-desktop: 60px;
-  --container-width: 1400px;
-  --border-radius: 12px;
-}
-
-/* Mobile First – Stack slides vertically */
-.hs-slide-{{ section.id }} {
-- padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile);
-+ padding: var(--gutter-mobile) var(--gutter-mobile) 0; /* No bottom padding */
-}
-
-.hs-content-{{ section.id }} {
-- gap: 16px;
-+ gap: 8px;                   /* Tighter content gap */
-}
-
-.hs-text-{{ section.id }} {
-- gap: 12px;
-+ gap: 8px;                   /* Tighter text gap */
-}
-
-/* Last slide on mobile still gets bottom padding */
-.hs-slide-{{ section.id }}:last-child {
-- padding-bottom: var(--gutter-mobile);
-+ padding-bottom: var(--gutter-mobile);
-}
-/* === MOBILE PADDING + HEIGHT FIX (paste at end) === */
-@media (max-width: 899px) {
-  /* 1) Let slides be content-height, not full-screen */
-  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}{
-    min-height: auto !important;
-    padding: 12px 12px 16px !important; /* even, compact padding */
+  /* Make arrows longer on desktop */
+  @media (min-width: 900px){
+    .as-arrow{ height: 80px; }
   }
 
-  /* 2) Tighter layout inside */
-  #hs-section-{{ section.id }} .hs-content-{{ section.id }}{
-    max-width: 560px;
-    gap: 10px !important;
-    margin: 0 auto;
+  /* ============== Dots (optional visual) ============== */
+  .as-dots{
+    margin-top: 20px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
   }
-
-  #hs-section-{{ section.id }} .hs-text-{{ section.id }}{
-    gap: 8px !important;
+  .as-dot{
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dot-color);
+    opacity:.5;
   }
+  .as-dot.is-active{ background: var(--dot-active); opacity:1; }
 
-  #hs-section-{{ section.id }} .hs-heading-{{ section.id }}{
-    margin: 0 0 6px !important;
-    line-height: 1.2;
-    font-size: clamp(22px, 5.2vw, 34px);
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .as-viewport-{{ section.id }}{ scroll-behavior: auto; }
   }
-
-  #hs-section-{{ section.id }} .hs-subheading-{{ section.id }}{
-    margin: 0 !important;
-    line-height: 1.45;
-    font-size: clamp(14px, 4vw, 18px);
-  }
-
-  /* 3) Visual block: keep aspect and avoid overflow */
-  #hs-section-{{ section.id }} .hs-visual-{{ section.id }}{
-    aspect-ratio: 16 / 9;             /* a bit shorter than 4:3 */
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  #hs-section-{{ section.id }} .hs-visual-{{ section.id }} img{
-    display: block;                   /* removes image baseline gap */
-  }
-
-  /* 4) Nice spacing between stacked slides */
-  #hs-section-{{ section.id }} .hs-slide-{{ section.id }} + .hs-slide-{{ section.id }}{
-    margin-top: 16px;
-  }
-
-  /* Optional: soften the very first/last slide edges */
-  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}:first-child{ padding-top: 8px !important; }
-  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}:last-child { padding-bottom: 20px !important; }
-}
-
 </style>
 
-<section class="hs-section-{{ section.id }}" id="hs-section-{{ section.id }}">
-  <div class="hs-wrapper-{{ section.id }}" id="hs-wrapper-{{ section.id }}">
-    <div class="hs-container-{{ section.id }}" id="hs-container-{{ section.id }}">
-      <div class="hs-slider-{{ section.id }}" id="hs-slider-{{ section.id }}">
-        {% for block in section.blocks %}
-          <div 
-            class="hs-slide-{{ section.id }}"
-            style="background-color: {{ block.settings.bg_color | default: '#07081D' }};"
-            data-slide="{{ forloop.index0 }}"
-          >
-            <div class="hs-content-{{ section.id }}">
-              <div class="hs-visual-{{ section.id }}" {% unless block.settings.image %}data-loading="true"{% endunless %}>
-                {% if block.settings.image %}
-                  <img
-                    src="{{ block.settings.image | image_url: width: 1200 }}"
-                    srcset="
-                      {{ block.settings.image | image_url: width: 600 }} 600w,
-                      {{ block.settings.image | image_url: width: 1200 }} 1200w,
-                      {{ block.settings.image | image_url: width: 1800 }} 1800w"
-                    sizes="(max-width: 899px) 90vw, 45vw"
-                    alt="{{ block.settings.image.alt | escape }}"
-                    loading="{% if forloop.index0 < 2 %}eager{% else %}lazy{% endif %}"
-                    fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-                    decoding="async"
-                    onload="hsImageLoaded_{{ section.id }}(this)"
-                    onerror="hsImageError_{{ section.id }}(this)"
-                  />
-                {% endif %}
-              </div>
-              
-              <div class="hs-text-{{ section.id }}">
-                {% if block.settings.heading_text != blank %}
-                  <h2 
-                    class="hs-heading-{{ section.id }}"
-                    style="
-                      color: {{ block.settings.heading_color | default: '#FFFFFF' }};
-                      text-align: {{ block.settings.heading_align | default: 'center' }};
-                      {% if block.settings.heading_font != blank %}font-family: {{ block.settings.heading_font }};{% endif %}
-                    "
-                  >
-                    {{ block.settings.heading_text }}
-                  </h2>
-                {% endif %}
-                
-                {% if block.settings.subheading_text != blank %}
-                  <p 
-                    class="hs-subheading-{{ section.id }}"
-                    style="
-                      color: {{ block.settings.subheading_color | default: '#CCCCCC' }};
-                      text-align: {{ block.settings.subheading_align | default: 'center' }};
-                      {% if block.settings.subheading_font != blank %}font-family: {{ block.settings.subheading_font }};{% endif %}
-                    "
-                  >
-                    {{ block.settings.subheading_text }}
-                  </p>
-                {% endif %}
-              </div>
+<section id="arrow-slider-{{ section.id }}">
+  <div class="as-inner">
+    <!-- Prev Arrow -->
+    <button class="as-arrow as-prev" type="button" aria-label="Previous slides">
+      <svg viewBox="0 0 300 80" role="img" aria-hidden="true">
+        <!-- long line -->
+        <line x1="290" y1="40" x2="30" y2="40"></line>
+        <!-- arrow head -->
+        <path d="M 35 15 L 10 40 L 35 65"></path>
+      </svg>
+    </button>
+
+    <!-- Next Arrow -->
+    <button class="as-arrow as-next" type="button" aria-label="Next slides">
+      <svg viewBox="0 0 300 80" role="img" aria-hidden="true">
+        <line x1="10" y1="40" x2="270" y2="40"></line>
+        <path d="M 265 15 L 290 40 L 265 65"></path>
+      </svg>
+    </button>
+
+    <div class="as-viewport-{{ section.id }}" id="as-viewport-{{ section.id }}">
+      <div class="as-track-{{ section.id }}" id="as-track-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          <article class="as-card-{{ section.id }}" {{ block.shopify_attributes }}>
+            <div class="as-media" style="height: {{ section.settings.media_ratio }}%;">
+              {%- if block.settings.image != blank -%}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1200 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 600 }} 600w,
+                    {{ block.settings.image | image_url: width: 900 }} 900w,
+                    {{ block.settings.image | image_url: width: 1200 }} 1200w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                  sizes="(max-width: 899px) 85vw, {{ section.settings.card_w_desktop }}px"
+                  alt="{{ block.settings.alt | escape }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                >
+              {%- else -%}
+                <div style="width:100%;height:100%;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#9aa;">
+                  Add image
+                </div>
+              {%- endif -%}
             </div>
-          </div>
-        {% endfor %}
+
+            <div class="as-body" style="padding: {{ section.settings.card_padding }}px;">
+              {%- if block.settings.heading != blank -%}
+                <h3 class="as-heading" style="color: {{ block.settings.heading_color | default: section.settings.heading_color }};">
+                  {{ block.settings.heading }}
+                </h3>
+              {%- endif -%}
+
+              {%- if block.settings.subtext != blank -%}
+                <p class="as-sub" style="color: {{ block.settings.sub_color | default: section.settings.sub_color }};">
+                  {{ block.settings.subtext }}
+                </p>
+              {%- endif -%}
+
+              {%- if block.settings.cta_label != blank and block.settings.cta_link != blank -%}
+                <a class="as-cta" href="{{ block.settings.cta_link }}" style="
+                  color: {{ block.settings.cta_text | default: section.settings.cta_text }};
+                  background: {{ block.settings.cta_bg | default: section.settings.cta_bg }};
+                  border-color: {{ block.settings.cta_border | default: section.settings.cta_border }};
+                ">
+                  {{ block.settings.cta_label }}
+                </a>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
       </div>
     </div>
+
+    {%- if section.settings.show_dots -%}
+      <div class="as-dots" id="as-dots-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          <span class="as-dot{% if forloop.first %} is-active{% endif %}"></span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   </div>
 </section>
 
 <script>
-(function() {
-  'use strict';
-  
-  const SECTION_ID = '{{ section.id }}';
-  const MOBILE_BREAKPOINT = 900;
-  const HOLD_MULTIPLIER = 1.5; // Extra hold time for last slide
-  
-  let scrollTrigger = null;
-  let loadedImages = 0;
-  const totalImages = {{ section.blocks | where: 'settings.image' | size }};
-  let isInitialized = false;
-  
-  // DOM elements
-  const wrapper = document.getElementById(`hs-wrapper-${SECTION_ID}`);
-  const container = document.getElementById(`hs-container-${SECTION_ID}`);
-  const slider = document.getElementById(`hs-slider-${SECTION_ID}`);
-  
-  // Utility functions
-  function isMobile() {
-    return window.innerWidth < MOBILE_BREAKPOINT;
-  }
-  
-  function isGsapReady() {
-    return window.gsap && window.ScrollTrigger;
-  }
-  
-  // Image loading callbacks
-  window[`hsImageLoaded_${SECTION_ID}`] = function(img) {
-    img.parentElement.removeAttribute('data-loading');
-    loadedImages++;
-    
-    if (!isMobile() && loadedImages >= Math.min(2, totalImages)) {
-      requestAnimationFrame(() => {
-        setTimeout(initDesktopScroll, 50);
-      });
-    }
-  };
-  
-  window[`hsImageError_${SECTION_ID}`] = function(img) {
-    img.parentElement.removeAttribute('data-loading');
-    loadedImages++;
-  };
-  
-  // Calculate wrapper height with extra hold space for last slide
-  function calculateWrapperHeight() {
-    if (!slider || isMobile()) return 'auto';
-    
-    const scrollWidth = slider.scrollWidth;
-    const windowWidth = window.innerWidth;
-    const travelDistance = Math.max(0, scrollWidth - windowWidth);
-    
-    // Add extra space for last slide hold (1 viewport height)
-    const holdSpace = window.innerHeight;
-    const totalHeight = travelDistance + window.innerHeight + holdSpace;
-    
-    return `${totalHeight}px`;
-  }
-  
-  // Clean up existing scroll trigger
-  function destroyScrollTrigger() {
-    if (scrollTrigger) {
-      scrollTrigger.kill();
-      scrollTrigger = null;
-    }
-    isInitialized = false;
-  }
-  
-  // Initialize desktop horizontal scroll with last slide hold
-  function initDesktopScroll() {
-    if (!isGsapReady() || isMobile() || !slider || !container || !wrapper) {
-      return;
-    }
-    
-    if (isInitialized) return;
-    
-    gsap.registerPlugin(ScrollTrigger);
-    destroyScrollTrigger();
-    
-    // Calculate dimensions
-    const wrapperHeight = calculateWrapperHeight();
-    wrapper.style.height = wrapperHeight;
-    
-    const slides = slider.querySelectorAll(`.hs-slide-${SECTION_ID}`);
-    if (slides.length <= 1) return;
-    
-    const travelDistance = slider.scrollWidth - window.innerWidth;
-    if (travelDistance <= 0) return;
-    
-    // Create timeline for better control
-    const tl = gsap.timeline();
-    
-    // Main horizontal scroll
-    tl.to(slider, {
-      x: -travelDistance,
-      ease: 'none',
-      duration: 1
-    });
-    
+(() => {
+  const id = '{{ section.id }}';
+  const viewport = document.getElementById(`as-viewport-${id}`);
+  const track = document.getElementById(`as-track-${id}`);
+  const prevBtn = document.querySelector('#arrow-slider-{{ section.id }} .as-prev');
+  const nextBtn = document.querySelector('#arrow-slider-{{ section.id }} .as-next');
+  const dots = document.getElementById(`as-dots-${id}`)?.querySelectorAll('.as-dot');
 
-    // Create scroll trigger with the timeline
-    scrollTrigger = ScrollTrigger.create({
-      trigger: container,
-      start: 'top top',
-      end: () => `+=${travelDistance + window.innerHeight}`, // Extra space for hold
-      pin: container,
-      scrub: 1,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      
-      onRefresh: function() {
-        const newHeight = calculateWrapperHeight();
-        wrapper.style.height = newHeight;
-      },
-      
-      animation: tl
-    });
-    
-    isInitialized = true;
+  if (!viewport || !track) return;
+
+  function cardStep(){
+    const first = track.children[0];
+    if (!first) return 0;
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    return first.getBoundingClientRect().width + gap;
   }
-  
-  // Handle mobile layout
-  function initMobileLayout() {
-    if (!isMobile()) return;
-    
-    destroyScrollTrigger();
-    
-    if (wrapper) {
-      wrapper.style.height = 'auto';
-    }
+
+  function updateArrows(){
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth - 2; // leeway
+    prevBtn?.toggleAttribute('disabled', viewport.scrollLeft <= 0);
+    nextBtn?.toggleAttribute('disabled', viewport.scrollLeft >= maxScroll);
+    updateDots();
   }
-  
-  // Main initialization
-  function init() {
-    if (isMobile()) {
-      initMobileLayout();
-    } else {
-      if (isGsapReady()) {
-        initDesktopScroll();
-      } else {
-        setTimeout(init, 100);
-      }
-    }
+
+  function updateDots(){
+    if (!dots) return;
+    const step = cardStep() || 1;
+    const index = Math.round(viewport.scrollLeft / step);
+    dots.forEach((d,i)=>d.classList.toggle('is-active', i === index));
   }
-  
-  // Debounced resize handler
-  let resizeTimeout;
-  function handleResize() {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      if (isGsapReady()) {
-        init();
-      }
-    }, 150);
-  }
-  
-  // Font loading handler
-  function handleFontLoad() {
-    if (!isMobile() && isGsapReady()) {
-      setTimeout(initDesktopScroll, 100);
-    }
-  }
-  
-  // Event listeners
-  window.addEventListener('resize', handleResize);
-  
-  // Handle font loading
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(handleFontLoad);
-  }
-  
-  // Shopify section events
-  document.addEventListener('shopify:section:load', function(event) {
-    if (event.detail.sectionId === SECTION_ID) {
-      loadedImages = 0;
-      isInitialized = false;
-      setTimeout(init, 100);
-    }
+
+  prevBtn?.addEventListener('click', () => {
+    viewport.scrollBy({ left: -cardStep(), behavior: 'smooth' });
   });
-  
-  document.addEventListener('shopify:section:unload', function(event) {
-    if (event.detail.sectionId === SECTION_ID) {
-      destroyScrollTrigger();
-      delete window[`hsImageLoaded_${SECTION_ID}`];
-      delete window[`hsImageError_${SECTION_ID}`];
-    }
+
+  nextBtn?.addEventListener('click', () => {
+    viewport.scrollBy({ left: cardStep(), behavior: 'smooth' });
   });
-  
-  // Initialize when ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+
+  viewport.addEventListener('scroll', () => {
+    window.requestAnimationFrame(updateArrows);
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    // keep in-bounds on resize
+    updateArrows();
+  });
+
+  // keyboard access
+  viewport.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { nextBtn?.click(); }
+    if (e.key === 'ArrowLeft')  { prevBtn?.click(); }
+  });
+
+  // init
+  updateArrows();
 })();
 </script>
 
 {% schema %}
 {
-  "name": "Horizontal Scroll Pro",
-  "class": "section",
-  "max_blocks": 8,
+  "name": "Arrow Slider (Static)",
+  "max_blocks": 12,
   "settings": [
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#07081D" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "pad_top", "label": "Padding top", "min": 0, "max": 160, "step": 4, "default": 60 },
+    { "type": "range", "id": "pad_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 4, "default": 60 },
+    { "type": "range", "id": "gap", "label": "Gap between cards (px)", "min": 8, "max": 64, "step": 4, "default": 24 },
+    { "type": "range", "id": "radius", "label": "Card corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 16 },
+    { "type": "checkbox", "id": "card_shadow", "label": "Card shadow", "default": true },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#0C0F22" },
+    { "type": "range", "id": "card_padding", "label": "Card inner padding (px)", "min": 8, "max": 36, "step": 2, "default": 16 },
+
+    { "type": "header", "content": "Card sizes" },
+    { "type": "range", "id": "card_w_desktop", "label": "Card width (desktop px)", "min": 420, "max": 980, "step": 20, "default": 720 },
+    { "type": "range", "id": "card_h_desktop", "label": "Card height (desktop px)", "min": 320, "max": 800, "step": 20, "default": 520 },
+    { "type": "range", "id": "card_w_mobile", "label": "Card width (mobile px)", "min": 260, "max": 420, "step": 10, "default": 340 },
+    { "type": "range", "id": "card_h_mobile", "label": "Card height (mobile px)", "min": 240, "max": 700, "step": 10, "default": 420 },
+    { "type": "range", "id": "media_ratio", "label": "Image area height (% of card)", "min": 35, "max": 80, "step": 1, "default": 60 },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "heading_size", "label": "Heading size (px)", "min": 18, "max": 72, "step": 2, "default": 40 },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#FFFFFF" },
+    { "type": "range", "id": "sub_size", "label": "Subheading size (px)", "min": 12, "max": 28, "step": 1, "default": 18 },
+    { "type": "color", "id": "sub_color", "label": "Subheading color", "default": "#C8CDD7" },
     {
-      "type": "header",
-      "content": "Instructions"
+      "type": "select", "id": "text_align", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
     },
-    {
-      "type": "paragraph",
-      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides vertically on mobile. The last slide holds for an extra scroll on desktop before transitioning."
-    }
+
+    { "type": "header", "content": "CTA defaults (can be overridden per slide)" },
+    { "type": "color", "id": "cta_text", "label": "CTA text", "default": "#FFFFFF" },
+    { "type": "color", "id": "cta_bg", "label": "CTA background", "default": "#1E40FF" },
+    { "type": "color", "id": "cta_border", "label": "CTA border", "default": "#1E40FF" },
+
+    { "type": "header", "content": "Arrows & Dots" },
+    { "type": "color", "id": "arrow_color", "label": "Arrow color", "default": "#7EA6FF" },
+    { "type": "range", "id": "arrow_thickness", "label": "Arrow stroke thickness", "min": 2, "max": 10, "step": 1, "default": 4 },
+    { "type": "range", "id": "arrow_length", "label": "Arrow visual length (px)", "min": 120, "max": 420, "step": 10, "default": 260 },
+    { "type": "checkbox", "id": "show_dots", "label": "Show dots", "default": true },
+    { "type": "color", "id": "dot_color", "label": "Dot color", "default": "#6B7280" },
+    { "type": "color", "id": "dot_active", "label": "Active dot color", "default": "#FFFFFF" }
   ],
   "blocks": [
     {
       "type": "slide",
       "name": "Slide",
       "settings": [
-        {
-          "type": "header",
-          "content": "Background & Image"
-        },
-        {
-          "type": "color",
-          "id": "bg_color",
-          "label": "Background Color",
-          "default": "#07081D"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "header",
-          "content": "Heading"
-        },
-        {
-          "type": "textarea",
-          "id": "heading_text",
-          "label": "Heading Text",
-          "default": "Your Heading Here",
-          "info": "Main title for this slide"
-        },
-        {
-          "type": "color",
-          "id": "heading_color",
-          "label": "Heading Color",
-          "default": "#FFFFFF"
-        },
-        {
-          "type": "select",
-          "id": "heading_align",
-          "label": "Heading Alignment",
-          "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
-          ],
-          "default": "center"
-        },
-        {
-          "type": "text",
-          "id": "heading_font",
-          "label": "Custom Font Family",
-          "placeholder": "e.g., Helvetica, Arial, sans-serif",
-          "info": "Optional: Override theme font"
-        },
-        {
-          "type": "header",
-          "content": "Subheading"
-        },
-        {
-          "type": "textarea",
-          "id": "subheading_text",
-          "label": "Subheading Text",
-          "default": "Your description goes here",
-          "info": "Supporting text under the heading"
-        },
-        {
-          "type": "color",
-          "id": "subheading_color",
-          "label": "Subheading Color",
-          "default": "#CCCCCC"
-        },
-        {
-          "type": "select",
-          "id": "subheading_align",
-          "label": "Subheading Alignment", 
-          "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
-          ],
-          "default": "center"
-        },
-        {
-          "type": "text",
-          "id": "subheading_font",
-          "label": "Custom Font Family",
-          "placeholder": "e.g., Georgia, serif",
-          "info": "Optional: Override theme font"
-        }
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "alt", "label": "Image alt", "default": "Slide image" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Creative Velocity" },
+        { "type": "textarea", "id": "subtext", "label": "Subheading", "default": "Your description goes here. Keep it short and punchy." },
+        { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Learn more" },
+        { "type": "url", "id": "cta_link", "label": "CTA link" },
+
+        { "type": "header", "content": "Per-slide overrides (optional)" },
+        { "type": "color", "id": "heading_color", "label": "Heading color override" },
+        { "type": "color", "id": "sub_color", "label": "Subheading color override" },
+        { "type": "color", "id": "cta_text", "label": "CTA text override" },
+        { "type": "color", "id": "cta_bg", "label": "CTA background override" },
+        { "type": "color", "id": "cta_border", "label": "CTA border override" }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Horizontal Scroll Pro",
+      "name": "Arrow Slider (Static)",
       "blocks": [
-        {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081D",
-            "heading_text": "Quantifiable Gains at Scale",
-            "subheading_text": "Massive Output. Measurable Impact. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million."
-          }
-        },
-        {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#1a1a2e",
-            "heading_text": "Creativity Refined, Not Replaced", 
-            "subheading_text": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged."
-          }
-        },
-        {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#16213e",
-            "heading_text": "AI-Powered Creative Velocity",
-            "subheading_text": "Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time."
-          }
-        }
+        { "type": "slide", "settings": { "heading": "Quantifiable Gains at Scale", "subtext": "Massive output. Measurable impact. Your brand, accelerated." } },
+        { "type": "slide", "settings": { "heading": "Creativity Refined, Not Replaced", "subtext": "AI efficiency + human finesse for recognizable, supercharged work." } },
+        { "type": "slide", "settings": { "heading": "AI-Powered Creative Velocity", "subtext": "From brief to final in half the time—without compromising quality." } }
       ]
     }
   ]
