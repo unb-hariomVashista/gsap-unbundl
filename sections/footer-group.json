@@ -27,6 +27,7 @@
       "block_order": [
         "contact_column_q3qyTR"
       ],
+      "disabled": true,
       "name": "Ubundl Footer V2",
       "settings": {
         "bg": "#0b0e1c",
@@ -56,33 +57,15 @@
     },
     "footer": {
       "type": "footer",
-      "blocks": {
-        "text_CR3zig": {
-          "type": "text",
-          "disabled": true,
-          "settings": {
-            "heading": "Heading",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "text_CR3zig"
-      ],
       "disabled": true,
       "settings": {
         "color_scheme": "scheme-1",
+        "padding_top": 0,
+        "padding_bottom": 0,
         "newsletter_enable": false,
         "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": false,
-        "show_social": false,
-        "enable_country_selector": false,
-        "enable_language_selector": false,
-        "payment_enable": false,
-        "show_policy": false,
-        "margin_top": 0,
-        "padding_top": 0,
-        "padding_bottom": 0
+        "newsletter_subheading": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
+        "show_social": false
       }
     }
   },
