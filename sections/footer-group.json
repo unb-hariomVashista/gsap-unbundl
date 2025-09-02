@@ -15,7 +15,7 @@
       "type": "Aifooterstars",
       "name": "Ubundl Footer Starfield",
       "settings": {
-        "bg": "#a4b5ef",
+        "bg": "#000000",
         "text": "#ffffff",
         "muted": "#b8c0cc",
         "accent_color": "#2146ff",
@@ -35,11 +35,15 @@
         "social_twitter": "",
         "social_linkedin": "",
         "social_youtube": "",
-        "star_count": 4000,
+        "star_count": 2000,
         "star_color": "#ffffff",
-        "star_size": 11,
-        "light_intensity": 14,
-        "mouse_sensitivity": 2.5
+        "star_size": 5,
+        "light_intensity": 2,
+        "mouse_sensitivity": 2.5,
+        "animation_speed": 1.6,
+        "enable_shooting_stars": false,
+        "enable_constellations": true,
+        "particle_trails": true
       }
     },
     "aifooter_8nQNWp": {
