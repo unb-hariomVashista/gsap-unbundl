@@ -804,6 +804,28 @@
         "pad_t": 96,
         "pad_b": 96
       }
+    },
+    "aiinteractivestarfield_qNdCgH": {
+      "type": "aiinteractivestarfield",
+      "name": "Lead Capture Starfield",
+      "settings": {
+        "pad_t": 96,
+        "pad_b": 96,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "submit_text": "Request a callback",
+        "fineprint": "We reply within one business day.",
+        "bg": "#0B0E1C",
+        "text": "#FFFFFF",
+        "muted": "#B8C0CC",
+        "accent_color": "#2146FF",
+        "surface": "rgba(11, 14, 28, 0.7)",
+        "border": "rgba(255, 255, 255, 0.1)",
+        "radius": 16,
+        "star_count": 5000
+      }
     }
   },
   "order": [
@@ -816,6 +838,7 @@
     "aimediacallout_9jbz6f",
     "scroller",
     "lead_capture_cM4jqn",
-    "aifa_qs_GF47YC"
+    "aifa_qs_GF47YC",
+    "aiinteractivestarfield_qNdCgH"
   ]
 }
