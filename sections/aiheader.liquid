@@ -584,18 +584,24 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
+  const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+  const explicitTheme = sample.closest?.('.shopify-section')?.dataset?.headerTheme; // 'light' | 'dark' | undefined
+
   if (scrollY < topThreshold) {
     if (!allowTransparentTop) {
       t = 'light';
+    } else if (explicitTheme === 'light' || explicitTheme === 'dark') {
+      // IMPORTANT: honor page/section override at the very top
+      t = explicitTheme;
     } else {
-      // Force transparent right at the top
+      // fall back to transparent at the top
       t = 'transparent';
     }
   } else {
-    // Away from top: pick based on the surface under header
-    const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-    t = guessTheme(sample);
+    // away from the top: compute dynamically
+    t = explicitTheme === 'light' || explicitTheme === 'dark' ? explicitTheme : guessTheme(sample);
   }
+
   header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
   header.classList.add(`ub-header--${t}`);
   setDocTheme(t);
