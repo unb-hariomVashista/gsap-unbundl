@@ -46,7 +46,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
+    position: relative;<style>
   }
 
   /* Last slide on mobile gets bottom padding */
@@ -171,6 +171,22 @@
     color: rgba(255,255,255,0.6);
     font-size: 14px;
   }
+
+
+   .hs-section-{{ section.id }} {
+-   --gutter-mobile: 12px; /* Reduced from 20px */
++   --gutter-mobile: 8px;  /* Tightened spacing for mobile */
+ }
+
+ .hs-slide-{{ section.id }} {
+-   padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile);
++   padding: var(--gutter-mobile) var(--gutter-mobile) 0.5 * var(--gutter-mobile) var(--gutter-mobile);
+ }
+
+ .hs-content-{{ section.id }} {
+-   gap: 16px; /* Reduced from 20px */
++   gap: 12px; /* Further reduced on mobile */
+ }
 </style>
 
 <section class="hs-section-{{ section.id }}" id="hs-section-{{ section.id }}">
