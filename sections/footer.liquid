@@ -25,38 +25,10 @@
       padding-bottom: {{ section.settings.padding_bottom }}px;
     }
   }
-
-  /* -----------------------------------------------------------
-     FIX 1: stop any absolutely/fixed-positioned art from
-     'custom_footer' from pushing the page width (right overflow)
-     ----------------------------------------------------------- */
-  footer.footer { position: relative; overflow-x: clip; } /* clip horizontal bleed */
-  @supports not (overflow: clip) { footer.footer { overflow-x: hidden; } }
-
-  /* Keep everything measured within the viewport in case a widget uses 100vw */
-  footer.footer * { box-sizing: border-box; max-width: 100%; }
-
-  /* -----------------------------------------------------------
-     FIX 2: remove "Back to top" bubble injected by snippets/apps
-     (covers common class/id names)
-     ----------------------------------------------------------- */
-  footer.footer .back-to-top,
-  footer.footer #back-to-top,
-  footer.footer .scroll-to-top,
-  footer.footer #scrollToTop,
-  footer.footer .scrollTop,
-  footer.footer .ub-scrollup,
-  footer.footer [data-back-to-top],
-  footer.footer button[aria-label*="back to top" i]{
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-  /* hide footer whitespace when Dawn's scroll trigger hasn't fired */
+  /* hide footer whitespace  */
   .footer__content-bottom.scroll-trigger.animate--slide-in.scroll-trigger--offscreen {
     display: none;
-  }
+   }
 {%- endstyle -%}
 
 <footer class="footer color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
@@ -405,6 +377,7 @@
     </div>
   </div>
 </footer>
+
 {% schema %}
 {
   "name": "t:sections.footer.name",
