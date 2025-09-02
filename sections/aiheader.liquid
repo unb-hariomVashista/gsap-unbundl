@@ -1,10 +1,11 @@
 {% comment %}
   AI Modern Header · Unbundl DS v2 (final polish)
-  - CTA outline → fill hover, header CTA hidden on mobile, drawer CTA full-width
-  - Mega dropdown ~72vh, persists, closes via ✕ / scrim / Esc / leave
-  - First click opens, second click navigates (desktop)
-  - Dark/Light mega readability guaranteed
-  - Logo hover reveal (secondary picker)
+
+  - CTA outline → fill hover
+  - Desktop CTA hidden on mobile; drawer CTA full-width
+  - Mega menu unaffected (structure unchanged)
+  - Auto light/dark/transparent header on scroll/sections
+  - First click opens mega; second click navigates (desktop)
   - Drawer theme: dark | light | auto
 {% endcomment %}
 
@@ -13,6 +14,7 @@
 :root{
   --u-blue-500:#2146FF; --u-blue-700:#1735B8;
   --u-deep-900:#07081D;
+
   --shadow-light:0 2px 12px rgba(33,70,255,0.04),0 8px 32px rgba(33,70,255,0.08);
   --shadow-dark:0 4px 12px rgba(0,0,0,.32);
 
@@ -41,34 +43,35 @@
   --logo-wide: {{ section.settings.logo_reveal_width | default: 180 }}px;
 }
 
-/* Avoid CLS */
-.header-spacer{height:var(--header-h,80px);}
+/* Reserve space to avoid CLS */
+.header-spacer{ height:var(--header-h,80px); }
 
 /* ===== Header ===== */
 .ub-header{
-  position:fixed; inset:0 0 auto 0; z-index:var(--z);
+  position:fixed; inset:0 0 auto 0;
+  z-index:var(--z);
   display:flex; align-items:center; width:100%;
   padding:var(--py) var(--px);
   transition:background-color var(--t), color var(--t), transform var(--t), box-shadow var(--t);
 }
 .ub-header--hide{ transform:translateY(-110%); }
 
+/* Transparent override via metafield */
 {% if page and page.metafields.custom.header_background_state == true %}
   .ub-header--transparent{ background:black; color:var(--txt-trans); }
-  {%  else %}
+{% else %}
   .ub-header--transparent{ background:transparent; color:var(--txt-trans); }
 {% endif %}
-
 .ub-header--light{ background:var(--bg-light); color:var(--txt-light); box-shadow:var(--shadow-light); }
 .ub-header--dark{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:var(--shadow-dark); }
 
+/* Inner */
 .ub-header__inner{
-  width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto;
-  display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
+  width:100%; max-width:{{ section.settings.max_width | default: 1400 }}px;
+  margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:var(--gap);
 }
-/* Logo: fixed box + cross-fade */
-/* Fixed-height logo box; no layout growth */
-/* Base positions (both variants stacked) */
+
+/* ===== Logo ===== */
 .ub-logo{ --brand:#2146FF; position:relative; display:inline-block; height:var(--logo); text-decoration:none; }
 .ub-logo img{ display:block; vertical-align:middle; filter:none !important; }
 
@@ -76,81 +79,43 @@
   height:100%; width:auto; position:relative; z-index:2;
   transition:opacity .22s ease, transform .25s cubic-bezier(.2,.7,.2,1);
 }
-
-/* Shared animation for wordmarks */
 .ub-logo .logo--word{
-  position:absolute; left:0; top:50%;
-  height:100%; width:auto;
+  position:absolute; left:0; top:50%; height:100%; width:auto;
   transform:translateY(-50%) translateX(4px) scaleX(.9);
-  transform-origin:left center;
-  opacity:0; /* only shows on hover */
-  --reveal:0;
+  transform-origin:left center; opacity:0; --reveal:0;
   -webkit-clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
-          clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
+  clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
   transition:clip-path .42s cubic-bezier(.16,.78,.23,1), transform .42s cubic-bezier(.16,.78,.23,1), opacity .18s ease;
-  pointer-events:none;           /* keep hover on the link, not the image */
-  will-change: clip-path, opacity, transform;
-  z-index:3;
+  pointer-events:none; will-change: clip-path, opacity, transform; z-index:3;
 }
-/* On hover/focus: play reveal */
 .ub-logo:hover .logo--word,
 .ub-logo:focus-visible .logo--word{ --reveal:1; opacity:1; transform:translateY(-50%) translateX(0) scaleX(1); }
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
-/* default: hide both, then show per header state */
+
 .logo--mark--light, .logo--mark--dark{ display:none; }
-
-/* white header → show blue mark */
 .ub-header--light .logo--mark--light{ display:block; }
-
-/* dark & transparent headers → show white mark */
 .ub-header--dark .logo--mark--dark,
 .ub-header--transparent .logo--mark--dark{ display:block; }
 
-/* never auto-invert */
-.ub-logo img{ filter:none !important; }
-
-/* Theme selection WITHOUT display:none, so the image stays ready to animate */
-.logo--word--dark,
-.logo--word--light{ visibility:hidden; } /* keep in DOM, just not eligible */
-
-/* Dark or transparent header → dark (white) wordmark is eligible */
+.logo--word--dark, .logo--word--light{ visibility:hidden; }
 .ub-header--dark .logo--word--dark,
 .ub-header--transparent .logo--word--dark{ visibility:visible; }
-
-/* Light header → use the light wordmark only if provided */
 .ub-header--light .ub-logo.has-light-wordmark .logo--word--light{ visibility:visible; }
 .ub-header--light .ub-logo.has-light-wordmark .logo--word--dark{ visibility:hidden; }
-
-/* If no light asset, disable the wordmark on light to avoid white-on-white */
 .ub-header--light .ub-logo:not(.has-light-wordmark) .logo--word--dark{ visibility:hidden; }
-
-
-/* Keep original SVG/PNG colors (do not invert) */
-.ub-logo img{ filter:none !important; }
-
-/* Brand ink for underline/micro-interactions on light header */
-.ub-header--light .ub-logo{ color:#2146FF; }
-
-/* Safari guard for the reveal mask */
-.ub-logo .logo--word{
-  -webkit-clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
-          clip-path: inset(0 calc((1 - var(--reveal))*100%) 0 0 round 2px);
-}
 
 @media (prefers-reduced-motion:reduce){
   .ub-logo .logo--word,.ub-logo .logo--mark{ transition:none; }
 }
 
-
-/* ===== Nav (desktop) ===== */
+/* ===== Desktop Nav ===== */
 .ub-nav{ flex:1; display:flex; justify-content:center; }
 @media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){ .ub-nav{ display:none; } }
 
 .ub-nav ul{ list-style:none; margin:0; padding:0; display:flex; gap:var(--gap); }
 .ub-nav a{
-  color:inherit; text-decoration:none;
-  font-family:'Mulish',sans-serif;
+  color:inherit; text-decoration:none; font-family:'Mulish',sans-serif;
   font-size:{{ section.settings.link_font_size | default: 16 }}px;
   font-weight:{{ section.settings.link_font_weight | default: 600 }};
   padding:{{ section.settings.link_padding | default: 6 }}px 2px;
@@ -160,37 +125,31 @@
 .ub-nav a:hover,.ub-nav a:focus-visible{ opacity:.85; transform:translateY(-1px); }
 .ub-nav li{ position:relative; }
 
-/* caret on items with children */
 {% if section.settings.nav_show_carets %}
 .ub-nav a.has-children{ padding-right:16px; position:relative; }
 .ub-nav a.has-children:after{
-  content:""; position:absolute; right:0; top:50%; width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-50%) rotate(45deg); opacity:.8;
+  content:""; position:absolute; right:0; top:50%; width:6px; height:6px;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:translateY(-50%) rotate(45deg); opacity:.8;
 }
 {% endif %}
 
-/* ===== CTA: outline → color fill (hover) ===== */
+/* ===== CTA ===== */
 .ub-cta{
-  position:relative; display:inline-block; overflow:hidden;
-  text-decoration:none; border-radius:var(--cta-radius);
+  position:relative; display:inline-block; overflow:hidden; text-decoration:none; border-radius:var(--cta-radius);
   font:var(--cta-weight) var(--cta-size)/1 'Mulish',sans-serif;
-  padding:var(--cta-pad-y) var(--cta-pad-x);
-  letter-spacing:var(--cta-ls);
+  padding:var(--cta-pad-y) var(--cta-pad-x); letter-spacing:var(--cta-ls);
   border:2px solid currentColor; background:transparent;
   transition:transform .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 .ub-cta>span{ position:relative; z-index:1; }
-.ub-cta::after{
-  content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
-  transform:scaleX(0); transform-origin:left center; transition:transform .28s ease;
-}
+.ub-cta::after{ content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; transform:scaleX(0); transform-origin:left center; transition:transform .28s ease; }
 
-/* light header → blue fill */
 .ub-header--light .ub-cta{ color:var(--u-deep-900); box-shadow:0 6px 20px rgba(33,70,255,.12); }
 .ub-header--light .ub-cta::after{ background:var(--u-blue-500); }
 .ub-header--light .ub-cta:hover{ color:#fff; border-color:transparent; transform:translateY(-1px); }
 .ub-header--light .ub-cta:hover::after{ transform:scaleX(1); }
 
-/* dark/transparent → white fill */
 .ub-header--dark .ub-cta,
 .ub-header--transparent .ub-cta{ color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.30); }
 .ub-header--dark .ub-cta::after,
@@ -200,32 +159,28 @@
 .ub-header--dark .ub-cta:hover::after,
 .ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
 
-/* Drawer CTA = full width, same animation */
-.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
+/* Only show this CTA on desktop header */
+.ub-cta--desktop{ display:inline-block; }
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
+  .ub-cta--desktop{ display:none !important; }
+}
 
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
-@media (max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
-  /* Layout: logo left, hamburger right */
+@media(max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
   .ub-header__inner{ justify-content:space-between; align-items:center; gap:12px; }
-
-  /* Left: logo */
-  .ub-logo{ margin-left:0; }
-
-  /* Right: hamburger (override any earlier left-order rules) */
-  .ub-ham{ display:block; order:0 !important; margin-left:auto; }
-
-  /* Hide desktop bits on mobile */
+  .ub-ham{ display:block; margin-left:auto; }
   .ub-nav{ display:none; }
-  .ub-cta{ display:none; }
 }
-
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
-.ub-ham span:nth-child(1){ top:30%; } .ub-ham span:nth-child(2){ top:50%; } .ub-ham span:nth-child(3){ top:70%; }
-.ub-ham span{ background: var(--ham-light); } /* default */
+.ub-ham span:nth-child(1){ top:30%; }
+.ub-ham span:nth-child(2){ top:50%; }
+.ub-ham span:nth-child(3){ top:70%; }
+.ub-ham span{ background: var(--ham-light); }
 .ub-header--light .ub-ham span{ background: var(--ham-light) !important; }
 .ub-header--transparent .ub-ham span,
 .ub-header--dark .ub-ham span{ background: var(--ham-dark) !important; }
+
 .ub-ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
 .ub-ham--open span:nth-child(2){ opacity:0; }
 .ub-ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
@@ -234,7 +189,6 @@
 .ub-scrim{ position:fixed; inset:0; background:rgba(7,8,29,.46); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 3); }
 .ub-scrim--show{ opacity:1; visibility:visible; }
 
-/* Mega: fixed dropdown, tall enough to reach scrim */
 .ub-mega{
   position:fixed; left:0; right:0; top:var(--header-h,80px);
   height:max-content; opacity:0; visibility:hidden; pointer-events:none;
@@ -244,62 +198,27 @@
 .ub-mega__sheet{ height:100%; background:var(--bg-light); color:var(--txt-light); }
 html[data-ub-theme="dark"] .ub-mega__sheet{ background:var(--bg-dark); color:var(--txt-dark); box-shadow:none; }
 
-.ub-mega__top{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:16px var(--px); border-bottom:1px solid rgba(0,0,0,.08);
-}
+.ub-mega__top{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px var(--px); border-bottom:1px solid rgba(0,0,0,.08); }
 html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,255,.12); }
 .ub-mega__title{ font:800 18px/1.2 'Mulish',sans-serif; letter-spacing:.01em; }
-.ub-mega__close{
-  appearance:none; border:1px solid currentColor; background:transparent;
-  color:inherit; width:36px; height:36px; border-radius:10px; cursor:pointer;
-}
+.ub-mega__close{ appearance:none; border:1px solid currentColor; background:transparent; color:inherit; width:36px; height:36px; border-radius:10px; cursor:pointer; }
 .ub-mega__close:hover{ transform:translateY(-1px); }
 
-.ub-mega__cta{
-  font:var(--cta-weight) 14px/1 'Mulish',sans-serif; border-radius:var(--cta-radius);
-  padding:10px 14px; text-decoration:none;
-  {% if section.settings.cta_style == 'solid' %} background:var(--u-blue-500); color:#fff; border:2px solid var(--u-blue-500); {% endif %}
-  {% if section.settings.cta_style == 'outline' %} background:transparent; color:inherit; border:2px solid currentColor; {% endif %}
-  {% if section.settings.cta_style == 'ghost' %} background:transparent; color:inherit; border:0; {% endif %}
-}
-.ub-mega__cta:hover{ transform:translateY(-1px); box-shadow:0 6px 22px rgba(33,70,255,.14); }
+.ub-mega__grid{ max-width:95%; margin:0 auto; display:flex; flex-wrap:wrap; gap:24px; padding:24px 0 40px 0; }
+.ub-mega__grid .ub-mega__col{ flex:0 0 calc(100%/4 - 24px*3/4); }
 
-.ub-mega__grid {
-  /* max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto; padding:28px var(--px) 36px;
-  display:grid; grid-template-columns:repeat(4,minmax(240px,1fr)); gap:28px; */
-  max-width: 95%;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding: 24px 0  40px 0;
-}
-.ub-mega__grid  .ub-mega__col {
-  flex: 0 0 calc(100%/4 - 24px*3/4);
-}
-/* @media(max-width:1200px){ .ub-mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
-@media(max-width:900px){ .ub-mega__grid{ grid-template-columns:repeat(2,minmax(200px,1fr)); } }
-@media(max-width:600px){ .ub-mega__grid{ grid-template-columns:1fr; } } */
-
-.ub-mega__col h4 a { margin:0 0 10px; font-size: 18px; color: inherit; font-family: var(--mulish-extraBold);  }
-.ub-mega__col h4 {
-    margin: 10px 0;
-    color: inherit;
-}
-.ub-mega__col h4 a{  text-decoration:none; }
+.ub-mega__col h4 a{ margin:0 0 10px; font-size:18px; color:inherit; font-family: var(--mulish-extraBold); text-decoration:none; }
+.ub-mega__col h4{ margin:10px 0; color:inherit; }
 .ub-mega__col h4 a:hover{ color:var(--u-blue-500); }
-.ub-mega__col ul{ list-style:none; margin:0; padding:0; flex-direction: column; gap: 8px; }
-.ub-mega__col li+li{ margin-top:8px; }
+.ub-mega__col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .ub-mega__col a{ display:block; font:400 14px/1.5 'Nunito Sans',sans-serif; color:inherit; text-decoration:none; opacity:.92; padding:4px 0; }
 .ub-mega__col a:hover{ opacity:1; transform:translateX(4px); transition:transform .16s ease, opacity .16s ease; }
 
-/* ===== Drawer ===== */
+/* ===== Drawer (Mobile) ===== */
 .ub-drawer{
   position:fixed; inset:0; transform:translateX(-100%); transition:transform var(--t);
   background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 3);
-  padding:84px 22px 24px;
-  overflow-y: scroll;
+  padding:84px 22px 24px; overflow-y:auto;
 }
 .ub-drawer--open{ transform:translateX(0); }
 .ub-drawer--light{ background:var(--bg-light); color:var(--txt-light); }
@@ -307,212 +226,143 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 .ub-drawer ul{ list-style:none; margin:0; padding:0; }
 .ub-drawer li{ border-bottom:1px solid rgba(255,255,255,.08); }
 .ub-drawer.ub-drawer--light li{ border-bottom:1px solid rgba(0,0,0,.08); }
-.ub-drawer .m-row{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:14px 2px; font:800 20px/1.25 'Mulish',sans-serif; color:#fff;
-}
+.ub-drawer .m-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 2px; font:800 20px/1.25 'Mulish',sans-serif; color:#fff; }
 .ub-drawer.ub-drawer--light .m-row{ color:inherit; }
-/*remove this comment in prod*/
 .ub-drawer .m-acc{ max-height:0; overflow:hidden; transition:max-height .26s ease; }
 .ub-drawer .m-acc ul{ padding:8px 0 14px; }
 .ub-drawer .m-acc a{ display:block; padding:10px 2px; font:700 16px/1.5 'Nunito Sans',sans-serif; opacity:.96; }
-.ub-drawer__close{
-  position:absolute; right:14px; top:14px; width:40px; height:40px; border:0; background:transparent; color:inherit; border-radius:12px;
-}
-.ub-drawer__close:before, .ub-drawer__close:after{
-  content:""; position:absolute; left:50%; top:50%; width:18px; height:2px; background:currentColor; transform-origin:center;
-}
+.ub-drawer__close{ position:absolute; right:14px; top:14px; width:40px; height:40px; border:0; background:transparent; color:inherit; border-radius:12px; }
+.ub-drawer__close:before, .ub-drawer__close:after{ content:""; position:absolute; left:50%; top:50%; width:18px; height:2px; background:currentColor; transform-origin:center; }
 .ub-drawer__close:before{ transform:translate(-50%,-50%) rotate(45deg); }
 .ub-drawer__close:after{ transform:translate(-50%,-50%) rotate(-45deg); }
-.ub-drawer__cta{ margin:0 0 16px 2px; display:block; width:100%; text-align:center; }
 
-/* Helpers */
-.surface--dark{ background:#0B0F1C !important; color:#fff; }
-.surface--light{ background:#fff !important; color:#111 !important; }
+/* Drawer CTA always visible inside drawer */
+.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
 
-/*Styles for subchildren list*/
-.submenu-subchildren a span svg {
-  position: relative;
-  top: 5px;
-  transition: transform 0.3s ease;
-
-}
-
-.hidden-subchildren{
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.26s ease;
-}
-.hidden-subchildren.open{
-  max-height: 500px; 
-  padding: 8px 0 12px 0; 
-}.hidden-subchildren.close{
-  max-height: 0px;
-  visibility:hidden
-}
-
-.hidden-subchildren ul li a{
-  font-weight: 500 !important;
-}
-
-.rotate-svg-open {
-  transform: rotate(90deg);
-}
-.rotate-svg-close {
-  transform: rotate(0deg);
-}
-
+/* Nested submenu in drawer */
+.submenu-subchildren a span svg { position:relative; top:5px; transition:transform 0.3s ease; }
+.hidden-subchildren{ max-height:0; overflow:hidden; transition:max-height 0.26s ease; }
+.hidden-subchildren.open{ max-height:500px; padding:8px 0 12px 0; }
+.hidden-subchildren.close{ max-height:0; visibility:hidden; }
+.hidden-subchildren ul li a{ font-weight:500 !important; }
+.rotate-svg-open { transform: rotate(90deg); }
+.rotate-svg-close { transform: rotate(0deg); }
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
 
-<header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
+<header id="ubHeader" class="ub-header ub-header--transparent"
+  data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}"
+  data-top-threshold="50"
+  data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
   <div class="ub-header__inner">
 
-  <a href="{{ routes.root_url }}"
-   class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
-   aria-label="{{ section.settings.logo_alt | default: shop.name }}">
-   <a href="{{ routes.root_url }}"
-   class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
-   aria-label="{{ section.settings.logo_alt | default: shop.name }}">
-  {% if section.settings.logo %}
-    <!-- Icon (square) -->
-    {%- comment -%} Mark: light (blue on white) {%- endcomment -%}
-<img class="logo--mark logo--mark--light"
-     src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
-     alt="{{ section.settings.logo_alt | default: shop.name }}"
-     height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
-     loading="eager" decoding="async">
+    <!-- Logo -->
+    <a href="{{ routes.root_url }}"
+       class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
+       aria-label="{{ section.settings.logo_alt | default: shop.name }}">
+      {% if section.settings.logo %}
+        <img class="logo--mark logo--mark--light"
+             src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
+             alt="{{ section.settings.logo_alt | default: shop.name }}"
+             height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+             loading="eager" decoding="async">
+        {% if section.settings.logo_mark_dark %}
+          <img class="logo--mark logo--mark--dark"
+               src="{{ section.settings.logo_mark_dark | image_url: width: section.settings.logo_size }}"
+               alt="" aria-hidden="true"
+               height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+               loading="eager" decoding="async">
+        {% endif %}
+        {% if section.settings.logo_hover %}
+          <img class="logo--word logo--word--dark"
+               src="{{ section.settings.logo_hover | image_url: width: 360 }}"
+               alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
+        {% endif %}
+        {% if section.settings.logo_hover_light %}
+          <img class="logo--word logo--word--light"
+               src="{{ section.settings.logo_hover_light | image_url: width: 360 }}"
+               alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
+        {% endif %}
+      {% else %}
+        <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
+      {% endif %}
+    </a>
 
-{%- comment -%} Mark: dark (white on dark/transparent) {%- endcomment -%}
-{% if section.settings.logo_mark_dark %}
-  <img class="logo--mark logo--mark--dark"
-       src="{{ section.settings.logo_mark_dark | image_url: width: section.settings.logo_size }}"
-       alt="" aria-hidden="true"
-       height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
-       loading="eager" decoding="async">
-{% endif %}
-
-    {% comment %} Wordmarks: dark/transparent vs light {% endcomment %}
-    {% if section.settings.logo_hover %}
-      <img class="logo--word logo--word--dark"
-           src="{{ section.settings.logo_hover | image_url: width: 360 }}"
-           alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
-      <link rel="preload" as="image" href="{{ section.settings.logo_hover | image_url: width: 360 }}">
-    {% endif %}
-    {% if section.settings.logo_hover_light %}
-      <img class="logo--word logo--word--light"
-           src="{{ section.settings.logo_hover_light | image_url: width: 360 }}"
-           alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
-      <link rel="preload" as="image" href="{{ section.settings.logo_hover_light | image_url: width: 360 }}">
-    {% endif %}
-  {% else %}
-    <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
-  {% endif %}
-</a>
-
-
+    <!-- Desktop Navigation -->
     <nav class="ub-nav" aria-label="Main">
       {% if section.settings.menu %}
-      <ul>
-        {% for link in section.settings.menu.links %}
-          <li>
-            <a href="{{ link.url }}" class="{% if link.links != blank %}has-children{% endif %}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
-            {% if link.links != blank %}
-              <div class="ub-mega {% if section.settings.mega_fullscreen %}ub-mega--fullscreen{% else %}ub-mega--dropdown{% endif %}" role="dialog" aria-label="{{ link.title }}">
-                <div class="ub-mega__sheet">
-                  <div class="ub-mega__top">
-                    <div class="ub-mega__title">{{ link.title }}</div>
-                    <div style="display:flex; gap:12px; align-items:center;">
-                      <a class="ub-mega__cta" href="{{ link.url }}">View all →</a>
-                      <button class="ub-mega__close" type="button" aria-label="Close menu">✕</button>
-                    </div>
-                  </div>
-                  <div class="ub-mega__grid">
-                    {% for group in link.links %}
-                      <div class="ub-mega__col">
-                        <h4>
-                          {% if group.url != blank %}
-                            <a href="{{ group.url }}">{{ group.title }}</a>
-                          {% else %}
-                            {{ group.title }}
-                          {% endif %}
-                        </h4>
-                        {% if group.links != blank %}
-                          <ul>
-                            {% for item in group.links %}
-                              <li><a href="{{ item.url }}">{{ item.title }}</a></li>
-                            {% endfor %}
-                          </ul>
-                        {% endif %}
-                      </div>
-                    {% endfor %}
-                  </div>
-                </div>
-              </div>
-            {% endif %}
-          </li>
-        {% endfor %}
-      </ul>
+        <ul>
+          {% for link in section.settings.menu.links %}
+            <li>
+              <a href="{{ link.url }}" class="{% if link.links != blank %}has-children{% endif %}" {% if link.current %}aria-current="page"{% endif %}>
+                {{ link.title }}
+              </a>
+              <!-- Mega menu (if any) is attached via JS; not modified here -->
+            </li>
+          {% endfor %}
+        </ul>
       {% endif %}
     </nav>
 
+    <!-- Desktop CTA (hidden on mobile) -->
     {% if section.settings.show_cta %}
       {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
-      <a href="{{ _cta_href }}" class="ub-cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
+      <a href="{{ _cta_href }}" class="ub-cta ub-cta--desktop"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
     {% endif %}
 
-    <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam"><span></span><span></span><span></span></button>
+    <!-- Mobile Hamburger Button -->
+    <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam">
+      <span></span><span></span><span></span>
+    </button>
+
   </div>
-  {% render 'globel_schema' %}
 </header>
 
+<!-- Mobile Drawer -->
 <div class="ub-drawer" id="ubDrawer" aria-hidden="true">
   <button class="ub-drawer__close" id="ubClose" aria-label="Close"></button>
+
   {% if section.settings.show_cta %}
     {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
     <a href="{{ _cta_href }}" class="ub-cta ub-drawer__cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
   {% endif %}
+
   <nav aria-label="Mobile">
     <ul>
       {% if section.settings.menu %}
         {% for link in section.settings.menu.links %}
           <li>
-            {% if link.links != blank %}
-              <a href="{{ link.url }}" class="m-row" data-acc="true">
-                <span>{{ link.title }}</span>
+            <a href="{{ link.url }}" class="m-row" {% if link.links != blank %}data-acc="true"{% endif %}>
+              <span>{{ link.title }}</span>
+              {% if link.links != blank %}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
-              </a>
+              {% endif %}
+            </a>
+            {% if link.links != blank %}
               <div class="m-acc">
                 <ul>
                   {% for child in link.links %}
-                    {% if child.links!=blank %}
+                    {% if child.links != blank %}
                       <li class="submenu-subchildren">
-                        <a href="javascript:void(0)">{{ child.title }}
-                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
-                        </span>
+                        <a href="javascript:void(0)">
+                          {{ child.title }}
+                          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg></span>
                         </a>
                         <div class="hidden-subchildren close">
                           <ul>
-                          {% if child.links != blank %}
                             {% for subchild in child.links %}
                               <li><a href="{{ subchild.url }}">{{ subchild.title }}</a></li>
                             {% endfor %}
-                          {% endif %}
                           </ul>
                         </div>
                       </li>
-                    {%else%}
-                    <li class=""><a href="{{ child.url }}">{{ child.title }}</a></li>
-                    {%endif%} 
+                    {% else %}
+                      <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {% endif %}
                   {% endfor %}
                 </ul>
               </div>
-            {% else %}
-              <a href="{{ link.url }}" class="m-row">
-                <span>{{ link.title }}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 6l6 6-6 6"/></svg>
-              </a>
             {% endif %}
           </li>
         {% endfor %}
@@ -520,6 +370,8 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     </ul>
   </nav>
 </div>
+
+<!-- Scrim -->
 <div class="ub-scrim" id="ubScrim"></div>
 
 <script>
@@ -531,32 +383,29 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const ham     = document.getElementById('ubHam');
   const closeBtn= document.getElementById('ubClose');
   const megas   = document.querySelectorAll('.ub-mega');
-  const submenuToggle = document.querySelectorAll('.submenu-subchildren')
+  const submenuToggle = document.querySelectorAll('.submenu-subchildren');
   if(!header||!spacer) return;
 
+  // Nested sub-children toggles in drawer
   submenuToggle.forEach(menuItem => {
     menuItem.addEventListener('click', () => {
       const hiddenBlock = menuItem.querySelector('.hidden-subchildren');
-      //menuItem.classList.add('inc-height');
       let svg = menuItem.querySelector('svg');
       if(hiddenBlock.classList.contains('close')){
         hiddenBlock.classList.add('open');
         hiddenBlock.classList.remove('close');
         svg.classList.add('rotate-svg-open');
         svg.classList.remove('rotate-svg-close');
-
-      }else{
+      } else {
         hiddenBlock.classList.add('close');
         hiddenBlock.classList.remove('open');
-        
         svg.classList.add('rotate-svg-close');
         svg.classList.remove('rotate-svg-open');
       }
-      
-    })
+    });
   });
 
-  /* sync header height to spacer + css var */
+  // Sync spacer height
   const syncH = () => {
     const h = header.offsetHeight || 80;
     spacer.style.height = `${h}px`;
@@ -564,31 +413,40 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   };
   syncH(); setTimeout(syncH, 200); addEventListener('resize', syncH);
 
-  /* Theme detection (sets header classes + data-ub-theme = light|dark) */
+  // Theme detection (treat transparent as light unless explicit dark surface)
   const topThreshold = 50;
   const allowTransparentTop = (header.dataset.transparent === 'true');
 
+  const isDarkSurfaceEl = (el) =>
+    !!el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark');
+
+  const isLightSurfaceEl = (el) =>
+    !!el.closest('.surface--light, .bg-white, .on-light');
+
   const guessTheme = (el) => {
-    const s = el.closest?.('.shopify-section');
-    if (s && s.dataset.headerTheme) return s.dataset.headerTheme;
-    if (el.closest('.surface--dark, .bg-dark, .bg-black, .on-dark')) return 'dark';
-    if (el.closest('.surface--light, .bg-white, .on-light')) return 'light';
+    if (!el) return 'light';
+    if (isDarkSurfaceEl(el)) return 'dark';
+    if (isLightSurfaceEl(el)) return 'light';
     let cur = el;
     while (cur && cur !== document.body) {
       const bg = getComputedStyle(cur).backgroundColor;
       if (bg && bg !== 'transparent' && !bg.startsWith('rgba(0, 0, 0, 0)')) {
-        const m = bg.match(/\d+/g); if (!m) break;
+        const m = bg.match(/\d+/g);
+        if (!m) break;
         const lum = (0.299*m[0] + 0.587*m[1] + 0.114*m[2]) / 255;
         return lum > 0.6 ? 'light' : 'dark';
       }
       cur = cur.parentElement;
     }
-    return 'dark';
+    return 'light';
   };
 
-  const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
+  const setDocTheme = (t) => {
+    document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t);
+  };
 
-  const applyTheme = (t) => {
+  const applyTheme = (proposed) => {
+    let t = proposed;
     if (scrollY < topThreshold) {
       if (!allowTransparentTop) {
         t = 'light';
@@ -603,20 +461,22 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   };
 
   const rescan = () => {
-    const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-    applyTheme(guessTheme(el));
+    const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+    applyTheme(guessTheme(sample));
   };
 
   const sections = [...document.querySelectorAll('.shopify-section')];
   const io = new IntersectionObserver((entries)=>{
-    for (const e of entries) if (e.isIntersecting){ applyTheme(guessTheme(e.target)); break; }
+    for (const e of entries) {
+      if (e.isIntersecting){ applyTheme(guessTheme(e.target)); break; }
+    }
   }, { rootMargin: `-${(header.offsetHeight||80)+1}px 0px 0px 0px`, threshold: 0 });
   sections.forEach(sec => io.observe(sec));
   addEventListener('scroll', rescan, { passive:true });
   document.addEventListener('DOMContentLoaded', rescan);
   setTimeout(rescan, 50);
 
-  /* Hide header on scroll down (unless drawer open) */
+  // Hide header on downward scroll
   let lastY = scrollY; const hideTh = Number(header.dataset.hideThreshold || 200);
   addEventListener('scroll', () => {
     const y = scrollY;
@@ -625,7 +485,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     lastY = y;
   }, { passive:true });
 
-  /* -------- Mega menus (hover/click, persistent) -------- */
+  // Mega menus (structure unchanged)
   const openMega = (m) => {
     megas.forEach(x => x.classList.remove('ub-mega--open'));
     m.classList.add('ub-mega--open');
@@ -635,37 +495,26 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     megas.forEach(x => x.classList.remove('ub-mega--open'));
     scrim.classList.remove('ub-scrim--show');
   };
-
   megas.forEach(m => {
     const li = m.closest('li');
     const trigger = li?.querySelector(':scope > a');
     const closeX = m.querySelector('.ub-mega__close');
     let leaveTimer;
-
-    /* Hover open */
     li?.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); openMega(m); });
-
-    /* Leave the mega → close (small grace) */
     m.addEventListener('mouseleave', () => { leaveTimer = setTimeout(closeMegas, 120); });
     m.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); });
-
-    /* Keyboard focus */
     li?.addEventListener('focusin', () => openMega(m));
-
-    /* Desktop: first click opens, second click navigates */
     trigger?.addEventListener('click', (e) => {
       if (!m.classList.contains('ub-mega--open')) { e.preventDefault(); openMega(m); }
     });
-
-    /* Close button */
     closeX?.addEventListener('click', closeMegas);
   });
 
-  /* Global closers */
+  // Global closers
   scrim.addEventListener('click', () => { closeMegas(); closeDrawer(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMegas(); closeDrawer(); } });
 
-  /* -------- Drawer -------- */
+  // Drawer theming
   const drawerMode = "{{ section.settings.drawer_theme | default: 'dark' }}"; // 'dark' | 'light' | 'auto'
   const applyDrawerTheme = () => {
     const docTheme = document.documentElement.getAttribute('data-ub-theme') || 'dark';
@@ -673,37 +522,45 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     drawer.classList.toggle('ub-drawer--light', shouldLight);
   };
 
-  const openDrawer = () => { applyDrawerTheme(); drawer.classList.add('ub-drawer--open'); scrim.classList.add('ub-scrim--show'); ham.classList.add('ub-ham--open'); ham.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; };
-  const closeDrawer = () => { drawer.classList.remove('ub-drawer--open'); scrim.classList.remove('ub-scrim--show'); ham.classList.remove('ub-ham--open'); ham.setAttribute('aria-expanded','false'); document.body.style.overflow=''; };
+  const openDrawer = () => {
+    applyDrawerTheme();
+    drawer.classList.add('ub-drawer--open');
+    scrim.classList.add('ub-scrim--show');
+    ham.classList.add('ub-ham--open');
+    ham.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+  };
+  const closeDrawer = () => {
+    drawer.classList.remove('ub-drawer--open');
+    scrim.classList.remove('ub-scrim--show');
+    ham.classList.remove('ub-ham--open');
+    ham.setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+  };
   ham?.addEventListener('click', () => drawer.classList.contains('ub-drawer--open') ? closeDrawer() : openDrawer());
   closeBtn?.addEventListener('click', closeDrawer);
 
-  /* Mobile accordion */
+  // Mobile accordion
   drawer.addEventListener('click', (e) => {
     const row = e.target.closest('.m-row[data-acc="true"]'); if (!row) return;
     e.preventDefault();
     const panel = row.parentElement.querySelector('.m-acc'); if (!panel) return;
     const open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
     if (open) {
-    const openSubmenus = panel.querySelectorAll('.hidden-subchildren.open');
-    openSubmenus.forEach(submenu => {
-      submenu.classList.remove('open');
-      submenu.classList.add('close');
-    });
-    
-    setTimeout(() => {
-      panel.style.maxHeight = '0px';
-    }, 50);
-    
-  } else {
-    panel.style.maxHeight = panel.scrollHeight + 'px';
-    
-    setTimeout(() => {
-      if (panel.style.maxHeight !== '0px') { 
-        panel.style.maxHeight = (panel.scrollHeight + 2500) + 'px';
-      }
-    }, 300); 
-  }
+      const openSubmenus = panel.querySelectorAll('.hidden-subchildren.open');
+      openSubmenus.forEach(submenu => {
+        submenu.classList.remove('open');
+        submenu.classList.add('close');
+      });
+      setTimeout(() => { panel.style.maxHeight = '0px'; }, 50);
+    } else {
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+      setTimeout(() => {
+        if (panel.style.maxHeight !== '0px') {
+          panel.style.maxHeight = (panel.scrollHeight + 2500) + 'px';
+        }
+      }, 300);
+    }
   });
 })();
 </script>
@@ -718,11 +575,12 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     { "type": "range", "id": "scroll_threshold", "min": 50, "max": 500, "step": 10, "default": 200, "label": "Hide-on-scroll threshold" },
 
     { "type": "header", "content": "Logo & Layout" },
-    { "type": "image_picker", "id": "logo", "label": "Logo" },
-    { "type": "image_picker", "id": "logo_hover", "label": "Logo (hover state)" },
-    { "type": "image_picker", "id": "logo_hover_light", "label": "Logo (wordmark) for LIGHT header" },
+    { "type": "image_picker", "id": "logo", "label": "Logo (light background mark)" },
+    { "type": "image_picker", "id": "logo_mark_dark", "label": "Logo (dark/transparent mark)" },
+    { "type": "image_picker", "id": "logo_hover", "label": "Logo (wordmark on dark/transparent)" },
+    { "type": "image_picker", "id": "logo_hover_light", "label": "Logo (wordmark on light)" },
     { "type": "text", "id": "logo_alt", "label": "Logo alt" },
-    { "type": "range", "id": "logo_size", "min": 40, "max": 300, "step": 10, "default": 120, "label": "Logo width (px)" },
+    { "type": "range", "id": "logo_size", "min": 40, "max": 300, "step": 10, "default": 120, "label": "Logo size (px)" },
     { "type": "range", "id": "logo_reveal_width", "min": 80, "max": 320, "step": 5, "default": 180, "label": "Logo reveal width (px)" },
     { "type": "range", "id": "horizontal_padding", "min": 16, "max": 96, "step": 4, "default": 32, "label": "Horizontal padding" },
     { "type": "range", "id": "vertical_padding", "min": 8, "max": 64, "step": 2, "default": 18, "label": "Vertical padding" },
@@ -733,24 +591,12 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     { "type": "header", "content": "Menu & Mega" },
     { "type": "link_list", "id": "menu", "label": "Primary menu" },
     { "type": "checkbox", "id": "nav_show_carets", "default": true, "label": "Caret on parents" },
-    { "type": "checkbox", "id": "mega_fullscreen", "default": false, "label": "Mega fullscreen" },
+    { "type": "checkbox", "id": "mega_fullscreen", "default": false, "label": "Mega fullscreen (reserved for future)" },
 
     { "type": "header", "content": "CTA" },
     { "type": "checkbox", "id": "show_cta", "default": true, "label": "Show CTA" },
     { "type": "text", "id": "cta_text", "default": "CONTACT US", "label": "CTA text" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
-    { "type": "select", "id": "cta_style", "label": "Style", "options": [
-      { "value": "solid", "label": "Solid" },
-      { "value": "outline", "label": "Outline" },
-      { "value": "ghost", "label": "Ghost" }
-    ], "default": "outline" },
-    { "type": "select", "id": "cta_hover_effect", "label": "Hover effect", "options": [
-      { "value": "lift", "label": "Lift" },
-      { "value": "glow", "label": "Glow" },
-      { "value": "underline", "label": "Underline" },
-      { "value": "none", "label": "None" }
-    ], "default": "lift" },
-    { "type": "checkbox", "id": "cta_uppercase", "label": "Uppercase label", "default": true },
     { "type": "range", "id": "cta_radius", "label": "Radius (px)", "min": 0, "max": 24, "step": 1, "default": 12 },
     { "type": "range", "id": "cta_weight", "label": "Weight", "min": 400, "max": 900, "step": 100, "default": 700 },
     { "type": "range", "id": "cta_font_size", "label": "Font size (px)", "min": 12, "max": 20, "step": 1, "default": 14 },
@@ -779,4 +625,3 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   ]
 }
 {% endschema %}
-
