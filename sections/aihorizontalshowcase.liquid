@@ -1,13 +1,9 @@
 {% comment %}
-  Section: Horz Scroll Responsive (Fixed)
-  - Desktop & Mobile: Horizontal scroll via GSAP.
-  - Fix: Added GSAP libraries and enabled the animation on mobile viewport sizes.
-  - Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
+  Section: Horz Scroll Responsive (Refined)
+  • Desktop: horizontal scroll via GSAP
+  • Mobile: natural height (no extra whitespace)
+  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
 {% endcomment %}
-
-{% comment %} VITAL FIX: GSAP and ScrollTrigger libraries are required for this section to work. {% endcomment %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
 <style>
   :root {
@@ -20,23 +16,24 @@
     --hs-break-desktop: 900px;
   }
 
-  /* Ensure no sitewide overflow issues */
-  body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; margin:0; padding:0; }
 
-  /* Set the height of the section to create the scrollable distance. This now applies to ALL screen sizes. */
+  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
   #hs-{{ section.id }} {
     position: relative;
-    height: calc({{ section.blocks.size }} * 120vh);
-    overflow: hidden; /* Contain all elements */
+    height: auto;
+    /* mobile bottom padding control */
+    padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
+  }
+  @media (min-width: var(--hs-break-desktop)) {
+    #hs-{{ section.id }} {
+      /* pin duration = #slides × 120vh */
+      height: calc({{ section.blocks.size }} * 120vh);
+    }
   }
 
-  .track { 
-    position: relative; 
-    height: 100%; 
-  }
-  
+  .track { position: relative; height: 100%; }
   .sticky {
-    /* The sticky container gets pinned to the top of the viewport during the scroll */
     position: sticky;
     top: 0;
     height: 100vh;
@@ -44,64 +41,61 @@
   }
 
   .slider {
-    /* The slider holds the slides and moves horizontally */
     display: flex;
-    width: max-content; /* Let the slides inside determine the total width */
+    /* mobile: fixed flex width; desktop switch to max-content */
+    width: calc({{ section.blocks.size }} * 100vw);
     height: 100%;
-    will-change: transform; /* Performance hint for the browser */
+    will-change: transform;
+  }
+  @media (min-width: var(--hs-break-desktop)) {
+    .slider { width: max-content; }
   }
 
   .slide {
-    /* Each slide takes up the full viewport width */
     flex: 0 0 100vw;
     height: 100vh;
     box-sizing: border-box;
-    background: #07081D; /* Fallback background */
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* Center content vertically on mobile */
+    /* fallback bg if you forget inline style */
+    background: #07081D;
   }
 
-  /* MOBILE: Stacked content layout */
+  /* MOBILE: 50% image / 40% text, full-bleed */
   .slide-content {
     display: flex;
     flex-direction: column;
     height: 100%;
-    justify-content: center;
-    gap: 24px;
-    padding: 0 var(--gutter-m);
   }
   .visual {
-    height: 50vh; /* Adjust height for mobile */
+    height: 80vh;
     overflow: hidden;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin: 0 var(--gutter-m);
   }
   .visual img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 0;
   }
   .text {
+    height: 40vh;
     padding: 0 var(--gutter-m);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     text-align: center;
   }
   .headline {
-    margin: 0 0 16px;
+    margin: 0 0 var(--gutter-m);
     line-height: 1.1;
-    font-size: clamp(28px, 6vw, 40px);
   }
   .subcopy {
     margin: 0;
     line-height: 1.4;
-    font-size: 16px;
   }
 
-  /* DESKTOP (>=900px): Side-by-side content layout */
+  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
   @media (min-width: var(--hs-break-desktop)) {
-    .slide {
-      justify-content: initial; /* Reset mobile centering */
-    }
     .slide-content {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -113,12 +107,15 @@
       align-items: center;
     }
     .visual {
-      height: 80vh; /* Taller image on desktop */
+      height: 80vh;
+      margin: 0;
       border-radius: var(--radius-desktop);
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
     }
     .text {
+      height: auto;
       text-align: left;
+      align-items: flex-start;
       padding: 0;
     }
     .headline { font-size: clamp(48px,6vw,72px); }
@@ -144,11 +141,9 @@
                       {{ block.settings.image | image_url: width:400 }} 400w,
                       {{ block.settings.image | image_url: width:800 }} 800w,
                       {{ block.settings.image | image_url: width:1400 }} 1400w"
-                    sizes="(max-width:899px) 90vw, 50vw"
+                    sizes="(max-width:899px) 100vw, 50vw"
                     alt="{{ block.settings.image.alt | escape }}"
                     loading="lazy">
-                {% else %}
-                  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
                 {% endif %}
               </div>
               <div class="text">
@@ -156,7 +151,10 @@
                   class="headline"
                   style="
                     color: {{ block.settings.heading_color }};
+                    font-size: {{ block.settings.heading_size }};
                     font-weight: {{ block.settings.heading_weight }};
+                    text-align: {{ block.settings.heading_align }};
+                    font-family: {{ block.settings.heading_font }};
                   "
                 >
                   {{ block.settings.heading_text }}
@@ -165,7 +163,10 @@
                   class="subcopy"
                   style="
                     color: {{ block.settings.subheading_color }};
+                    font-size: {{ block.settings.subheading_size }};
                     font-weight: {{ block.settings.subheading_weight }};
+                    text-align: {{ block.settings.subheading_align }};
+                    font-family: {{ block.settings.subheading_font }};
                   "
                 >
                   {{ block.settings.subheading_text }}
@@ -180,61 +181,29 @@
 </section>
 
 <script>
-  function initHorizontalScroll_{{ section.id }}() {
-    // Check if GSAP libraries are available
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      console.warn('GSAP or ScrollTrigger not found.');
-      return;
-    }
-    
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const sectionEl = document.getElementById('hs-{{ section.id }}');
-    const track = sectionEl.querySelector('.track');
-    const slider = sectionEl.querySelector('.slider');
-    const stickyEl = sectionEl.querySelector('.sticky');
+    const slider    = sectionEl.querySelector('.slider');
+    const slides    = gsap.utils.toArray('.slide', slider);
 
-    if (!track || !slider || !stickyEl) return;
-
-    // The animation that moves the slider horizontally
-    const tween = gsap.to(slider, {
-      x: () => -(slider.scrollWidth - window.innerWidth), // move left by the amount the slider is wider than the viewport
-      ease: 'none', // linear movement
-    });
-
-    // The trigger that pins the section and links the animation to the scrollbar
-    const st = ScrollTrigger.create({
-      animation: tween,
-      trigger: track,
-      pin: stickyEl,
+    ScrollTrigger.create({
+      trigger: sectionEl.querySelector('.track'),
       start: 'top top',
-      end: () => `+=${slider.scrollWidth - window.innerWidth}`,
-      scrub: 1, // smooth scrubbing
-      invalidateOnRefresh: true, // re-calculate sizes on resize
-      anticipatePin: 1
+      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
+      pin: sectionEl.querySelector('.sticky'),
+      scrub: 10,
+      invalidateOnRefresh: true,
+      animation: gsap.to(slider, {
+        xPercent: -99 * (slides.length - 1),
+        ease: 'none'
+      })
     });
-  }
 
-  // A setup function to handle Shopify's theme editor events and initial load
-  function setupScroll_{{ section.id }}() {
-    // Clear any previous instances of this animation to prevent duplicates in the editor
-    ScrollTrigger.getAll().forEach(t => {
-      if (t.trigger && t.trigger.closest('#hs-{{ section.id }}')) {
-        t.kill();
-      }
-    });
-    // Initialize the animation
-    initHorizontalScroll_{{ section.id }}();
-  }
-
-  // Run on initial page load
-  window.addEventListener('load', setupScroll_{{ section.id }});
-
-  // Re-run when the section is loaded or changed in the Shopify theme editor
-  if (window.Shopify?.designMode) {
-    document.addEventListener('shopify:section:load', setupScroll_{{ section.id }});
-    document.addEventListener('shopify:section:reorder', setupScroll_{{ section.id }});
-  }
+    window.addEventListener('resize', ScrollTrigger.refresh);
+  });
 </script>
 
 {% schema %}
@@ -261,24 +230,40 @@
         { "type": "color",        "id": "bg_color",           "label": "Background Color",       "default": "#07081D" },
         { "type": "image_picker", "id": "image",              "label": "Image" },
         { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
-        { "type": "color",        "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
-        { "type": "range",        "id": "heading_weight",     "label": "Heading Weight",         "min": 400, "max": 900, "step": 100, "default": 800 },
-        { "type": "richtext",     "id": "subheading_text",    "label": "Subheading Text",        "default": "<p>Your Subheading</p>" },
-        { "type": "color",        "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
-        { "type": "range",        "id": "subheading_weight",  "label": "Subheading Weight",      "min": 300, "max": 700, "step": 100, "default": 400 }
+        { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "clamp(24px,5vw,48px)" },
+        { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
+        {
+          "type": "select",       "id": "heading_align",
+          "label": "Heading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
+          "default":"center"
+        },
+        { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
+        { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
+        { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
+        { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "clamp(14px,3vw,20px)" },
+        { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
+        {
+          "type": "select",       "id": "subheading_align",
+          "label": "Subheading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
+          "default":"center"
+        },
+        { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
+        { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
       ]
     }
   ],
   "presets": [
-    { 
-      "name": "Horz Scroll Responsive",
-      "blocks": [
-        { "type": "slide" },
-        { "type": "slide" },
-        { "type": "slide" }
-      ]
-    }
+    { "name": "Horz Scroll Responsive" }
   ]
 }
 {% endschema %}
-
