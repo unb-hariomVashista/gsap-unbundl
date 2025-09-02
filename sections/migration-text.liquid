@@ -29,7 +29,7 @@
     }
   }
 </style>
-
+<script>document.currentScript.closest('.shopify-section').dataset.headerTheme = 'light';</script>
 <div class="section-container isolate{% unless section.settings.full_width %} page-width{% endunless %}">
   <h3>{{ section.settings.heading }}</h3>
   {% assign content = page.metafields.custom.migration_content.value.page_description.value %}
