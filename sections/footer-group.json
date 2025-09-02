@@ -13,6 +13,28 @@
   "sections": {
     "aifooter_8nQNWp": {
       "type": "aifooter",
+      "blocks": {
+        "link_list_column_bPNYg6": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Quick Links",
+            "menu": "main-menu"
+          }
+        },
+        "contact_column_GDYLJA": {
+          "type": "contact_column",
+          "settings": {
+            "title": "Get in Touch",
+            "address": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area, Kirti Nagar, New Delhi, Delhi, 110015",
+            "phone": "+91-9811466190",
+            "email": "hello@unbundl.com"
+          }
+        }
+      },
+      "block_order": [
+        "link_list_column_bPNYg6",
+        "contact_column_GDYLJA"
+      ],
       "name": "Ubundl Footer V2",
       "settings": {
         "bg": "#0B0E1C",
