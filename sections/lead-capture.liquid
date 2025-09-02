@@ -3,6 +3,7 @@
   - Consistent tokens with aiheader and Ai powered production
   - Floating-label inputs, accent focus, subtle motion
   - CTA: outline → fill hover (same as header)
+  - V2 FIX: Added position:relative and overflow:hidden to contain decorative elements and prevent mobile overflow.
 {% endcomment %}
 {%- assign sid = section.id -%}
 
@@ -27,6 +28,8 @@
     color: var(--text);
     padding: var(--pad-t) 24px var(--pad-b);
     font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    position: relative; /* CRITICAL FIX: Contains absolutely positioned elements */
+    overflow-x: hidden; /* CRITICAL FIX: Prevents horizontal overflow on mobile */
   }
   #lead-capture-{{ sid }} .lc__inner{ max-width: 1200px; margin:0 auto; display:grid; grid-template-columns: 1fr; gap:48px; position:relative; }
   @media(min-width: 992px){ #lead-capture-{{ sid }} .lc__inner{ grid-template-columns: repeat(12,1fr); gap:64px; } }
@@ -86,14 +89,7 @@
   #lead-capture-{{ sid }} .ub-cta:hover::before{ transform: translateX(120%); }
   #lead-capture-{{ sid }} .ub-cta--primary{ background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
 
-  
-  #lead-capture-{{ sid }} .lc__fineprint {
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-    width: 100%; /* optionally ensure full width */
-  }
-}#lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; align-self: flex-start; }
+  #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; }
   #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
 
   .cta-arrow{ opacity:.65; transform:translateX(0) scaleX(.85); transition:transform .28s ease, opacity .2s ease; }
@@ -102,7 +98,7 @@
   @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta, #lead-capture-{{ sid }} .ub-cta::after, #lead-capture-{{ sid }} .cta-arrow{ transition:none; transform:none; } }
 
   /* decorative wireframe accent */
-  #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; }
+  #lead-capture-{{ sid }} .lc__shape{ position:absolute; right:-40px; top:-40px; width:260px; height:260px; opacity:.15; pointer-events:none; z-index: 0; }
 </style>
 
 <section id="lead-capture-{{ sid }}">
@@ -187,8 +183,6 @@
             </div>
             {% endif %}
           </div>
-
-          {%- comment -%} Consent checkbox removed as requested {%- endcomment -%}
 
           <div class="lc__submit">
             <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span><span class="cta-arrow" aria-hidden="true">→</span></button>
