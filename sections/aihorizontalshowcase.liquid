@@ -1,110 +1,222 @@
 {% comment %}
-  Horizontal Scroll Pro – Stable Desktop / Tight Mobile
-  • Mobile: stacked slides with compact padding
-  • Desktop: GSAP horizontal scroll with last-slide hold
+  Horizontal Scroll Section - UX Refined
+  • Desktop: Last slide holds for extra scroll before transitioning
+  • Mobile: Reduced padding between slides for better flow
 {% endcomment %}
 
-{%- assign _first_bg = section.blocks.first.settings.bg_color | default: '#07081D' -%}
-
 <style>
-  .hs-section-{{ section.id }}{
-    --bp: 900px;
-    --m-pad: 8px;         /* slide side padding on mobile */
-    --m-gap: 8px;         /* content & text gaps on mobile */
-    --m-text-gap: 8px;
-    --d-pad: 60px;        /* desktop slide padding */
-    --container: 1400px;  /* max content width on desktop */
-    --radius: 12px;
+  
+  .hs-section-{{ section.id }} {
+    --mobile-bp: 900px;
+    --gutter-mobile: 12px; /* Reduced from 20px */
+    --gutter-desktop: 60px;
+    --container-width: 1400px;
+    --border-radius: 12px;
+    
     position: relative;
     overflow-x: hidden;
     width: 100%;
   }
 
-  /* Safety background to prevent white flash during pin/recalc */
-  #hs-wrapper-{{ section.id }},
-  #hs-track-{{ section.id }}{ background: {{ _first_bg }}; }
-
-  /* Mobile-first (stack) */
-  #hs-wrapper-{{ section.id }}{ height:auto; }
-  #hs-track-{{ section.id }}{ position:relative; height:auto; }
-  #hs-slider-{{ section.id }}{ display:flex; flex-direction:column; gap:0; width:100%; }
-
-  .hs-slide-{{ section.id }}{
-    width:100%;
-    min-height:100dvh;
-    padding: var(--m-pad) var(--m-pad) 4px; /* top/right/left 8px, bottom 4px */
-    box-sizing:border-box;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .hs-slide-{{ section.id }}:last-child{ padding-bottom: var(--m-pad); } /* last slide gets bottom padding */
-
-  .hs-content-{{ section.id }}{
-    width:100%;
-    max-width:520px;
-    display:flex; flex-direction:column;
-    gap: var(--m-gap);
-    text-align:center;
-    margin: 0 auto;
+  /* Mobile First - Stack slides vertically */
+  .hs-wrapper-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    background: #07081D;
   }
 
-  .hs-visual-{{ section.id }}{
-    width:100%;
-    aspect-ratio:4/3;
-    overflow:hidden; border-radius: var(--radius);
-    background: rgba(255,255,255,0.08);
-  }
-  .hs-visual-{{ section.id }} img{
-    width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+  .hs-container-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: auto;
   }
 
-  .hs-text-{{ section.id }}{
-    display:flex; flex-direction:column; gap: var(--m-text-gap);
+  .hs-slider-{{ section.id }} {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
   }
-  .hs-heading-{{ section.id }}{
-    margin:0; font-weight:800; line-height:1.1;
+
+  .hs-slide-{{ section.id }} {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile); /* Removed bottom padding */
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;<style>
+  }
+
+  /* Last slide on mobile gets bottom padding */
+  .hs-slide-{{ section.id }}:last-child {
+    padding-bottom: var(--gutter-mobile);
+  }
+
+  .hs-content-{{ section.id }} {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* Reduced from 20px */
+    text-align: center;
+  }
+
+  .hs-visual-{{ section.id }} {
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    border-radius: var(--border-radius);
+    background: rgba(255,255,255,0.1);
+    position: relative;
+  }
+
+  .hs-visual-{{ section.id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .hs-text-{{ section.id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* Reduced from 16px */
+  }
+
+  .hs-heading-{{ section.id }} {
+    margin: 0;
     font-size: clamp(24px, 6vw, 42px);
-  }
-  .hs-sub-{{ section.id }}{
-    margin:0; line-height:1.5; opacity:.9;
-    font-size: clamp(16px, 3.5vw, 20px);
+    font-weight: 800;
+    line-height: 1.1;
   }
 
-  /* Desktop (GSAP pin + horizontal) */
-  @media (min-width: 900px){
-    #hs-wrapper-{{ section.id }}{ height:100vh; } /* JS sets actual height */
-    #hs-track-{{ section.id }}{ position:relative; height:100vh; overflow:hidden; }
-    #hs-slider-{{ section.id }}{ flex-direction:row; height:100%; will-change:transform; }
-
-    .hs-slide-{{ section.id }}{
-      flex:0 0 100vw; min-height:100vh; padding: var(--d-pad);
-    }
-    .hs-content-{{ section.id }}{
-      display:grid; grid-template-columns:1fr 1fr; gap: var(--d-pad);
-      max-width: var(--container); margin:0 auto; height:100%; align-items:center; text-align:left;
-    }
-    .hs-visual-{{ section.id }}{
-      height:70vh; max-width:none; box-shadow:0 20px 60px rgba(0,0,0,.3);
-    }
-    .hs-text-{{ section.id }}{ gap:24px; }
-    .hs-heading-{{ section.id }}{ font-size: clamp(42px, 5vw, 72px); }
-    .hs-sub-{{ section.id }}{ font-size: clamp(18px, 2.2vw, 24px); }
+  .hs-subheading-{{ section.id }} {
+    margin: 0;
+    font-size: clamp(16px, 3vw, 20px);
+    line-height: 1.5;
+    opacity: 0.9;
   }
 
-  /* Loading hint (optional) */
-  .hs-visual-{{ section.id }}[data-loading="true"]{
-    display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.06);
+  /* Desktop - Horizontal Scroll */
+  @media (min-width: 900px) {
+    .hs-wrapper-{{ section.id }} {
+      /* JS will set this dynamically with extra hold space */
+      height: 100vh;
+    }
+
+    .hs-container-{{ section.id }} {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .hs-slider-{{ section.id }} {
+      flex-direction: row;
+      height: 100vh;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .hs-slide-{{ section.id }} {
+      flex: 0 0 100vw;
+      min-height: 100vh;
+      padding: var(--gutter-desktop);
+    }
+
+    .hs-content-{{ section.id }} {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter-desktop);
+      max-width: var(--container-width);
+      margin: 0 auto;
+      height: 100%;
+      align-items: center;
+      text-align: left;
+    }
+
+    .hs-visual-{{ section.id }} {
+      max-width: none;
+      height: 70vh;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .hs-text-{{ section.id }} {
+      gap: 24px;
+    }
+
+    .hs-heading-{{ section.id }} {
+      font-size: clamp(36px, 4vw, 64px);
+    }
+
+    .hs-subheading-{{ section.id }} {
+      font-size: clamp(18px, 2vw, 22px);
+    }
   }
-  .hs-visual-{{ section.id }}[data-loading="true"]::after{
-    content:'Loading…'; color: rgba(255,255,255,0.6); font-size:12px;
+
+  /* Loading state */
+  .hs-visual-{{ section.id }}[data-loading="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.05);
   }
+
+  .hs-visual-{{ section.id }}[data-loading="true"]::after {
+    content: 'Loading...';
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+  }
+
+
+   .hs-section-{{ section.id }} {
+  --mobile-bp: 900px;
+- --gutter-mobile: 12px;
++ --gutter-mobile: 8px;    /* Tighter overall slide padding */
+  --gutter-desktop: 60px;
+  --container-width: 1400px;
+  --border-radius: 12px;
+}
+
+/* Mobile First – Stack slides vertically */
+.hs-slide-{{ section.id }} {
+- padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile);
++ padding: var(--gutter-mobile) var(--gutter-mobile) 0; /* No bottom padding */
+}
+
+.hs-content-{{ section.id }} {
+- gap: 16px;
++ gap: 8px;                   /* Tighter content gap */
+}
+
+.hs-text-{{ section.id }} {
+- gap: 12px;
++ gap: 8px;                   /* Tighter text gap */
+}
+
+/* Last slide on mobile still gets bottom padding */
+.hs-slide-{{ section.id }}:last-child {
+- padding-bottom: var(--gutter-mobile);
++ padding-bottom: var(--gutter-mobile);
+}
+
 </style>
 
 <section class="hs-section-{{ section.id }}" id="hs-section-{{ section.id }}">
-  <div id="hs-wrapper-{{ section.id }}">
-    <div id="hs-track-{{ section.id }}">
-      <div id="hs-slider-{{ section.id }}">
+  <div class="hs-wrapper-{{ section.id }}" id="hs-wrapper-{{ section.id }}">
+    <div class="hs-container-{{ section.id }}" id="hs-container-{{ section.id }}">
+      <div class="hs-slider-{{ section.id }}" id="hs-slider-{{ section.id }}">
         {% for block in section.blocks %}
-          <div class="hs-slide-{{ section.id }}" style="background-color: {{ block.settings.bg_color | default: '#07081D' }};">
+          <div 
+            class="hs-slide-{{ section.id }}"
+            style="background-color: {{ block.settings.bg_color | default: '#07081D' }};"
+            data-slide="{{ forloop.index0 }}"
+          >
             <div class="hs-content-{{ section.id }}">
               <div class="hs-visual-{{ section.id }}" {% unless block.settings.image %}data-loading="true"{% endunless %}>
                 {% if block.settings.image %}
@@ -114,26 +226,40 @@
                       {{ block.settings.image | image_url: width: 600 }} 600w,
                       {{ block.settings.image | image_url: width: 1200 }} 1200w,
                       {{ block.settings.image | image_url: width: 1800 }} 1800w"
-                    sizes="(max-width: 899px) 92vw, 48vw"
+                    sizes="(max-width: 899px) 90vw, 45vw"
                     alt="{{ block.settings.image.alt | escape }}"
                     loading="{% if forloop.index0 < 2 %}eager{% else %}lazy{% endif %}"
-                    fetchpriority="{% if forloop.index0 < 2 %}high{% else %}low{% endif %}"
+                    fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
                     decoding="async"
-                    onload="window.__hsOnImg && window.__hsOnImg('{{ section.id }}')"
-                  >
+                    onload="hsImageLoaded_{{ section.id }}(this)"
+                    onerror="hsImageError_{{ section.id }}(this)"
+                  />
                 {% endif %}
               </div>
-
+              
               <div class="hs-text-{{ section.id }}">
                 {% if block.settings.heading_text != blank %}
-                  <h2 class="hs-heading-{{ section.id }}"
-                      style="color: {{ block.settings.heading_color | default: '#FFFFFF' }}; text-align: {{ block.settings.heading_align | default: 'center' }}; {% if block.settings.heading_font != blank %}font-family: {{ block.settings.heading_font }};{% endif %}">
+                  <h2 
+                    class="hs-heading-{{ section.id }}"
+                    style="
+                      color: {{ block.settings.heading_color | default: '#FFFFFF' }};
+                      text-align: {{ block.settings.heading_align | default: 'center' }};
+                      {% if block.settings.heading_font != blank %}font-family: {{ block.settings.heading_font }};{% endif %}
+                    "
+                  >
                     {{ block.settings.heading_text }}
                   </h2>
                 {% endif %}
+                
                 {% if block.settings.subheading_text != blank %}
-                  <p class="hs-sub-{{ section.id }}"
-                     style="color: {{ block.settings.subheading_color | default: '#CCCCCC' }}; text-align: {{ block.settings.subheading_align | default: 'center' }}; {% if block.settings.subheading_font != blank %}font-family: {{ block.settings.subheading_font }};{% endif %}">
+                  <p 
+                    class="hs-subheading-{{ section.id }}"
+                    style="
+                      color: {{ block.settings.subheading_color | default: '#CCCCCC' }};
+                      text-align: {{ block.settings.subheading_align | default: 'center' }};
+                      {% if block.settings.subheading_font != blank %}font-family: {{ block.settings.subheading_font }};{% endif %}
+                    "
+                  >
                     {{ block.settings.subheading_text }}
                   </p>
                 {% endif %}
@@ -147,75 +273,199 @@
 </section>
 
 <script>
-(() => {
-  const ID = '{{ section.id }}';
-  const BP = 900;
-  const HOLD_PX = () => window.innerHeight; // extra “hold” after last slide
-
-  const $ = s => document.querySelector(s);
-  const wrapper = $(`#hs-wrapper-${ID}`);
-  const track   = $(`#hs-track-${ID}`);
-  const slider  = $(`#hs-slider-${ID}`);
-
-  let st = null;
-  const isDesktop = () => window.innerWidth >= BP;
-
-  function travelDistance(){
-    if(!slider) return 0;
-    return Math.max(0, slider.scrollWidth - window.innerWidth);
+(function() {
+  'use strict';
+  
+  const SECTION_ID = '{{ section.id }}';
+  const MOBILE_BREAKPOINT = 900;
+  const HOLD_MULTIPLIER = 1.5; // Extra hold time for last slide
+  
+  let scrollTrigger = null;
+  let loadedImages = 0;
+  const totalImages = {{ section.blocks | where: 'settings.image' | size }};
+  let isInitialized = false;
+  
+  // DOM elements
+  const wrapper = document.getElementById(`hs-wrapper-${SECTION_ID}`);
+  const container = document.getElementById(`hs-container-${SECTION_ID}`);
+  const slider = document.getElementById(`hs-slider-${SECTION_ID}`);
+  
+  // Utility functions
+  function isMobile() {
+    return window.innerWidth < MOBILE_BREAKPOINT;
   }
-
-  function setWrapperHeight(){
-    if(!wrapper) return;
-    if(!isDesktop()){ wrapper.style.height = 'auto'; return; }
-    const total = travelDistance() + window.innerHeight + HOLD_PX();
-    wrapper.style.height = total + 'px';
+  
+  function isGsapReady() {
+    return window.gsap && window.ScrollTrigger;
   }
-
-  function kill(){
-    if(st){ st.kill(); st = null; }
+  
+  // Image loading callbacks
+  window[`hsImageLoaded_${SECTION_ID}`] = function(img) {
+    img.parentElement.removeAttribute('data-loading');
+    loadedImages++;
+    
+    if (!isMobile() && loadedImages >= Math.min(2, totalImages)) {
+      requestAnimationFrame(() => {
+        setTimeout(initDesktopScroll, 50);
+      });
+    }
+  };
+  
+  window[`hsImageError_${SECTION_ID}`] = function(img) {
+    img.parentElement.removeAttribute('data-loading');
+    loadedImages++;
+  };
+  
+  // Calculate wrapper height with extra hold space for last slide
+  function calculateWrapperHeight() {
+    if (!slider || isMobile()) return 'auto';
+    
+    const scrollWidth = slider.scrollWidth;
+    const windowWidth = window.innerWidth;
+    const travelDistance = Math.max(0, scrollWidth - windowWidth);
+    
+    // Add extra space for last slide hold (1 viewport height)
+    const holdSpace = window.innerHeight;
+    const totalHeight = travelDistance + window.innerHeight + holdSpace;
+    
+    return `${totalHeight}px`;
   }
-
-  function build(){
-    if(!(window.gsap && window.ScrollTrigger)){ return; }
+  
+  // Clean up existing scroll trigger
+  function destroyScrollTrigger() {
+    if (scrollTrigger) {
+      scrollTrigger.kill();
+      scrollTrigger = null;
+    }
+    isInitialized = false;
+  }
+  
+  // Initialize desktop horizontal scroll with last slide hold
+  function initDesktopScroll() {
+    if (!isGsapReady() || isMobile() || !slider || !container || !wrapper) {
+      return;
+    }
+    
+    if (isInitialized) return;
+    
     gsap.registerPlugin(ScrollTrigger);
-    kill();
+    destroyScrollTrigger();
+    
+    // Calculate dimensions
+    const wrapperHeight = calculateWrapperHeight();
+    wrapper.style.height = wrapperHeight;
+    
+    const slides = slider.querySelectorAll(`.hs-slide-${SECTION_ID}`);
+    if (slides.length <= 1) return;
+    
+    const travelDistance = slider.scrollWidth - window.innerWidth;
+    if (travelDistance <= 0) return;
+    
+    // Create timeline for better control
+    const tl = gsap.timeline();
+    
+    // Main horizontal scroll
+    tl.to(slider, {
+      x: -travelDistance,
+      ease: 'none',
+      duration: 1
+    });
+    
 
-    if(!isDesktop()){ setWrapperHeight(); return; }
-
-    setWrapperHeight();
-
-    st = ScrollTrigger.create({
-      trigger: track,
+    // Create scroll trigger with the timeline
+    scrollTrigger = ScrollTrigger.create({
+      trigger: container,
       start: 'top top',
-      end: () => '+=' + (travelDistance() + HOLD_PX()),
-      pin: track,
+      end: () => `+=${travelDistance + window.innerHeight}`, // Extra space for hold
+      pin: container,
       scrub: 1,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onRefresh: setWrapperHeight,
-      animation: gsap.to(slider, {
-        x: () => -(slider.scrollWidth - window.innerWidth),
-        ease: 'none'
-      })
+      
+      onRefresh: function() {
+        const newHeight = calculateWrapperHeight();
+        wrapper.style.height = newHeight;
+      },
+      
+      animation: tl
     });
+    
+    isInitialized = true;
   }
-
-  // Debounced rebuild on image load / resize
-  const debounced = (() => { let t; return fn => { clearTimeout(t); t = setTimeout(fn, 80); }; })();
-  window.__hsOnImg = (sid) => { if(sid === ID && isDesktop()) debounced(build); };
-
-  const init = () => {
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(build);
-    } else { build(); }
-  };
-
-  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
-  window.addEventListener('resize', () => debounced(build));
-
-  document.addEventListener('shopify:section:load', e => { if(e.detail.sectionId === ID) setTimeout(init, 100); });
-  document.addEventListener('shopify:section:unload', e => { if(e.detail.sectionId === ID) kill(); });
+  
+  // Handle mobile layout
+  function initMobileLayout() {
+    if (!isMobile()) return;
+    
+    destroyScrollTrigger();
+    
+    if (wrapper) {
+      wrapper.style.height = 'auto';
+    }
+  }
+  
+  // Main initialization
+  function init() {
+    if (isMobile()) {
+      initMobileLayout();
+    } else {
+      if (isGsapReady()) {
+        initDesktopScroll();
+      } else {
+        setTimeout(init, 100);
+      }
+    }
+  }
+  
+  // Debounced resize handler
+  let resizeTimeout;
+  function handleResize() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      if (isGsapReady()) {
+        init();
+      }
+    }, 150);
+  }
+  
+  // Font loading handler
+  function handleFontLoad() {
+    if (!isMobile() && isGsapReady()) {
+      setTimeout(initDesktopScroll, 100);
+    }
+  }
+  
+  // Event listeners
+  window.addEventListener('resize', handleResize);
+  
+  // Handle font loading
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(handleFontLoad);
+  }
+  
+  // Shopify section events
+  document.addEventListener('shopify:section:load', function(event) {
+    if (event.detail.sectionId === SECTION_ID) {
+      loadedImages = 0;
+      isInitialized = false;
+      setTimeout(init, 100);
+    }
+  });
+  
+  document.addEventListener('shopify:section:unload', function(event) {
+    if (event.detail.sectionId === SECTION_ID) {
+      destroyScrollTrigger();
+      delete window[`hsImageLoaded_${SECTION_ID}`];
+      delete window[`hsImageError_${SECTION_ID}`];
+    }
+  });
+  
+  // Initialize when ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 </script>
 
@@ -224,35 +474,139 @@
   "name": "Horizontal Scroll Pro",
   "class": "section",
   "max_blocks": 8,
-  "settings": [],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Instructions"
+    },
+    {
+      "type": "paragraph",
+      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides vertically on mobile. The last slide holds for an extra scroll on desktop before transitioning."
+    }
+  ],
   "blocks": [
     {
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#07081D" },
-        { "type": "image_picker", "id": "image", "label": "Image" },
-
-        { "type": "header", "content": "Heading" },
-        { "type": "textarea", "id": "heading_text", "label": "Heading Text", "default": "Your Heading" },
-        { "type": "color", "id": "heading_color", "label": "Heading Color", "default": "#FFFFFF" },
-        { "type": "select", "id": "heading_align", "label": "Heading Alignment",
-          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
-          "default":"center" },
-        { "type": "text", "id": "heading_font", "label": "Heading Font (optional)" },
-
-        { "type": "header", "content": "Subheading" },
-        { "type": "textarea", "id": "subheading_text", "label": "Subheading Text", "default": "Add a descriptive subheading" },
-        { "type": "color", "id": "subheading_color", "label": "Subheading Color", "default": "#CCCCCC" },
-        { "type": "select", "id": "subheading_align", "label": "Subheading Alignment",
-          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
-          "default":"center" },
-        { "type": "text", "id": "subheading_font", "label": "Subheading Font (optional)" }
+        {
+          "type": "header",
+          "content": "Background & Image"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background Color",
+          "default": "#07081D"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "header",
+          "content": "Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "heading_text",
+          "label": "Heading Text",
+          "default": "Your Heading Here",
+          "info": "Main title for this slide"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading Color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "select",
+          "id": "heading_align",
+          "label": "Heading Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "text",
+          "id": "heading_font",
+          "label": "Custom Font Family",
+          "placeholder": "e.g., Helvetica, Arial, sans-serif",
+          "info": "Optional: Override theme font"
+        },
+        {
+          "type": "header",
+          "content": "Subheading"
+        },
+        {
+          "type": "textarea",
+          "id": "subheading_text",
+          "label": "Subheading Text",
+          "default": "Your description goes here",
+          "info": "Supporting text under the heading"
+        },
+        {
+          "type": "color",
+          "id": "subheading_color",
+          "label": "Subheading Color",
+          "default": "#CCCCCC"
+        },
+        {
+          "type": "select",
+          "id": "subheading_align",
+          "label": "Subheading Alignment", 
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "text",
+          "id": "subheading_font",
+          "label": "Custom Font Family",
+          "placeholder": "e.g., Georgia, serif",
+          "info": "Optional: Override theme font"
+        }
       ]
     }
   ],
   "presets": [
-    { "name": "Horizontal Scroll Pro" }
+    {
+      "name": "Horizontal Scroll Pro",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#07081D",
+            "heading_text": "Quantifiable Gains at Scale",
+            "subheading_text": "Massive Output. Measurable Impact. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million."
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#1a1a2e",
+            "heading_text": "Creativity Refined, Not Replaced", 
+            "subheading_text": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged."
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#16213e",
+            "heading_text": "AI-Powered Creative Velocity",
+            "subheading_text": "Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time."
+          }
+        }
+      ]
+    }
   ]
 }
 {% endschema %}
