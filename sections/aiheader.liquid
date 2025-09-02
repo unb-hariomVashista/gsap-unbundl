@@ -39,13 +39,6 @@
   {% assign _ls = section.settings.cta_letter_spacing | default: 8 %}
   --cta-ls: {{ _ls | divided_by: 100.0 }}em;
   --logo-wide: {{ section.settings.logo_reveal_width | default: 180 }}px;
-  --cta-light-text: {{ section.settings.cta_light_text | default: '#0b0f1c' }};
---cta-light-fill-hover: {{ section.settings.cta_light_fill_hover | default: '#2146FF' }};
---cta-light-text-hover: {{ section.settings.cta_light_text_hover | default: '#ffffff' }};
-
---cta-dark-text: {{ section.settings.cta_dark_text | default: '#ffffff' }};
---cta-dark-fill-hover: {{ section.settings.cta_dark_fill_hover | default: '#ffffff' }};
---cta-dark-text-hover: {{ section.settings.cta_dark_text_hover | default: '#0b0f1c' }};
 }
 
 /* Avoid CLS */
@@ -192,21 +185,20 @@
 }
 
 /* light header → blue fill */
-.ub-header--light .ub-cta{ color:var(--cta-light-text); box-shadow:0 6px 20px rgba(33,70,255,.12); }
-.ub-header--light .ub-cta::after{ background:var(--cta-light-fill-hover); }
-.ub-header--light .ub-cta:hover{ color:var(--cta-light-text-hover); border-color:transparent; transform:translateY(-1px); }
+.ub-header--light .ub-cta{ color:var(--u-deep-900); box-shadow:0 6px 20px rgba(33,70,255,.12); }
+.ub-header--light .ub-cta::after{ background:var(--u-blue-500); }
+.ub-header--light .ub-cta:hover{ color:#fff; border-color:transparent; transform:translateY(-1px); }
 .ub-header--light .ub-cta:hover::after{ transform:scaleX(1); }
 
 /* dark/transparent → white fill */
 .ub-header--dark .ub-cta,
-.ub-header--transparent .ub-cta{ color:var(--cta-dark-text); box-shadow:0 10px 28px rgba(0,0,0,.30); }
+.ub-header--transparent .ub-cta{ color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.30); }
 .ub-header--dark .ub-cta::after,
-.ub-header--transparent .ub-cta::after{ background:var(--cta-dark-fill-hover); }
+.ub-header--transparent .ub-cta::after{ background:#fff; }
 .ub-header--dark .ub-cta:hover,
-.ub-header--transparent .ub-cta:hover{ color:var(--cta-dark-text-hover); border-color:transparent; transform:translateY(-1px); }
+.ub-header--transparent .ub-cta:hover{ color:#0b0f1c; border-color:transparent; transform:translateY(-1px); }
 .ub-header--dark .ub-cta:hover::after,
 .ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
-
 
 /* Drawer CTA = full width, same animation */
 .ub-drawer .ub-cta{
@@ -592,24 +584,18 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
-  const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-  const explicitTheme = sample.closest?.('.shopify-section')?.dataset?.headerTheme; // 'light' | 'dark' | undefined
-
   if (scrollY < topThreshold) {
     if (!allowTransparentTop) {
       t = 'light';
-    } else if (explicitTheme === 'light' || explicitTheme === 'dark') {
-      // IMPORTANT: honor page/section override at the very top
-      t = explicitTheme;
     } else {
-      // fall back to transparent at the top
+      // Force transparent right at the top
       t = 'transparent';
     }
   } else {
-    // away from the top: compute dynamically
-    t = explicitTheme === 'light' || explicitTheme === 'dark' ? explicitTheme : guessTheme(sample);
+    // Away from top: pick based on the surface under header
+    const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+    t = guessTheme(sample);
   }
-
   header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
   header.classList.add(`ub-header--${t}`);
   setDocTheme(t);
@@ -725,7 +711,6 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 {
   "name": "AI Modern Header",
   "settings": [
-    
     { "type": "header", "content": "Behavior" },
     { "type": "checkbox", "id": "allow_transparent_top", "default": true, "label": "Transparent top (fallback on white)" },
     { "type": "range", "id": "transition_speed", "min": 0.1, "max": 0.7, "step": 0.1, "default": 0.3, "label": "Transition speed" },
@@ -771,15 +756,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     { "type": "range", "id": "cta_padding_horizontal", "label": "Padding X (px)", "min": 10, "max": 40, "step": 2, "default": 18 },
     { "type": "range", "id": "cta_padding_vertical", "label": "Padding Y (px)", "min": 6, "max": 20, "step": 1, "default": 10 },
     { "type": "range", "id": "cta_letter_spacing", "label": "Letter spacing (×100 em)", "min": 0, "max": 20, "step": 1, "default": 8 },
-{ "type": "header", "content": "CTA Colors (Light Header)" },
-{ "type": "color", "id": "cta_light_text", "label": "Light: idle text/border", "default": "#0b0f1c" },
-{ "type": "color", "id": "cta_light_fill_hover", "label": "Light: hover fill", "default": "#2146FF" },
-{ "type": "color", "id": "cta_light_text_hover", "label": "Light: hover text", "default": "#ffffff" },
 
-{ "type": "header", "content": "CTA Colors (Dark/Transparent Header)" },
-{ "type": "color", "id": "cta_dark_text", "label": "Dark/Transparent: idle text/border", "default": "#ffffff" },
-{ "type": "color", "id": "cta_dark_fill_hover", "label": "Dark/Transparent: hover fill", "default": "#ffffff" },
-{ "type": "color", "id": "cta_dark_text_hover", "label": "Dark/Transparent: hover text", "default": "#0b0f1c" },
     { "type": "header", "content": "Drawer" },
     { "type": "select", "id": "drawer_theme", "label": "Drawer theme", "options": [
       { "value": "dark", "label": "Dark" },
