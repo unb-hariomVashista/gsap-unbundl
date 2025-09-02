@@ -237,12 +237,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const canvas = document.querySelector(`.starfield-canvas-${sectionId}`);
   const section = document.getElementById(`ubundl-footer-${sectionId}`);
-  if (!canvas || !section || typeof THREE === 'undefined') return;
+  if (!canvas || !section || typeof THREE === 'undefined') {
+      return;
+  }
 
   let animationFrameId;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(75, section.clientWidth / section.clientHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(section.clientWidth, section.clientHeight);
   
   const accentColor = new THREE.Color("{{ section.settings.accent_color }}");
@@ -251,30 +254,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let stars;
 
   const numStars = {{ section.settings.star_count }};
-  const starSize = {{ section.settings.star_size }};
+  const starSize = {{ section.settings.star_size | divided_by: 100.0 }};
   const mouseSensitivity = {{ section.settings.mouse_sensitivity }};
   const lightIntensity = {{ section.settings.light_intensity }};
 
   const positions = new Float32Array(numStars * 3);
   const velocities = new Float32Array(numStars * 3);
-  const originalPositions = new Float32Array(numStars * 3);
-
-  for (let i = 0; i < numStars; i++) {
-    const i3 = i * 3;
-    positions[i3] = (Math.random() - 0.5) * 30;
-    positions[i3 + 1] = (Math.random() - 0.5) * 30;
-    positions[i3 + 2] = (Math.random() - 0.5) * 20;
-    originalPositions[i3] = positions[i3];
-    originalPositions[i3 + 1] = positions[i3 + 1];
-    originalPositions[i3 + 2] = positions[i3 + 2];
-    velocities[i3] = velocities[i3 + 1] = velocities[i3 + 2] = 0;
-  }
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   
-  const textureLoader = new THREE.TextureLoader();
-  textureLoader.load(
+  new THREE.TextureLoader().load(
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAA6RJREFUWHbVl0tPE1EUx/8vW9AQRWoMgiWNiwEbaaIiamAxmDAgUa8I/gA3bsRqiA8wGhcjRoKJRERISE0aESNGYyAmWhEU3QRKVLsP82bem9Fq+40S1z/Jm3t+33v+5pw7d0yIAvjYwEChQrgCROC3wBngi+K/AF+Av2l5OQyAtoA3gbvAfeAP0A8c/2XUtUKAPBf6A+uB4+AasA70Ah2A+UAlMEd0eQnAUOAisB7oBw50gLOAVeAecA44DlwCTgDbTRkHQBVwGVgDNAMnmoAzwDXgGvAB+An8BM50ARcAc4FfQAuYAzQCJ+nAIaAV+A/8BO4bMhYAa4GPwAxgAnAG7GoDB4CrwA1gGfhhylgAnAGOAfeBA8A8sLgNHACuAbeBbcDbpIwFwCfgLPAA2A0s34A24CrwJPAXODVlLAC+A3eA+8BRYBE42QauAZeA+8C24PyljAXAM+Bf4B1wEfgKvOgG1gG3gPPAXuDXpIwFwFvgPHAVuAhcAs/cgGvgZvASeA3cBW5J2VgAfAUeAd8AfwLvwDk3cA+4CbwAfgDPJX0sAD4F7gGnwIjgE3i5DbwCLgD3gXfAPZJ+FgBfAbeBJ8BBYBrY2gZWAUeBT8AH4EGkjwXAy+AmsA0cASYAQzcga4DzwC3gHvAkyT4LAPWAo8BGYBswAfy4AbcBJ4CbwAfgSZJ9FhDdgJnAdeAhMEoDAE8BD4BnwLpD+iwgrgInwB3gJnC6AcBZYBl4DVwB7kj2WUBcBd4Ap4APwFfg7Qb8A1wCDgC/JLssIK4BjwBHgA/AcuBOG7gE3Ab2AjcluywgfgaOAkeB1cCF4I4bsBnYBlwCvkvxWED8C7wDDgKHgY3AmQ3ASeBR4CvglhTPAuJn4G3gAHACWA683AAcBl4C7gP3pXgWEH8CpwC/gL/ABeBNBSBHgffA/cB9aZ4FxL8DZwFbgQfA7MAFN2Aj8BzwHPgixbMA+A5cB54CN4HTwKwbsAU4B3wPXJTiWUD8GLgGvAJuAsvA/Rswe4C7wC3gZkkfC4ivgdOAJcAGYA/wtg2cBp4BvwD3gPtI/FgAnAUeAj8A34CPwNNuYB14BnwD/Jv0sQD4HrgCvAbeBd8AP3AD/BncBe4D7yT5LADeA4eB1cCtwFfg5jbQE3gJ3Af+RLLPAuJW8APwHjgNvAFWAkM3YAuYBp4B14CHSbZZAJwEXgLXgGPAcWBoA7YDZwBHgG2J9gLAfuBW8BPwHfgSWAkM2oBdwC/gG+DrlL4WAGvAHeAN8BXYBlwCDm4D3wK/AL+Bf5D6WgC8A74B3gEHgK8WcHcDs4BPwL7wzXl5/gCx9pMTF50w0gAAAABJRU5ErkJggg==',
     (starTexture) => {
       const material = new THREE.PointsMaterial({
@@ -303,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (Math.random() - 0.5) * 0.02,
     (Math.random() - 0.5) * 0.02
   );
-  const bounds = { x: 7, y: 4, z: 4 };
+  let bounds;
   
   camera.position.z = 5;
 
@@ -316,42 +306,46 @@ document.addEventListener('DOMContentLoaded', () => {
   function animate() {
     animationFrameId = requestAnimationFrame(animate);
 
-    // Bouncing star logic
-    blueStar.position.add(blueStarVelocity);
-    if (Math.abs(blueStar.position.x) > bounds.x) blueStarVelocity.x *= -1;
-    if (Math.abs(blueStar.position.y) > bounds.y) blueStarVelocity.y *= -1;
-    if (Math.abs(blueStar.position.z) > bounds.z) blueStarVelocity.z *= -1;
+    if (bounds) {
+      blueStar.position.add(blueStarVelocity);
+      if (Math.abs(blueStar.position.x) > bounds.x) blueStarVelocity.x *= -1;
+      if (Math.abs(blueStar.position.y) > bounds.y) blueStarVelocity.y *= -1;
+      if (Math.abs(blueStar.position.z) > bounds.z) blueStarVelocity.z *= -1;
+    }
 
     const mouseWorld = new THREE.Vector3(mouse.x, mouse.y, 0.5).unproject(camera);
     const dir = mouseWorld.sub(camera.position).normalize();
     const distance = -camera.position.z / dir.z;
     const pos = camera.position.clone().add(dir.multiplyScalar(distance));
 
-    if (stars) {
+    if (stars && bounds) {
       const positions = stars.geometry.attributes.position.array;
       const repelForce = 0.01 * mouseSensitivity;
-      const returnForce = 0.0005; 
-      const damping = 0.95;
       
       for (let i = 0; i < numStars; i++) {
         const i3 = i * 3;
+        
         const dx = positions[i3] - pos.x, dy = positions[i3 + 1] - pos.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-
         if (dist < 2) {
           const force = (2 - dist) * repelForce;
           velocities[i3] += (dx / dist) * force;
           velocities[i3 + 1] += (dy / dist) * force;
         }
-        velocities[i3] -= (positions[i3] - originalPositions[i3]) * returnForce;
-        velocities[i3 + 1] -= (positions[i3 + 1] - originalPositions[i3 + 1]) * returnForce;
-        velocities[i3] *= damping;
-        velocities[i3 + 1] *= damping;
+
         positions[i3] += velocities[i3];
         positions[i3 + 1] += velocities[i3 + 1];
+        positions[i3 + 2] += velocities[i3 + 2];
+
+        if (Math.abs(positions[i3]) > bounds.x) velocities[i3] *= -0.9;
+        if (Math.abs(positions[i3 + 1]) > bounds.y) velocities[i3 + 1] *= -0.9;
+        if (Math.abs(positions[i3 + 2]) > bounds.z) velocities[i3 + 2] *= -0.9;
+
+        velocities[i3] *= 0.98;
+        velocities[i3 + 1] *= 0.98;
+        velocities[i3 + 2] *= 0.98;
       }
       stars.geometry.attributes.position.needsUpdate = true;
-      stars.rotation.y += 0.0001;
     }
     renderer.render(scene, camera);
   }
@@ -364,6 +358,11 @@ document.addEventListener('DOMContentLoaded', () => {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
+    
+    const vFOV = THREE.MathUtils.degToRad(camera.fov); 
+    const boundHeight = 2 * Math.tan(vFOV / 2) * camera.position.z;
+    const boundWidth = boundHeight * camera.aspect;
+    bounds = { x: boundWidth / 2, y: boundHeight / 2, z: 5 };
   }
   
   window.addEventListener('resize', onResize);
@@ -412,8 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "header", "content": "Starfield Animation" },
     { "type": "range", "id": "star_count", "label": "Number of Stars", "min": 1000, "max": 8000, "step": 500, "default": 5000 },
     { "type": "color", "id": "star_color", "label": "Star Color", "default": "#FFFFFF" },
-    { "type": "range", "id": "star_size", "label": "Star Size", "min": 0.1, "max": 0.4, "step": 0.1, "default": 0.1 },
-    { "type": "range", "id": "light_intensity", "label": "Blue Star Light Intensity", "min": 0, "max": 5, "step": 0.1, "default": 1 },
+    { "type": "range", "id": "star_size", "label": "Star Size (x100)", "min": 5, "max": 25, "step": 1, "default": 15, "info": "Value is divided by 100 (e.g., 15 = 0.15)" },
+    { "type": "range", "id": "light_intensity", "label": "Blue Star Light Intensity", "min": 5, "max": 25, "step": 1, "default": 10 },
     { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1.0 }
   ],
   "blocks": [
