@@ -201,7 +201,10 @@
 .ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
 
 /* Drawer CTA = full width, same animation */
-.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
+.ub-drawer .ub-cta{
+  display:block; width:100%; text-align:center; margin:0 0 18px;
+  border:2px solid currentColor;
+}
 
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
@@ -211,8 +214,9 @@
   .ub-ham{ display:block; margin-left:auto; }
   /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
-  .ub-cta{ display:none; }
+  .ub-cta--desktop{ display:none !important; }
 }
+
 
 
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
@@ -449,9 +453,9 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     </nav>
 
     {% if section.settings.show_cta %}
-      {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
-      <a href="{{ _cta_href }}" class="ub-cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
-    {% endif %}
+  {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
+  <a href="{{ _cta_href }}" class="ub-cta ub-cta--desktop"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
+{% endif %}
 
     <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam"><span></span><span></span><span></span></button>
   </div>
@@ -580,18 +584,22 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
   const applyTheme = (t) => {
-    if (scrollY < topThreshold) {
-      if (!allowTransparentTop) {
-        t = 'light';
-      } else {
-        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
-      }
+  if (scrollY < topThreshold) {
+    if (!allowTransparentTop) {
+      t = 'light';
+    } else {
+      // Force transparent right at the top
+      t = 'transparent';
     }
-    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
-    header.classList.add(`ub-header--${t}`);
-    setDocTheme(t);
-  };
+  } else {
+    // Away from top: pick based on the surface under header
+    const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+    t = guessTheme(sample);
+  }
+  header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+  header.classList.add(`ub-header--${t}`);
+  setDocTheme(t);
+};
 
   const rescan = () => {
     const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
