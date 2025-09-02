@@ -5,6 +5,21 @@
 {% endcomment %}
 
 <style>
+  /* Mobile First – Stack slides vertically with tight spacing */
+@media (max-width: 899px) {
+  .hs-slide-{{ section.id }} {
+    padding: 8px 8px 4px 8px !important;  /* Top/right 8px, bottom 4px, left 8px */
+  }
+
+  .hs-content-{{ section.id }} {
+    gap: 8px !important;                   /* 8px between content items */
+  }
+
+  .hs-text-{{ section.id }} {
+    gap: 6px !important;                   /* 6px between text lines */
+  }
+}
+
   .hs-section-{{ section.id }} {
     --mobile-bp: 900px;
     --gutter-mobile: 12px; /* Reduced from 20px */
