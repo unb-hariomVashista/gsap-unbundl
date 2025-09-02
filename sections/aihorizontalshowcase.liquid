@@ -204,6 +204,56 @@
 - padding-bottom: var(--gutter-mobile);
 + padding-bottom: var(--gutter-mobile);
 }
+/* === MOBILE PADDING + HEIGHT FIX (paste at end) === */
+@media (max-width: 899px) {
+  /* 1) Let slides be content-height, not full-screen */
+  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}{
+    min-height: auto !important;
+    padding: 12px 12px 16px !important; /* even, compact padding */
+  }
+
+  /* 2) Tighter layout inside */
+  #hs-section-{{ section.id }} .hs-content-{{ section.id }}{
+    max-width: 560px;
+    gap: 10px !important;
+    margin: 0 auto;
+  }
+
+  #hs-section-{{ section.id }} .hs-text-{{ section.id }}{
+    gap: 8px !important;
+  }
+
+  #hs-section-{{ section.id }} .hs-heading-{{ section.id }}{
+    margin: 0 0 6px !important;
+    line-height: 1.2;
+    font-size: clamp(22px, 5.2vw, 34px);
+  }
+
+  #hs-section-{{ section.id }} .hs-subheading-{{ section.id }}{
+    margin: 0 !important;
+    line-height: 1.45;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+
+  /* 3) Visual block: keep aspect and avoid overflow */
+  #hs-section-{{ section.id }} .hs-visual-{{ section.id }}{
+    aspect-ratio: 16 / 9;             /* a bit shorter than 4:3 */
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  #hs-section-{{ section.id }} .hs-visual-{{ section.id }} img{
+    display: block;                   /* removes image baseline gap */
+  }
+
+  /* 4) Nice spacing between stacked slides */
+  #hs-section-{{ section.id }} .hs-slide-{{ section.id }} + .hs-slide-{{ section.id }}{
+    margin-top: 16px;
+  }
+
+  /* Optional: soften the very first/last slide edges */
+  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}:first-child{ padding-top: 8px !important; }
+  #hs-section-{{ section.id }} .hs-slide-{{ section.id }}:last-child { padding-bottom: 20px !important; }
+}
 
 </style>
 
