@@ -1,8 +1,8 @@
 {% comment %}
   Section: Ubundl Footer V2 with Interactive Starfield
-  - Merged the three.js starfield animation directly into the footer background.
-  - V4 FIX: Re-engineered the three.js script for robust texture loading and performance.
-  - Features mouse-reactive circular stars, a central orbiting blue star, and full theme editor control over the animation.
+  - V5 FIX: Re-engineered the entire three.js script for robust performance and visual fidelity.
+  - Features mouse-reactive circular stars and a new dynamic "bouncing" blue star.
+  - Added full theme editor control for star color, size, light intensity, and mouse sensitivity.
 {% endcomment %}
 
 {% comment %} Load the required three.js library {% endcomment %}
@@ -237,9 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const canvas = document.querySelector(`.starfield-canvas-${sectionId}`);
   const section = document.getElementById(`ubundl-footer-${sectionId}`);
-  if (!canvas || !section || typeof THREE === 'undefined') {
-      return;
-  }
+  if (!canvas || !section || typeof THREE === 'undefined') return;
 
   let animationFrameId;
   const scene = new THREE.Scene();
@@ -250,22 +248,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const accentColor = new THREE.Color("{{ section.settings.accent_color }}");
   const starColor = new THREE.Color("{{ section.settings.star_color }}");
   const mouse = new THREE.Vector2(-100, -100);
-  const targetMouse = new THREE.Vector2(-100, -100);
   let stars;
 
   const numStars = {{ section.settings.star_count }};
   const starSize = {{ section.settings.star_size }};
   const mouseSensitivity = {{ section.settings.mouse_sensitivity }};
-  
+  const lightIntensity = {{ section.settings.light_intensity }};
+
   const positions = new Float32Array(numStars * 3);
   const velocities = new Float32Array(numStars * 3);
   const originalPositions = new Float32Array(numStars * 3);
 
   for (let i = 0; i < numStars; i++) {
     const i3 = i * 3;
-    positions[i3] = (Math.random() - 0.5) * 25;
-    positions[i3 + 1] = (Math.random() - 0.5) * 25;
-    positions[i3 + 2] = (Math.random() - 0.5) * 15;
+    positions[i3] = (Math.random() - 0.5) * 30;
+    positions[i3 + 1] = (Math.random() - 0.5) * 30;
+    positions[i3 + 2] = (Math.random() - 0.5) * 20;
     originalPositions[i3] = positions[i3];
     originalPositions[i3 + 1] = positions[i3 + 1];
     originalPositions[i3 + 2] = positions[i3 + 2];
@@ -275,7 +273,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   
-  new THREE.TextureLoader().load(
+  const textureLoader = new THREE.TextureLoader();
+  textureLoader.load(
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAA6RJREFUWHbVl0tPE1EUx/8vW9AQRWoMgiWNiwEbaaIiamAxmDAgUa8I/gA3bsRqiA8wGhcjRoKJRERISE0aESNGYyAmWhEU3QRKVLsP82bem9Fq+40S1z/Jm3t+33v+5pw7d0yIAvjYwEChQrgCROC3wBngi+K/AF+Av2l5OQyAtoA3gbvAfeAP0A8c/2XUtUKAPBf6A+uB4+AasA70Ah2A+UAlMEd0eQnAUOAisB7oBw50gLOAVeAecA44DlwCTgDbTRkHQBVwGVgDNAMnmoAzwDXgGvAB+An8BM50ARcAc4FfQAuYAzQCJ+nAIaAV+A/8BO4bMhYAa4GPwAxgAnAG7GoDB4CrwA1gGfhhylgAnAGOAfeBA8A8sLgNHACuAbeBbcDbpIwFwCfgLPAA2A0s34A24CrwJPAXODVlLAC+A3eA+8BRYBE42QauAZeA+8C24PyljAXAM+Bf4B1wEfgKvOgG1gG3gPPAXuDXpIwFwFvgPHAVuAhcAs/cgGvgZvASeA3cBW5J2VgAfAUeAd8AfwLvwDk3cA+4CbwAfgDPJX0sAD4F7gGnwIjgE3i5DbwCLgD3gXfAPZJ+FgBfAbeBJ8BBYBrY2gZWAUeBT8AH4EGkjwXAy+AmsA0cASYAQzcga4DzwC3gHvAkyT4LAPWAo8BGYBswAfy4AbcBJ4CbwAfgSZJ9FhDdgJnAdeAhMEoDAE8BD4BnwLpD+iwgrgInwB3gJnC6AcBZYBl4DVwB7kj2WUBcBd4Ap4APwFfg7Qb8A1wCDgC/JLssIK4BjwBHgA/AcuBOG7gE3Ab2AjcluywgfgaOAkeB1cCF4I4bsBnYBlwCvkvxWED8C7wDDgKHgY3AmQ3ASeBR4CvglhTPAuJn4G3gAHACWA683AAcBl4C7gP3pXgWEH8CpwC/gL/ABeBNBSBHgffA/cB9aZ4FxL8DZwFbgQfA7MAFN2Aj8BzwHPgixbMA+A5cB54CN4HTwKwbsAU4B3wPXJTiWUD8GLgGvAJuAsvA/Rswe4C7wC3gZkkfC4ivgdOAJcAGYA/wtg2cBp4BvwD3gPtI/FgAnAUeAj8A34CPwNNuYB14BnwD/Jv0sQD4HrgCvAbeBd8AP3AD/BncBe4D7yT5LADeA4eB1cCtwFfg5jbQE3gJ3Af+RLLPAuJW8APwHjgNvAFWAkM3YAuYBp4B14CHSbZZAJwEXgLXgGPAcWBoA7YDZwBHgG2J9gLAfuBW8BPwHfgSWAkM2oBdwC/gG+DrlL4WAGvAHeAN8BXYBlwCDm4D3wK/AL+Bf5D6WgC8A74B3gEHgK8WcHcDs4BPwL7wzXl5/gCx9pMTF50w0gAAAABJRU5ErkJggg==',
     (starTexture) => {
       const material = new THREE.PointsMaterial({
@@ -291,39 +290,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   );
   
-  const orbitRadius = 2.5;
-  const orbitSpeed = 0.005;
-  const blueStarGeometry = new THREE.SphereGeometry(0.08, 16, 16);
-  const blueStarMaterial = new THREE.MeshBasicMaterial({ color: accentColor, emissive: accentColor });
-  const blueStar = new THREE.Mesh(blueStarGeometry, blueStarMaterial);
+  const blueStar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.1, 24, 24),
+    new THREE.MeshBasicMaterial({ color: accentColor })
+  );
+  const blueStarLight = new THREE.PointLight(accentColor, lightIntensity, 100);
+  blueStar.add(blueStarLight);
   scene.add(blueStar);
 
-  const pointLight = new THREE.PointLight(accentColor, 1.5, 100);
-  scene.add(pointLight);
+  let blueStarVelocity = new THREE.Vector3(
+    (Math.random() - 0.5) * 0.02,
+    (Math.random() - 0.5) * 0.02,
+    (Math.random() - 0.5) * 0.02
+  );
+  const bounds = { x: 7, y: 4, z: 4 };
   
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
-  scene.add(ambientLight);
   camera.position.z = 5;
-
-  let clock = new THREE.Clock();
 
   function onMouseMove(event) {
     const rect = section.getBoundingClientRect();
-    targetMouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    targetMouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   }
   
   function animate() {
     animationFrameId = requestAnimationFrame(animate);
-    const elapsedTime = clock.getElapsedTime();
 
-    blueStar.position.x = Math.cos(elapsedTime * orbitSpeed * 10) * orbitRadius;
-    blueStar.position.y = Math.sin(elapsedTime * orbitSpeed * 10) * orbitRadius;
-    blueStar.position.z = Math.sin(elapsedTime * orbitSpeed * 10) * 2;
-    pointLight.position.copy(blueStar.position);
-
-    mouse.x += (targetMouse.x - mouse.x) * 0.05;
-    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+    // Bouncing star logic
+    blueStar.position.add(blueStarVelocity);
+    if (Math.abs(blueStar.position.x) > bounds.x) blueStarVelocity.x *= -1;
+    if (Math.abs(blueStar.position.y) > bounds.y) blueStarVelocity.y *= -1;
+    if (Math.abs(blueStar.position.z) > bounds.z) blueStarVelocity.z *= -1;
 
     const mouseWorld = new THREE.Vector3(mouse.x, mouse.y, 0.5).unproject(camera);
     const dir = mouseWorld.sub(camera.position).normalize();
@@ -390,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
     { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
-    { "type": "color", "id": "accent_color", "label": "Accent & Orbiting Star", "default": "#2146FF" },
+    { "type": "color", "id": "accent_color", "label": "Accent & Bouncing Star", "default": "#2146FF" },
     { "type": "color", "id": "surface", "label": "Newsletter surface", "default": "rgba(255,255,255,0.05)" },
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
     { "type": "header", "content": "Layout & Spacing" },
@@ -415,7 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "header", "content": "Starfield Animation" },
     { "type": "range", "id": "star_count", "label": "Number of Stars", "min": 1000, "max": 8000, "step": 500, "default": 5000 },
     { "type": "color", "id": "star_color", "label": "Star Color", "default": "#FFFFFF" },
-    { "type": "range", "id": "star_size", "label": "Star Size", "min": 0.1, "max": 0.5, "step": 0.1, "default": 0.1 },
+    { "type": "range", "id": "star_size", "label": "Star Size", "min": 0.1, "max": 0.4, "step": 0.1, "default": 0.1 },
+    { "type": "range", "id": "light_intensity", "label": "Blue Star Light Intensity", "min": 0, "max": 5, "step": 0.1, "default": 1 },
     { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1.0 }
   ],
   "blocks": [
