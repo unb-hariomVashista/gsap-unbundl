@@ -732,6 +732,27 @@
             "question": "Who owns the IP of AI-assisted work?",
             "answer_html": "<p>You do. Deliverables are licensed or assigned per MSA/SOW for full commercial use. We don’t resell your Brand Graph, style packs, prompts, or custom assets to anyone else. Any third-party stock or model T&Cs are disclosed up front.</p>"
           }
+        },
+        "faq_UPYGHY": {
+          "type": "faq",
+          "settings": {
+            "question": "What tools do you use — and can you plug into ours?",
+            "answer_html": "<p>We’re tool-agnostic and brand-loyal: GPT-class LLMs for copy/ideation, diffusion/vid models for visuals, Adobe/Resolve for finishing, and your stack for feedback (Figma, Frame.io, Slack, Asana, Notion). We integrate with your DAM and naming conventions so assets don’t vanish into a void.</p>"
+          }
+        },
+        "faq_tfXrXq": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you replace shoots completely?",
+            "answer_html": "<p>Not always. We replace <strong>unnecessary</strong> shoots. New product angles, seasonal backgrounds, and localization are ideal for AI. Hero films, complex talent, or heavy compliance? We augment — we don’t fake.</p>"
+          }
+        },
+        "faq_dfFELT": {
+          "type": "faq",
+          "settings": {
+            "question": "What’s your typical turnaround?",
+            "answer_html": "<p>First look in <strong>48–72 hours</strong> for most briefs; faster for variants. Big campaigns and multi-format kits run to a weekly cadence with pre-booked drops.</p>"
+          }
         }
       },
       "block_order": [
@@ -741,13 +762,17 @@
         "faq_etLxMj",
         "faq_BBJfCK",
         "faq_QGabXa",
-        "faq_Dg9WeG"
+        "faq_Dg9WeG",
+        "faq_UPYGHY",
+        "faq_tfXrXq",
+        "faq_dfFELT"
       ],
       "name": "FAQ Accordion",
       "settings": {
         "eyebrow": "FAQs",
         "heading": "Frequently asked questions",
         "subheading": "",
+        "color_scheme": "light",
         "accent_color": "#2146ff",
         "pad_t": 96,
         "pad_b": 96
