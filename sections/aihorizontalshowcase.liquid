@@ -1,13 +1,13 @@
 {% comment %}
   Unbundl – Split Services Carousel (static)
   • Slide = image (left) + copy (right)
-  • CSS scroll-snap track with prev/next arrows + progress bar
-  • Mobile stacks, desktop shows split layout per card
-  • Theme controls for sizes, radius, alignment, colors
+  • Scroll-snap track + big arrows + progress bar
+  • Mobile stacks, desktop is split card
+  • Editor controls for sizes, radii, gaps, colors, type, alignment
 {% endcomment %}
 
 <style>
-  /* ---------- Design tokens from settings ---------- */
+  /* ---------- Section variables from settings ---------- */
   #svc2-{{ section.id }}{
     --bg1: {{ section.settings.bg_color_1 }};
     --bg2: {{ section.settings.bg_color_2 }};
@@ -47,7 +47,7 @@
     --pad-bot: {{ section.settings.pad_bot }}px;
   }
 
-  /* ---------- Section shell ---------- */
+  /* ---------- Section ---------- */
   #svc2-{{ section.id }}{
     background: linear-gradient(180deg, var(--bg1), var(--bg2));
     padding: var(--pad-top) 0 var(--pad-bot);
@@ -83,7 +83,7 @@
 
   /* ---------- Card ---------- */
   #svc2-{{ section.id }} .card{
-    background: #0B0E22;
+    background: {{ section.settings.card_default_bg }};
     border-radius: var(--card-radius);
     overflow: hidden;
     height: var(--card-h-m);
@@ -109,7 +109,7 @@
     display:block;
     border-radius: 0;
   }
-  /* soften image corners on desktop for that Unbundl card look */
+  /* soften image corners on desktop for the card look */
   @media (min-width: 900px){
     #svc2-{{ section.id }} .media img{ border-radius: var(--img-radius) 0 0 var(--img-radius); }
   }
@@ -139,7 +139,7 @@
   #svc2-{{ section.id }} .bullets li{ display:grid; grid-template-columns: 10px 1fr; gap:8px; }
   #svc2-{{ section.id }} .dot{ width:6px; height:6px; border-radius:50%; background: var(--dot-color); margin-top:.55em; }
 
-  /* ---------- Controls row ---------- */
+  /* ---------- Controls ---------- */
   #svc2-{{ section.id }} .controls{
     display:grid;
     grid-template-columns: 1fr auto 1fr;
@@ -178,11 +178,11 @@
   #svc2-{{ section.id }} .arrow[aria-disabled="true"]{ opacity:.45; pointer-events:none; }
   #svc2-{{ section.id }} .arrow:hover{ transform: translateY(-1px); }
 
-  /* McKinsey-long arrows */
+  /* Long “consulting” arrows */
   #svc2-{{ section.id }} .arrow svg{ width:28px; height:28px; stroke: var(--arrow-fg); fill:none; stroke-width:2.25; }
   #svc2-{{ section.id }} .arrow svg .tail{ stroke-linecap: round; }
 
-  /* ---------- Mobile stacking inside each card ---------- */
+  /* ---------- Mobile (stack inside card) ---------- */
   @media (max-width: 899px){
     #svc2-{{ section.id }} .card{
       grid-template-columns: 1fr;
@@ -198,7 +198,7 @@
     <div class="track" id="svc2-track-{{ section.id }}" role="region" aria-label="Services slider">
       {%- for block in section.blocks -%}
         {%- assign listitems = block.settings.bullets | split: '\n' -%}
-        <article class="card" {{ block.shopify_attributes }} style="background: {{ block.settings.card_bg }}">
+        <article class="card" {{ block.shopify_attributes }} style="background: {{ block.settings.card_bg | default: section.settings.card_default_bg }}">
           <div class="media">
             {%- if block.settings.image != blank -%}
               <img
@@ -321,8 +321,8 @@
   "max_blocks": 12,
   "settings": [
     { "type":"header", "content":"Background & Layout" },
-    { "type":"color", "id":"bg_color_1", "label":"Background top", "default":"#171833" },
-    { "type":"color", "id":"bg_color_2", "label":"Background bottom", "default":"#2A1F6B" },
+    { "type":"color", "id":"bg_color_1", "label":"Background top", "default":"#0E1029" },
+    { "type":"color", "id":"bg_color_2", "label":"Background bottom", "default":"#241A6B" },
     { "type":"range", "id":"content_max", "label":"Max content width", "min":960, "max":1600, "step":10, "default":1400 },
     { "type":"range", "id":"pad_top", "label":"Padding top", "min":0, "max":160, "step":4, "default":24 },
     { "type":"range", "id":"pad_bot", "label":"Padding bottom", "min":0, "max":160, "step":4, "default":36 },
@@ -336,6 +336,7 @@
     { "type":"range", "id":"card_h_desktop", "label":"Card height (desktop px)", "min":380, "max":820, "step":10, "default":520 },
     { "type":"range", "id":"card_radius", "label":"Card corner radius", "min":8, "max":44, "step":1, "default":28 },
     { "type":"range", "id":"image_radius", "label":"Image corner radius", "min":0, "max":36, "step":1, "default":24 },
+    { "type":"color", "id":"card_default_bg", "label":"Default card background", "default":"#0B0E22" },
 
     { "type":"header", "content":"Typography" },
     { "type":"select", "id":"text_align", "label":"Text alignment", "options":[ { "value":"left","label":"Left" }, { "value":"center","label":"Center" } ], "default":"left" },
@@ -351,8 +352,8 @@
     { "type":"color", "id":"arrow_prev_bg", "label":"Prev arrow background", "default":"#6E58E0" },
     { "type":"color", "id":"arrow_next_bg", "label":"Next arrow background", "default":"#EC1C24" },
     { "type":"color", "id":"arrow_fg", "label":"Arrow stroke", "default":"#FFFFFF" },
-    { "type":"color", "id":"progress_track", "label":"Progress track", "default":"#FFFFFF40" },
-    { "type":"color", "id":"progress_fill", "label":"Progress fill", "default":"#3B5BFF" },
+    { "type":"color", "id":"progress_track", "label":"Progress track", "default":"#FFFFFF" },
+    { "type":"color", "id":"progress_fill", "label":"Progress fill", "default":"#EC1C24" },
     { "type":"range", "id":"progress_width", "label":"Progress width (% of content)", "min":30, "max":90, "step":1, "default":60 },
     { "type":"range", "id":"progress_height", "label":"Progress height (px)", "min":2, "max":10, "step":1, "default":4 }
   ],
@@ -373,10 +374,10 @@
     {
       "name":"Services – Split Carousel",
       "blocks":[
-        { "type":"service", "settings":{ "title":"SEO", "subcopy":"Massive output. Measurable impact.", "bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
+        { "type":"service", "settings":{ "title":"SEO", "subcopy":"Massive Output. Measurable Impact.", "bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
         { "type":"service", "settings":{ "title":"Digital Marketing" } },
         { "type":"service", "settings":{ "title":"Development", "subcopy":"Systems, products and platforms that scale." } },
-        { "type":"service", "settings":{ "title":"UX/UI & CRO", "subcopy":"Data-driven design across the customer journey." } }
+        { "type":"service", "settings":{ "title":"UX/UI & CRO", "subcopy":"Data-driven design across the journey." } }
       ]
     }
   ]
