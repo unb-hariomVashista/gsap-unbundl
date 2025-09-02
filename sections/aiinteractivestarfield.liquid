@@ -1,0 +1,310 @@
+{% comment %}
+  Section: Interactive Starfield CTA
+  - Renders a beautiful, interactive particle system using three.js.
+  - Particles (stars) react to mouse movement.
+  - Features a central "Unbundl Blue" shining star and a call-to-action card.
+  - Fully customizable through the theme editor.
+{% endcomment %}
+
+{% comment %} Load the required three.js library {% endcomment %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  #StarfieldCTA-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --text-color: {{ section.settings.text_color }};
+    --accent-color: {{ section.settings.accent_color }};
+    --card-bg-color: {{ section.settings.card_bg_color }};
+    --card-border-color: {{ section.settings.card_border_color }};
+    --button-bg-color: {{ section.settings.button_bg_color }};
+    --button-text-color: {{ section.settings.button_text_color }};
+    
+    position: relative;
+    width: 100%;
+    height: 80vh;
+    min-height: 600px;
+    background-color: var(--bg-color);
+    overflow: hidden;
+    font-family: 'Mulish', sans-serif;
+  }
+
+  .starfield-canvas-{{ section.id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .starfield-cta__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 24px;
+    pointer-events: none; /* Allows mouse events to pass through to the canvas */
+  }
+
+  .starfield-cta__card {
+    background-color: var(--card-bg-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: 16px;
+    padding: 48px;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    pointer-events: auto; /* Re-enable pointer events for the card itself */
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg); /* Initial state for JS interaction */
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .starfield-cta__card:hover {
+      box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+  }
+
+  .starfield-cta__heading {
+    color: var(--text-color);
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+
+  .starfield-cta__subheading {
+    color: color-mix(in srgb, var(--text-color), transparent 30%);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 32px;
+  }
+
+  .starfield-cta__button {
+    display: inline-block;
+    background-color: var(--button-bg-color);
+    color: var(--button-text-color);
+    padding: 14px 32px;
+    border-radius: 99px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .starfield-cta__button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  }
+</style>
+
+<section id="StarfieldCTA-{{ section.id }}">
+  <canvas class="starfield-canvas-{{ section.id }}"></canvas>
+  <div class="starfield-cta__content">
+    <div class="starfield-cta__card">
+      <h2 class="starfield-cta__heading">{{ section.settings.heading }}</h2>
+      <p class="starfield-cta__subheading">{{ section.settings.subheading }}</p>
+      <a href="{{ section.settings.button_link }}" class="starfield-cta__button">
+        {{ section.settings.button_text }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sectionId = '{{ section.id }}';
+  const canvas = document.querySelector(`.starfield-canvas-${sectionId}`);
+  const section = document.getElementById(`StarfieldCTA-${sectionId}`);
+  const card = section.querySelector('.starfield-cta__card');
+  if (!canvas || !section || !THREE) return;
+
+  // Basic Three.js setup
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+  renderer.setSize(section.clientWidth, section.clientHeight);
+  
+  const unbundlBlue = new THREE.Color("{{ section.settings.accent_color }}");
+
+  // Mouse tracking
+  const mouse = new THREE.Vector2(-100, -100); // Start off-screen
+  const targetMouse = new THREE.Vector2(-100, -100);
+
+  // Particle setup
+  const numStars = {{ section.settings.star_count }};
+  const positions = new Float32Array(numStars * 3);
+  const velocities = new Float32Array(numStars * 3);
+  const originalPositions = new Float32Array(numStars * 3);
+
+  for (let i = 0; i < numStars; i++) {
+    const i3 = i * 3;
+    positions[i3] = (Math.random() - 0.5) * 20;
+    positions[i3 + 1] = (Math.random() - 0.5) * 20;
+    positions[i3 + 2] = (Math.random() - 0.5) * 10;
+
+    originalPositions[i3] = positions[i3];
+    originalPositions[i3 + 1] = positions[i3 + 1];
+    originalPositions[i3 + 2] = positions[i3 + 2];
+
+    velocities[i3] = 0;
+    velocities[i3 + 1] = 0;
+    velocities[i3 + 2] = 0;
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  
+  const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.05,
+    transparent: true,
+    opacity: 0.7
+  });
+
+  const stars = new THREE.Points(geometry, material);
+  scene.add(stars);
+
+  // Central shining star (Unbundl Blue Point Light)
+  const pointLight = new THREE.PointLight(unbundlBlue, 1.5, 100);
+  pointLight.position.set(0, 0, 2);
+  scene.add(pointLight);
+  
+  // Add some ambient light so the main star doesn't look too harsh
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+  scene.add(ambientLight);
+
+  camera.position.z = 5;
+
+  // --- Event Listeners ---
+  function onMouseMove(event) {
+    // Update mouse position in normalized device coordinates (-1 to +1)
+    targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    targetMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  }
+  
+  function onCardMouseMove(event) {
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      const rotateY = (x / rect.width - 0.5) * -30; // Rotate up to 15 degrees
+      const rotateX = (y / rect.height - 0.5) * 30; // Rotate up to 15 degrees
+
+      card.style.transform = `perspective(1000px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(1.05)`;
+  }
+  
+  function onCardMouseLeave() {
+      card.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)`;
+  }
+
+  // Animation loop
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Smoothly interpolate mouse position for a softer effect
+    mouse.x += (targetMouse.x - mouse.x) * 0.05;
+    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+
+    // Convert normalized mouse coords to world coords at z=0
+    const mouseWorld = new THREE.Vector3(mouse.x, mouse.y, 0.5);
+    mouseWorld.unproject(camera);
+    const dir = mouseWorld.sub(camera.position).normalize();
+    const distance = -camera.position.z / dir.z;
+    const pos = camera.position.clone().add(dir.multiplyScalar(distance));
+
+    // Update star positions
+    const interactionRadius = 2;
+    const repelForce = 0.01;
+    const returnForce = 0.0005;
+    const damping = 0.95;
+
+    for (let i = 0; i < numStars; i++) {
+      const i3 = i * 3;
+      const dx = positions[i3] - pos.x;
+      const dy = positions[i3 + 1] - pos.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      // Repel from mouse
+      if (dist < interactionRadius) {
+        const force = (interactionRadius - dist) * repelForce;
+        velocities[i3] += (dx / dist) * force;
+        velocities[i3 + 1] += (dy / dist) * force;
+      }
+
+      // Return to original position
+      velocities[i3] -= (positions[i3] - originalPositions[i3]) * returnForce;
+      velocities[i3 + 1] -= (positions[i3 + 1] - originalPositions[i3 + 1]) * returnForce;
+
+      // Apply damping
+      velocities[i3] *= damping;
+      velocities[i3 + 1] *= damping;
+
+      // Update positions
+      positions[i3] += velocities[i3];
+      positions[i3 + 1] += velocities[i3 + 1];
+    }
+    stars.geometry.attributes.position.needsUpdate = true;
+    stars.rotation.y += 0.0001;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Resize handler
+  function onResize() {
+    const width = section.clientWidth;
+    const height = section.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+  
+  window.addEventListener('resize', onResize);
+  section.addEventListener('mousemove', onMouseMove);
+  card.addEventListener('mousemove', onCardMouseMove);
+  card.addEventListener('mouseleave', onCardMouseLeave);
+
+  // Initial resize
+  onResize();
+});
+</script>
+
+{% schema %}
+{
+  "name": "Interactive Starfield CTA",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Ready to build the future?" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Let's create something legendary together. Our team is ready to turn your vision into a stunning reality." },
+    { "type": "text", "id": "button_text", "label": "Button Text", "default": "Get in Touch" },
+    { "type": "url", "id": "button_link", "label": "Button Link" },
+    {
+      "type": "header",
+      "content": "Style & Animation"
+    },
+    { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#07081D" },
+    { "type": "color", "id": "card_bg_color", "label": "Card Background", "default": "rgba(11, 14, 28, 0.7)" },
+    { "type": "color", "id": "card_border_color", "label": "Card Border", "default": "rgba(255, 255, 255, 0.1)" },
+    { "type": "color", "id": "text_color", "label": "Text Color", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent_color", "label": "Shining Star Color", "default": "#2146FF" },
+    { "type": "color", "id": "button_bg_color", "label": "Button Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "button_text_color", "label": "Button Text Color", "default": "#07081D" },
+    {
+      "type": "range",
+      "id": "star_count",
+      "label": "Number of Stars",
+      "min": 1000, "max": 8000, "step": 500, "default": 5000
+    }
+  ],
+  "presets": [
+    {
+      "name": "Interactive Starfield CTA"
+    }
+  ]
+}
+{% endschema %}
+
