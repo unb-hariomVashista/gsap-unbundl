@@ -12,17 +12,20 @@
 /* ===== Tokens ===== */
 :root{
   /* === CTA master colors (edit these only) === */
---cta-light-text:        #0B0F1C;   /* idle text + border on LIGHT header */
---cta-light-fill:        #2146FF;   /* hover fill on LIGHT header */
---cta-light-text-hover:  #FFFFFF;   /* hover text on LIGHT header */
+--cta-light-text:        #0B0F1C;        /* idle text/border on LIGHT header   */
+--cta-light-fill:        #2146FF;        /* hover fill on LIGHT header         */
+--cta-light-text-hover:  #FFFFFF;        /* hover text on LIGHT header         */
+--cta-light-idle-bg:     rgba(11,15,28,.04); /* idle bg on LIGHT so it’s not “white on white” */
 
---cta-dark-text:         #FFFFFF;   /* idle text + border on DARK header */
---cta-dark-fill:         #FFFFFF;   /* hover fill on DARK header */
---cta-dark-text-hover:   #0B0F1C;   /* hover text on DARK header */
+--cta-dark-text:         #FFFFFF;        /* idle text/border on DARK header    */
+--cta-dark-fill:         #FFFFFF;        /* hover fill on DARK header          */
+--cta-dark-text-hover:   #0B0F1C;        /* hover text on DARK header          */
+--cta-dark-idle-bg:      rgba(255,255,255,.10); /* idle bg on DARK so it’s not “black on black” */
 
---cta-trans-text:        #FFFFFF;   /* idle text + border on TRANSPARENT header */
---cta-trans-fill:        #FFFFFF;   /* hover fill on TRANSPARENT header */
---cta-trans-text-hover:  #0B0F1C;   /* hover text on TRANSPARENT header */
+--cta-trans-text:        #FFFFFF;        /* idle text/border on TRANSPARENT    */
+--cta-trans-fill:        #FFFFFF;        /* hover fill on TRANSPARENT          */
+--cta-trans-text-hover:  #0B0F1C;        /* hover text on TRANSPARENT          */
+--cta-trans-idle-bg:     rgba(255,255,255,.12); /* slightly stronger for hero images */
 
   --u-blue-500:#2146FF; --u-blue-700:#1735B8;
   --u-deep-900:#07081D;
@@ -202,6 +205,8 @@
 .ub-header--light .ub-cta{
   color:var(--cta-light-text);
   box-shadow:0 6px 20px rgba(33,70,255,.12);
+  background:var(--cta-light-idle-bg);
+  border-color:var(--cta-light-text);
 }
 .ub-header--light .ub-cta::after{ background:var(--cta-light-fill); }
 .ub-header--light .ub-cta:hover{
@@ -217,6 +222,7 @@
   color:var(--cta-dark-text);
   box-shadow:0 10px 28px rgba(0,0,0,.30);
 }
+
 .ub-header--dark .ub-cta::after{ background:var(--cta-dark-fill); }
 .ub-header--dark .ub-cta:hover{
   color:var(--cta-dark-text-hover);
@@ -254,8 +260,11 @@
 /* TRANSPARENT header CTA (idle + hover) */
 .ub-header--transparent .ub-cta{
   color:var(--cta-trans-text);
+  background:var(--cta-trans-idle-bg);
+  border-color:var(--cta-trans-text);
   box-shadow:0 10px 28px rgba(0,0,0,.30);
 }
+
 .ub-header--transparent .ub-cta::after{ background:var(--cta-trans-fill); }
 .ub-header--transparent .ub-cta:hover{
   color:var(--cta-trans-text-hover);
