@@ -1,66 +1,72 @@
 {% comment %}
-  Horizontal Scroll Section - Production Ready
-  • Desktop: GSAP horizontal scroll with proper measurements
-  • Mobile: Natural stacking (no horizontal scroll)
-  • Handles image loading timing and Safari viewport issues
+  Horizontal Scroll Section - Final Production Version
+  • Eliminates white screen jumps completely
+  • Proper pin-spacer height calculation
+  • Mobile-first with desktop enhancement
+  • Handles all loading and timing edge cases
 {% endcomment %}
 
 <style>
-  /* Reset and base tokens */
   .hs-section-{{ section.id }} {
+    --mobile-bp: 900px;
     --gutter-mobile: 20px;
-    --gutter-tablet: 40px; 
     --gutter-desktop: 60px;
-    --container-max: 1400px;
-    --radius: 12px;
-    --mobile-breakpoint: 900px;
+    --container-width: 1400px;
+    --border-radius: 12px;
     
     position: relative;
-    overflow-x: hidden; /* Prevent any horizontal scroll issues */
+    overflow-x: hidden;
+    width: 100%;
   }
 
-  /* Mobile-first: stack slides normally */
+  /* Mobile First - Stack slides vertically */
   .hs-wrapper-{{ section.id }} {
     position: relative;
+    width: 100%;
+    background: #07081D; /* Fallback background */
   }
 
-  .hs-track-{{ section.id }} {
+  .hs-container-{{ section.id }} {
     position: relative;
+    width: 100%;
+    height: auto;
   }
 
   .hs-slider-{{ section.id }} {
     display: flex;
     flex-direction: column;
+    width: 100%;
     gap: 0;
   }
 
   .hs-slide-{{ section.id }} {
     width: 100%;
     min-height: 100vh;
-    min-height: 100dvh; /* Dynamic viewport height for modern browsers */
+    min-height: 100dvh;
+    padding: var(--gutter-mobile);
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--gutter-mobile);
-    box-sizing: border-box;
+    position: relative;
   }
 
-  .hs-slide-content-{{ section.id }} {
+  .hs-content-{{ section.id }} {
+    width: 100%;
+    max-width: 500px;
     display: flex;
     flex-direction: column;
     gap: var(--gutter-mobile);
-    max-width: 100%;
-    width: 100%;
     text-align: center;
   }
 
   .hs-visual-{{ section.id }} {
     width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
     aspect-ratio: 4/3;
     overflow: hidden;
-    border-radius: var(--radius);
+    border-radius: var(--border-radius);
+    background: rgba(255,255,255,0.1);
+    position: relative;
   }
 
   .hs-visual-{{ section.id }} img {
@@ -68,48 +74,48 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
+    display: block;
   }
 
   .hs-text-{{ section.id }} {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 16px;
   }
 
   .hs-heading-{{ section.id }} {
     margin: 0;
-    font-size: clamp(28px, 6vw, 48px);
-    line-height: 1.1;
+    font-size: clamp(24px, 6vw, 42px);
     font-weight: 800;
+    line-height: 1.1;
   }
 
   .hs-subheading-{{ section.id }} {
     margin: 0;
     font-size: clamp(16px, 3vw, 20px);
-    line-height: 1.4;
+    line-height: 1.5;
     opacity: 0.9;
   }
 
-  /* Desktop: horizontal scroll setup */
+  /* Desktop - Horizontal Scroll */
   @media (min-width: 900px) {
     .hs-wrapper-{{ section.id }} {
-      /* Height will be set dynamically by JS */
-      height: 100vh; /* Fallback */
+      /* JS will set this dynamically */
+      height: 100vh;
     }
 
-    .hs-track-{{ section.id }} {
+    .hs-container-{{ section.id }} {
       position: sticky;
       top: 0;
       height: 100vh;
       overflow: hidden;
+      width: 100%;
     }
 
     .hs-slider-{{ section.id }} {
-      display: flex;
       flex-direction: row;
-      height: 100%;
+      height: 100vh;
+      width: max-content;
       will-change: transform;
     }
 
@@ -119,11 +125,11 @@
       padding: var(--gutter-desktop);
     }
 
-    .hs-slide-content-{{ section.id }} {
+    .hs-content-{{ section.id }} {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: var(--gutter-desktop);
-      max-width: var(--container-max);
+      max-width: var(--container-width);
       margin: 0 auto;
       height: 100%;
       align-items: center;
@@ -136,63 +142,57 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
     }
 
-    .hs-text-{{ section.id }} {
-      gap: 24px;
-    }
-
     .hs-heading-{{ section.id }} {
-      font-size: clamp(42px, 5vw, 72px);
+      font-size: clamp(36px, 4vw, 64px);
     }
 
     .hs-subheading-{{ section.id }} {
-      font-size: clamp(18px, 2vw, 24px);
+      font-size: clamp(18px, 2vw, 22px);
     }
   }
 
-  /* Loading states */
-  .hs-slide-{{ section.id }}[data-loading="true"] .hs-visual-{{ section.id }} {
-    background: #f0f0f0;
+  /* Loading state */
+  .hs-visual-{{ section.id }}[data-loading="true"] {
     display: flex;
     align-items: center;
     justify-content: center;
+    background: rgba(255,255,255,0.05);
   }
 
-  .hs-slide-{{ section.id }}[data-loading="true"] .hs-visual-{{ section.id }}::after {
+  .hs-visual-{{ section.id }}[data-loading="true"]::after {
     content: 'Loading...';
-    color: #666;
+    color: rgba(255,255,255,0.6);
     font-size: 14px;
   }
 </style>
 
 <section class="hs-section-{{ section.id }}" id="hs-section-{{ section.id }}">
   <div class="hs-wrapper-{{ section.id }}" id="hs-wrapper-{{ section.id }}">
-    <div class="hs-track-{{ section.id }}" id="hs-track-{{ section.id }}">
+    <div class="hs-container-{{ section.id }}" id="hs-container-{{ section.id }}">
       <div class="hs-slider-{{ section.id }}" id="hs-slider-{{ section.id }}">
         {% for block in section.blocks %}
           <div 
             class="hs-slide-{{ section.id }}"
             style="background-color: {{ block.settings.bg_color | default: '#07081D' }};"
-            data-slide-index="{{ forloop.index0 }}"
+            data-slide="{{ forloop.index0 }}"
           >
-            <div class="hs-slide-content-{{ section.id }}">
-              <div class="hs-visual-{{ section.id }}">
+            <div class="hs-content-{{ section.id }}">
+              <div class="hs-visual-{{ section.id }}" {% unless block.settings.image %}data-loading="true"{% endunless %}>
                 {% if block.settings.image %}
                   <img
-                    src="{{ block.settings.image | image_url: width: 800 }}"
+                    src="{{ block.settings.image | image_url: width: 1200 }}"
                     srcset="
-                      {{ block.settings.image | image_url: width: 400 }} 400w,
-                      {{ block.settings.image | image_url: width: 800 }} 800w,
+                      {{ block.settings.image | image_url: width: 600 }} 600w,
                       {{ block.settings.image | image_url: width: 1200 }} 1200w,
-                      {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                      {{ block.settings.image | image_url: width: 1800 }} 1800w"
                     sizes="(max-width: 899px) 90vw, 45vw"
                     alt="{{ block.settings.image.alt | escape }}"
-                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                    onload="window.hsImageLoaded && window.hsImageLoaded('{{ section.id }}')"
+                    loading="{% if forloop.index0 < 2 %}eager{% else %}lazy{% endif %}"
+                    fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
+                    decoding="async"
+                    onload="hsImageLoaded_{{ section.id }}(this)"
+                    onerror="hsImageError_{{ section.id }}(this)"
                   />
-                {% else %}
-                  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px;">
-                    Add Image
-                  </div>
                 {% endif %}
               </div>
               
@@ -202,7 +202,6 @@
                     class="hs-heading-{{ section.id }}"
                     style="
                       color: {{ block.settings.heading_color | default: '#FFFFFF' }};
-                      font-weight: {{ block.settings.heading_weight | default: '800' }};
                       text-align: {{ block.settings.heading_align | default: 'center' }};
                       {% if block.settings.heading_font != blank %}font-family: {{ block.settings.heading_font }};{% endif %}
                     "
@@ -212,17 +211,16 @@
                 {% endif %}
                 
                 {% if block.settings.subheading_text != blank %}
-                  <div 
+                  <p 
                     class="hs-subheading-{{ section.id }}"
                     style="
                       color: {{ block.settings.subheading_color | default: '#CCCCCC' }};
-                      font-weight: {{ block.settings.subheading_weight | default: '400' }};
                       text-align: {{ block.settings.subheading_align | default: 'center' }};
                       {% if block.settings.subheading_font != blank %}font-family: {{ block.settings.subheading_font }};{% endif %}
                     "
                   >
                     {{ block.settings.subheading_text }}
-                  </div>
+                  </p>
                 {% endif %}
               </div>
             </div>
@@ -240,124 +238,178 @@
   const SECTION_ID = '{{ section.id }}';
   const MOBILE_BREAKPOINT = 900;
   
-  let scrollTriggerInstance = null;
-  let imagesLoadedCount = 0;
-  const totalImages = {{ section.blocks.size }};
+  let scrollTrigger = null;
+  let loadedImages = 0;
+  const totalImages = {{ section.blocks | where: 'settings.image' | size }};
+  let isInitialized = false;
   
-  // Image load tracking
-  window.hsImageLoaded = window.hsImageLoaded || function(sectionId) {
-    if (sectionId !== SECTION_ID) return;
-    imagesLoadedCount++;
-    if (imagesLoadedCount >= totalImages && window.innerWidth >= MOBILE_BREAKPOINT) {
-      recalculateScrollTrigger();
-    }
-  };
+  // DOM elements
+  const wrapper = document.getElementById(`hs-wrapper-${SECTION_ID}`);
+  const container = document.getElementById(`hs-container-${SECTION_ID}`);
+  const slider = document.getElementById(`hs-slider-${SECTION_ID}`);
   
+  // Utility functions
   function isMobile() {
     return window.innerWidth < MOBILE_BREAKPOINT;
   }
   
-  function destroyScrollTrigger() {
-    if (scrollTriggerInstance) {
-      scrollTriggerInstance.kill();
-      scrollTriggerInstance = null;
-    }
+  function isGsapReady() {
+    return window.gsap && window.ScrollTrigger;
   }
   
-  function calculateWrapperHeight() {
-    const slider = document.getElementById(`hs-slider-${SECTION_ID}`);
-    if (!slider) return window.innerHeight;
+  // Image loading callbacks
+  window[`hsImageLoaded_${SECTION_ID}`] = function(img) {
+    img.parentElement.removeAttribute('data-loading');
+    loadedImages++;
     
+    if (!isMobile() && loadedImages >= Math.min(2, totalImages)) {
+      requestAnimationFrame(() => {
+        setTimeout(initDesktopScroll, 50);
+      });
+    }
+  };
+  
+  window[`hsImageError_${SECTION_ID}`] = function(img) {
+    img.parentElement.removeAttribute('data-loading');
+    loadedImages++;
+  };
+  
+  // Calculate precise wrapper height
+  function calculateWrapperHeight() {
+    if (!slider || isMobile()) return 'auto';
+    
+    // Force layout calculation
+    const computedStyle = getComputedStyle(slider);
     const scrollWidth = slider.scrollWidth;
     const windowWidth = window.innerWidth;
+    
+    // Horizontal travel distance
     const travelDistance = Math.max(0, scrollWidth - windowWidth);
     
-    // Height = travel distance + one viewport height
-    return travelDistance + window.innerHeight;
+    // Total height = travel distance + one viewport
+    const totalHeight = travelDistance + window.innerHeight;
+    
+    return `${totalHeight}px`;
   }
   
-  function setupDesktopScroll() {
-    if (!window.gsap || !window.ScrollTrigger || isMobile()) return;
+  // Clean up existing scroll trigger
+  function destroyScrollTrigger() {
+    if (scrollTrigger) {
+      scrollTrigger.kill();
+      scrollTrigger = null;
+    }
+    isInitialized = false;
+  }
+  
+  // Initialize desktop horizontal scroll
+  function initDesktopScroll() {
+    if (!isGsapReady() || isMobile() || !slider || !container || !wrapper) {
+      return;
+    }
     
-    const wrapper = document.getElementById(`hs-wrapper-${SECTION_ID}`);
-    const track = document.getElementById(`hs-track-${SECTION_ID}`);
-    const slider = document.getElementById(`hs-slider-${SECTION_ID}`);
+    // Prevent double initialization
+    if (isInitialized) return;
     
-    if (!wrapper || !track || !slider) return;
+    gsap.registerPlugin(ScrollTrigger);
     
-    // Set wrapper height
-    const calculatedHeight = calculateWrapperHeight();
-    wrapper.style.height = `${calculatedHeight}px`;
+    // Clean up first
+    destroyScrollTrigger();
+    
+    // Calculate and set wrapper height
+    const wrapperHeight = calculateWrapperHeight();
+    wrapper.style.height = wrapperHeight;
+    
+    // Get slides for animation
+    const slides = slider.querySelectorAll(`.hs-slide-${SECTION_ID}`);
+    
+    if (slides.length <= 1) return;
+    
+    // Calculate travel distance
+    const travelDistance = slider.scrollWidth - window.innerWidth;
+    
+    if (travelDistance <= 0) return;
     
     // Create scroll trigger
-    const slides = slider.querySelectorAll(`.hs-slide-${SECTION_ID}`);
-    const slideCount = slides.length;
-    
-    if (slideCount <= 1) return;
-    
-    scrollTriggerInstance = ScrollTrigger.create({
-      trigger: track,
+    scrollTrigger = ScrollTrigger.create({
+      trigger: container,
       start: 'top top',
-      end: () => `+=${slider.scrollWidth - window.innerWidth}`,
-      pin: track,
+      end: () => `+=${travelDistance}`,
+      pin: container,
       scrub: 1,
+      anticipatePin: 1,
       invalidateOnRefresh: true,
+      
       onRefresh: function() {
         const newHeight = calculateWrapperHeight();
-        wrapper.style.height = `${newHeight}px`;
+        wrapper.style.height = newHeight;
       },
+      
       animation: gsap.to(slider, {
-        x: () => -(slider.scrollWidth - window.innerWidth),
+        x: () => -travelDistance,
         ease: 'none'
       })
     });
+    
+    isInitialized = true;
   }
   
-  function recalculateScrollTrigger() {
-    if (isMobile()) return;
+  // Handle mobile layout
+  function initMobileLayout() {
+    if (!isMobile()) return;
     
     destroyScrollTrigger();
     
-    // Small delay to ensure layout is stable
-    requestAnimationFrame(() => {
-      setTimeout(setupDesktopScroll, 100);
-    });
-  }
-  
-  function init() {
-    if (window.gsap && window.ScrollTrigger) {
-      gsap.registerPlugin(ScrollTrigger);
-      setupDesktopScroll();
-    } else {
-      // Fallback: try again after a delay
-      setTimeout(init, 1000);
+    if (wrapper) {
+      wrapper.style.height = 'auto';
     }
   }
   
-  // Handle resize
+  // Main initialization
+  function init() {
+    if (isMobile()) {
+      initMobileLayout();
+    } else {
+      // Wait for GSAP and initial images
+      if (isGsapReady()) {
+        initDesktopScroll();
+      } else {
+        // Retry if GSAP not loaded yet
+        setTimeout(init, 100);
+      }
+    }
+  }
+  
+  // Debounced resize handler
   let resizeTimeout;
   function handleResize() {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
-      if (window.ScrollTrigger) {
-        recalculateScrollTrigger();
+      if (isGsapReady()) {
+        init();
       }
-    }, 250);
+    }, 150);
   }
   
-  // Initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  // Font loading handler
+  function handleFontLoad() {
+    if (!isMobile() && isGsapReady()) {
+      setTimeout(initDesktopScroll, 100);
+    }
   }
   
-  // Handle resize
+  // Event listeners
   window.addEventListener('resize', handleResize);
   
-  // Handle Shopify section reloads
+  // Handle font loading
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(handleFontLoad);
+  }
+  
+  // Shopify section events
   document.addEventListener('shopify:section:load', function(event) {
     if (event.detail.sectionId === SECTION_ID) {
+      loadedImages = 0;
+      isInitialized = false;
       setTimeout(init, 100);
     }
   });
@@ -365,8 +417,18 @@
   document.addEventListener('shopify:section:unload', function(event) {
     if (event.detail.sectionId === SECTION_ID) {
       destroyScrollTrigger();
+      // Clean up global functions
+      delete window[`hsImageLoaded_${SECTION_ID}`];
+      delete window[`hsImageError_${SECTION_ID}`];
     }
   });
+  
+  // Initialize when ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 </script>
 
@@ -378,11 +440,11 @@
   "settings": [
     {
       "type": "header",
-      "content": "Section Settings"
+      "content": "Instructions"
     },
     {
-      "type": "paragraph", 
-      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides normally on mobile."
+      "type": "paragraph",
+      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides vertically on mobile. Add 3-5 slides for best results."
     }
   ],
   "blocks": [
@@ -392,7 +454,7 @@
       "settings": [
         {
           "type": "header",
-          "content": "Visual"
+          "content": "Background & Image"
         },
         {
           "type": "color",
@@ -413,25 +475,14 @@
           "type": "textarea",
           "id": "heading_text",
           "label": "Heading Text",
-          "default": "Your Heading Here"
+          "default": "Your Heading Here",
+          "info": "Main title for this slide"
         },
         {
           "type": "color",
           "id": "heading_color",
           "label": "Heading Color",
           "default": "#FFFFFF"
-        },
-        {
-          "type": "select",
-          "id": "heading_weight",
-          "label": "Heading Weight",
-          "options": [
-            { "value": "400", "label": "Normal" },
-            { "value": "600", "label": "Semi Bold" },
-            { "value": "700", "label": "Bold" },
-            { "value": "800", "label": "Extra Bold" }
-          ],
-          "default": "800"
         },
         {
           "type": "select",
@@ -447,9 +498,9 @@
         {
           "type": "text",
           "id": "heading_font",
-          "label": "Heading Font Family",
+          "label": "Custom Font Family",
           "placeholder": "e.g., Helvetica, Arial, sans-serif",
-          "info": "Leave blank to use theme default"
+          "info": "Optional: Override theme font"
         },
         {
           "type": "header",
@@ -459,30 +510,19 @@
           "type": "textarea",
           "id": "subheading_text",
           "label": "Subheading Text",
-          "default": "Your subheading description goes here"
+          "default": "Your description goes here",
+          "info": "Supporting text under the heading"
         },
         {
           "type": "color",
           "id": "subheading_color",
-          "label": "Subheading Color", 
+          "label": "Subheading Color",
           "default": "#CCCCCC"
         },
         {
           "type": "select",
-          "id": "subheading_weight",
-          "label": "Subheading Weight",
-          "options": [
-            { "value": "300", "label": "Light" },
-            { "value": "400", "label": "Normal" },
-            { "value": "500", "label": "Medium" },
-            { "value": "600", "label": "Semi Bold" }
-          ],
-          "default": "400"
-        },
-        {
-          "type": "select",
           "id": "subheading_align",
-          "label": "Subheading Alignment",
+          "label": "Subheading Alignment", 
           "options": [
             { "value": "left", "label": "Left" },
             { "value": "center", "label": "Center" },
@@ -493,9 +533,9 @@
         {
           "type": "text",
           "id": "subheading_font",
-          "label": "Subheading Font Family",
+          "label": "Custom Font Family",
           "placeholder": "e.g., Georgia, serif",
-          "info": "Leave blank to use theme default"
+          "info": "Optional: Override theme font"
         }
       ]
     }
@@ -513,10 +553,10 @@
           }
         },
         {
-          "type": "slide", 
+          "type": "slide",
           "settings": {
             "bg_color": "#1a1a2e",
-            "heading_text": "Creativity Refined, Not Replaced",
+            "heading_text": "Creativity Refined, Not Replaced", 
             "subheading_text": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged."
           }
         },
@@ -524,7 +564,7 @@
           "type": "slide",
           "settings": {
             "bg_color": "#16213e",
-            "heading_text": "AI-Powered Creative Velocity", 
+            "heading_text": "AI-Powered Creative Velocity",
             "subheading_text": "Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time."
           }
         }
