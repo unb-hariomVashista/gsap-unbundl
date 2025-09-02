@@ -1,0 +1,405 @@
+{% comment %}
+  Section: Ubundl Footer V2 with Interactive Starfield
+  - Merged the three.js starfield animation directly into the footer background.
+  - Features mouse-reactive circular stars and a central orbiting blue star.
+  - Fully customizable via the theme editor.
+{% endcomment %}
+
+{% comment %} Load the required three.js library {% endcomment %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+{%- assign sid = section.id -%}
+
+{%- style -%}
+  #ubundl-footer-{{ sid }} {
+    /* Design Tokens */
+    --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
+    --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
+    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
+    --footer-accent: {{ section.settings.accent_color | default: '#2146FF' }};
+    --footer-surface: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
+    --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
+    --footer-pad-t: {{ section.settings.pad_t | default: 96 }}px;
+    --footer-pad-b: {{ section.settings.pad_b | default: 48 }}px;
+    --btn-bg: var(--footer-accent);
+    --btn-text: #FFFFFF;
+    --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
+    
+    background-color: var(--footer-bg);
+    color: var(--footer-text);
+    padding-top: var(--footer-pad-t);
+    padding-bottom: var(--footer-pad-b);
+    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    position: relative;
+    overflow: hidden; /* Crucial for containing the canvas */
+  }
+
+  /* Starfield Canvas Background */
+  .starfield-canvas-{{ sid }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* Positioned behind the content */
+  }
+
+  .ub-footer__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2; /* Ensure content is on top of the canvas */
+  }
+
+  /* Newsletter Section */
+  .ub-footer__newsletter {
+    padding: 48px;
+    background-color: var(--footer-surface);
+    border: 1px solid var(--footer-border);
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 80px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  
+  .ub-footer__newsletter-title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    color: var(--footer-text);
+  }
+
+  .ub-footer__newsletter-description {
+    color: var(--footer-muted);
+    font-size: 16px;
+    max-width: 50ch;
+    margin: 0 auto 24px;
+  }
+
+  .ub-footer__newsletter-form {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .ub-footer__newsletter-input {
+    flex-grow: 1;
+    height: 52px;
+    border: 1px solid var(--footer-border);
+    background: rgba(255,255,255,0.08);
+    color: var(--footer-text);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .ub-footer__newsletter-input:focus {
+    border-color: var(--footer-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
+  }
+  
+  .ub-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    border-radius: 8px;
+    height: 52px;
+    font: 700 16px/1 'Mulish', sans-serif;
+    padding: 14px 24px;
+    border: 2px solid var(--btn-bg);
+    color: var(--btn-text);
+    background: var(--btn-bg);
+    cursor: pointer;
+    transition: transform .18s ease, background-color .18s ease;
+  }
+  .ub-cta:hover {
+    transform: translateY(-2px);
+    background: var(--btn-bg-hover);
+    border-color: var(--btn-bg-hover);
+  }
+  .ub-cta .cta-arrow {
+    transition:transform .28s ease;
+  }
+  .ub-cta:hover .cta-arrow{
+    transform:translateX(4px);
+  }
+
+  /* Grid & Bottom Bar styles from original footer */
+   .ub-footer__primary-nav { margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--footer-border); }
+  .ub-footer__primary-nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px 32px; }
+  .ub-footer__primary-nav-list a { color: var(--footer-text); text-decoration: none; font-size: 16px; font-weight: 700; transition: color .18s ease; }
+  .ub-footer__primary-nav-list a:hover { color: var(--footer-accent); }
+  .ub-footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; margin-bottom: 80px; }
+  @media(min-width: 992px) { .ub-footer__grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+  .ub-footer__column-title { font-size: 16px; font-weight: 700; color: var(--footer-text); margin: 0 0 20px; }
+  .ub-footer__links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ub-footer__links a { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: color .18s ease; }
+  .ub-footer__links a:hover { color: var(--footer-accent); }
+  .ub-footer__bottom { padding-top: 32px; border-top: 1px solid var(--footer-border); display: flex; flex-direction: column-reverse; align-items: center; gap: 24px; }
+  @media(min-width: 768px){ .ub-footer__bottom { flex-direction: row; justify-content: space-between; } }
+  .ub-footer__copyright { font-size: 14px; color: var(--footer-muted); text-align: center; }
+  .ub-footer__social-icons { display: flex; gap: 16px; }
+  .ub-footer__social-icon { color: var(--footer-muted); text-decoration: none; transition: color .18s ease, transform .18s ease; }
+  .ub-footer__social-icon:hover { color: var(--footer-accent); transform: translateY(-2px); }
+  .ub-footer__social-icon svg { width: 24px; height: 24px; fill: currentColor; }
+{%- endstyle -%}
+
+<footer id="ubundl-footer-{{ section.id }}">
+  <canvas class="starfield-canvas-{{ section.id }}"></canvas>
+  <div class="ub-footer__container">
+    
+    {% if section.settings.show_newsletter %}
+      <div class="ub-footer__newsletter">
+        {%- if section.settings.logo != blank -%}
+          <div class="ub-footer__logo-wrapper">
+            <img 
+              src="{{ section.settings.logo | image_url: width: 320 }}" 
+              alt="{{ shop.name }} logo" 
+              width="{{ section.settings.logo.width }}"
+              height="{{ section.settings.logo.height }}"
+              loading="lazy"
+            >
+          </div>
+        {%- endif -%}
+        <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+        <p class="ub-footer__newsletter-description">{{ section.settings.newsletter_description }}</p>
+        {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input type="email" name="contact[email]" class="ub-footer__newsletter-input" placeholder="{{ section.settings.newsletter_placeholder }}" required>
+          <button type="submit" class="ub-cta">
+            <span>{{ section.settings.newsletter_button_text }}</span><span class="cta-arrow" aria-hidden="true">→</span>
+          </button>
+        {%- endform -%}
+      </div>
+    {% endif %}
+
+    {%- if section.settings.primary_nav_menu != blank -%}
+      <nav class="ub-footer__primary-nav" aria-label="Primary footer navigation">
+        <ul class="ub-footer__primary-nav-list">
+          {%- for link in section.settings.primary_nav_menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="ub-footer__grid">
+      {%- for block in section.blocks -%}
+        <div class="ub-footer__column" {{ block.shopify_attributes }}>
+          <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+          {%- if block.settings.menu != blank -%}
+            <ul class="ub-footer__links">
+              {%- for link in linklists[block.settings.menu].links -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="ub-footer__bottom">
+      <div class="ub-footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All Rights Reserved.
+      </div>
+      <div class="ub-footer__social-icons">
+        {%- if section.settings.social_facebook != blank -%}
+          <a href="{{ section.settings.social_facebook }}" class="ub-footer__social-icon" aria-label="Facebook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>
+        {%- endif -%}
+        {%- if section.settings.social_instagram != blank -%}
+          <a href="{{ section.settings.social_instagram }}" class="ub-footer__social-icon" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153a4.908 4.908 0 0 1 1.153 1.772c.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122s-.013 3.056-.06 4.122c-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772 4.915 4.915 0 0 1-1.772 1.153c-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06s-3.056-.013-4.122-.06c-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12s.013-3.056.06-4.122c.05-1.065.217-1.79.465-2.428a4.88 4.88 0 0 1 1.153-1.772A4.912 4.912 0 0 1 5.398 2.52c.637-.247 1.363-.415 2.428-.465C8.944 2.013 9.283 2 12 2zm0 1.8a9.633 9.633 0 0 0-4.043.058c-1.002.045-1.54.2-1.93.363-.43.176-.78.42-1.125.765a3.01 3.01 0 0 0-.765 1.125c-.163.39-.318.928-.363 1.93-.055 1.03-.058 1.35-.058 4.043s.003 3.013.058 4.043c.045 1.002.2 1.54.363 1.93.176.43.42.78.765 1.125a3.012 3.012 0 0 0 1.125.765c.39.163.928.318 1.93.363 1.03.055 1.35.058 4.043.058s3.013-.003 4.043-.058c1.002-.045 1.54-.2 1.93-.363.43-.176.78-.42 1.125-.765a3.014 3.014 0 0 0 .765-1.125c.163-.39.318-.928.363-1.93.055-1.03.058-1.35.058-4.043s-.003-3.013-.058-4.043c-.045-1.002-.2-1.54-.363-1.93-.176-.43-.42-.78-.765-1.125a3.011 3.011 0 0 0-1.125-.765c-.39-.163-.928-.318-1.93-.363C15.013 3.803 14.717 3.8 12 3.8zm0 3.39a4.805 4.805 0 1 0 0 9.61 4.805 4.805 0 0 0 0-9.61zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.805-7.805a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg></a>
+        {%- endif -%}
+        {%- if section.settings.social_twitter != blank -%}
+          <a href="{{ section.settings.social_twitter }}" class="ub-footer__social-icon" aria-label="Twitter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22.46,6C21.71,6.33 20.91,6.55 20.06,6.65C20.94,6.11 21.62,5.26 21.93,4.25C21.1,4.75 20.2,5.12 19.23,5.32C18.45,4.5 17.31,4 16.03,4C13.58,4 11.6,5.96 11.6,8.4C11.6,8.76 11.64,9.1 11.72,9.42C8.13,9.25 4.96,7.63 2.7,5.29C2.32,5.93 2.1,6.7 2.1,7.54C2.1,9.13 2.94,10.54 4.23,11.35C3.54,11.33 2.9,11.15 2.33,10.82C2.33,10.84 2.33,10.86 2.33,10.88C2.33,13.06 3.85,14.9 5.96,15.34C5.59,15.44 5.2,15.5 4.79,15.5C4.51,15.5 4.23,15.47 3.97,15.42C4.54,17.21 6.22,18.5 8.24,18.54C6.73,19.72 4.83,20.44 2.78,20.44C2.42,20.44 2.06,20.42 1.72,20.38C3.77,21.69 6.16,22.4 8.76,22.4C16.02,22.4 20.3,16.48 20.3,11.33C20.3,11.15 20.29,10.97 20.28,10.79C21.08,10.25 21.84,9.52 22.46,8.68V6Z"/></svg></a>
+        {%- endif -%}
+        {%- if section.settings.social_linkedin != blank -%}
+          <a href="{{ section.settings.social_linkedin }}" class="ub-footer__social-icon" aria-label="LinkedIn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+        {%- endif -%}
+        {%- if section.settings.social_youtube != blank -%}
+          <a href="{{ section.settings.social_youtube }}" class="ub-footer__social-icon" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sectionId = '{{ section.id }}';
+  const canvas = document.querySelector(`.starfield-canvas-${sectionId}`);
+  const section = document.getElementById(`ubundl-footer-${sectionId}`);
+  if (!canvas || !section || typeof THREE === 'undefined') return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, section.clientWidth / section.clientHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+  renderer.setSize(section.clientWidth, section.clientHeight);
+  
+  const accentColor = new THREE.Color("{{ section.settings.accent_color }}");
+  const mouse = new THREE.Vector2(-100, -100);
+  const targetMouse = new THREE.Vector2(-100, -100);
+
+  // --- Particle System ---
+  const numStars = {{ section.settings.star_count }};
+  const positions = new Float32Array(numStars * 3);
+  const starColors = new Float32Array(numStars * 3);
+  const velocities = new Float32Array(numStars * 3);
+  const originalPositions = new Float32Array(numStars * 3);
+
+  const starTexture = new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAA6RJREFUWHbVl0tPE1EUx/8vW9AQRWoMgiWNiwEbaaIiamAxmDAgUa8I/gA3bsRqiA8wGhcjRoKJRERISE0aESNGYyAmWhEU3QRKVLsP82bem9Fq+40S1z/Jm3t+33v+5pw7d0yIAvjYwEChQrgCROC3wBngi+K/AF+Av2l5OQyAtoA3gbvAfeAP0A8c/2XUtUKAPBf6A+uB4+AasA70Ah2A+UAlMEd0eQnAUOAisB7oBw50gLOAVeAecA44DlwCTgDbTRkHQBVwGVgDNAMnmoAzwDXgGvAB+An8BM50ARcAc4FfQAuYAzQCJ+nAIaAV+A/8BO4bMhYAa4GPwAxgAnAG7GoDB4CrwA1gGfhhylgAnAGOAfeBA8A8sLgNHACuAbeBbcDbpIwFwCfgLPAA2A0s34A24CrwJPAXODVlLAC+A3eA+8BRYBE42QauAZeA+8C24PyljAXAM+Bf4B1wEfgKvOgG1gG3gPPAXuDXpIwFwFvgPHAVuAhcAs/cgGvgZvASeA3cBW5J2VgAfAUeAd8AfwLvwDk3cA+4CbwAfgDPJX0sAD4F7gGnwIjgE3i5DbwCLgD3gXfAPZJ+FgBfAbeBJ8BBYBrY2gZWAUeBT8AH4EGkjwXAy+AmsA0cASYAQzcga4DzwC3gHvAkyT4LAPWAo8BGYBswAfy4AbcBJ4CbwAfgSZJ9FhDdgJnAdeAhMEoDAE8BD4BnwLpD+iwgrgInwB3gJnC6AcBZYBl4DVwB7kj2WUBcBd4Ap4APwFfg7Qb8A1wCDgC/JLssIK4BjwBHgA/AcuBOG7gE3Ab2AjcluywgfgaOAkeB1cCF4I4bsBnYBlwCvkvxWED8C7wDDgKHgY3AmQ3ASeBR4CvglhTPAuJn4G3gAHACWA683AAcBl4C7gP3pXgWEH8CpwC/gL/ABeBNBSBHgffA/cB9aZ4FxL8DZwFbgQfA7MAFN2Aj8BzwHPgixbMA+A5cB54CN4HTwKwbsAU4B3wPXJTiWUD8GLgGvAJuAsvA/Rswe4C7wC3gZkkfC4ivgdOAJcAGYA/wtg2cBp4BvwD3gPtI/FgAnAUeAj8A34CPwNNuYB14BnwD/Jv0sQD4HrgCvAbeBd8AP3AD/BncBe4D7yT5LADeA4eB1cCtwFfg5jbQE3gJ3Af+RLLPAuJW8APwHjgNvAFWAkM3YAuYBp4B14CHSbZZAJwEXgLXgGPAcWBoA7YDZwBHgG2J9gLAfuBW8BPwHfgSWAkM2oBdwC/gG+DrlL4WAGvAHeAN8BXYBlwCDm4D3wK/AL+Bf5D6WgC8A74B3gEHgK8WcHcDs4BPwL7wzXl5/gCx9pMTF51w0gAAAABJRU5ErkJggg==');
+
+  const material = new THREE.PointsMaterial({
+    map: starTexture,
+    size: 0.1, // Adjust size to make the circle texture visible
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending // Gives a nice glow effect
+  });
+
+  const stars = new THREE.Points(geometry, material);
+  scene.add(stars);
+
+  // Orbiting Blue Star
+  const orbitRadius = 2.5;
+  const orbitSpeed = 0.005;
+  const blueStarGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+  const blueStarMaterial = new THREE.MeshBasicMaterial({ color: accentColor, emissive: accentColor });
+  const blueStar = new THREE.Mesh(blueStarGeometry, blueStarMaterial);
+  scene.add(blueStar);
+
+  const pointLight = new THREE.PointLight(accentColor, 1.5, 100);
+  scene.add(pointLight);
+  
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+  scene.add(ambientLight);
+  camera.position.z = 5;
+
+  let clock = new THREE.Clock();
+
+  function onMouseMove(event) {
+    targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    targetMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  }
+  
+  function animate() {
+    requestAnimationFrame(animate);
+    const elapsedTime = clock.getElapsedTime();
+
+    // Animate orbiting star
+    blueStar.position.x = Math.cos(elapsedTime * orbitSpeed * 10) * orbitRadius;
+    blueStar.position.y = Math.sin(elapsedTime * orbitSpeed * 10) * orbitRadius;
+    blueStar.position.z = Math.sin(elapsedTime * orbitSpeed * 10) * 2; // give it some z-axis movement
+    pointLight.position.copy(blueStar.position);
+
+    mouse.x += (targetMouse.x - mouse.x) * 0.05;
+    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+
+    const mouseWorld = new THREE.Vector3(mouse.x, mouse.y, 0.5).unproject(camera);
+    const dir = mouseWorld.sub(camera.position).normalize();
+    const distance = -camera.position.z / dir.z;
+    const pos = camera.position.clone().add(dir.multiplyScalar(distance));
+
+    const interactionRadius = 2, repelForce = 0.01, returnForce = 0.0005, damping = 0.95;
+
+    for (let i = 0; i < numStars; i++) {
+      const i3 = i * 3;
+      const dx = positions[i3] - pos.x, dy = positions[i3 + 1] - pos.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < interactionRadius) {
+        const force = (interactionRadius - dist) * repelForce;
+        velocities[i3] += (dx / dist) * force;
+        velocities[i3 + 1] += (dy / dist) * force;
+      }
+      velocities[i3] -= (positions[i3] - originalPositions[i3]) * returnForce;
+      velocities[i3 + 1] -= (positions[i3 + 1] - originalPositions[i3 + 1]) * returnForce;
+      velocities[i3] *= damping;
+      velocities[i3 + 1] *= damping;
+      positions[i3] += velocities[i3];
+      positions[i3 + 1] += velocities[i3 + 1];
+    }
+    stars.geometry.attributes.position.needsUpdate = true;
+    stars.rotation.y += 0.0001;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  function onResize() {
+    const width = section.clientWidth;
+    const height = section.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+  
+  window.addEventListener('resize', onResize);
+  section.addEventListener('mousemove', onMouseMove);
+  onResize();
+});
+</script>
+
+{% schema %}
+{
+  "name": "Ubundl Footer Starfield",
+  "settings": [
+    { "type": "header", "content": "Color Palette" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
+    { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
+    { "type": "color", "id": "accent_color", "label": "Accent & Orbiting Star", "default": "#2146FF" },
+    { "type": "color", "id": "surface", "label": "Newsletter surface", "default": "rgba(255,255,255,0.05)" },
+    { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
+    { "type": "header", "content": "Layout & Spacing" },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 48 },
+    { "type": "header", "content": "Footer Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo (SVG recommended)" },
+    { "type": "header", "content": "Newsletter Section" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter signup", "default": true },
+    { "type": "text", "id": "newsletter_title", "label": "Newsletter Title", "default": "Join the Inner Circle" },
+    { "type": "textarea", "id": "newsletter_description", "label": "Newsletter Description", "default": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox." },
+    { "type": "text", "id": "newsletter_placeholder", "label": "Email Placeholder", "default": "Enter your email" },
+    { "type": "text", "id": "newsletter_button_text", "label": "Button Text", "default": "Subscribe" },
+    { "type": "header", "content": "Navigation" },
+    { "type": "link_list", "id": "primary_nav_menu", "label": "Primary Navigation Menu", "info": "Displays main site links above the columns." },
+    { "type": "header", "content": "Social Media Links" },
+    { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+    { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
+    { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
+    { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
+    { "type": "header", "content": "Starfield Animation" },
+    { "type": "range", "id": "star_count", "label": "Number of Stars", "min": 1000, "max": 8000, "step": 500, "default": 5000 }
+  ],
+  "blocks": [
+    {
+      "type": "link_list_column",
+      "name": "Link List Column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Quick Links" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ubundl Footer Starfield",
+      "blocks": [
+        { "type": "link_list_column" },
+        { "type": "link_list_column" },
+        { "type": "link_list_column" },
+        { "type": "link_list_column" }
+      ]
+    }
+  ]
+}
+{% endschema %}
