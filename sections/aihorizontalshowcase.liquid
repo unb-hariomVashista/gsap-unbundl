@@ -1,55 +1,66 @@
 {% comment %}
-  Unbundl – Services Carousel (static)
-  • CSS scroll-snap + long “consulting” arrows
-  • Progress bar
-  • Editor controls for sizes, radius, colors, alignment
+  Unbundl – Split Services Carousel (static)
+  • Slide = image (left) + copy (right)
+  • CSS scroll-snap track with prev/next arrows + progress bar
+  • Mobile stacks, desktop shows split layout per card
+  • Theme controls for sizes, radius, alignment, colors
 {% endcomment %}
 
 <style>
-  #svc-{{ section.id }}{
-    --bg: {{ section.settings.section_bg }};
+  /* ---------- Design tokens from settings ---------- */
+  #svc2-{{ section.id }}{
+    --bg1: {{ section.settings.bg_color_1 }};
+    --bg2: {{ section.settings.bg_color_2 }};
     --content-max: {{ section.settings.content_max }}px;
-    --pad-top: {{ section.settings.pad_top }}px;
-    --pad-bot: {{ section.settings.pad_bot }}px;
 
     --gap-m: {{ section.settings.gap_mobile }}px;
     --gap-d: {{ section.settings.gap_desktop }}px;
 
+    --card-w-m: {{ section.settings.card_w_mobile }}%;
+    --card-w-d: {{ section.settings.card_w_desktop }}%;
     --card-h-m: {{ section.settings.card_h_mobile }}px;
     --card-h-d: {{ section.settings.card_h_desktop }}px;
     --card-radius: {{ section.settings.card_radius }}px;
 
-    --card-w-m: {{ section.settings.card_w_mobile }}%;
-    --card-w-d: {{ section.settings.card_w_desktop }}%;
+    --img-radius: {{ section.settings.image_radius }}px;
 
     --title-size-m: {{ section.settings.title_size_mobile }}px;
     --title-size-d: {{ section.settings.title_size_desktop }}px;
-    --text-size-m: {{ section.settings.text_size_mobile }}px;
-    --text-size-d: {{ section.settings.text_size_desktop }}px;
+    --body-size-m: {{ section.settings.body_size_mobile }}px;
+    --body-size-d: {{ section.settings.body_size_desktop }}px;
+    --align: {{ section.settings.text_align }};
 
-    --text-align: {{ section.settings.text_align }};
     --title-color: {{ section.settings.title_color }};
-    --list-color: {{ section.settings.list_color }};
+    --body-color: {{ section.settings.body_color }};
     --dot-color: {{ section.settings.dot_color }};
 
-    --arrow-bg: {{ section.settings.arrow_bg }};
-    --arrow-bg-disabled: {{ section.settings.arrow_bg_disabled }};
     --arrow-fg: {{ section.settings.arrow_fg }};
-    --progress-track: {{ section.settings.progress_track }};
-    --progress-fill: {{ section.settings.progress_fill }};
+    --arrow-prev-bg: {{ section.settings.arrow_prev_bg }};
+    --arrow-next-bg: {{ section.settings.arrow_next_bg }};
+
+    --track-color: {{ section.settings.progress_track }};
+    --fill-color: {{ section.settings.progress_fill }};
     --progress-w: {{ section.settings.progress_width }}%;
     --progress-h: {{ section.settings.progress_height }}px;
+
+    --pad-top: {{ section.settings.pad_top }}px;
+    --pad-bot: {{ section.settings.pad_bot }}px;
   }
 
-  #svc-{{ section.id }}{
-    background: var(--bg);
+  /* ---------- Section shell ---------- */
+  #svc2-{{ section.id }}{
+    background: linear-gradient(180deg, var(--bg1), var(--bg2));
     padding: var(--pad-top) 0 var(--pad-bot);
     overflow: hidden;
   }
-  #svc-{{ section.id }} .svc-inner{ max-width: var(--content-max); margin: 0 auto; padding: 0 clamp(16px,4vw,32px); }
+  #svc2-{{ section.id }} .inner{
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 clamp(16px,4vw,32px);
+  }
 
-  /* Track */
-  #svc-{{ section.id }} .svc-track{
+  /* ---------- Track ---------- */
+  #svc2-{{ section.id }} .track{
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: var(--card-w-m);
@@ -61,70 +72,134 @@
     scroll-behavior: smooth;
     padding-bottom: 24px;
   }
-  #svc-{{ section.id }} .svc-track::-webkit-scrollbar{ display:none; }
-  @media (min-width:900px){
-    #svc-{{ section.id }} .svc-track{ grid-auto-columns: var(--card-w-d); gap: var(--gap-d); }
+  #svc2-{{ section.id }} .track::-webkit-scrollbar{ display:none; }
+
+  @media (min-width: 900px){
+    #svc2-{{ section.id }} .track{
+      grid-auto-columns: var(--card-w-d);
+      gap: var(--gap-d);
+    }
   }
 
-  /* Card */
-  #svc-{{ section.id }} .svc-card{
-    position: relative;
-    height: var(--card-h-m);
+  /* ---------- Card ---------- */
+  #svc2-{{ section.id }} .card{
+    background: #0B0E22;
     border-radius: var(--card-radius);
     overflow: hidden;
-    background: #101225;
+    height: var(--card-h-m);
     scroll-snap-align: start;
-    display:flex; align-items:stretch;
+    display: grid;
+    grid-template-columns: 1fr;
   }
-  @media (min-width:900px){ #svc-{{ section.id }} .svc-card{ height: var(--card-h-d); } }
-
-  #svc-{{ section.id }} .svc-media{ position:absolute; inset:0; }
-  #svc-{{ section.id }} .svc-media img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
-  #svc-{{ section.id }} .svc-media::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45)); }
-
-  #svc-{{ section.id }} .svc-tint{ position:absolute; inset:0; z-index:1; mix-blend-mode:multiply; pointer-events:none; }
-
-  #svc-{{ section.id }} .svc-content{
-    position:relative; z-index:2; color:var(--list-color);
-    width:100%; display:grid; align-content:start; padding:clamp(16px,4vw,28px);
+  @media (min-width: 900px){
+    #svc2-{{ section.id }} .card{
+      height: var(--card-h-d);
+      grid-template-columns: 55% 45%;
+    }
   }
-  #svc-{{ section.id }} .svc-title{
-    margin:0 0 8px; color:var(--title-color); font-weight:800; line-height:1.1;
-    text-align:var(--text-align);
-    font-size:clamp(var(--title-size-m),5vw,var(--title-size-d));
-  }
-  #svc-{{ section.id }} .svc-list{ margin:0; padding:0; list-style:none; display:grid; gap:6px; text-align:var(--text-align);
-    font-size:clamp(var(--text-size-m),3.8vw,var(--text-size-d));
-  }
-  #svc-{{ section.id }} .svc-list li{ display:grid; grid-template-columns:10px 1fr; gap:8px; align-items:baseline; }
-  #svc-{{ section.id }} .svc-dot{ width:6px; height:6px; border-radius:50%; background:var(--dot-color); margin-top:.55em; }
 
-  /* Controls */
-  #svc-{{ section.id }} .svc-controls{
-    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;
-    margin:8px auto 0; max-width:var(--content-max); padding:0 clamp(16px,4vw,32px);
+  /* image (left) */
+  #svc2-{{ section.id }} .media{
+    position: relative;
+    overflow: hidden;
   }
-  #svc-{{ section.id }} .svc-progress{ justify-self:center; width:min(var(--content-max), calc(var(--progress-w) * 1%));
-    height:var(--progress-h); background:var(--progress-track); border-radius:999px; overflow:hidden; position:relative; }
-  #svc-{{ section.id }} .svc-progress > span{ position:absolute; inset:0 100% 0 0; background:var(--progress-fill); width:0%; }
+  #svc2-{{ section.id }} .media img{
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display:block;
+    border-radius: 0;
+  }
+  /* soften image corners on desktop for that Unbundl card look */
+  @media (min-width: 900px){
+    #svc2-{{ section.id }} .media img{ border-radius: var(--img-radius) 0 0 var(--img-radius); }
+  }
 
-  #svc-{{ section.id }} .svc-arrow{ --size:52px; width:var(--size); height:var(--size); border-radius:999px;
-    display:grid; place-items:center; cursor:pointer; user-select:none; transition:transform .15s ease,opacity .15s ease, background .15s ease; }
-  #svc-{{ section.id }} .svc-arrow.svc-prev{ justify-self:start; background:var(--arrow-bg-disabled); }
-  #svc-{{ section.id }} .svc-arrow.svc-next{ justify-self:end;   background:var(--arrow-bg); }
-  #svc-{{ section.id }} .svc-arrow[aria-disabled="true"]{ opacity:.45; pointer-events:none; }
-  #svc-{{ section.id }} .svc-arrow:hover{ transform: translateY(-1px); }
-  #svc-{{ section.id }} .svc-arrow svg{ width:26px; height:26px; stroke:var(--arrow-fg); fill:none; stroke-width:2.25; }
-  #svc-{{ section.id }} .svc-arrow svg .tail{ stroke-linecap:round; }
+  /* copy (right) */
+  #svc2-{{ section.id }} .copy{
+    padding: clamp(18px, 3.6vw, 32px);
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    text-align: var(--align);
+  }
+  #svc2-{{ section.id }} .title{
+    color: var(--title-color);
+    margin: 0;
+    line-height: 1.1;
+    font-weight: 800;
+    font-size: clamp(var(--title-size-m), 5.2vw, var(--title-size-d));
+  }
+  #svc2-{{ section.id }} .body{
+    color: var(--body-color);
+    margin: 0;
+    font-size: clamp(var(--body-size-m), 3.6vw, var(--body-size-d));
+    opacity: .95;
+  }
+  #svc2-{{ section.id }} .bullets{ list-style:none; padding:0; margin: 4px 0 0; display:grid; gap: 6px; color: var(--body-color); }
+  #svc2-{{ section.id }} .bullets li{ display:grid; grid-template-columns: 10px 1fr; gap:8px; }
+  #svc2-{{ section.id }} .dot{ width:6px; height:6px; border-radius:50%; background: var(--dot-color); margin-top:.55em; }
+
+  /* ---------- Controls row ---------- */
+  #svc2-{{ section.id }} .controls{
+    display:grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    margin: 8px auto 0;
+    max-width: var(--content-max);
+    padding: 0 clamp(16px,4vw,32px);
+  }
+
+  #svc2-{{ section.id }} .progress{
+    justify-self:center;
+    width: min(var(--content-max), calc(1% * var(--progress-w)));
+    height: var(--progress-h);
+    background: var(--track-color);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  #svc2-{{ section.id }} .progress > span{
+    position:absolute; inset:0 100% 0 0;
+    background: var(--fill-color);
+    width: 0%;
+  }
+
+  #svc2-{{ section.id }} .arrow{
+    --size: 56px;
+    width: var(--size); height: var(--size);
+    border-radius: 999px;
+    display:grid; place-items:center;
+    user-select:none; cursor:pointer;
+    transition: transform .15s ease, opacity .15s ease, background .15s ease;
+  }
+  #svc2-{{ section.id }} .prev{ justify-self:start; background: var(--arrow-prev-bg); }
+  #svc2-{{ section.id }} .next{ justify-self:end;   background: var(--arrow-next-bg); }
+  #svc2-{{ section.id }} .arrow[aria-disabled="true"]{ opacity:.45; pointer-events:none; }
+  #svc2-{{ section.id }} .arrow:hover{ transform: translateY(-1px); }
+
+  /* McKinsey-long arrows */
+  #svc2-{{ section.id }} .arrow svg{ width:28px; height:28px; stroke: var(--arrow-fg); fill:none; stroke-width:2.25; }
+  #svc2-{{ section.id }} .arrow svg .tail{ stroke-linecap: round; }
+
+  /* ---------- Mobile stacking inside each card ---------- */
+  @media (max-width: 899px){
+    #svc2-{{ section.id }} .card{
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    #svc2-{{ section.id }} .media{ height: clamp(220px, 54vw, 320px); }
+    #svc2-{{ section.id }} .media img{ border-radius: var(--img-radius); }
+  }
 </style>
 
-<section id="svc-{{ section.id }}">
-  <div class="svc-inner">
-    <div class="svc-track" id="svc-track-{{ section.id }}" aria-label="Services carousel" role="region">
+<section id="svc2-{{ section.id }}">
+  <div class="inner">
+    <div class="track" id="svc2-track-{{ section.id }}" role="region" aria-label="Services slider">
       {%- for block in section.blocks -%}
-        {%- assign bullets = block.settings.bullets | split: '\n' -%}
-        <article class="svc-card" {{ block.shopify_attributes }} style="background-color: {{ block.settings.card_bg }};">
-          <div class="svc-media" aria-hidden="true">
+        {%- assign listitems = block.settings.bullets | split: '\n' -%}
+        <article class="card" {{ block.shopify_attributes }} style="background: {{ block.settings.card_bg }}">
+          <div class="media">
             {%- if block.settings.image != blank -%}
               <img
                 src="{{ block.settings.image | image_url: width: 1400 }}"
@@ -132,41 +207,52 @@
                   {{ block.settings.image | image_url: width: 600 }} 600w,
                   {{ block.settings.image | image_url: width: 1000 }} 1000w,
                   {{ block.settings.image | image_url: width: 1600 }} 1600w"
-                sizes="(max-width: 899px) calc(100vw - 48px), min(40vw, 640px)"
+                sizes="(max-width: 899px) calc(100vw - 48px), 55vw"
                 alt="{{ block.settings.image.alt | escape }}">
             {%- endif -%}
           </div>
 
-          {% if block.settings.tint_opacity > 0 %}
-            <div class="svc-tint" style="background: {{ block.settings.tint_color | color_modify: 'alpha', block.settings.tint_opacity | times: 0.01 }};"></div>
-          {% endif %}
+          <div class="copy">
+            {%- if block.settings.title != blank -%}
+              <h3 class="title">{{ block.settings.title }}</h3>
+            {%- endif -%}
 
-          <div class="svc-content">
-            {% if block.settings.title != blank %}
-              <h3 class="svc-title">{{ block.settings.title }}</h3>
-            {% endif %}
-            {% if bullets.size > 0 and bullets.first != blank %}
-              <ul class="svc-list">
-                {%- for li in bullets -%}
-                  {% assign item = li | strip %}
-                  {% if item != blank %}
-                    <li><span class="svc-dot" aria-hidden="true"></span><span>{{ item }}</span></li>
+            {%- if block.settings.subcopy != blank -%}
+              <p class="body">{{ block.settings.subcopy }}</p>
+            {%- endif -%}
+
+            {%- if listitems.size > 0 and listitems.first != blank -%}
+              <ul class="bullets">
+                {%- for li in listitems -%}
+                  {% assign l = li | strip %}
+                  {% if l != blank %}
+                    <li><span class="dot" aria-hidden="true"></span><span>{{ l }}</span></li>
                   {% endif %}
                 {%- endfor -%}
               </ul>
-            {% endif %}
+            {%- endif -%}
           </div>
         </article>
       {%- endfor -%}
     </div>
 
-    <div class="svc-controls">
-      <button class="svc-arrow svc-prev" type="button" aria-label="Previous" aria-disabled="true">
-        <svg viewBox="0 0 48 24" role="img" aria-hidden="true"><path class="tail" d="M46 12 H10"/><path d="M18 5 L10 12 L18 19"/></svg>
+    <div class="controls">
+      <button class="arrow prev" type="button" aria-label="Previous" aria-disabled="true">
+        <svg viewBox="0 0 48 24" role="img" aria-hidden="true">
+          <path class="tail" d="M46 12 H12"/>
+          <path d="M20 5 L12 12 L20 19"/>
+        </svg>
       </button>
-      <div class="svc-progress" aria-hidden="true"><span></span></div>
-      <button class="svc-arrow svc-next" type="button" aria-label="Next">
-        <svg viewBox="0 0 48 24" role="img" aria-hidden="true"><path class="tail" d="M2 12 H38"/><path d="M30 5 L38 12 L30 19"/></svg>
+
+      <div class="progress" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <button class="arrow next" type="button" aria-label="Next">
+        <svg viewBox="0 0 48 24" role="img" aria-hidden="true">
+          <path class="tail" d="M2 12 H36"/>
+          <path d="M28 5 L36 12 L28 19"/>
+        </svg>
       </button>
     </div>
   </div>
@@ -175,46 +261,54 @@
 <script>
 (() => {
   const id = "{{ section.id }}";
-  const track = document.getElementById(`svc-track-${id}`);
+  const track = document.getElementById(`svc2-track-${id}`);
   if (!track) return;
 
-  const prev = track.closest(`#svc-${id}`).querySelector('.svc-prev');
-  const next = track.closest(`#svc-${id}`).querySelector('.svc-next');
-  const bar  = track.closest(`#svc-${id}`).querySelector('.svc-progress > span');
+  const root = track.closest(`#svc2-${id}`);
+  const prev = root.querySelector('.prev');
+  const next = root.querySelector('.next');
+  const fill = root.querySelector('.progress > span');
 
   let step = 0;
 
   function computeStep(){
-    const first = track.querySelector('.svc-card');
-    if (!first) return 0;
-    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 0);
-    step = first.getBoundingClientRect().width + gap;
+    const card = track.querySelector('.card');
+    if (!card) return 0;
+    const cs = getComputedStyle(track);
+    const gap = parseFloat(cs.columnGap || cs.gap || 0);
+    step = card.getBoundingClientRect().width + gap;
     return step;
   }
+
   function updateButtons(){
     const max = track.scrollWidth - track.clientWidth - 1;
     prev.setAttribute('aria-disabled', track.scrollLeft <= 0 ? 'true' : 'false');
     next.setAttribute('aria-disabled', track.scrollLeft >= max ? 'true' : 'false');
   }
+
   function updateProgress(){
     const denom = Math.max(1, track.scrollWidth - track.clientWidth);
-    const pct = Math.min(100, Math.max(0, track.scrollLeft / denom * 100));
-    if (bar) bar.style.width = pct + '%';
+    const pct = Math.min(100, Math.max(0, (track.scrollLeft / denom) * 100));
+    fill.style.width = pct + '%';
   }
+
   function go(dir){
     computeStep();
     track.scrollBy({ left: dir * step, behavior: 'smooth' });
   }
 
+  // events
   track.addEventListener('scroll', () => { updateButtons(); updateProgress(); }, { passive:true });
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(+1));
+  // keyboard
   track.tabIndex = 0;
   track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight'){ e.preventDefault(); go(+1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   });
 
+  // init
   computeStep(); updateButtons(); updateProgress();
   addEventListener('resize', () => { computeStep(); updateButtons(); updateProgress(); });
 })();
@@ -222,40 +316,43 @@
 
 {% schema %}
 {
-  "name": "Services Carousel",
+  "name": "Services – Split Carousel",
   "class": "section",
-  "max_blocks": 10,
+  "max_blocks": 12,
   "settings": [
-    { "type":"color", "id":"section_bg", "label":"Section background", "default":"#3c2bc7" },
-    { "type":"range", "id":"content_max", "label":"Max content width", "min":900, "max":1600, "step":10, "default":1400 },
-    { "type":"range", "id":"pad_top", "label":"Padding top", "min":0, "max":120, "step":4, "default":32 },
-    { "type":"range", "id":"pad_bot", "label":"Padding bottom", "min":0, "max":140, "step":4, "default":40 },
+    { "type":"header", "content":"Background & Layout" },
+    { "type":"color", "id":"bg_color_1", "label":"Background top", "default":"#171833" },
+    { "type":"color", "id":"bg_color_2", "label":"Background bottom", "default":"#2A1F6B" },
+    { "type":"range", "id":"content_max", "label":"Max content width", "min":960, "max":1600, "step":10, "default":1400 },
+    { "type":"range", "id":"pad_top", "label":"Padding top", "min":0, "max":160, "step":4, "default":24 },
+    { "type":"range", "id":"pad_bot", "label":"Padding bottom", "min":0, "max":160, "step":4, "default":36 },
 
-    { "type":"header", "content":"Layout & Cards" },
-    { "type":"range", "id":"gap_mobile", "label":"Gap (mobile)", "min":6, "max":32, "step":2, "default":16 },
-    { "type":"range", "id":"gap_desktop", "label":"Gap (desktop)", "min":12, "max":56, "step":2, "default":28 },
-    { "type":"range", "id":"card_w_mobile", "label":"Card width % (mobile)", "min":65, "max":95, "step":1, "default":84 },
-    { "type":"range", "id":"card_w_desktop", "label":"Card width % (desktop)", "min":25, "max":45, "step":1, "default":32 },
-    { "type":"range", "id":"card_h_mobile", "label":"Card height (mobile px)", "min":360, "max":900, "step":10, "default":620 },
-    { "type":"range", "id":"card_h_desktop", "label":"Card height (desktop px)", "min":380, "max":820, "step":10, "default":560 },
-    { "type":"range", "id":"card_radius", "label":"Card corner radius", "min":6, "max":44, "step":1, "default":28 },
+    { "type":"header", "content":"Track & Cards" },
+    { "type":"range", "id":"gap_mobile", "label":"Gap (mobile px)", "min":8, "max":32, "step":2, "default":16 },
+    { "type":"range", "id":"gap_desktop", "label":"Gap (desktop px)", "min":12, "max":56, "step":2, "default":28 },
+    { "type":"range", "id":"card_w_mobile", "label":"Card width % (mobile)", "min":70, "max":95, "step":1, "default":88 },
+    { "type":"range", "id":"card_w_desktop", "label":"Card width % (desktop)", "min":35, "max":55, "step":1, "default":45 },
+    { "type":"range", "id":"card_h_mobile", "label":"Card height (mobile px)", "min":340, "max":900, "step":10, "default":620 },
+    { "type":"range", "id":"card_h_desktop", "label":"Card height (desktop px)", "min":380, "max":820, "step":10, "default":520 },
+    { "type":"range", "id":"card_radius", "label":"Card corner radius", "min":8, "max":44, "step":1, "default":28 },
+    { "type":"range", "id":"image_radius", "label":"Image corner radius", "min":0, "max":36, "step":1, "default":24 },
 
-    { "type":"header", "content":"Typography & Bullets" },
-    { "type":"select", "id":"text_align", "label":"Text alignment", "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"}], "default":"left" },
+    { "type":"header", "content":"Typography" },
+    { "type":"select", "id":"text_align", "label":"Text alignment", "options":[ { "value":"left","label":"Left" }, { "value":"center","label":"Center" } ], "default":"left" },
     { "type":"range", "id":"title_size_mobile", "label":"Title size (mobile px)", "min":20, "max":48, "step":1, "default":34 },
     { "type":"range", "id":"title_size_desktop", "label":"Title size (desktop px)", "min":28, "max":72, "step":1, "default":44 },
-    { "type":"range", "id":"text_size_mobile", "label":"List size (mobile px)", "min":12, "max":22, "step":1, "default":16 },
-    { "type":"range", "id":"text_size_desktop", "label":"List size (desktop px)", "min":14, "max":26, "step":1, "default":18 },
+    { "type":"range", "id":"body_size_mobile", "label":"Body size (mobile px)", "min":12, "max":22, "step":1, "default":16 },
+    { "type":"range", "id":"body_size_desktop", "label":"Body size (desktop px)", "min":14, "max":26, "step":1, "default":18 },
     { "type":"color", "id":"title_color", "label":"Title color", "default":"#FFFFFF" },
-    { "type":"color", "id":"list_color", "label":"List color", "default":"#FFFFFF" },
-    { "type":"color", "id":"dot_color", "label":"Bullet dot color", "default":"#FFFFFF" },
+    { "type":"color", "id":"body_color", "label":"Body color", "default":"#FFFFFF" },
+    { "type":"color", "id":"dot_color", "label":"Bullet dot", "default":"#FFFFFF" },
 
     { "type":"header", "content":"Controls" },
-    { "type":"color", "id":"arrow_bg", "label":"Next arrow background", "default":"#EC1C24" },
-    { "type":"color", "id":"arrow_bg_disabled", "label":"Prev arrow background", "default":"#6E58E0" },
-    { "type":"color", "id":"arrow_fg", "label":"Arrow stroke color", "default":"#FFFFFF" },
+    { "type":"color", "id":"arrow_prev_bg", "label":"Prev arrow background", "default":"#6E58E0" },
+    { "type":"color", "id":"arrow_next_bg", "label":"Next arrow background", "default":"#EC1C24" },
+    { "type":"color", "id":"arrow_fg", "label":"Arrow stroke", "default":"#FFFFFF" },
     { "type":"color", "id":"progress_track", "label":"Progress track", "default":"#FFFFFF40" },
-    { "type":"color", "id":"progress_fill", "label":"Progress fill", "default":"#FF2A2A" },
+    { "type":"color", "id":"progress_fill", "label":"Progress fill", "default":"#3B5BFF" },
     { "type":"range", "id":"progress_width", "label":"Progress width (% of content)", "min":30, "max":90, "step":1, "default":60 },
     { "type":"range", "id":"progress_height", "label":"Progress height (px)", "min":2, "max":10, "step":1, "default":4 }
   ],
@@ -265,22 +362,21 @@
       "name":"Service card",
       "settings":[
         { "type":"text", "id":"title", "label":"Title", "default":"Digital Marketing" },
-        { "type":"image_picker", "id":"image", "label":"Background image" },
-        { "type":"color", "id":"card_bg", "label":"Fallback card color", "default":"#0B0E22" },
-        { "type":"color", "id":"tint_color", "label":"Blend tint color", "default":"#000000" },
-        { "type":"range", "id":"tint_opacity", "label":"Tint opacity (%)", "min":0, "max":90, "step":1, "default":0 },
-        { "type":"textarea", "id":"bullets", "label":"Bullet items (one per line)", "default":"AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail" }
+        { "type":"textarea", "id":"subcopy", "label":"Sub copy", "default":"Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
+        { "type":"textarea", "id":"bullets", "label":"Bullet items (one per line)", "default":"AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail" },
+        { "type":"image_picker", "id":"image", "label":"Image (left)" },
+        { "type":"color", "id":"card_bg", "label":"Card background", "default":"#0B0E22" }
       ]
     }
   ],
   "presets":[
     {
-      "name":"Services Carousel",
+      "name":"Services – Split Carousel",
       "blocks":[
-        { "type":"service", "settings":{ "title":"SEO", "bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
+        { "type":"service", "settings":{ "title":"SEO", "subcopy":"Massive output. Measurable impact.", "bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
         { "type":"service", "settings":{ "title":"Digital Marketing" } },
-        { "type":"service", "settings":{ "title":"Development" } },
-        { "type":"service", "settings":{ "title":"UX/UI & CRO" } }
+        { "type":"service", "settings":{ "title":"Development", "subcopy":"Systems, products and platforms that scale." } },
+        { "type":"service", "settings":{ "title":"UX/UI & CRO", "subcopy":"Data-driven design across the customer journey." } }
       ]
     }
   ]
