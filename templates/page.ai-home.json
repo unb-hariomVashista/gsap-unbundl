@@ -34,63 +34,6 @@
         "canvas_density": 5
       }
     },
-    "aihorizontalshowcase_TExN3e": {
-      "type": "aihorizontalshowcase",
-      "blocks": {
-        "slide_HzXhgU": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/a9ce986d-3bab-4a15-ad28-856c5a75d751.png",
-            "heading_text": "Quantifiable Gains at Scale",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Massive Output. Measurable Impact.. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million. Creativity shouldn’t cost more—it should do more.</p>",
-            "subheading_color": "#cccccc",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        },
-        "slide_bPyWij": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "heading_text": "Creativity Refined, Not Replaced",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.</p>",
-            "subheading_color": "#ffffff",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        },
-        "slide_ebzTzY": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__398ebadc-caa0-4000-a8f4-973c028888ee_3.png",
-            "heading_text": "AI-Powered Creative Velocity",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time.</p>",
-            "subheading_color": "#ffffff",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        }
-      },
-      "block_order": [
-        "slide_HzXhgU",
-        "slide_bPyWij",
-        "slide_ebzTzY"
-      ],
-      "name": "AI Horizontal Pro",
-      "settings": {}
-    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -804,11 +747,67 @@
         "pad_t": 96,
         "pad_b": 96
       }
+    },
+    "aihorizontalshowcase_TExN3e": {
+      "type": "aihorizontalshowcase",
+      "blocks": {
+        "slide_HzXhgU": {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#07081d",
+            "image": "shopify://shop_images/a9ce986d-3bab-4a15-ad28-856c5a75d751.png",
+            "heading_text": "Quantifiable Gains at Scale",
+            "heading_color": "#ffffff",
+            "heading_align": "left",
+            "heading_font": "Mulish, sans-serif",
+            "subheading_text": "<p>Massive Output. Measurable Impact.. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million. Creativity shouldn’t cost more—it should do more.</p>",
+            "subheading_color": "#cccccc",
+            "subheading_align": "left",
+            "subheading_font": "Nunito Sans, sans-serif"
+          }
+        },
+        "slide_bPyWij": {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#07081d",
+            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
+            "heading_text": "Creativity Refined, Not Replaced",
+            "heading_color": "#ffffff",
+            "heading_align": "left",
+            "heading_font": "Mulish, sans-serif",
+            "subheading_text": "<p>Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.</p>",
+            "subheading_color": "#ffffff",
+            "subheading_align": "left",
+            "subheading_font": "Nunito Sans, sans-serif"
+          }
+        },
+        "slide_ebzTzY": {
+          "type": "slide",
+          "settings": {
+            "bg_color": "#07081d",
+            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__398ebadc-caa0-4000-a8f4-973c028888ee_3.png",
+            "heading_text": "AI-Powered Creative Velocity",
+            "heading_color": "#ffffff",
+            "heading_align": "left",
+            "heading_font": "Mulish, sans-serif",
+            "subheading_text": "<p>Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time.</p>",
+            "subheading_color": "#ffffff",
+            "subheading_align": "left",
+            "subheading_font": "Nunito Sans, sans-serif"
+          }
+        }
+      },
+      "block_order": [
+        "slide_HzXhgU",
+        "slide_bPyWij",
+        "slide_ebzTzY"
+      ],
+      "name": "AI Horizontal Pro",
+      "settings": {}
     }
   },
   "order": [
     "hero3d_4Hx66A",
-    "aihorizontalshowcase_TExN3e",
     "client_logo_marquee_TkcCFk",
     "ai_features_spotlight_yN4pwd",
     "aipoweredproduction_4jfrnN",
@@ -816,6 +815,7 @@
     "aimediacallout_9jbz6f",
     "scroller",
     "lead_capture_cM4jqn",
-    "aifa_qs_GF47YC"
+    "aifa_qs_GF47YC",
+    "aihorizontalshowcase_TExN3e"
   ]
 }
