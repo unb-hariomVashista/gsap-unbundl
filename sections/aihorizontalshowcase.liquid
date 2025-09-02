@@ -1,176 +1,145 @@
 {% comment %}
-  Section: Horz Scroll Responsive (Refined)
-  • Desktop: horizontal scroll via GSAP
-  • Mobile: natural height (no extra whitespace)
-  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
+  Section: Horz Scroll Responsive (Re-engineered)
+  - Desktop: Smooth horizontal scroll powered by GSAP as user scrolls vertically.
+  - Mobile: A clean, standard vertical layout of slides. No horizontal scroll or overflow.
+  - Schema updated to use range sliders for better UX in the theme editor.
 {% endcomment %}
 
 <style>
-  :root {
-    /* Design tokens */
-    --gutter-d: 120px;
-    --gutter-t: 56px;
-    --gutter-m: 20px;
-    --container-max: 1200px;
-    --radius-desktop: 12px;
-    --hs-break-desktop: 900px;
-  }
-
-  html, body { overflow-x: hidden; margin:0; padding:0; }
-
-  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
   #hs-{{ section.id }} {
+    /* The main container for the section */
     position: relative;
-    height: auto;
-    /* mobile bottom padding control */
-    padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
-  }
-  @media (min-width: var(--hs-break-desktop)) {
-    #hs-{{ section.id }} {
-      /* pin duration = #slides × 120vh */
-      height: calc({{ section.blocks.size }} * 120vh);
-    }
+    background-color: {{ section.blocks.first.settings.bg_color }}; /* Fallback BG from first slide */
+    overflow-x: hidden; /* Prevents any horizontal overflow */
   }
 
-  .track { position: relative; height: 100%; }
-  .sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
+  /* --- Mobile First Styles --- */
+  .hs-{{ section.id }}__mobile-wrapper {
+    /* On mobile, this wrapper just stacks the slides vertically */
+    display: grid;
+    gap: 48px;
+    padding: {{ section.settings.padding_vertical_mobile }}px {{ section.settings.padding_horizontal_mobile }}px;
+  }
+
+  .hs-{{ section.id }}__slide {
+    /* Each slide on mobile is a self-contained unit */
+    display: grid;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .hs-{{ section.id }}__visual {
     overflow: hidden;
+    border-radius: 12px;
   }
 
-  .slider {
-    display: flex;
-    /* mobile: fixed flex width; desktop switch to max-content */
-    width: calc({{ section.blocks.size }} * 100vw);
-    height: 100%;
-    will-change: transform;
-  }
-  @media (min-width: var(--hs-break-desktop)) {
-    .slider { width: max-content; }
-  }
-
-  .slide {
-    flex: 0 0 100vw;
-    height: 100vh;
-    box-sizing: border-box;
-    /* fallback bg if you forget inline style */
-    background: #07081D;
-  }
-
-  /* MOBILE: 50% image / 40% text, full-bleed */
-  .slide-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .visual {
-    height: 80vh;
-    overflow: hidden;
-    margin: 0 var(--gutter-m);
-  }
-  .visual img {
+  .hs-{{ section.id }}__visual img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 0;
-  }
-  .text {
-    height: 40vh;
-    padding: 0 var(--gutter-m);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  .headline {
-    margin: 0 0 var(--gutter-m);
-    line-height: 1.1;
-  }
-  .subcopy {
-    margin: 0;
-    line-height: 1.4;
   }
 
-  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
-  @media (min-width: var(--hs-break-desktop)) {
-    .slide-content {
+  .hs-{{ section.id }}__headline {
+    font-family: 'Mulish', sans-serif;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .hs-{{ section.id }}__subcopy {
+    font-family: 'Nunito Sans', sans-serif;
+    line-height: 1.5;
+    max-width: 60ch;
+    margin: 0 auto;
+  }
+
+  /* Hide desktop-only elements on mobile */
+  .hs-{{ section.id }}__track {
+    display: none;
+  }
+
+
+  /* --- Desktop Styles (900px and up) --- */
+  @media (min-width: 900px) {
+    /* Hide mobile wrapper on desktop */
+    .hs-{{ section.id }}__mobile-wrapper {
+      display: none;
+    }
+    
+    /* Show and set up the track for the animation */
+    .hs-{{ section.id }}__track {
+      display: block;
+      position: relative;
+      height: calc({{ section.blocks.size }} * 100vh); /* This height creates the scroll distance */
+    }
+
+    .hs-{{ section.id }}__sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hs-{{ section.id }}__slider {
+      display: flex;
+      width: max-content; /* Let the slides determine the width */
+      height: 100%;
+    }
+
+    .hs-{{ section.id }}__slide {
+      width: 100vw;
+      height: 100vh;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: var(--gutter-d);
-      max-width: var(--container-max);
-      margin: 0 auto;
-      height: 100%;
-      padding: 0 var(--gutter-d);
+      gap: 56px;
       align-items: center;
+      padding: 0 10vw;
     }
-    .visual {
-      height: 80vh;
-      margin: 0;
-      border-radius: var(--radius-desktop);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    }
-    .text {
-      height: auto;
+
+    .hs-{{ section.id }}__text {
       text-align: left;
-      align-items: flex-start;
-      padding: 0;
     }
-    .headline { font-size: clamp(48px,6vw,72px); }
-    .subcopy { font-size: clamp(18px,2.5vw,24px); }
+     .hs-{{ section.id }}__subcopy {
+      margin: 0;
+    }
   }
 </style>
 
 <section id="hs-{{ section.id }}">
-  <div class="track">
-    <div class="sticky">
-      <div class="slider">
+  <!-- Desktop Horizontal Scroll Container -->
+  <div class="hs-{{ section.id }}__track">
+    <div class="hs-{{ section.id }}__sticky">
+      <div class="hs-{{ section.id }}__slider">
         {% for block in section.blocks %}
           <div
-            class="slide"
+            class="hs-{{ section.id }}__slide"
             style="background-color: {{ block.settings.bg_color }};"
           >
-            <div class="slide-content">
-              <div class="visual">
-                {% if block.settings.image %}
-                  <img
-                    src="{{ block.settings.image | image_url: width:800 }}"
-                    srcset="
-                      {{ block.settings.image | image_url: width:400 }} 400w,
-                      {{ block.settings.image | image_url: width:800 }} 800w,
-                      {{ block.settings.image | image_url: width:1400 }} 1400w"
-                    sizes="(max-width:899px) 100vw, 50vw"
-                    alt="{{ block.settings.image.alt | escape }}"
-                    loading="lazy">
-                {% endif %}
-              </div>
-              <div class="text">
-                <h2
-                  class="headline"
-                  style="
-                    color: {{ block.settings.heading_color }};
-                    font-size: {{ block.settings.heading_size }};
-                    font-weight: {{ block.settings.heading_weight }};
-                    text-align: {{ block.settings.heading_align }};
-                    font-family: {{ block.settings.heading_font }};
-                  "
+            <div class="hs-{{ section.id }}__visual">
+              {% if block.settings.image %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1400 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
                 >
-                  {{ block.settings.heading_text }}
-                </h2>
-                <div
-                  class="subcopy"
-                  style="
-                    color: {{ block.settings.subheading_color }};
-                    font-size: {{ block.settings.subheading_size }};
-                    font-weight: {{ block.settings.subheading_weight }};
-                    text-align: {{ block.settings.subheading_align }};
-                    font-family: {{ block.settings.subheading_font }};
-                  "
-                >
-                  {{ block.settings.subheading_text }}
-                </div>
+              {% else %}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {% endif %}
+            </div>
+            <div class="hs-{{ section.id }}__text">
+              <h2
+                class="hs-{{ section.id }}__headline"
+                style="color: {{ block.settings.heading_color }}; font-size: clamp(36px, 5vw, {{ block.settings.heading_size }}px); font-weight: {{ block.settings.heading_weight }};"
+              >
+                {{ block.settings.heading_text }}
+              </h2>
+              <div
+                class="hs-{{ section.id }}__subcopy"
+                style="color: {{ block.settings.subheading_color }}; font-size: clamp(16px, 2.5vw, {{ block.settings.subheading_size }}px); font-weight: {{ block.settings.subheading_weight }};"
+              >
+                {{ block.settings.subheading_text }}
               </div>
             </div>
           </div>
@@ -178,48 +147,124 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Vertical Scroll Container -->
+  <div class="hs-{{ section.id }}__mobile-wrapper">
+    {% for block in section.blocks %}
+      <div
+        class="hs-{{ section.id }}__slide"
+        style="background-color: {{ block.settings.bg_color }}; padding: 32px 24px; border-radius: 12px;"
+      >
+        <div class="hs-{{ section.id }}__visual">
+          {% if block.settings.image %}
+            <img
+              src="{{ block.settings.image | image_url: width: 800 }}"
+              alt="{{ block.settings.image.alt | escape }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          {% else %}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {% endif %}
+        </div>
+        <div class="hs-{{ section.id }}__text">
+          <h2
+            class="hs-{{ section.id }}__headline"
+            style="color: {{ block.settings.heading_color }}; font-size: clamp(28px, 6vw, 36px); font-weight: {{ block.settings.heading_weight }};"
+          >
+            {{ block.settings.heading_text }}
+          </h2>
+          <div
+            class="hs-{{ section.id }}__subcopy"
+            style="color: {{ block.settings.subheading_color }}; font-size: 16px; font-weight: {{ block.settings.subheading_weight }};"
+          >
+            {{ block.settings.subheading_text }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
+  // It's a best practice to load GSAP from your theme's global scripts,
+  // but this ensures it runs if loaded here.
+  function initHorizontalScroll() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      console.warn('GSAP or ScrollTrigger not loaded. Skipping horizontal scroll animation.');
+      return;
+    }
 
     const sectionEl = document.getElementById('hs-{{ section.id }}');
-    const slider    = sectionEl.querySelector('.slider');
-    const slides    = gsap.utils.toArray('.slide', slider);
+    if (!sectionEl) return;
 
-    ScrollTrigger.create({
-      trigger: sectionEl.querySelector('.track'),
-      start: 'top top',
-      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
-      pin: sectionEl.querySelector('.sticky'),
-      scrub: 10,
-      invalidateOnRefresh: true,
-      animation: gsap.to(slider, {
-        xPercent: -99 * (slides.length - 1),
-        ease: 'none'
-      })
+    // Use GSAP's matchMedia for responsive animations
+    ScrollTrigger.matchMedia({
+      // Desktop animation (900px and up)
+      "(min-width: 900px)": function() {
+        const track = sectionEl.querySelector('.hs-{{ section.id }}__track');
+        const sticky = sectionEl.querySelector('.hs-{{ section.id }}__sticky');
+        const slider = sectionEl.querySelector('.hs-{{ section.id }}__slider');
+        const slides = gsap.utils.toArray('.hs-{{ section.id }}__slide', slider);
+
+        if(!track || !sticky || !slider || slides.length === 0) return;
+
+        // The animation: move the slider horizontally as the user scrolls vertically
+        const tween = gsap.to(slider, {
+          x: () => -(slider.scrollWidth - window.innerWidth),
+          ease: 'none' // Linear movement
+        });
+
+        // The trigger: pins the sticky element and scrubs the animation
+        ScrollTrigger.create({
+          animation: tween,
+          trigger: track,
+          pin: sticky,
+          start: 'top top',
+          end: () => `+=${slider.scrollWidth - window.innerWidth}`,
+          scrub: 1, // Smoothly links scroll position to animation progress
+          invalidateOnRefresh: true // Recalculates on resize
+        });
+      },
+
+      // Mobile (up to 899px) - no animation
+      "(max-width: 899px)": function() {
+        // No JavaScript needed, CSS handles the vertical layout.
+        // GSAP's matchMedia automatically kills the desktop animation
+        // when resizing down, preventing conflicts.
+      }
     });
+  }
 
-    window.addEventListener('resize', ScrollTrigger.refresh);
-  });
+  // Check if GSAP is already loaded, otherwise wait for it.
+  if (window.gsap && window.ScrollTrigger) {
+    initHorizontalScroll();
+  } else {
+    document.addEventListener('gsap-loaded', initHorizontalScroll);
+  }
 </script>
 
 {% schema %}
 {
-  "name": "Horz Scroll Responsive",
+  "name": "Horizontal Scroll",
   "max_blocks": 6,
   "settings": [
     {
+      "type": "header",
+      "content": "Mobile Layout"
+    },
+    {
       "type": "range",
-      "id": "bottom_pad_mobile",
-      "label": "Extra bottom padding (mobile)",
-      "min": 0,
-      "max": 200,
-      "step": 10,
-      "unit": "px",
-      "default": 0
+      "id": "padding_vertical_mobile",
+      "label": "Vertical Padding",
+      "min": 0, "max": 100, "step": 4, "unit": "px", "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_mobile",
+      "label": "Horizontal Padding",
+      "min": 0, "max": 50, "step": 2, "unit": "px", "default": 24
     }
   ],
   "blocks": [
@@ -227,43 +272,30 @@
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "color",        "id": "bg_color",           "label": "Background Color",       "default": "#07081D" },
-        { "type": "image_picker", "id": "image",              "label": "Image" },
-        { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
-        { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "clamp(24px,5vw,48px)" },
-        { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
-        {
-          "type": "select",       "id": "heading_align",
-          "label": "Heading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
-        { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
-        { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
-        { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "clamp(14px,3vw,20px)" },
-        { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
-        {
-          "type": "select",       "id": "subheading_align",
-          "label": "Subheading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
-        { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
+        { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#0B0E1C" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "header", "content": "Heading" },
+        { "type": "text", "id": "heading_text", "label": "Text", "default": "Your Heading" },
+        { "type": "color", "id": "heading_color", "label": "Color", "default": "#FFFFFF" },
+        { "type": "range", "id": "heading_size", "label": "Max Font Size (px)", "min": 24, "max": 80, "step": 2, "default": 48 },
+        { "type": "range", "id": "heading_weight", "label": "Font Weight", "min": 400, "max": 900, "step": 100, "default": 800 },
+        { "type": "header", "content": "Subheading" },
+        { "type": "richtext", "id": "subheading_text", "label": "Text", "default": "<p>Your Subheading</p>" },
+        { "type": "color", "id": "subheading_color", "label": "Color", "default": "#B8C0CC" },
+        { "type": "range", "id": "subheading_size", "label": "Max Font Size (px)", "min": 16, "max": 32, "step": 1, "default": 20 },
+        { "type": "range", "id": "subheading_weight", "label": "Font Weight", "min": 400, "max": 700, "step": 100, "default": 400 }
       ]
     }
   ],
   "presets": [
-    { "name": "Horz Scroll Responsive" }
+    { 
+      "name": "Horizontal Scroll",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
   ]
 }
 {% endschema %}
