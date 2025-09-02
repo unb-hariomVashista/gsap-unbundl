@@ -174,19 +174,36 @@
 
 
    .hs-section-{{ section.id }} {
--   --gutter-mobile: 12px; /* Reduced from 20px */
-+   --gutter-mobile: 8px;  /* Tightened spacing for mobile */
- }
+  --mobile-bp: 900px;
+- --gutter-mobile: 12px;
++ --gutter-mobile: 8px;    /* Tighter overall slide padding */
+  --gutter-desktop: 60px;
+  --container-width: 1400px;
+  --border-radius: 12px;
+}
 
- .hs-slide-{{ section.id }} {
--   padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile);
-+   padding: var(--gutter-mobile) var(--gutter-mobile) .1 * var(--gutter-mobile) var(--gutter-mobile);
- }
+/* Mobile First – Stack slides vertically */
+.hs-slide-{{ section.id }} {
+- padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile);
++ padding: var(--gutter-mobile) var(--gutter-mobile) 0; /* No bottom padding */
+}
 
- .hs-content-{{ section.id }} {
--   gap: 16px; /* Reduced from 20px */
-+   gap: 12px; /* Further reduced on mobile */
- }
+.hs-content-{{ section.id }} {
+- gap: 16px;
++ gap: 8px;                   /* Tighter content gap */
+}
+
+.hs-text-{{ section.id }} {
+- gap: 12px;
++ gap: 8px;                   /* Tighter text gap */
+}
+
+/* Last slide on mobile still gets bottom padding */
+.hs-slide-{{ section.id }}:last-child {
+- padding-bottom: var(--gutter-mobile);
++ padding-bottom: var(--gutter-mobile);
+}
+
 </style>
 
 <section class="hs-section-{{ section.id }}" id="hs-section-{{ section.id }}">
