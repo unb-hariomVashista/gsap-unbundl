@@ -208,17 +208,12 @@
 @media (max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
   /* Layout: logo left, hamburger right */
   .ub-header__inner{ justify-content:space-between; align-items:center; gap:12px; }
-
-  /* Left: logo */
-  .ub-logo{ margin-left:0; }
-
-  /* Right: hamburger (override any earlier left-order rules) */
-  .ub-ham{ display:block; order:0 !important; margin-left:auto; }
-
+  .ub-ham{ display:block; margin-left:auto; }
   /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
   .ub-cta{ display:none; }
 }
+
 
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
 .ub-ham span:nth-child(1){ top:30%; } .ub-ham span:nth-child(2){ top:50%; } .ub-ham span:nth-child(3){ top:70%; }
