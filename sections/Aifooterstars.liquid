@@ -1,6 +1,7 @@
 {% comment %}
   Section: Ubundl Footer V2 with Interactive Starfield
   - Merged the three.js starfield animation directly into the footer background.
+  - V2 FIX: Corrected JavaScript logic to ensure star texture loads before rendering.
   - Features mouse-reactive circular stars and a central orbiting blue star.
   - Fully customizable via the theme editor.
 {% endcomment %}
@@ -251,24 +252,48 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Particle System ---
   const numStars = {{ section.settings.star_count }};
   const positions = new Float32Array(numStars * 3);
-  const starColors = new Float32Array(numStars * 3);
   const velocities = new Float32Array(numStars * 3);
   const originalPositions = new Float32Array(numStars * 3);
 
-  const starTexture = new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAA6RJREFUWHbVl0tPE1EUx/8vW9AQRWoMgiWNiwEbaaIiamAxmDAgUa8I/gA3bsRqiA8wGhcjRoKJRERISE0aESNGYyAmWhEU3QRKVLsP82bem9Fq+40S1z/Jm3t+33v+5pw7d0yIAvjYwEChQrgCROC3wBngi+K/AF+Av2l5OQyAtoA3gbvAfeAP0A8c/2XUtUKAPBf6A+uB4+AasA70Ah2A+UAlMEd0eQnAUOAisB7oBw50gLOAVeAecA44DlwCTgDbTRkHQBVwGVgDNAMnmoAzwDXgGvAB+An8BM50ARcAc4FfQAuYAzQCJ+nAIaAV+A/8BO4bMhYAa4GPwAxgAnAG7GoDB4CrwA1gGfhhylgAnAGOAfeBA8A8sLgNHACuAbeBbcDbpIwFwCfgLPAA2A0s34A24CrwJPAXODVlLAC+A3eA+8BRYBE42QauAZeA+8C24PyljAXAM+Bf4B1wEfgKvOgG1gG3gPPAXuDXpIwFwFvgPHAVuAhcAs/cgGvgZvASeA3cBW5J2VgAfAUeAd8AfwLvwDk3cA+4CbwAfgDPJX0sAD4F7gGnwIjgE3i5DbwCLgD3gXfAPZJ+FgBfAbeBJ8BBYBrY2gZWAUeBT8AH4EGkjwXAy+AmsA0cASYAQzcga4DzwC3gHvAkyT4LAPWAo8BGYBswAfy4AbcBJ4CbwAfgSZJ9FhDdgJnAdeAhMEoDAE8BD4BnwLpD+iwgrgInwB3gJnC6AcBZYBl4DVwB7kj2WUBcBd4Ap4APwFfg7Qb8A1wCDgC/JLssIK4BjwBHgA/AcuBOG7gE3Ab2AjcluywgfgaOAkeB1cCF4I4bsBnYBlwCvkvxWED8C7wDDgKHgY3AmQ3ASeBR4CvglhTPAuJn4G3gAHACWA683AAcBl4C7gP3pXgWEH8CpwC/gL/ABeBNBSBHgffA/cB9aZ4FxL8DZwFbgQfA7MAFN2Aj8BzwHPgixbMA+A5cB54CN4HTwKwbsAU4B3wPXJTiWUD8GLgGvAJuAsvA/Rswe4C7wC3gZkkfC4ivgdOAJcAGYA/wtg2cBp4BvwD3gPtI/FgAnAUeAj8A34CPwNNuYB14BnwD/Jv0sQD4HrgCvAbeBd8AP3AD/BncBe4D7yT5LADeA4eB1cCtwFfg5jbQE3gJ3Af+RLLPAuJW8APwHjgNvAFWAkM3YAuYBp4B14CHSbZZAJwEXgLXgGPAcWBoA7YDZwBHgG2J9gLAfuBW8BPwHfgSWAkM2oBdwC/gG+DrlL4WAGvAHeAN8BXYBlwCDm4D3wK/AL+Bf5D6WgC8A74B3gEHgK8WcHcDs4BPwL7wzXl5/gCx9pMTF51w0gAAAABJRU5ErkJggg==');
+  for (let i = 0; i < numStars; i++) {
+    const i3 = i * 3;
+    positions[i3] = (Math.random() - 0.5) * 25;
+    positions[i3 + 1] = (Math.random() - 0.5) * 25;
+    positions[i3 + 2] = (Math.random() - 0.5) * 15;
+    originalPositions[i3] = positions[i3];
+    originalPositions[i3 + 1] = positions[i3 + 1];
+    originalPositions[i3 + 2] = positions[i3 + 2];
+    velocities[i3] = velocities[i3 + 1] = velocities[i3 + 2] = 0;
+  }
 
-  const material = new THREE.PointsMaterial({
-    map: starTexture,
-    size: 0.1, // Adjust size to make the circle texture visible
-    transparent: true,
-    opacity: 0.8,
-    blending: THREE.AdditiveBlending // Gives a nice glow effect
-  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  
+  // CORRECTED: Use a callback to ensure the texture is loaded before the material is created.
+  new THREE.TextureLoader().load(
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAABKJJREFUWHbFV0tPE1EU/v/uDRsaGgoGGr4CNAoBJIaIBmOi0agXJBoYDeLBj0BiICaCQQcDDcaIBI0KiVFjAklMNCYlUdGgENQmkjY+3vS6dud22223hZJcMu/eu/O953zn3HMHwR8oqVRaMhQ/S5K7iPgZSAu59wESfO/5aR63Vz4HwB7gL+AmsE863Yp3gCPAH2A7cAK4BjwLPAI+AWuBfQ7qA8BV4DzwGdgDXAN+BP4FXgGfA0sA+M3Ae+B28BH4BHgOPACuA2+AfcB5H9UFwEngJfAWeAgsAI8BD4D3wJvAR+A0sI/L+QrgGvAKeAZ8CBwA2+CPwDHgLPAZ+Bw43QH8GTgOnABeB84Ct4EngS/A3cD/3SgLgK/AV+AH4CHwFrgOXAKeBH4FjgKHgGfA9cC/3agLgN/AD8DfzQC/Ag+BfcBvYDuwD/gKeAicAt4DfwI/7kF5AvgUeA+8BR4FngNvAFeBL4G/gS/A5cCbO1QeAF8BD4FPgPPAg+A98CxwEngO/B9c7QB8CTwEngSPAc+BfwCfgSfA3cBNYEdP5QXAfeA+8AOYD5wBvgN+Au8Cu4A/gPPASeAEsLOndgXAReAM8CSwDBwCfgW+AbeBXcA/YAl4CHwG7O7p/AIYBN4FtwNvgX3Am8A34CHwGbgN/BXcD5wCljs6WwBbgTfAm8BX4EvgT+CnwF/gNvAN+BGYD3R2wFzgJfBJ8BR4BtwB3gD/Am8Ce4CdwPPAc8D5TmcLYA+wAvgIeAJcAm8Cd4EvwD/gL3AL+AEcAXs6GwCzgG3A3eA+sBW4DjwF3gR+A7cBL4APgFfOjgVgC3ASuAOcApcDDwGngVfApuAz8IczZwWwj83AF+An4FvgJ+AP4CHwM3AN+B9wAHzm7AwA+4FdwGvgT+BL4FvgV+AwcBO4DrwEHnS2APcB94AvQJ8BbwP/gA/AbWCfO/UF4Gfgf+BLkFwO3AA+AW+Bf8A/wKkOTk8B3Ae2A9uAz8B34FngI/A78CfwC7gF/BvE14A/gV/AJ8B+4FngW+A18B24CjwAzgNHgrB+A98Df4GfQY4D/4F3wD/gK/ADuBfYh8J7EfgW+B34DrgOfABWA4+BFcDfIBkQfwMHgI/AF+B/4D+QP+R/8BdwEzgGvA/uAwfB6w0gLgGvAc+BXz8A/wOvgaOA3cAnST4KiFPASeA0cAl4DVwFngIfA0uAvcAncBNSToKiBfAR8CNwB7gP/Am8BG4BN4F9wEHgEHASmJXSzwLic+BX4DzwJPALeBF4G/gT2A+uAk+AV8H/vVIXAO8B34CvgffA78An4H3gM3AI+AV4AfgC3B+U9yIgPgK+BO4BPwGPgduBH4DPwCPgP3AK+Aq8D5T3IiB+Bj4BZwDPgD+Bl8CfgOfAI+AbcBl4DvgVqO5BfAQ8BD4GPgQfA/eA5cC/wGfgHnAJeA9cD/Q5K/cAuAjcDv4FfgH+BN4GbgE/A9uA+8B+4GpwG/gLKOxD/Ap8CPwT/D/sBfYCnwMPgUuBr8DtwFvgIvAf+Ad8B/wJ3ASeA98Cf+5y/gZgHfga+BN4B14CDwDPgWXAX+Bw8CZwGLgF/Aq8B3wCdgN8/v8lP0EcjM0k1oTxgwAAAABJRU5ErkJggg==',
+    (starTexture) => {
+      // THIS IS THE FIX: The following code only runs AFTER the texture is fully loaded.
+      const material = new THREE.PointsMaterial({
+        map: starTexture,
+        size: 0.15, // Slightly larger for better visibility
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      });
 
-  const stars = new THREE.Points(geometry, material);
-  scene.add(stars);
+      const stars = new THREE.Points(geometry, material);
+      scene.add(stars);
 
-  // Orbiting Blue Star
+      // Now that the scene is built, start the animation.
+      animate();
+    }
+  );
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  
+  // Orbiting Blue Star (can be created immediately)
   const orbitRadius = 2.5;
   const orbitSpeed = 0.005;
   const blueStarGeometry = new THREE.SphereGeometry(0.08, 16, 16);
@@ -294,10 +319,9 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(animate);
     const elapsedTime = clock.getElapsedTime();
 
-    // Animate orbiting star
     blueStar.position.x = Math.cos(elapsedTime * orbitSpeed * 10) * orbitRadius;
     blueStar.position.y = Math.sin(elapsedTime * orbitSpeed * 10) * orbitRadius;
-    blueStar.position.z = Math.sin(elapsedTime * orbitSpeed * 10) * 2; // give it some z-axis movement
+    blueStar.position.z = Math.sin(elapsedTime * orbitSpeed * 10) * 2;
     pointLight.position.copy(blueStar.position);
 
     mouse.x += (targetMouse.x - mouse.x) * 0.05;
@@ -310,28 +334,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const interactionRadius = 2, repelForce = 0.01, returnForce = 0.0005, damping = 0.95;
 
-    for (let i = 0; i < numStars; i++) {
-      const i3 = i * 3;
-      const dx = positions[i3] - pos.x, dy = positions[i3 + 1] - pos.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
+    // This check ensures we only update stars if they exist
+    const stars = scene.getObjectByProperty('type', 'Points');
+    if (stars) {
+      const positions = stars.geometry.attributes.position.array;
+      for (let i = 0; i < numStars; i++) {
+        const i3 = i * 3;
+        const dx = positions[i3] - pos.x, dy = positions[i3 + 1] - pos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
 
-      if (dist < interactionRadius) {
-        const force = (interactionRadius - dist) * repelForce;
-        velocities[i3] += (dx / dist) * force;
-        velocities[i3 + 1] += (dy / dist) * force;
+        if (dist < interactionRadius) {
+          const force = (interactionRadius - dist) * repelForce;
+          velocities[i3] += (dx / dist) * force;
+          velocities[i3 + 1] += (dy / dist) * force;
+        }
+        velocities[i3] -= (positions[i3] - originalPositions[i3]) * returnForce;
+        velocities[i3 + 1] -= (positions[i3 + 1] - originalPositions[i3 + 1]) * returnForce;
+        velocities[i3] *= damping;
+        velocities[i3 + 1] *= damping;
+        positions[i3] += velocities[i3];
+        positions[i3 + 1] += velocities[i3 + 1];
       }
-      velocities[i3] -= (positions[i3] - originalPositions[i3]) * returnForce;
-      velocities[i3 + 1] -= (positions[i3 + 1] - originalPositions[i3 + 1]) * returnForce;
-      velocities[i3] *= damping;
-      velocities[i3 + 1] *= damping;
-      positions[i3] += velocities[i3];
-      positions[i3 + 1] += velocities[i3 + 1];
+      stars.geometry.attributes.position.needsUpdate = true;
+      stars.rotation.y += 0.0001;
     }
-    stars.geometry.attributes.position.needsUpdate = true;
-    stars.rotation.y += 0.0001;
+    
     renderer.render(scene, camera);
   }
-  animate();
 
   function onResize() {
     const width = section.clientWidth;
@@ -403,3 +432,4 @@ document.addEventListener('DOMContentLoaded', () => {
   ]
 }
 {% endschema %}
+
