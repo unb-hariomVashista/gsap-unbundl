@@ -2,8 +2,8 @@
   Section: faq-accordion
   Purpose: Fully customizable FAQ accordion with a luxurious, minimal design,
            staggered animations, and a "View More" feature.
-  V2 Update: Replaced individual color settings with a robust "Color Scheme" selector
-             to ensure text visibility and simplify customization.
+  V3 Update: Added more specific CSS for answer content to guarantee visibility
+             across both light and dark color schemes.
 {% endcomment %}
 
 {%- liquid
@@ -64,7 +64,7 @@
     font-weight: 400;
     font-size: clamp(16px, 2.5vw, 18px);
     margin: 0 0 48px;
-    color: var(--text-color);
+    color: var(--muted-color);
     max-width: 65ch;
   }
 
@@ -130,12 +130,31 @@
     max-height: 0;
     overflow: hidden;
     transition: max-height .5s cubic-bezier(0.4, 0, 0.2, 1);
-    color: var(--muted-color);
     line-height: 1.6;
   }
   
   .faq__item-content .inner-content {
     padding-bottom: 24px;
+    color: var(--muted-color);
+  }
+
+  /* Ensures all rich text elements inside the answer use the correct, visible color */
+  .faq__item-content .inner-content p,
+  .faq__item-content .inner-content ul,
+  .faq__item-content .inner-content ol,
+  .faq__item-content .inner-content li,
+  .faq__item-content .inner-content strong,
+  .faq__item-content .inner-content em {
+    color: inherit; 
+  }
+
+  .faq__item-content .inner-content a {
+    color: var(--accent-color);
+    text-decoration: underline;
+  }
+
+  .faq__item-content .inner-content a:hover {
+    text-decoration: none;
   }
   
   .faq__view-more-btn {
@@ -316,3 +335,4 @@
   ]
 }
 {% endschema %}
+
