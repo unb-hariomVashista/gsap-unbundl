@@ -1,12 +1,13 @@
 {% comment %}
-  Section: Horz Scroll Responsive (fixed)
-  • Desktop (>=900px): GSAP horizontal scroll with sticky pin
-  • Mobile (<900px): stacked, natural height (no transform, no sticky)
-  • Keeps theme editor setting: bottom_pad_mobile
+  Section: Horz Scroll Responsive (Refined)
+  • Desktop: horizontal scroll via GSAP
+  • Mobile: natural height (no extra whitespace)
+  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
 {% endcomment %}
 
 <style>
   :root {
+    /* Design tokens */
     --gutter-d: 120px;
     --gutter-t: 56px;
     --gutter-m: 20px;
@@ -17,23 +18,21 @@
 
   html, body { overflow-x: hidden; margin:0; padding:0; }
 
-  /* Wrapper */
+  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
   #hs-{{ section.id }} {
     position: relative;
-    height: auto; /* mobile natural height */
+    height: auto;
+    /* mobile bottom padding control */
     padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
   }
-
-  /* Desktop: reserve pin-height proportional to slide count */
-  @media (min-width: 900px) {
+  @media (min-width: var(--hs-break-desktop)) {
     #hs-{{ section.id }} {
-      height: calc({{ section.blocks.size }} * 100vh);
+      /* pin duration = #slides × 120vh */
+      height: calc({{ section.blocks.size }} * 120vh);
     }
   }
 
   .track { position: relative; height: 100%; }
-
-  /* Sticky only matters on desktop (on mobile we’ll just ignore it) */
   .sticky {
     position: sticky;
     top: 0;
@@ -41,64 +40,62 @@
     overflow: hidden;
   }
 
-  /* --- MOBILE (<900px): STACKED --- */
-  @media (max-width: 899px) {
-    .slider {
-      display: block;       /* stack children */
-      width: 100%;          /* no horizontal surface */
-      height: auto;
-    }
-    .slide {
-      width: 100%;
-      height: auto;         /* let content size the slide */
-      padding: 0 0 var(--gutter-m);
-      background: #07081D;
-      box-sizing: border-box;
-    }
-    .slide + .slide { margin-top: 32px; }
-
-    .slide-content {
-      display: flex;
-      flex-direction: column;
-      gap: var(--gutter-m);
-      height: auto;
-    }
-    .visual {
-      margin: 0 var(--gutter-m);
-      height: auto;
-    }
-    .visual img {
-      width: 100%;
-      height: auto;         /* no vh on mobile */
-      display: block;
-      border-radius: 10px;
-      object-fit: cover;
-    }
-    .text {
-      padding: 0 var(--gutter-m);
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .headline { margin: 0; line-height: 1.15; }
-    .subcopy  { margin: 0; line-height: 1.45; }
+  .slider {
+    display: flex;
+    /* mobile: fixed flex width; desktop switch to max-content */
+    width: calc({{ section.blocks.size }} * 100vw);
+    height: 100%;
+    will-change: transform;
+  }
+  @media (min-width: var(--hs-break-desktop)) {
+    .slider { width: max-content; }
   }
 
-  /* --- DESKTOP (>=900px): HORIZONTAL STRIP --- */
-  @media (min-width: 900px) {
-    .slider {
-      display: flex;
-      width: max-content;   /* width equals sum of slide widths */
-      height: 100%;
-      will-change: transform;
-    }
-    .slide {
-      flex: 0 0 100vw;      /* each slide is full viewport width */
-      height: 100vh;
-      box-sizing: border-box;
-      background: #07081D;
-    }
+  .slide {
+    flex: 0 0 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    /* fallback bg if you forget inline style */
+    background: #07081D;
+  }
+
+  /* MOBILE: 50% image / 40% text, full-bleed */
+  .slide-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .visual {
+    height: 80vh;
+    overflow: hidden;
+    margin: 0 var(--gutter-m);
+  }
+  .visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .text {
+    height: 40vh;
+    padding: 0 var(--gutter-m);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .headline {
+    margin: 0 0 var(--gutter-m);
+    line-height: 1.1;
+  }
+  .subcopy {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
+  @media (min-width: var(--hs-break-desktop)) {
     .slide-content {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -113,26 +110,16 @@
       height: 80vh;
       margin: 0;
       border-radius: var(--radius-desktop);
-      overflow: hidden;
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    }
-    .visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
     }
     .text {
       height: auto;
       text-align: left;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 12px;
+      align-items: flex-start;
       padding: 0;
     }
-    .headline { font-size: clamp(48px,6vw,72px); margin: 0; }
-    .subcopy  { font-size: clamp(18px,2.5vw,24px); margin: 0; }
+    .headline { font-size: clamp(48px,6vw,72px); }
+    .subcopy { font-size: clamp(18px,2.5vw,24px); }
   }
 </style>
 
@@ -141,7 +128,10 @@
     <div class="sticky">
       <div class="slider">
         {% for block in section.blocks %}
-          <div class="slide" style="background-color: {{ block.settings.bg_color }};">
+          <div
+            class="slide"
+            style="background-color: {{ block.settings.bg_color }};"
+          >
             <div class="slide-content">
               <div class="visual">
                 {% if block.settings.image %}
@@ -192,56 +182,27 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    // Only proceed if GSAP + ScrollTrigger are present
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
 
-    const root    = document.getElementById('hs-{{ section.id }}');
-    const track   = root.querySelector('.track');
-    const sticky  = root.querySelector('.sticky');
-    const slider  = root.querySelector('.slider');
+    const sectionEl = document.getElementById('hs-{{ section.id }}');
+    const slider    = sectionEl.querySelector('.slider');
+    const slides    = gsap.utils.toArray('.slide', slider);
 
-    // Clear any transforms/pinning applied earlier
-    function resetSlider() {
-      gsap.set(slider, { clearProps: "all" });
-      // kill any triggers scoped to this section
-      ScrollTrigger.getAll().forEach(st => {
-        if (!st) return;
-        const trg = st.trigger || st.scroller || null;
-        if (trg && root.contains(trg)) st.kill(true);
-      });
-    }
-
-    // Desktop-only scroller; mobile is stacked content
-    ScrollTrigger.matchMedia({
-      "(min-width: 900px)": function() {
-        // re-evaluate slides each time (theme editor changes)
-        const slides = Array.from(slider.querySelectorAll('.slide'));
-        // pin + horizontal tween
-        const tween = gsap.to(slider, {
-          x: () => -(slider.scrollWidth - window.innerWidth),
-          ease: "none"
-        });
-
-        ScrollTrigger.create({
-          trigger: track,
-          start: "top top",
-          end: () => "+=" + (slider.scrollWidth - window.innerWidth),
-          pin: sticky,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          animation: tween
-        });
-
-        // refresh on resize/content change
-        window.addEventListener('resize', ScrollTrigger.refresh);
-      },
-
-      "(max-width: 899px)": function() {
-        // MOBILE: ensure nothing is pinned or transformed
-        resetSlider();
-      }
+    ScrollTrigger.create({
+      trigger: sectionEl.querySelector('.track'),
+      start: 'top top',
+      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
+      pin: sectionEl.querySelector('.sticky'),
+      scrub: 10,
+      invalidateOnRefresh: true,
+      animation: gsap.to(slider, {
+        xPercent: -99 * (slides.length - 1),
+        ease: 'none'
+      })
     });
+
+    window.addEventListener('resize', ScrollTrigger.refresh);
   });
 </script>
 
