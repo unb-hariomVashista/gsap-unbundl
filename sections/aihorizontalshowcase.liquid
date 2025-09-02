@@ -1,15 +1,13 @@
 {% comment %}
-  Horizontal Scroll Section - Final Production Version
-  • Eliminates white screen jumps completely
-  • Proper pin-spacer height calculation
-  • Mobile-first with desktop enhancement
-  • Handles all loading and timing edge cases
+  Horizontal Scroll Section - UX Refined
+  • Desktop: Last slide holds for extra scroll before transitioning
+  • Mobile: Reduced padding between slides for better flow
 {% endcomment %}
 
 <style>
   .hs-section-{{ section.id }} {
     --mobile-bp: 900px;
-    --gutter-mobile: 20px;
+    --gutter-mobile: 12px; /* Reduced from 20px */
     --gutter-desktop: 60px;
     --container-width: 1400px;
     --border-radius: 12px;
@@ -23,7 +21,7 @@
   .hs-wrapper-{{ section.id }} {
     position: relative;
     width: 100%;
-    background: #07081D; /* Fallback background */
+    background: #07081D;
   }
 
   .hs-container-{{ section.id }} {
@@ -43,7 +41,7 @@
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: var(--gutter-mobile);
+    padding: var(--gutter-mobile) var(--gutter-mobile) 0 var(--gutter-mobile); /* Removed bottom padding */
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -51,12 +49,17 @@
     position: relative;
   }
 
+  /* Last slide on mobile gets bottom padding */
+  .hs-slide-{{ section.id }}:last-child {
+    padding-bottom: var(--gutter-mobile);
+  }
+
   .hs-content-{{ section.id }} {
     width: 100%;
     max-width: 500px;
     display: flex;
     flex-direction: column;
-    gap: var(--gutter-mobile);
+    gap: 16px; /* Reduced from 20px */
     text-align: center;
   }
 
@@ -80,7 +83,7 @@
   .hs-text-{{ section.id }} {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px; /* Reduced from 16px */
   }
 
   .hs-heading-{{ section.id }} {
@@ -100,7 +103,7 @@
   /* Desktop - Horizontal Scroll */
   @media (min-width: 900px) {
     .hs-wrapper-{{ section.id }} {
-      /* JS will set this dynamically */
+      /* JS will set this dynamically with extra hold space */
       height: 100vh;
     }
 
@@ -140,6 +143,10 @@
       max-width: none;
       height: 70vh;
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .hs-text-{{ section.id }} {
+      gap: 24px;
     }
 
     .hs-heading-{{ section.id }} {
@@ -237,6 +244,7 @@
   
   const SECTION_ID = '{{ section.id }}';
   const MOBILE_BREAKPOINT = 900;
+  const HOLD_MULTIPLIER = 1.5; // Extra hold time for last slide
   
   let scrollTrigger = null;
   let loadedImages = 0;
@@ -274,20 +282,17 @@
     loadedImages++;
   };
   
-  // Calculate precise wrapper height
+  // Calculate wrapper height with extra hold space for last slide
   function calculateWrapperHeight() {
     if (!slider || isMobile()) return 'auto';
     
-    // Force layout calculation
-    const computedStyle = getComputedStyle(slider);
     const scrollWidth = slider.scrollWidth;
     const windowWidth = window.innerWidth;
-    
-    // Horizontal travel distance
     const travelDistance = Math.max(0, scrollWidth - windowWidth);
     
-    // Total height = travel distance + one viewport
-    const totalHeight = travelDistance + window.innerHeight;
+    // Add extra space for last slide hold (1 viewport height)
+    const holdSpace = window.innerHeight;
+    const totalHeight = travelDistance + window.innerHeight + holdSpace;
     
     return `${totalHeight}px`;
   }
@@ -301,39 +306,49 @@
     isInitialized = false;
   }
   
-  // Initialize desktop horizontal scroll
+  // Initialize desktop horizontal scroll with last slide hold
   function initDesktopScroll() {
     if (!isGsapReady() || isMobile() || !slider || !container || !wrapper) {
       return;
     }
     
-    // Prevent double initialization
     if (isInitialized) return;
     
     gsap.registerPlugin(ScrollTrigger);
-    
-    // Clean up first
     destroyScrollTrigger();
     
-    // Calculate and set wrapper height
+    // Calculate dimensions
     const wrapperHeight = calculateWrapperHeight();
     wrapper.style.height = wrapperHeight;
     
-    // Get slides for animation
     const slides = slider.querySelectorAll(`.hs-slide-${SECTION_ID}`);
-    
     if (slides.length <= 1) return;
     
-    // Calculate travel distance
     const travelDistance = slider.scrollWidth - window.innerWidth;
-    
     if (travelDistance <= 0) return;
     
-    // Create scroll trigger
+    // Create timeline for better control
+    const tl = gsap.timeline();
+    
+    // Main horizontal scroll
+    tl.to(slider, {
+      x: -travelDistance,
+      ease: 'none',
+      duration: 1
+    });
+    
+    // Hold last slide (no movement)
+    tl.to(slider, {
+      x: -travelDistance, // Same position
+      ease: 'none',
+      duration: HOLD_MULTIPLIER - 1 // Hold duration
+    });
+    
+    // Create scroll trigger with the timeline
     scrollTrigger = ScrollTrigger.create({
       trigger: container,
       start: 'top top',
-      end: () => `+=${travelDistance}`,
+      end: () => `+=${travelDistance + window.innerHeight}`, // Extra space for hold
       pin: container,
       scrub: 1,
       anticipatePin: 1,
@@ -344,10 +359,7 @@
         wrapper.style.height = newHeight;
       },
       
-      animation: gsap.to(slider, {
-        x: () => -travelDistance,
-        ease: 'none'
-      })
+      animation: tl
     });
     
     isInitialized = true;
@@ -369,11 +381,9 @@
     if (isMobile()) {
       initMobileLayout();
     } else {
-      // Wait for GSAP and initial images
       if (isGsapReady()) {
         initDesktopScroll();
       } else {
-        // Retry if GSAP not loaded yet
         setTimeout(init, 100);
       }
     }
@@ -417,7 +427,6 @@
   document.addEventListener('shopify:section:unload', function(event) {
     if (event.detail.sectionId === SECTION_ID) {
       destroyScrollTrigger();
-      // Clean up global functions
       delete window[`hsImageLoaded_${SECTION_ID}`];
       delete window[`hsImageError_${SECTION_ID}`];
     }
@@ -444,7 +453,7 @@
     },
     {
       "type": "paragraph",
-      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides vertically on mobile. Add 3-5 slides for best results."
+      "content": "This section creates a horizontal scrolling experience on desktop (900px+) and stacks slides vertically on mobile. The last slide holds for an extra scroll on desktop before transitioning."
     }
   ],
   "blocks": [
