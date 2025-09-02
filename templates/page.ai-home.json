@@ -810,6 +810,24 @@
         "pad_t": 96,
         "pad_b": 96
       }
+    },
+    "aiinteractivestarfield_QEmUGg": {
+      "type": "aiinteractivestarfield",
+      "name": "Interactive Starfield CTA",
+      "settings": {
+        "heading": "",
+        "subheading": "",
+        "button_text": "",
+        "button_link": "",
+        "bg_color": "#07081D",
+        "card_bg_color": "rgba(11, 14, 28, 0.7)",
+        "card_border_color": "rgba(255, 255, 255, 0.1)",
+        "text_color": "#FFFFFF",
+        "accent_color": "#2146FF",
+        "button_bg_color": "#FFFFFF",
+        "button_text_color": "#07081D",
+        "star_count": 5000
+      }
     }
   },
   "order": [
@@ -822,6 +840,7 @@
     "aimediacallout_9jbz6f",
     "scroller",
     "lead_capture_cM4jqn",
-    "aifa_qs_GF47YC"
+    "aifa_qs_GF47YC",
+    "aiinteractivestarfield_QEmUGg"
   ]
 }
