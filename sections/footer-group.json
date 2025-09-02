@@ -14,13 +14,6 @@
     "aifooter_8nQNWp": {
       "type": "aifooter",
       "blocks": {
-        "link_list_column_bPNYg6": {
-          "type": "link_list_column",
-          "settings": {
-            "title": "Quick Links",
-            "menu": "main-menu"
-          }
-        },
         "contact_column_GDYLJA": {
           "type": "contact_column",
           "settings": {
@@ -32,7 +25,6 @@
         }
       },
       "block_order": [
-        "link_list_column_bPNYg6",
         "contact_column_GDYLJA"
       ],
       "name": "Ubundl Footer V2",
@@ -41,21 +33,22 @@
         "text": "#FFFFFF",
         "muted": "#B8C0CC",
         "accent": "#2146FF",
-        "use_theme_button_color": true,
+        "use_theme_button_color": false,
         "surface": "rgba(255,255,255,0.05)",
         "border": "rgba(255,255,255,0.2)",
         "pad_t": 96,
         "pad_b": 48,
+        "logo": "shopify://shop_images/Width_logo.svg",
         "show_newsletter": true,
         "newsletter_title": "Join the Inner Circle",
         "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_text": "Subscribe",
-        "primary_nav_menu": "",
+        "primary_nav_menu": "main-menu",
         "social_facebook": "",
-        "social_instagram": "",
+        "social_instagram": "https://instgram.com/weunbundl",
         "social_twitter": "",
-        "social_linkedin": "",
+        "social_linkedin": "https://www.linkedin.com/company/unbundl/",
         "social_youtube": ""
       }
     },
