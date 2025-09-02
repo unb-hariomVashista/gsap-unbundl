@@ -29,6 +29,17 @@
   .footer__content-bottom.scroll-trigger.animate--slide-in.scroll-trigger--offscreen {
     display: none;
    }
+
+  /* --- SOLUTION --- */
+  /* This prevents horizontal scrolling on mobile, fixing the overflow issue. */
+  /* The back-to-top button is also hidden to ensure it doesn't cause problems. */
+  body {
+    overflow-x: hidden;
+  }
+  .button--back-to-top {
+    display: none !important;
+  }
+  /* --- END SOLUTION --- */
 {%- endstyle -%}
 
 <footer class="footer color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
