@@ -1,47 +1,125 @@
 {% comment %}
-  Section: Horz Scroll — crisp & correct
-  • Mobile (<900px): stacked, natural height
-  • Desktop (>=900px): GSAP horizontal with precise pin height
+  Section: Horz Scroll Responsive (Refined)
+  • Desktop: horizontal scroll via GSAP
+  • Mobile: natural height (no extra whitespace)
+  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
 {% endcomment %}
 
 <style>
-  :root{
-    --gutter-d:120px; --gutter-m:20px; --container-max:1200px; --radius:12px;
-  }
-  html,body{margin:0;padding:0;overflow-x:hidden;}
-
-  /* Wrapper: natural height by default; JS sets height on desktop */
-  #hs-{{ section.id }}{ position:relative; height:auto; padding-bottom:{{ section.settings.bottom_pad_mobile }}px; }
-  .track{ position:relative; height:100%; }
-  .sticky{ position:sticky; top:0; height:100vh; overflow:hidden; }
-
-  /* ===== Mobile (<900px): stacked ===== */
-  @media (max-width:899px){
-    .slider{ display:block; width:100%; height:auto; }
-    .slide{ width:100%; height:auto; padding:0 0 24px; background:#07081D; box-sizing:border-box; }
-    .slide + .slide{ margin-top:32px; }
-    .slide-content{ display:flex; flex-direction:column; gap:var(--gutter-m); }
-    .visual{ margin:0 var(--gutter-m); }
-    .visual img{ width:100%; height:auto; display:block; border-radius:10px; object-fit:cover; }
-    .text{ padding:0 var(--gutter-m); display:flex; flex-direction:column; gap:10px; text-align:left; }
-    .headline{ margin:0; line-height:1.15; }
-    .subcopy{ margin:0; line-height:1.45; }
+  :root {
+    /* Design tokens */
+    --gutter-d: 120px;
+    --gutter-t: 56px;
+    --gutter-m: 20px;
+    --container-max: 1200px;
+    --radius-desktop: 12px;
+    --hs-break-desktop: 900px;
   }
 
-  /* ===== Desktop (>=900px): horizontal strip ===== */
-  @media (min-width:900px){
-    .slider{ display:flex; width:max-content; height:100%; will-change:transform; }
-    .slide{ flex:0 0 100vw; height:100vh; background:#07081D; box-sizing:border-box; }
-    .slide-content{
-      display:grid; grid-template-columns:1fr 1fr; gap:var(--gutter-d);
-      max-width:var(--container-max); margin:0 auto; height:100%;
-      padding:0 var(--gutter-d); align-items:center;
+  html, body { overflow-x: hidden; margin:0; padding:0; }
+
+  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
+  #hs-{{ section.id }} {
+    position: relative;
+    height: auto;
+    /* mobile bottom padding control */
+    padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
+  }
+  @media (min-width: var(--hs-break-desktop)) {
+    #hs-{{ section.id }} {
+      /* pin duration = #slides × 120vh */
+      height: calc({{ section.blocks.size }} * 120vh);
     }
-    .visual{ height:80vh; border-radius:var(--radius); overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.3); }
-    .visual img{ width:100%; height:100%; object-fit:cover; display:block; }
-    .text{ display:flex; flex-direction:column; gap:12px; }
-    .headline{ margin:0; font-size:clamp(48px,6vw,72px); }
-    .subcopy { margin:0; font-size:clamp(18px,2.5vw,24px); }
+  }
+
+  .track { position: relative; height: 100%; }
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slider {
+    display: flex;
+    /* mobile: fixed flex width; desktop switch to max-content */
+    width: calc({{ section.blocks.size }} * 100vw);
+    height: 100%;
+    will-change: transform;
+  }
+  @media (min-width: var(--hs-break-desktop)) {
+    .slider { width: max-content; }
+  }
+
+  .slide {
+    flex: 0 0 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    /* fallback bg if you forget inline style */
+    background: #07081D;
+  }
+
+  /* MOBILE: 50% image / 40% text, full-bleed */
+  .slide-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .visual {
+    height: 80vh;
+    overflow: hidden;
+    margin: 0 var(--gutter-m);
+  }
+  .visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .text {
+    height: 40vh;
+    padding: 0 var(--gutter-m);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .headline {
+    margin: 0 0 var(--gutter-m);
+    line-height: 1.1;
+  }
+  .subcopy {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  /* DESKTOP (>=900px): grid layout, corner radius, shadows */
+  @media (min-width: var(--hs-break-desktop)) {
+    .slide-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter-d);
+      max-width: var(--container-max);
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 var(--gutter-d);
+      align-items: center;
+    }
+    .visual {
+      height: 80vh;
+      margin: 0;
+      border-radius: var(--radius-desktop);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .text {
+      height: auto;
+      text-align: left;
+      align-items: flex-start;
+      padding: 0;
+    }
+    .headline { font-size: clamp(48px,6vw,72px); }
+    .subcopy { font-size: clamp(18px,2.5vw,24px); }
   }
 </style>
 
@@ -50,28 +128,47 @@
     <div class="sticky">
       <div class="slider">
         {% for block in section.blocks %}
-          <div class="slide" style="background-color: {{ block.settings.bg_color }};">
+          <div
+            class="slide"
+            style="background-color: {{ block.settings.bg_color }};"
+          >
             <div class="slide-content">
               <div class="visual">
                 {% if block.settings.image %}
                   <img
-                    src="{{ block.settings.image | image_url: width: 800 }}"
+                    src="{{ block.settings.image | image_url: width:800 }}"
                     srcset="
-                      {{ block.settings.image | image_url: width: 400 }} 400w,
-                      {{ block.settings.image | image_url: width: 800 }} 800w,
-                      {{ block.settings.image | image_url: width: 1400 }} 1400w"
+                      {{ block.settings.image | image_url: width:400 }} 400w,
+                      {{ block.settings.image | image_url: width:800 }} 800w,
+                      {{ block.settings.image | image_url: width:1400 }} 1400w"
                     sizes="(max-width:899px) 100vw, 50vw"
                     alt="{{ block.settings.image.alt | escape }}"
                     loading="lazy">
                 {% endif %}
               </div>
               <div class="text">
-                <h2 class="headline"
-                    style="color:{{ block.settings.heading_color }};font-size:{{ block.settings.heading_size }};font-weight:{{ block.settings.heading_weight }};text-align:{{ block.settings.heading_align }};font-family:{{ block.settings.heading_font }};">
+                <h2
+                  class="headline"
+                  style="
+                    color: {{ block.settings.heading_color }};
+                    font-size: {{ block.settings.heading_size }};
+                    font-weight: {{ block.settings.heading_weight }};
+                    text-align: {{ block.settings.heading_align }};
+                    font-family: {{ block.settings.heading_font }};
+                  "
+                >
                   {{ block.settings.heading_text }}
                 </h2>
-                <div class="subcopy"
-                     style="color:{{ block.settings.subheading_color }};font-size:{{ block.settings.subheading_size }};font-weight:{{ block.settings.subheading_weight }};text-align:{{ block.settings.subheading_align }};font-family:{{ block.settings.subheading_font }};">
+                <div
+                  class="subcopy"
+                  style="
+                    color: {{ block.settings.subheading_color }};
+                    font-size: {{ block.settings.subheading_size }};
+                    font-weight: {{ block.settings.subheading_weight }};
+                    text-align: {{ block.settings.subheading_align }};
+                    font-family: {{ block.settings.subheading_font }};
+                  "
+                >
                   {{ block.settings.subheading_text }}
                 </div>
               </div>
@@ -84,64 +181,29 @@
 </section>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  if (!window.gsap || !window.ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
-  const root  = document.getElementById('hs-{{ section.id }}');
-  const track = root.querySelector('.track');
-  const sticky= root.querySelector('.sticky');
-  const slider= root.querySelector('.slider');
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
 
-  function setWrapperHeight(){
-    // total horizontal travel needed
-    const total = Math.max(0, slider.scrollWidth - window.innerWidth);
-    // wrapper must be travel + viewport height
-    root.style.height = (total + window.innerHeight) + 'px';
-  }
+    const sectionEl = document.getElementById('hs-{{ section.id }}');
+    const slider    = sectionEl.querySelector('.slider');
+    const slides    = gsap.utils.toArray('.slide', slider);
 
-  const mm = gsap.matchMedia();
-
-  mm.add("(min-width: 900px)", () => {
-    setWrapperHeight();
-
-    // re-run once images load (first pass sometimes under-measures)
-    slider.querySelectorAll('img').forEach(img=>{
-      if (!img.complete) img.addEventListener('load', setWrapperHeight, {once:true});
-    });
-
-    const tween = gsap.to(slider, {
-      x: () => -(slider.scrollWidth - window.innerWidth),
-      ease: 'none'
-    });
-
-    const st = ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      end: () => "+=" + (slider.scrollWidth - window.innerWidth),
-      pin: sticky,
-      scrub: 1,
+    ScrollTrigger.create({
+      trigger: sectionEl.querySelector('.track'),
+      start: 'top top',
+      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
+      pin: sectionEl.querySelector('.sticky'),
+      scrub: 10,
       invalidateOnRefresh: true,
-      onRefresh: setWrapperHeight
+      animation: gsap.to(slider, {
+        xPercent: -99 * (slides.length - 1),
+        ease: 'none'
+      })
     });
 
-    const onRsz = () => { setWrapperHeight(); ScrollTrigger.refresh(); };
-    window.addEventListener('resize', onRsz);
-
-    // cleanup when leaving this breakpoint
-    return () => {
-      window.removeEventListener('resize', onRsz);
-      st.kill(); tween.kill();
-      gsap.set(slider, {clearProps:"transform"});
-      root.style.height = '';
-    };
+    window.addEventListener('resize', ScrollTrigger.refresh);
   });
-
-  mm.add("(max-width: 899px)", () => {
-    // Ensure no transforms/pin on mobile
-    gsap.set(slider, {clearProps:"all"});
-    root.style.height = 'auto';
-  });
-});
 </script>
 
 {% schema %}
@@ -153,7 +215,10 @@ document.addEventListener('DOMContentLoaded', () => {
       "type": "range",
       "id": "bottom_pad_mobile",
       "label": "Extra bottom padding (mobile)",
-      "min": 0, "max": 200, "step": 10, "unit": "px",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
       "default": 0
     }
   ],
@@ -162,31 +227,43 @@ document.addEventListener('DOMContentLoaded', () => {
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "color",        "id": "bg_color",          "label": "Background Color", "default": "#07081D" },
-        { "type": "image_picker", "id": "image",             "label": "Image" },
-        { "type": "text",         "id": "heading_text",      "label": "Heading Text",     "default": "Your Heading" },
-        { "type": "text",         "id": "heading_size",      "label": "Heading Size",     "default": "clamp(24px,5vw,48px)" },
-        { "type": "text",         "id": "heading_weight",    "label": "Heading Weight",   "default": "800" },
+        { "type": "color",        "id": "bg_color",           "label": "Background Color",       "default": "#07081D" },
+        { "type": "image_picker", "id": "image",              "label": "Image" },
+        { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
+        { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "clamp(24px,5vw,48px)" },
+        { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
         {
-          "type": "select",       "id": "heading_align",     "label": "Heading Alignment",
-          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
+          "type": "select",       "id": "heading_align",
+          "label": "Heading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
           "default":"center"
         },
-        { "type": "text",         "id": "heading_color",     "label": "Heading Color",    "default": "#FFFFFF" },
-        { "type": "text",         "id": "heading_font",      "label": "Heading Font",     "default": "Mulish, sans-serif" },
-        { "type": "text",         "id": "subheading_text",   "label": "Subheading Text",  "default": "Your Subheading" },
-        { "type": "text",         "id": "subheading_size",   "label": "Subheading Size",  "default": "clamp(14px,3vw,20px)" },
-        { "type": "text",         "id": "subheading_weight", "label": "Subheading Weight","default": "600" },
+        { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
+        { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
+        { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
+        { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "clamp(14px,3vw,20px)" },
+        { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
         {
-          "type": "select",       "id": "subheading_align",  "label": "Subheading Alignment",
-          "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],
+          "type": "select",       "id": "subheading_align",
+          "label": "Subheading Alignment",
+          "options":[
+            { "value":"left","label":"Left" },
+            { "value":"center","label":"Center" },
+            { "value":"right","label":"Right" }
+          ],
           "default":"center"
         },
-        { "type": "text",         "id": "subheading_color",  "label": "Subheading Color", "default": "#CCCCCC" },
-        { "type": "text",         "id": "subheading_font",   "label": "Subheading Font",  "default": "Nunito Sans, sans-serif" }
+        { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
+        { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
       ]
     }
   ],
-  "presets": [{ "name": "Horz Scroll Responsive" }]
+  "presets": [
+    { "name": "Horz Scroll Responsive" }
+  ]
 }
 {% endschema %}
