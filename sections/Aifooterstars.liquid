@@ -1,10 +1,9 @@
 {% comment %}
   Section: Ubundl Footer V7 - Split Layout Particle Footer
   ✨ FEATURES:
-  - Clean split layout: Animation on top, content below.
-  - Mobile-first design ensures a great experience on all devices.
-  - Compact and minimalist layout for a professional look.
-  - Full-featured with newsletter, link columns, and contact accordion.
+  - Particle bed sits at bottom; can rise up to ~800px "ceiling" without clipping content.
+  - Mobile-safe: animation disabled under 768px.
+  - Clean split layout: Newsletter + link columns + collapsible contact.
   - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
@@ -23,53 +22,51 @@
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --footer-pad-b: {{ section.settings.pad_b | default: 40 }}px;
-    --btn-bg: var(--footer-accent);
-    --btn-text: #FFFFFF;
-    --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
-    
+
+    /* Particle ceiling (desktop). Particle layer won't exceed this height. */
+    --particle-ceiling: 800px;
+
     background-color: var(--footer-bg);
     color: var(--footer-text);
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
-    overflow: hidden;
+    overflow: hidden; /* keep particles inside footer visuals */
   }
-  
-  
-  /* Animation Wrapper - Sits above the content */
+
+  /* === Animation Layer ===
+     Absolute overlay anchored to bottom; covers up to 800px of the footer (or full footer if shorter) */
   .ub-footer__animation-wrapper {
-    position: relative;
-    width: 100%;
-    height: {{ section.settings.animation_height | default: 250 }}px;
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: min(var(--particle-ceiling), 100%);
     z-index: 1;
+    pointer-events: none; /* do not block links; JS listens on the section */
   }
-  
+
   .particle-canvas-{{ sid }} {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: auto;
+    pointer-events: none;
     opacity: 0;
     transition: opacity 0.8s ease-in-out;
   }
-   .particle-canvas-{{ sid }}.loaded {
-    opacity: 1;
-  }
+  .particle-canvas-{{ sid }}.loaded { opacity: 1; }
 
-  /* Main content wrapper - Sits below the animation */
+  /* === Main content === */
   .ub-footer__content-wrapper {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
     padding: var(--footer-pad-t) 24px var(--footer-pad-b);
     position: relative;
-    z-index: 2;
+    z-index: 2; /* above animation */
     display: grid;
     grid-template-columns: 1fr 1.5fr;
     gap: 64px;
   }
-  
+
   @media (max-width: 992px) {
     .ub-footer__content-wrapper {
       grid-template-columns: 1fr;
@@ -79,28 +76,29 @@
   }
 
   /* Left Column: Newsletter */
-  .ub-footer__newsletter-wrapper {
-    display: flex;
-    flex-direction: column;
-  }
+  .ub-footer__newsletter-wrapper { display: flex; flex-direction: column; }
   .ub-footer__newsletter-title {
     font-size: clamp(32px, 5vw, 48px);
-    font-weight: 700;
-    line-height: 1.2;
-    margin: 0 0 24px;
-    color: var(--footer-text);
+    font-weight: 700; line-height: 1.2;
+    margin: 0 0 24px; color: var(--footer-text);
   }
-  .ub-footer__newsletter-form { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
-  .ub-footer__newsletter-input { width: 100%; height: 52px; border: 1px solid var(--footer-border); background: transparent; color: var(--footer-text); border-radius: 8px; padding: 14px 16px; font-size: 16px; outline: none; transition: all .18s ease; }
-  .ub-footer__newsletter-input:focus { border-color: var(--footer-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent); }
+  .ub-footer__newsletter-form { display: flex; flex-direction: column; gap: 16px; max-width: 420px; }
+  .ub-footer__newsletter-input {
+    width: 100%; height: 52px; border: 1px solid var(--footer-border);
+    background: transparent; color: var(--footer-text); border-radius: 8px;
+    padding: 14px 16px; font-size: 16px; outline: none; transition: all .18s ease;
+  }
+  .ub-footer__newsletter-input:focus {
+    border-color: var(--footer-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
+  }
   .ub-footer__form-message { font-size: 12px; margin-top: 8px; opacity: 0; transition: all 0.3s ease; }
   .ub-footer__form-message.show { opacity: 1; }
   .ub-footer__form-message.error { color: #ff4757; }
   .ub-footer__form-message.success { color: #2ed573; }
-  .ub-footer__privacy-text { font-size: 12px; color: var(--footer-muted); margin-top: 16px; max-width: 400px; }
+  .ub-footer__privacy-text { font-size: 12px; color: var(--footer-muted); margin-top: 16px; max-width: 420px; }
   .ub-footer__privacy-text a { color: var(--footer-muted); text-decoration: underline; }
   .ub-footer__honeypot { position: absolute; left: -9999px; }
-
 
   /* Right Column: Links Grid */
   .ub-footer__links-grid {
@@ -108,19 +106,16 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 32px;
   }
-
   @media (max-width: 768px) {
-    .ub-footer__links-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .ub-footer__links-grid { grid-template-columns: repeat(2, 1fr); }
   }
-
 
   /* General Column Styles */
   .ub-footer__column-title { font-size: 16px; font-weight: 700; color: var(--footer-text); margin: 0 0 20px; }
   .ub-footer__links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-  .ub-footer__links a,
-  .ub-footer__contact-info p { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: color .18s ease; margin: 0; }
+  .ub-footer__links a, .ub-footer__contact-info p {
+    color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: color .18s ease; margin: 0;
+  }
   .ub-footer__links a:hover { color: var(--footer-accent); }
   .ub-footer__contact-info a { color: var(--footer-muted); text-decoration: none; }
   .ub-footer__contact-info a:hover { color: var(--footer-accent); text-decoration: underline; }
@@ -141,17 +136,23 @@
     font: 700 16px/1 'Inter', sans-serif; padding: 14px 24px;
     border: 1px solid var(--footer-text); color: var(--footer-text);
     background: transparent; cursor: pointer; transition: all .18s ease;
-    max-width: 400px;
+    max-width: 420px;
   }
   .ub-cta:hover { background: var(--footer-text); color: var(--footer-bg); }
 
+  /* Mobile: hide animation layer entirely */
+  @media (max-width: 768px) {
+    .ub-footer__animation-wrapper { display: none; }
+  }
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ sid }}">
-  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
-    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+  <!-- Particle overlay (bottom-anchored, up to 800px high) -->
+  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper" aria-hidden="true">
+    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}"></canvas>
   </div>
-  
+
+  <!-- Visible content -->
   <div class="ub-footer__content-wrapper">
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
@@ -194,16 +195,16 @@
                   {%- endfor -%}
                 </ul>
               {%- endif -%}
-             {%- when 'social_column' -%}
+            {%- when 'social_column' -%}
               <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-               <ul class="ub-footer__links">
+              <ul class="ub-footer__links">
                 {%- if section.settings.social_newsletter_link != blank -%}<li><a href="{{ section.settings.social_newsletter_link }}">Newsletter</a></li>{%- endif -%}
                 {%- if section.settings.social_linkedin != blank -%}<li><a href="{{ section.settings.social_linkedin }}">LinkedIn</a></li>{%- endif -%}
                 {%- if section.settings.social_instagram != blank -%}<li><a href="{{ section.settings.social_instagram }}">Instagram</a></li>{%- endif -%}
                 {%- if section.settings.social_twitter != blank -%}<li><a href="{{ section.settings.social_twitter }}">X</a></li>{%- endif -%}
               </ul>
             {%- when 'contact_column' -%}
-               <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
+              <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
                 <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
                 <span class="ub-footer__collapsible-icon">+</span>
               </div>
@@ -225,9 +226,7 @@
 <script>
   function toggleContactAccordion(header) {
     const item = header.closest('.ub-footer__column--collapsible');
-    if (item) {
-      item.classList.toggle('active');
-    }
+    if (item) item.classList.toggle('active');
   }
 </script>
 
@@ -238,81 +237,90 @@ document.addEventListener('DOMContentLoaded', () => {
   const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
   if (!sectionEl || !animationWrapper) return;
 
-  const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
+  // Disable particles on mobile
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  if (isMobile) {
+    animationWrapper.style.display = 'none';
+    return;
+  }
+
+  const canvas = animationWrapper.querySelector(`#particle-canvas-${sectionId}`);
   if (!canvas || typeof gsap === 'undefined') return;
 
   class FooterParticleBedPBD {
     constructor(container, canvasEl, options = {}) {
-        this.container = container;
-        this.canvas = canvasEl;
-        this.ctx = this.canvas.getContext('2d', { alpha: true });
-        
-        this.config = {
-            particleCount: 600,
-            pointSize: 12,
-            gravity: 2800,
-            damping: 0.06,
-            solverPasses: 6,
-            repulsionRadius: 240,
-            repulsionStrength: 150000,
-            settleSpeedThresh: 15,
-            idleAmp: 0.8,
-            idleFreqMin: 0.25,
-            idleFreqMax: 0.85,
-            particleColor: '#FFFFFF',
-            accentColor: '#007BFF',
-            ...options,
-        };
+      this.container = container;           // size/viewport = animation wrapper (≤800px)
+      this.eventTarget = options.eventTarget || container; // mouse events on section
+      this.canvas = canvasEl;
+      this.ctx = this.canvas.getContext('2d', { alpha: true });
 
-        this.P = null; this.Pprev = null; this.V = null; this.phase = null;
-        this.freq = null; this.supported = null; this.influence = null;
-        
-        this.blueStar = { x: 0, y: 0, radius: 24, strength: 90000, repulsionRadius: 120 };
-        this.mouse = { x: -1e9, y: -1e9, v: 0, t: 0, px: -1e9, py: -1e9 };
-        this.size = { w: 0, h: 0, dpr: 1 };
-        this.cellSize = this.config.pointSize * 1.8 + 2;
-        this.tickerRunning = false;
-        this.lastTime = 0;
-        this.simTime = 0;
-        this.isVisible = false;
+      this.config = {
+        particleCount: 600,
+        pointSize: 12,
+        gravity: 2800,
+        damping: 0.06,
+        solverPasses: 6,
+        repulsionRadius: 240,
+        repulsionStrength: 150000,
+        settleSpeedThresh: 15,
+        idleAmp: 0.8,
+        idleFreqMin: 0.25,
+        idleFreqMax: 0.85,
+        particleColor: '#FFFFFF',
+        accentColor: '#007BFF',
+        ...options,
+      };
+
+      this.P = null; this.Pprev = null; this.V = null; this.phase = null;
+      this.freq = null; this.supported = null; this.influence = null;
+
+      this.blueStar = { x: 0, y: 0, radius: 24, strength: 90000, repulsionRadius: 120 };
+      this.mouse = { x: -1e9, y: -1e9, v: 0, t: 0, px: -1e9, py: -1e9 };
+      this.size = { w: 0, h: 0, dpr: 1 };
+      this.cellSize = this.config.pointSize * 1.8 + 2;
+      this.tickerRunning = false;
+      this.lastTime = 0;
+      this.simTime = 0;
+      this.isVisible = false;
+      this.tickRef = this.tick.bind(this);  // stable ref for add/remove
     }
 
     init() {
-        this.applySize();
-        const ro = new ResizeObserver(() => this.applySize());
-        ro.observe(this.container);
+      this.applySize();
+      const ro = new ResizeObserver(() => this.applySize());
+      ro.observe(this.container);
 
-        const N = this.config.particleCount;
-        this.P = new Float32Array(N * 2);
-        this.Pprev = new Float32Array(N * 2);
-        this.V = new Float32Array(N * 2);
-        this.phase = new Float32Array(N);
-        this.freq = new Float32Array(N);
-        this.supported = new Uint8Array(N);
-        this.influence = new Float32Array(N);
+      const N = this.config.particleCount;
+      this.P = new Float32Array(N * 2);
+      this.Pprev = new Float32Array(N * 2);
+      this.V = new Float32Array(N * 2);
+      this.phase = new Float32Array(N);
+      this.freq = new Float32Array(N);
+      this.supported = new Uint8Array(N);
+      this.influence = new Float32Array(N);
 
-        this.seedParticles();
+      this.seedParticles();
 
-        this.onMove = (e) => {
-            const rect = this.container.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const t = performance.now() * 0.001;
-            const dt = Math.max(1e-3, t - (this.mouse.t || t));
-            this.mouse.v = Math.hypot(x - this.mouse.px, y - this.mouse.py) / dt;
-            this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
-            this.mouse.px = x; this.mouse.py = y;
-        };
-        this.container.addEventListener('mousemove', this.onMove, { passive: true });
-        
-        this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        this.onMQ = () => (this.mq.matches ? this.stop() : this.start());
-        this.mq.addEventListener ? this.mq.addEventListener('change', this.onMQ) : this.mq.addListener(this.onMQ);
-        this.onMQ();
+      this.onMove = (e) => {
+        const rect = this.container.getBoundingClientRect(); // align with visual layer
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const t = performance.now() * 0.001;
+        const dt = Math.max(1e-3, t - (this.mouse.t || t));
+        this.mouse.v = Math.hypot(x - this.mouse.px, y - this.mouse.py) / dt;
+        this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
+        this.mouse.px = x; this.mouse.py = y;
+      };
+      this.eventTarget.addEventListener('mousemove', this.onMove, { passive: true });
 
-        this.setupIntersectionObserver();
+      this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.onMQ = () => (this.mq.matches ? this.stop() : this.start());
+      this.mq.addEventListener ? this.mq.addEventListener('change', this.onMQ) : this.mq.addListener(this.onMQ);
+      this.onMQ();
+
+      this.setupIntersectionObserver();
     }
-    
+
     setupIntersectionObserver() {
       this.observer = new IntersectionObserver((entries) => {
         const entry = entries[0];
@@ -326,272 +334,270 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { threshold: 0.1 });
       this.observer.observe(this.container);
     }
-    
+
     applySize() {
-        const rect = this.container.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.size = { w: Math.max(1, rect.width|0), h: Math.max(1, rect.height|0), dpr };
-        this.canvas.width = this.size.w * dpr;
-        this.canvas.height = this.size.h * dpr;
-        this.canvas.style.width = this.size.w + 'px';
-        this.canvas.style.height = this.size.h + 'px';
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.ctx.imageSmoothingEnabled = false;
-        if (this.blueStar.x === 0) {
-            this.blueStar.x = this.size.w / 2;
-            this.blueStar.y = this.size.h / 2;
-        }
+      const rect = this.container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.size = { w: Math.max(1, rect.width|0), h: Math.max(1, rect.height|0), dpr };
+      this.canvas.width = this.size.w * dpr;
+      this.canvas.height = this.size.h * dpr;
+      this.canvas.style.width = this.size.w + 'px';
+      this.canvas.style.height = this.size.h + 'px';
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.ctx.imageSmoothingEnabled = false;
+      if (this.blueStar.x === 0) {
+        this.blueStar.x = this.size.w / 2;
+        this.blueStar.y = this.size.h / 2;
+      }
     }
 
     seedParticles() {
-        const N = this.config.particleCount;
-        const ps = this.config.pointSize;
-        const r = ps / 2;
-        const { w, h } = this.size;
-        const { idleFreqMin, idleFreqMax } = this.config;
-        const collisionDist = ps * 1.8;
-        const particlesPerRow = Math.floor(w / collisionDist);
+      const N = this.config.particleCount;
+      const ps = this.config.pointSize;
+      const r = ps / 2;
+      const { w, h } = this.size;
+      const { idleFreqMin, idleFreqMax } = this.config;
+      const collisionDist = ps * 1.8;
+      const particlesPerRow = Math.floor(w / collisionDist);
 
-        for (let i = 0; i < N; i++) {
-            const row = Math.floor(i / particlesPerRow);
-            const col = i % particlesPerRow;
-            const ix = i * 2;
-            const jitterX = (Math.random() - 0.5) * collisionDist * 0.5;
-            const jitterY = (Math.random() - 0.5) * collisionDist * 0.5;
-            let x = col * collisionDist + r + jitterX;
-            let y = h - (row * collisionDist) - r + jitterY;
-            x = Math.max(r, Math.min(w - r, x));
-            y = Math.max(r, Math.min(h - r, y));
-            this.P[ix] = x; this.P[ix + 1] = y;
-            this.Pprev[ix] = x; this.Pprev[ix + 1] = y;
-            this.V[ix] = 0; this.V[ix + 1] = 0;
-            this.phase[i] = Math.random() * Math.PI * 2;
-            this.freq[i] = idleFreqMin + Math.random() * (idleFreqMax - idleFreqMin);
-            this.supported[i] = 1; this.influence[i] = 0;
-        }
+      for (let i = 0; i < N; i++) {
+        const row = Math.floor(i / particlesPerRow);
+        const col = i % particlesPerRow;
+        const ix = i * 2;
+        const jitterX = (Math.random() - 0.5) * collisionDist * 0.5;
+        const jitterY = (Math.random() - 0.5) * collisionDist * 0.5;
+        let x = col * collisionDist + r + jitterX;
+        let y = h - (row * collisionDist) - r + jitterY;
+        x = Math.max(r, Math.min(w - r, x));
+        y = Math.max(r, Math.min(h - r, y));
+        this.P[ix] = x; this.P[ix + 1] = y;
+        this.Pprev[ix] = x; this.Pprev[ix + 1] = y;
+        this.V[ix] = 0; this.V[ix + 1] = 0;
+        this.phase[i] = Math.random() * Math.PI * 2;
+        this.freq[i] = idleFreqMin + Math.random() * (idleFreqMax - idleFreqMin);
+        this.supported[i] = 1; this.influence[i] = 0;
+      }
     }
-    
+
     start() {
-        if (!this.tickerRunning && this.isVisible) {
-            this.lastTime = performance.now() * 0.001;
-            gsap.ticker.add(this.tick.bind(this));
-            this.tickerRunning = true;
-        }
+      if (!this.tickerRunning && this.isVisible) {
+        this.lastTime = performance.now() * 0.001;
+        gsap.ticker.add(this.tickRef);
+        this.tickerRunning = true;
+      }
     }
 
     stop() {
-        if (this.tickerRunning) {
-            gsap.ticker.remove(this.tick.bind(this));
-            this.tickerRunning = false;
-        }
+      if (this.tickerRunning) {
+        gsap.ticker.remove(this.tickRef);
+        this.tickerRunning = false;
+      }
     }
 
     tick() {
-        const now = performance.now() * 0.001;
-        const dt = Math.min(0.033, Math.max(0.001, now - this.lastTime));
-        this.lastTime = now;
-        this.simTime += dt;
-        this.step(dt);
-        this.draw();
+      const now = performance.now() * 0.001;
+      const dt = Math.min(0.033, Math.max(0.001, now - this.lastTime));
+      this.lastTime = now;
+      this.simTime += dt;
+      this.step(dt);
+      this.draw();
     }
 
     step(dt) {
-        const N = this.config.particleCount;
-        const { w, h } = this.size;
-        const { pointSize: ps, gravity, damping, repulsionRadius, repulsionStrength, solverPasses } = this.config;
-        const r = ps / 2;
+      const N = this.config.particleCount;
+      const { w, h } = this.size;
+      const { pointSize: ps, gravity, damping, repulsionRadius, repulsionStrength, solverPasses } = this.config;
+      const r = ps / 2;
 
-        this.blueStar.x = w / 2 + Math.cos(this.simTime * 0.5) * (w * 0.35);
-        this.blueStar.y = h * 0.6 + Math.sin(this.simTime * 0.35) * (h * 0.25);
+      this.blueStar.x = w / 2 + Math.cos(this.simTime * 0.5) * (w * 0.35);
+      this.blueStar.y = h * 0.6 + Math.sin(this.simTime * 0.35) * (h * 0.25);
 
-        const damp = Math.max(0, 1 - damping * dt);
-        const mx = this.mouse.x, my = this.mouse.y;
-        const R = repulsionRadius, R2 = R * R;
-        const speedK = 0.3 + 0.7 * Math.min(1, this.mouse.v / 1400);
-        const depthK = 0.65 + 0.35 * this.smoothstep(h * 0.4, h * 0.95, my);
-        const repelK = repulsionStrength * speedK * depthK;
+      const damp = Math.max(0, 1 - damping * dt);
+      const mx = this.mouse.x, my = this.mouse.y;
+      const R = repulsionRadius, R2 = R * R;
+      const speedK = 0.3 + 0.7 * Math.min(1, this.mouse.v / 1400);
+      const depthK = 0.65 + 0.35 * this.smoothstep(h * 0.4, h * 0.95, my);
+      const repelK = repulsionStrength * speedK * depthK;
 
+      for (let i = 0; i < N; i++) {
+        const ix = i * 2;
+        const vx = (this.P[ix] - this.Pprev[ix]) / dt;
+        const vy = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
+        this.V[ix] = vx * damp;
+        this.V[ix + 1] = (vy + gravity * dt) * damp;
+
+        if (mx > -1e8) {
+          const dx = this.P[ix] - mx, dy = this.P[ix + 1] - my;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 1e-3) {
+            const d = Math.sqrt(d2);
+            const fall = 1 - d / R;
+            const f = (repelK * fall) / Math.max(1, ps);
+            this.V[ix] += (dx / d) * f * dt;
+            this.V[ix + 1] += (dy / d) * f * dt;
+          }
+        }
+
+        const bdx = this.P[ix] - this.blueStar.x, bdy = this.P[ix + 1] - this.blueStar.y;
+        const bd2 = bdx*bdx + bdy*bdy;
+        const bR = this.blueStar.repulsionRadius, bR2 = bR*bR;
+        if(bd2 < bR2 && bd2 > 1e-3) {
+          const d = Math.sqrt(bd2);
+          const fall = 1 - d / bR;
+          const f = (this.blueStar.strength * fall) / Math.max(1, ps);
+          this.V[ix] += (bdx / d) * f * dt;
+          this.V[ix + 1] += (bdy / d) * f * dt;
+        }
+
+        const influenceRadius = this.blueStar.repulsionRadius * 1.5;
+        const influenceRadiusSq = influenceRadius * influenceRadius;
+        if (bd2 < influenceRadiusSq) {
+          const proximity = 1 - (Math.sqrt(bd2) / influenceRadius);
+          this.influence[i] += (proximity - this.influence[i]) * 0.05;
+        } else {
+          this.influence[i] *= 0.98;
+          if (this.influence[i] < 0.01) this.influence[i] = 0;
+        }
+        this.influence[i] = Math.max(0, Math.min(1, this.influence[i]));
+      }
+
+      for (let i = 0; i < N; i++) {
+        const ix = i * 2;
+        this.Pprev[ix] = this.P[ix]; this.Pprev[ix + 1] = this.P[ix + 1];
+        this.P[ix] += this.V[ix] * dt; this.P[ix + 1] += this.V[ix + 1] * dt;
+      }
+
+      for (let i = 0; i < N; i++) {
+        const ix = i * 2;
+        if (this.P[ix] < r) this.P[ix] = r; else if (this.P[ix] > w - r) this.P[ix] = w - r;
+        if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
+        if (this.P[ix + 1] < r) this.P[ix + 1] = r;
+      }
+
+      const neighborOffsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+      const minDist = ps * 1.8, minDist2 = minDist * minDist;
+
+      for (let pass = 0; pass < solverPasses; pass++) {
+        const grid = this.buildGrid();
         for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            const vx = (this.P[ix] - this.Pprev[ix]) / dt;
-            const vy = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
-            this.V[ix] = vx * damp;
-            this.V[ix + 1] = (vy + gravity * dt) * damp;
-
-            if (mx > -1e8) {
-                const dx = this.P[ix] - mx, dy = this.P[ix + 1] - my;
-                const d2 = dx * dx + dy * dy;
-                if (d2 < R2 && d2 > 1e-3) {
-                    const d = Math.sqrt(d2);
-                    const fall = 1 - d / R;
-                    const f = (repelK * fall) / Math.max(1, ps);
-                    this.V[ix] += (dx / d) * f * dt;
-                    this.V[ix + 1] += (dy / d) * f * dt;
-                }
+          const ix = i * 2, xi = this.P[ix], yi = this.P[ix + 1];
+          const gx = (xi / this.cellSize)|0, gy = (yi / this.cellSize)|0;
+          for (const offset of neighborOffsets) {
+            const bucket = grid.get((gx + offset[0]) + ',' + (gy + offset[1]));
+            if (!bucket) continue;
+            for (const j of bucket) {
+              if (j <= i) continue;
+              const jx = j * 2;
+              const dx = this.P[jx] - xi, dy = this.P[jx + 1] - yi;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < minDist2 && d2 > 1e-8) {
+                const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
+                const overlap = (minDist - d), half = overlap * 0.5;
+                const biasY = 0.18 * overlap;
+                this.P[ix] -= nx * half; this.P[ix+1] -= ny * half - biasY;
+                this.P[jx] += nx * half; this.P[jx+1] += ny * half - biasY;
+              }
             }
-
-            const bdx = this.P[ix] - this.blueStar.x, bdy = this.P[ix + 1] - this.blueStar.y;
-            const bd2 = bdx*bdx + bdy*bdy;
-            const bR = this.blueStar.repulsionRadius, bR2 = bR*bR;
-            if(bd2 < bR2 && bd2 > 1e-3) {
-                const d = Math.sqrt(bd2);
-                const fall = 1 - d / bR;
-                const f = (this.blueStar.strength * fall) / Math.max(1, ps);
-                this.V[ix] += (bdx / d) * f * dt;
-                this.V[ix + 1] += (bdy / d) * f * dt;
-            }
-
-            const influenceRadius = this.blueStar.repulsionRadius * 1.5;
-            const influenceRadiusSq = influenceRadius * influenceRadius;
-            if (bd2 < influenceRadiusSq) {
-                const proximity = 1 - (Math.sqrt(bd2) / influenceRadius);
-                this.influence[i] += (proximity - this.influence[i]) * 0.05;
-            } else {
-                this.influence[i] *= 0.98;
-                if (this.influence[i] < 0.01) this.influence[i] = 0;
-            }
-            this.influence[i] = Math.max(0, Math.min(1, this.influence[i]));
+          }
         }
+      }
 
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            this.Pprev[ix] = this.P[ix]; this.Pprev[ix + 1] = this.P[ix + 1];
-            this.P[ix] += this.V[ix] * dt; this.P[ix + 1] += this.V[ix + 1] * dt;
-        }
+      for (let i = 0; i < N; i++) {
+        const ix = i * 2;
+        this.V[ix] = (this.P[ix] - this.Pprev[ix]) / dt;
+        this.V[ix + 1] = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
+        this.supported[i] = this.isSupported(i);
+      }
 
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            if (this.P[ix] < r) this.P[ix] = r; else if (this.P[ix] > w - r) this.P[ix] = w - r;
-            if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
-            if (this.P[ix + 1] < r) this.P[ix + 1] = r;
+      const slow2 = this.config.settleSpeedThresh * this.config.settleSpeedThresh;
+      for (let i = 0; i < N; i++) {
+        const ix = i * 2;
+        const sp2 = this.V[ix] * this.V[ix] + this.V[ix + 1] * this.V[ix + 1];
+        if (this.supported[i] && sp2 < slow2) {
+          const wob = Math.sin(this.phase[i] + this.simTime * Math.PI * 2 * this.freq[i]) * this.config.idleAmp;
+          this.P[ix + 1] += wob * 0.02;
+          if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
         }
-        
-        const neighborOffsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
-        const minDist = ps * 1.8, minDist2 = minDist * minDist;
-
-        for (let pass = 0; pass < solverPasses; pass++) {
-            const grid = this.buildGrid();
-            for (let i = 0; i < N; i++) {
-                const ix = i * 2, xi = this.P[ix], yi = this.P[ix + 1];
-                const gx = (xi / this.cellSize)|0, gy = (yi / this.cellSize)|0;
-                for (const offset of neighborOffsets) {
-                    const bucket = grid.get((gx + offset[0]) + ',' + (gy + offset[1]));
-                    if (!bucket) continue;
-                    for (const j of bucket) {
-                        if (j <= i) continue;
-                        const jx = j * 2;
-                        const dx = this.P[jx] - xi, dy = this.P[jx + 1] - yi;
-                        const d2 = dx * dx + dy * dy;
-                        if (d2 < minDist2 && d2 > 1e-8) {
-                            const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
-                            const overlap = (minDist - d), half = overlap * 0.5;
-                            const biasY = 0.18 * overlap;
-                            this.P[ix] -= nx * half; this.P[ix+1] -= ny * half - biasY;
-                            this.P[jx] += nx * half; this.P[jx+1] += ny * half - biasY;
-                        }
-                    }
-                }
-            }
-        }
-
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            this.V[ix] = (this.P[ix] - this.Pprev[ix]) / dt;
-            this.V[ix + 1] = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
-            this.supported[i] = this.isSupported(i);
-        }
-        
-        const slow2 = this.config.settleSpeedThresh * this.config.settleSpeedThresh;
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            const sp2 = this.V[ix] * this.V[ix] + this.V[ix + 1] * this.V[ix + 1];
-            if (this.supported[i] && sp2 < slow2) {
-                const wob = Math.sin(this.phase[i] + this.simTime * Math.PI * 2 * this.freq[i]) * this.config.idleAmp;
-                this.P[ix + 1] += wob * 0.02;
-                if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
-            }
-        }
+      }
     }
 
     draw() {
-        const { w, h } = this.size;
-        const r = this.config.pointSize / 2;
-        this.ctx.clearRect(0, 0, w, h);
-        
-        for (let i = 0; i < this.config.particleCount; i++) {
-            const ix = i * 2;
-            const cx = (this.P[ix] + 0.5) | 0;
-            const cy = (this.P[ix + 1] + 0.5) | 0;
-            this.ctx.fillStyle = this.lerpColor(this.config.particleColor, this.config.accentColor, this.influence[i]);
-            this.ctx.beginPath();
-            this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            this.ctx.fill();
-        }
+      const { w, h } = this.size;
+      const r = this.config.pointSize / 2;
+      this.ctx.clearRect(0, 0, w, h);
 
-        this.ctx.fillStyle = this.config.accentColor;
+      for (let i = 0; i < this.config.particleCount; i++) {
+        const ix = i * 2;
+        const cx = (this.P[ix] + 0.5) | 0;
+        const cy = (this.P[ix + 1] + 0.5) | 0;
+        this.ctx.fillStyle = this.lerpColor(this.config.particleColor, this.config.accentColor, this.influence[i]);
         this.ctx.beginPath();
-        this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
+        this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
         this.ctx.fill();
+      }
+
+      this.ctx.fillStyle = this.config.accentColor;
+      this.ctx.beginPath();
+      this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
+      this.ctx.fill();
     }
-    
+
     buildGrid() {
-        const grid = new Map();
-        for (let i = 0; i < this.config.particleCount; i++) {
-            const ix = i * 2;
-            const gx = (this.P[ix] / this.cellSize)|0;
-            const gy = (this.P[ix + 1] / this.cellSize)|0;
-            const key = gx + ',' + gy;
-            let arr = grid.get(key);
-            if (!arr) grid.set(key, (arr = []));
-            arr.push(i);
-        }
-        return grid;
+      const grid = new Map();
+      for (let i = 0; i < this.config.particleCount; i++) {
+        const ix = i * 2;
+        const gx = (this.P[ix] / this.cellSize)|0;
+        const gy = (this.P[ix + 1] / this.cellSize)|0;
+        const key = gx + ',' + gy;
+        let arr = grid.get(key);
+        if (!arr) grid.set(key, (arr = []));
+        arr.push(i);
+      }
+      return grid;
     }
 
     isSupported(i) {
-        const r = this.config.pointSize / 2;
-        const ps = this.config.pointSize * 1.8;
-        const x = this.P[i*2], y = this.P[i*2+1];
-        if (y >= this.size.h - r - 0.5) return true;
-        
-        for (let j = 0; j < this.config.particleCount; j++) {
-            if (i === j) continue;
-            const jx = this.P[j*2], jy = this.P[j*2+1];
-            if (jy <= y) continue;
-            if (Math.abs(jx - x) > ps*1.2) continue;
-            if (jy - y < ps*1.2) return true;
-        }
-        return false;
+      const r = this.config.pointSize / 2;
+      const ps = this.config.pointSize * 1.8;
+      const x = this.P[i*2], y = this.P[i*2+1];
+      if (y >= this.size.h - r - 0.5) return true;
+
+      for (let j = 0; j < this.config.particleCount; j++) {
+        if (i === j) continue;
+        const jx = this.P[j*2], jy = this.P[j*2+1];
+        if (jy <= y) continue;
+        if (Math.abs(jx - x) > ps*1.2) continue;
+        if (jy - y < ps*1.2) return true;
+      }
+      return false;
     }
-    
+
     smoothstep(a,b,x) {
-        const t = Math.max(0, Math.min(1, (x-a)/(b-a)));
-        return t*t*(3-2*t);
+      const t = Math.max(0, Math.min(1, (x-a)/(b-a)));
+      return t*t*(3-2*t);
     }
 
     lerpColor(colorA, colorB, amount) {
-        const parseColor = (hex) => {
-            if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 };
-            return {
-                r: parseInt(hex.substring(1, 3), 16),
-                g: parseInt(hex.substring(3, 5), 16),
-                b: parseInt(hex.substring(5, 7), 16)
-            }
-        };
-
-        const cA = parseColor(colorA);
-        const cB = parseColor(colorB);
-        const r = Math.round(cA.r + (cB.r - cA.r) * amount);
-        const g = Math.round(cA.g + (cB.g - cA.g) * amount);
-        const b = Math.round(cA.b + (cB.b - cA.b) * amount);
-        return `rgb(${r},${g},${b})`;
+      const parseColor = (hex) => {
+        if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 };
+        return {
+          r: parseInt(hex.substring(1, 3), 16),
+          g: parseInt(hex.substring(3, 5), 16),
+          b: parseInt(hex.substring(5, 7), 16)
+        }
+      };
+      const cA = parseColor(colorA), cB = parseColor(colorB);
+      const r = Math.round(cA.r + (cB.r - cA.r) * amount);
+      const g = Math.round(cA.g + (cB.g - cA.g) * amount);
+      const b = Math.round(cA.b + (cB.b - cA.b) * amount);
+      return `rgb(${r},${g},${b})`;
     }
-    
+
     cleanup() {
-        this.stop();
-        if(this.observer) this.observer.disconnect();
-        this.container.removeEventListener('mousemove', this.onMove);
-        this.mq.removeEventListener ? this.mq.removeEventListener('change', this.onMQ) : this.mq.removeListener(this.onMQ);
+      this.stop();
+      if(this.observer) this.observer.disconnect();
+      this.eventTarget.removeEventListener('mousemove', this.onMove);
+      this.mq.removeEventListener ? this.mq.removeEventListener('change', this.onMQ) : this.mq.removeListener(this.onMQ);
     }
   }
 
@@ -603,10 +609,11 @@ document.addEventListener('DOMContentLoaded', () => {
     gravity: {{ section.settings.gravity | default: 2800 }},
     damping: {{ section.settings.damping | default: 6 | divided_by: 100.0 }},
     particleColor: '{{ section.settings.particle_color }}',
-    accentColor: '{{ section.settings.accent_color }}'
+    accentColor: '{{ section.settings.accent_color }}',
+    eventTarget: sectionEl // listen on whole footer so mouse over content still moves particles
   };
-  
-  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
+
+  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
@@ -625,11 +632,11 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
     { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
-    
+
     { "type": "header", "content": "📐 Layout & Spacing" },
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 40 },
-    
+
     { "type": "header", "content": "📧 Newsletter Section" },
     { "type": "image_picker", "id": "logo", "label": "Logo (SVG recommended)" },
     { "type": "text", "id": "newsletter_title", "label": "Newsletter Title", "default": "Get to know more about our work." },
@@ -642,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
     { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
     { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
-    
+
     { "type": "header", "content": "✨ Liquid Particle Animation" },
     { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 400, "step": 10, "default": 150 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
