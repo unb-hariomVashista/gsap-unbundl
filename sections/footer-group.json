@@ -14,59 +14,53 @@
     "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
       "blocks": {
-        "contact_column_UJ6NCF": {
-          "type": "contact_column",
-          "settings": {
-            "title": "Get in Touch",
-            "address": "",
-            "phone": "",
-            "email": ""
-          }
-        },
-        "link_list_column_EDeAn7": {
+        "link_list_column_AHa6CN": {
           "type": "link_list_column",
           "settings": {
             "title": "Quick Links",
             "menu": "main-menu"
           }
         },
-        "text_column_jGDRME": {
-          "type": "text_column",
+        "contact_column_3rBwBE": {
+          "type": "contact_column",
           "settings": {
-            "title": "About Ussasas",
-            "content": "<p>We're reimagining the future of e-commerce.ssasasa</p>"
+            "title": "Contact",
+            "address": "sasasa",
+            "press_inquiries": "sasasas",
+            "careers": "sasasas",
+            "become_client": "sasasasas"
+          }
+        },
+        "social_column_6pLa4e": {
+          "type": "social_column",
+          "settings": {
+            "title": "Social"
           }
         }
       },
       "block_order": [
-        "contact_column_UJ6NCF",
-        "link_list_column_EDeAn7",
-        "text_column_jGDRME"
+        "link_list_column_AHa6CN",
+        "contact_column_3rBwBE",
+        "social_column_6pLa4e"
       ],
       "name": "Ubundl Footer V4 Liquid",
       "settings": {
         "bg": "#000620",
         "text": "#ffffff",
         "muted": "#ffffff",
-        "surface": "#ffffff0d",
+        "accent_color": "#007bff",
         "border": "#ffffff33",
         "pad_t": 52,
         "pad_b": 48,
         "logo": "shopify://shop_images/Logo_83b3f08f-7fa6-460e-b0f6-3a7bdd540472.svg",
-        "show_newsletter": true,
         "newsletter_title": "Join the Inner Circle",
-        "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_text": "Subscribe",
-        "primary_nav_menu": "main-menu",
-        "social_facebook": "",
+        "social_linkedin": "https://instagram.com/weunbundl",
         "social_instagram": "https://instagram.com/weunbundl",
         "social_twitter": "",
-        "social_linkedin": "https://instagram.com/weunbundl",
-        "social_youtube": "",
         "animation_height": 300,
         "particle_color": "#dfe4f6",
-        "accent_color": "#007bff",
         "particle_count": 300,
         "particle_size": 16,
         "mouse_sensitivity": 5,
