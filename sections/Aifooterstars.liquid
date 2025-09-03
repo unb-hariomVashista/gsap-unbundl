@@ -47,12 +47,28 @@
     }
   }
 
+  /* Particle Canvas now spans the full footer */
+  .particle-canvas-{{ sid }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none; /* Let clicks pass through to content */
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+  }
+   .particle-canvas-{{ sid }}.loaded {
+    opacity: 1;
+  }
 
   /* Main content wrapper */
   .ub-footer__content-wrapper {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
+    margin-bottom: auto; /* Pushes content to top */
     position: relative;
     z-index: 2;
     display: grid;
@@ -123,31 +139,6 @@
   .ub-footer__collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
   .ub-footer__column--collapsible.active .ub-footer__collapsible-content { max-height: 300px; padding-top: 20px; }
 
-  /* Animation Wrapper */
-  .ub-footer__animation-wrapper {
-    position: relative;
-    width: 100%;
-    height: {{ section.settings.animation_height | default: 150 }}px;
-    margin-top: auto; /* Pushes animation to the bottom */
-    z-index: 1;
-  }
-  
-  /* Particle Canvas */
-  .particle-canvas-{{ sid }} {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: auto;
-    opacity: 0;
-    transition: opacity 0.8s ease-in-out;
-  }
-   .particle-canvas-{{ sid }}.loaded {
-    opacity: 1;
-  }
-
-
   /* CTA Button Styles (for form) */
   .ub-cta {
     position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -162,8 +153,9 @@
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ sid }}">
+  <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+
   <div class="ub-footer__content-wrapper">
-    
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
       {%- if section.settings.logo != blank -%}
@@ -231,10 +223,6 @@
       {%- endfor -%}
     </div>
   </div>
-
-  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
-    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
-  </div>
 </footer>
 
 <script>
@@ -247,13 +235,10 @@
 </script>
 
 <script type="module">
-// The entire particle animation script from the previous version goes here.
-// It remains unchanged as the logic is sound.
 document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
-  const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
-  if (!sectionEl || !animationWrapper) return;
+  if (!sectionEl) return;
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
   if (!canvas || typeof gsap === 'undefined') return;
@@ -480,6 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const ix = i * 2;
             if (this.P[ix] < r) this.P[ix] = r; else if (this.P[ix] > w - r) this.P[ix] = w - r;
             if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
+            if (this.P[ix + 1] < r) this.P[ix + 1] = r;
         }
         
         const neighborOffsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
@@ -622,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
