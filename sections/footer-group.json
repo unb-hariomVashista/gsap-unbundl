@@ -22,10 +22,26 @@
             "phone": "",
             "email": ""
           }
+        },
+        "link_list_column_EDeAn7": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Quick Links",
+            "menu": "main-menu"
+          }
+        },
+        "text_column_jGDRME": {
+          "type": "text_column",
+          "settings": {
+            "title": "About Ussasas",
+            "content": "<p>We're reimagining the future of e-commerce.ssasasa</p>"
+          }
         }
       },
       "block_order": [
-        "contact_column_UJ6NCF"
+        "contact_column_UJ6NCF",
+        "link_list_column_EDeAn7",
+        "text_column_jGDRME"
       ],
       "name": "Ubundl Footer V4 Liquid",
       "settings": {
