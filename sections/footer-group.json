@@ -13,33 +13,13 @@
   "sections": {
     "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
-      "blocks": {
-        "link_list_column_Ph7yhk": {
-          "type": "link_list_column",
-          "settings": {
-            "title": "Quick Links",
-            "menu": ""
-          }
-        },
-        "link_list_column_hB3x9E": {
-          "type": "link_list_column",
-          "settings": {
-            "title": "Quick Links",
-            "menu": "main-menu"
-          }
-        }
-      },
-      "block_order": [
-        "link_list_column_Ph7yhk",
-        "link_list_column_hB3x9E"
-      ],
       "name": "Ubundl Footer V4 Liquid",
       "settings": {
-        "bg": "#0B0E1C",
-        "text": "#FFFFFF",
-        "muted": "#B8C0CC",
-        "surface": "rgba(255,255,255,0.05)",
-        "border": "rgba(255,255,255,0.2)",
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "surface": "#ffffff0d",
+        "border": "#ffffff33",
         "pad_t": 96,
         "pad_b": 48,
         "logo": "shopify://shop_images/unbundl-logo1.svg",
@@ -48,18 +28,20 @@
         "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_text": "Subscribe",
+        "primary_nav_menu": "main-menu",
         "social_facebook": "",
         "social_instagram": "https://instagram.com/weunbundl",
         "social_twitter": "",
         "social_linkedin": "https://instagram.com/weunbundl",
         "social_youtube": "",
+        "animation_height": 300,
         "particle_color": "#dfe4f6",
-        "accent_color": "#007BFF",
+        "accent_color": "#007bff",
         "particle_count": 300,
         "particle_size": 16,
         "mouse_sensitivity": 5,
         "gravity": 2000,
-        "damping": 1
+        "damping": 3
       }
     },
     "aifooter_8nQNWp": {
