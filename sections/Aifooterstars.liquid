@@ -1,11 +1,10 @@
 {% comment %}
-  Section: Ubundl Footer V7 - Split Layout Particle Footer
+  Section: Ubundl Footer V10 - Final Hybrid Particle Footer
   ✨ FEATURES:
-  - Clean split layout: Animation on top, content below.
-  - Mobile-first design ensures a great experience on all devices.
-  - Compact and minimalist layout for a professional look.
+  - Clean, non-translucent layout on desktop with particles at the bottom.
+  - Animation is completely hidden on mobile for a clean, fast experience.
+  - Mobile-first, compact design.
   - Full-featured with newsletter, link columns, and contact accordion.
-  - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
 {% comment %} Load GSAP for the animation engine {% endcomment %}
@@ -18,14 +17,11 @@
     /* Design Tokens */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
+    --footer-muted: {{ section.settings.muted | default: '#B8C0CC' }};
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --footer-pad-b: {{ section.settings.pad_b | default: 40 }}px;
-    --btn-bg: var(--footer-accent);
-    --btn-text: #FFFFFF;
-    --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
@@ -33,15 +29,23 @@
     position: relative;
     overflow: hidden;
   }
-  
-  /* Animation Wrapper - Sits above the content */
-  .ub-footer__animation-wrapper {
+
+  /* Desktop specific styles */
+  @media (min-width: 769px) {
+    #ubundl-footer-{{ sid }} {
+      max-height: 700px;
+    }
+  }
+
+  /* Canvas and its wrapper */
+   .ub-footer__animation-wrapper {
     position: relative;
     width: 100%;
     height: {{ section.settings.animation_height | default: 250 }}px;
     z-index: 1;
+    margin-top: 48px; /* Space between content and animation */
   }
-  
+
   .particle-canvas-{{ sid }} {
     position: absolute;
     top: 0;
@@ -56,7 +60,7 @@
     opacity: 1;
   }
 
-  /* Main content wrapper - Sits below the animation */
+  /* Main content wrapper */
   .ub-footer__content-wrapper {
     max-width: 1200px;
     width: 100%;
@@ -73,7 +77,19 @@
     .ub-footer__content-wrapper {
       grid-template-columns: 1fr;
       gap: 48px;
-      padding: 40px 24px;
+    }
+  }
+
+  /* MOBILE: Hide animation and adjust main footer padding */
+  @media (max-width: 768px) {
+    .ub-footer__animation-wrapper {
+      display: none;
+    }
+    #ubundl-footer-{{ sid }} {
+       padding: 60px 24px;
+    }
+     .ub-footer__content-wrapper {
+      padding: 0;
     }
   }
 
@@ -81,6 +97,14 @@
   .ub-footer__newsletter-wrapper {
     display: flex;
     flex-direction: column;
+  }
+   .ub-footer__logo-wrapper {
+    margin-bottom: 40px;
+    text-align: left;
+  }
+  .ub-footer__logo-wrapper img {
+    max-width: 100px;
+    height: auto;
   }
   .ub-footer__newsletter-title {
     font-size: clamp(32px, 5vw, 48px);
@@ -147,15 +171,11 @@
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ sid }}">
-  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
-    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
-  </div>
-  
   <div class="ub-footer__content-wrapper">
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
       {%- if section.settings.logo != blank -%}
-        <div class="ub-footer__logo-wrapper" style="margin-bottom: 40px; text-align: left;">
+        <div class="ub-footer__logo-wrapper">
           <img 
             src="{{ section.settings.logo | image_url: width: 120 }}" 
             alt="{{ shop.name }} logo" 
@@ -219,6 +239,9 @@
       {%- endfor -%}
     </div>
   </div>
+  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
+    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+  </div>
 </footer>
 
 <script>
@@ -235,6 +258,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
   const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
+  
+  if (window.innerWidth < 769) {
+    if(animationWrapper) animationWrapper.style.display = 'none';
+    return;
+  };
+  
   if (!sectionEl || !animationWrapper) return;
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
@@ -605,7 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
