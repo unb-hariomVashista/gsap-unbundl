@@ -33,6 +33,14 @@
     position: relative;
     overflow: hidden;
   }
+
+  @media (max-width: 768px) {
+    #ubundl-footer-{{ sid }} {
+      display: flex;
+      flex-direction: column;
+      height: 100vh; /* Make footer full screen on mobile */
+    }
+  }
   
   /* Animation Wrapper - Sits above the content */
   .ub-footer__animation-wrapper {
@@ -40,6 +48,7 @@
     width: 100%;
     height: {{ section.settings.animation_height | default: 250 }}px;
     z-index: 1;
+    flex-shrink: 0; /* Prevent shrinking on mobile flex layout */
   }
   
   .particle-canvas-{{ sid }} {
@@ -77,10 +86,25 @@
     }
   }
 
+  @media (max-width: 768px) {
+    .ub-footer__content-wrapper {
+      flex-grow: 1;
+      overflow-y: auto; /* Allow content to scroll if needed */
+    }
+  }
+
   /* Left Column: Newsletter */
   .ub-footer__newsletter-wrapper {
     display: flex;
     flex-direction: column;
+  }
+  .ub-footer__logo-wrapper {
+    margin-bottom: 40px;
+    text-align: left;
+  }
+  .ub-footer__logo-wrapper img {
+    max-width: 100px;
+    height: auto;
   }
   .ub-footer__newsletter-title {
     font-size: clamp(32px, 5vw, 48px);
@@ -155,7 +179,7 @@
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
       {%- if section.settings.logo != blank -%}
-        <div class="ub-footer__logo-wrapper" style="margin-bottom: 40px; text-align: left;">
+        <div class="ub-footer__logo-wrapper">
           <img 
             src="{{ section.settings.logo | image_url: width: 120 }}" 
             alt="{{ shop.name }} logo" 
@@ -605,7 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
