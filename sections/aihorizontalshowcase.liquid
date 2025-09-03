@@ -1,134 +1,144 @@
 {% comment %}
-  Unbundl – AI Horizontal Section (image left, copy right)
-  • Desktop: large image (1.4fr) + copy (1fr)
-  • Mobile: stacked, generous image ratio
-  • Centered controls (prev / progress / next) with editor colors
-  • Theme-editor controls for colors, typography, alignment, radii, heights
+  AI Horizontal Carousel — v2 (Unbundl)
+  • One slide per view. Image left, text right (mobile stacks)
+  • Centered McKinsey-style arrows + progress bar
+  • Controls for arrow colors, progress colors, typography, alignment, radii, image ratios, container width
+  • No external libs
 {% endcomment %}
 
 <style>
-  /* ====== Scoped to this section ====== */
-  #ub-{{ section.id }}{
-    /* design tokens from settings */
-    --bg: linear-gradient(180deg, {{ section.settings.bg_from }}, {{ section.settings.bg_to }});
-    --card-bg: {{ section.settings.card_bg }};
-    --text: {{ section.settings.text_color }};
-    --sub: {{ section.settings.sub_color }};
-
-    --prev: {{ section.settings.prev_color }};
-    --next: {{ section.settings.next_color }};
-    --progress-track: {{ section.settings.progress_track }};
-    --progress-fill: {{ section.settings.progress_fill }};
-
-    --card-radius: {{ section.settings.card_radius }}px;
-    --media-radius: {{ section.settings.media_radius }}px;
-    --card-min-h: {{ section.settings.card_h_desktop }}px;
-
-    --h2-size: {{ section.settings.h2_size }};
-    --h2-weight: {{ section.settings.h2_weight }};
-    --p-size: {{ section.settings.p_size }};
-    --eyebrow-size: {{ section.settings.eyebrow_size }};
-    --copy-align: {{ section.settings.copy_align }};
-
-    --ctrl-size: {{ section.settings.ctrl_size }}px;
-    --ctrl-gap: 18px;
-    --bar-w: min({{ section.settings.bar_w }}px, 45vw);
-    --bar-h: 6px;
-
+  /* ---------- Section scope ---------- */
+  #ai-hs-{{ section.id }} {
+    --bg-start: {{ section.settings.bg_start }};
+    --bg-end:   {{ section.settings.bg_end }};
+    --container: {{ section.settings.container_max }}px;
     --gutter: clamp(16px, 4vw, 40px);
-    --container: {{ section.settings.max_width }}px;
+
+    /* Card / layout */
+    --card-h-d: {{ section.settings.card_h_desktop }}px;
+    --card-r:   {{ section.settings.card_radius }}px;
+    --img-r:    {{ section.settings.image_radius }}px;
+    --img-col:  {{ section.settings.image_col_pc }}%; /* image column width on desktop */
+    --ratio-m:  {{ section.settings.image_ratio_mobile }};
+    --ratio-d:  {{ section.settings.image_ratio_desktop }};
+    --img-fit:  {{ section.settings.image_fit }};
+
+    /* Type & colors */
+    --title-d: {{ section.settings.title_size_desktop }}px;
+    --title-m: {{ section.settings.title_size_mobile }}px;
+    --title-weight: {{ section.settings.title_weight }};
+    --body-d: {{ section.settings.body_size_desktop }}px;
+    --body-m: {{ section.settings.body_size_mobile }}px;
+    --body-weight: {{ section.settings.body_weight }};
+    --title-color: {{ section.settings.title_color }};
+    --body-color:  {{ section.settings.body_color }};
+    --bullet-color: {{ section.settings.bullet_color }};
+    --text-align: {{ section.settings.text_align }};
+    --v-align: {{ section.settings.vertical_align }};
+
+    /* Controls */
+    --prev-bg: {{ section.settings.prev_bg }};
+    --prev-icon: {{ section.settings.prev_icon }};
+    --next-bg: {{ section.settings.next_bg }};
+    --next-icon: {{ section.settings.next_icon }};
+    --bar-fill: {{ section.settings.progress_fill }};
+    --bar-track: {{ section.settings.progress_track }};
+    --bar-h: {{ section.settings.progress_height }}px;
+    --ctrl-size: 56px;
+    --ctrl-gap: 18px;
+    --bar-w: min(560px, 56vw);
+
+    position: relative;
+    padding: clamp(40px, 8vw, 96px) 0;
+    background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    color: #fff;
   }
+  #ai-hs-{{ section.id }} .ai-inner{ max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
 
-  #ub-{{ section.id }}{ background: var(--bg); color: var(--text); }
-  #ub-{{ section.id }} .ub-wrap{ max-width: var(--container); margin:0 auto; padding: clamp(40px, 8vw, 96px) 24px; }
-
-  /* viewport + track */
-  #ub-{{ section.id }} .ub-viewport{ overflow: hidden; width:100%; }
-  #ub-{{ section.id }} .ub-track{
+  /* ---------- Viewport & track ---------- */
+  #ai-hs-{{ section.id }} .ai-viewport{ overflow: hidden; width: 100%; }
+  #ai-hs-{{ section.id }} .ai-track{
     display: grid;
-    grid-template-columns: repeat(var(--slide-count,1), 100%);
+    grid-template-columns: repeat(var(--slide-count, 1), 100%);
     transition: transform .6s cubic-bezier(.22,1,.36,1);
     will-change: transform;
   }
 
-  /* slide/card */
-  #ub-{{ section.id }} .ub-slide{ padding: var(--gutter); }
-  #ub-{{ section.id }} .ub-card{
-    background: var(--card-bg);
-    border-radius: var(--card-radius);
-    min-height: var(--card-min-h);
+  /* ---------- Slide ---------- */
+  #ai-hs-{{ section.id }} .ai-slide{ padding: var(--gutter); }
+  #ai-hs-{{ section.id }} .ai-card{
+    border-radius: var(--card-r);
+    min-height: var(--card-h-d);
     display: grid; gap: clamp(20px, 3vw, 48px);
-    grid-template-columns: 1.4fr 1fr; /* bigger media */
+    grid-template-columns: minmax(0, var(--img-col)) minmax(0, calc(100% - var(--img-col)));
     align-items: center;
     padding: clamp(16px, 2.5vw, 32px);
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.06);
   }
 
-  /* media */
-  #ub-{{ section.id }} .ub-media{ border-radius: var(--media-radius); overflow:hidden; background:#111633; }
-  #ub-{{ section.id }} .ub-media img{ width:100%; height:100%; object-fit:cover; display:block; }
+  /* Media (big image) */
+  #ai-hs-{{ section.id }} .ai-media{ border-radius: var(--img-r); overflow: hidden; height: 100%; }
+  #ai-hs-{{ section.id }} .ai-media img{ width: 100%; height: 100%; object-fit: var(--img-fit); display: block; }
 
-  /* copy */
-  #ub-{{ section.id }} .ub-copy{ display:grid; align-content:start; gap: 12px; text-align: var(--copy-align); }
-  #ub-{{ section.id }} .ub-eyebrow{ color: var(--sub); letter-spacing:.08em; text-transform:uppercase; font-size: var(--eyebrow-size); }
-  #ub-{{ section.id }} .ub-h2{ font-size: var(--h2-size); line-height:1.15; margin:0; font-weight: var(--h2-weight); }
-  #ub-{{ section.id }} .ub-p{ color: var(--sub); font-size: var(--p-size); line-height:1.6; margin:0; }
-  #ub-{{ section.id }} .ub-bullets{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:6px; }
-  #ub-{{ section.id }} .ub-bullets li{ display:grid; grid-template-columns:10px 1fr; gap:8px; }
-  #ub-{{ section.id }} .ub-bullets .dot{ width:6px; height:6px; border-radius:50%; background: var(--text); margin-top:.55em; }
+  /* Copy */
+  #ai-hs-{{ section.id }} .ai-copy{ display: grid; gap: 14px; align-content: var(--v-align); text-align: var(--text-align); }
+  #ai-hs-{{ section.id }} .ai-title{ margin: 0; font-weight: var(--title-weight); color: var(--title-color); font-size: var(--title-d); line-height: 1.12; }
+  #ai-hs-{{ section.id }} .ai-body{ margin: 0; font-weight: var(--body-weight); color: var(--body-color); font-size: var(--body-d); line-height: 1.6; opacity: .95; }
+  #ai-hs-{{ section.id }} .ai-bullets{ list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 8px; color: var(--bullet-color); }
+  #ai-hs-{{ section.id }} .ai-bullets li{ display: grid; grid-template-columns: 10px 1fr; gap: 8px; }
+  #ai-hs-{{ section.id }} .ai-dot{ width: 6px; height: 6px; border-radius: 50%; background: var(--bullet-color); margin-top: .6em; }
 
-  /* controls */
-  #ub-{{ section.id }} .ub-controls{ display:grid; grid-auto-flow:column; place-items:center; justify-content:center; gap: var(--ctrl-gap); margin-top: clamp(20px, 5vw, 36px); }
-  #ub-{{ section.id }} .ub-btn{ width: var(--ctrl-size); height: var(--ctrl-size); display:grid; place-items:center; border-radius:999px; border:none; cursor:pointer; transition: transform .18s ease, opacity .2s ease; color:#fff; }
-  #ub-{{ section.id }} .ub-btn--prev{ background: var(--prev); }
-  #ub-{{ section.id }} .ub-btn--next{ background: var(--next); }
-  #ub-{{ section.id }} .ub-btn:disabled{ opacity:.45; cursor:not-allowed; }
-  #ub-{{ section.id }} .ub-btn:active{ transform: translateY(1px) scale(.98); }
-  #ub-{{ section.id }} .ub-btn svg{ width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.25; fill:none; }
-  #ub-{{ section.id }} .ub-progress{ width: var(--bar-w); height: var(--bar-h); border-radius: 99px; background: var(--progress-track); position: relative; overflow: hidden; }
-  #ub-{{ section.id }} .ub-progress__fill{ position:absolute; inset:0 auto 0 0; width:0%; background: var(--progress-fill); border-radius: inherit; transition: width .4s ease; }
+  /* ---------- Controls ---------- */
+  #ai-hs-{{ section.id }} .ai-controls{ display: grid; grid-auto-flow: column; place-items: center; justify-content: center; gap: var(--ctrl-gap); margin-top: clamp(20px, 5vw, 36px); }
+  #ai-hs-{{ section.id }} .ai-btn{ width: var(--ctrl-size); height: var(--ctrl-size); display: grid; place-items: center; border-radius: 999px; border: none; cursor: pointer; transition: transform .18s ease, opacity .18s ease; }
+  #ai-hs-{{ section.id }} .ai-btn[disabled]{ opacity: .45; cursor: not-allowed; }
+  #ai-hs-{{ section.id }} .ai-btn:active{ transform: translateY(1px) scale(.98); }
+  #ai-hs-{{ section.id }} .ai-btn--prev{ background: var(--prev-bg); color: var(--prev-icon); }
+  #ai-hs-{{ section.id }} .ai-btn--next{ background: var(--next-bg); color: var(--next-icon); }
+  #ai-hs-{{ section.id }} .ai-btn svg{ width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.25; fill: none; }
 
-  /* responsive */
+  #ai-hs-{{ section.id }} .ai-bar{ width: var(--bar-w); height: var(--bar-h); border-radius: 999px; background: var(--bar-track); position: relative; overflow: hidden; }
+  #ai-hs-{{ section.id }} .ai-bar > span{ position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--bar-fill); border-radius: inherit; transition: width .4s ease; }
+
+  /* ---------- Responsive (mobile stacks) ---------- */
   @media (max-width: 900px){
-    #ub-{{ section.id }} .ub-card{ grid-template-columns: 1fr; min-height: auto; }
-    #ub-{{ section.id }} .ub-media{ aspect-ratio: {% if section.settings.mobile_ratio == '16x10' %}16/10{% elsif section.settings.mobile_ratio == '3x2' %}3/2{% else %}4/3{% endif %}; }
-    #ub-{{ section.id }} .ub-controls{ gap:14px; }
-    #ub-{{ section.id }} .ub-progress{ width: min(68vw, 360px); }
+    #ai-hs-{{ section.id }}{ --ctrl-size: 48px; --bar-w: min(72vw, 360px); }
+    #ai-hs-{{ section.id }} .ai-card{ grid-template-columns: 1fr; min-height: auto; }
+    #ai-hs-{{ section.id }} .ai-media{ aspect-ratio: var(--ratio-m); height: auto; }
+    #ai-hs-{{ section.id }} .ai-title{ font-size: var(--title-m); }
+    #ai-hs-{{ section.id }} .ai-body{ font-size: var(--body-m); }
+  }
+  @media (min-width: 901px){
+    #ai-hs-{{ section.id }} .ai-media{ aspect-ratio: var(--ratio-d); }
   }
 </style>
 
-<section id="ub-{{ section.id }}">
-  <div class="ub-wrap">
-    <div class="ub-viewport">
-      <div class="ub-track" id="ubTrack-{{ section.id }}" style="--slide-count:{{ section.blocks.size }}">
+<section id="ai-hs-{{ section.id }}">
+  <div class="ai-inner">
+    <div class="ai-viewport">
+      <div class="ai-track" id="aiTrack-{{ section.id }}" style="--slide-count:{{ section.blocks.size }}">
         {%- for block in section.blocks -%}
           {%- assign items = block.settings.bullets | split: '\n' -%}
-          <article class="ub-slide" {{ block.shopify_attributes }}>
-            <div class="ub-card">
-              <figure class="ub-media">
+          <article class="ai-slide" {{ block.shopify_attributes }}>
+            <div class="ai-card">
+              <figure class="ai-media" style="border-radius: {% if block.settings.override_radius %}{{ block.settings.image_radius_override }}px{% else %}var(--img-r){% endif %};">
                 {%- if block.settings.image != blank -%}
                   <img
-                    src="{{ block.settings.image | image_url: width: 1400 }}"
-                    srcset="{{ block.settings.image | image_url: width: 700 }} 700w, {{ block.settings.image | image_url: width: 1100 }} 1100w, {{ block.settings.image | image_url: width: 1600 }} 1600w"
-                    sizes="(max-width: 899px) 92vw, 56vw"
+                    src="{{ block.settings.image | image_url: width: 1600 }}"
+                    srcset="{{ block.settings.image | image_url: width: 800 }} 800w, {{ block.settings.image | image_url: width: 1200 }} 1200w, {{ block.settings.image | image_url: width: 1800 }} 1800w"
+                    sizes="(max-width: 900px) 90vw, 60vw"
                     alt="{{ block.settings.image.alt | escape }}">
                 {%- endif -%}
               </figure>
-              <div class="ub-copy">
-                {%- if block.settings.eyebrow != blank -%}
-                  <span class="ub-eyebrow">{{ block.settings.eyebrow }}</span>
-                {%- endif -%}
-                {%- if block.settings.title != blank -%}
-                  <h2 class="ub-h2">{{ block.settings.title }}</h2>
-                {%- endif -%}
-                {%- if block.settings.subcopy != blank -%}
-                  <p class="ub-p">{{ block.settings.subcopy }}</p>
-                {%- endif -%}
-                <ul class="ub-bullets">
+              <div class="ai-copy" style="text-align:{% if block.settings.text_align_override %}{{ block.settings.text_align_block }}{% else %}var(--text-align){% endif %}; align-content:{% if block.settings.vertical_align_override %}{{ block.settings.vertical_align_block }}{% else %}var(--v-align){% endif %};">
+                <h3 class="ai-title" style="color:{% if block.settings.title_color_override %}{{ block.settings.title_color_block }}{% else %}var(--title-color){% endif %};">{{ block.settings.title }}</h3>
+                <p class="ai-body" style="color:{% if block.settings.body_color_override %}{{ block.settings.body_color_block }}{% else %}var(--body-color){% endif %};">{{ block.settings.subcopy }}</p>
+                <ul class="ai-bullets" style="color:{% if block.settings.bullet_color_override %}{{ block.settings.bullet_color_block }}{% else %}var(--bullet-color){% endif %};">
                   {%- for li in items -%}
-                    {%- assign l = li | strip -%}
-                    {%- if l != blank -%}
-                      <li><span class="dot"></span><span>{{ l }}</span></li>
-                    {%- endif -%}
+                    {% assign l = li | strip %}{% if l != blank %}
+                      <li><span class="ai-dot"></span><span>{{ l }}</span></li>
+                    {% endif %}
                   {%- endfor -%}
                 </ul>
               </div>
@@ -139,15 +149,13 @@
     </div>
 
     <!-- Controls -->
-    <div class="ub-controls">
-      <button class="ub-btn ub-btn--prev" id="ubPrev-{{ section.id }}" aria-label="Previous" disabled>
-        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H6"/><path d="M14 4L6 12l8 8"/></svg>
+    <div class="ai-controls">
+      <button class="ai-btn ai-btn--prev" id="aiPrev-{{ section.id }}" aria-label="Previous" disabled>
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H8"/><path d="M16 4L8 12l8 8"/></svg>
       </button>
-      <div class="ub-progress" aria-hidden="true">
-        <span class="ub-progress__fill" id="ubBar-{{ section.id }}"></span>
-      </div>
-      <button class="ub-btn ub-btn--next" id="ubNext-{{ section.id }}" aria-label="Next">
-        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h48"/><path d="M42 4l8 8-8 8"/></svg>
+      <div class="ai-bar" aria-hidden="true"><span id="aiBar-{{ section.id }}"></span></div>
+      <button class="ai-btn ai-btn--next" id="aiNext-{{ section.id }}" aria-label="Next">
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h48"/><path d="M40 4l8 8-8 8"/></svg>
       </button>
     </div>
   </div>
@@ -155,45 +163,35 @@
 
 <script>
 (() => {
-  const id = '{{ section.id }}';
-  const track = document.getElementById(`ubTrack-${id}`);
+  const id = "{{ section.id }}";
+  const track = document.getElementById(`aiTrack-${id}`);
   if (!track) return;
   const slides = Array.from(track.children);
-  const prev = document.getElementById(`ubPrev-${id}`);
-  const next = document.getElementById(`ubNext-${id}`);
-  const bar  = document.getElementById(`ubBar-${id}`);
+  const prev = document.getElementById(`aiPrev-${id}`);
+  const next = document.getElementById(`aiNext-${id}`);
+  const bar  = document.getElementById(`aiBar-${id}`);
 
   let index = 0;
   function update(){
     track.style.transform = `translateX(-${index * 100}%)`;
     const pct = ((index + 1) / slides.length) * 100;
-    if (bar) bar.style.width = pct + '%';
-    if (prev) prev.disabled = index === 0;
-    if (next) next.disabled = index === slides.length - 1;
+    bar.style.width = pct + '%';
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
   }
-  function go(dir){
-    index = Math.min(slides.length - 1, Math.max(0, index + dir));
-    update();
-  }
-  prev && prev.addEventListener('click', () => go(-1));
-  next && next.addEventListener('click', () => go(+1));
 
-  // Keyboard
+  prev.addEventListener('click', ()=>{ if(index>0){ index--; update(); }});
+  next.addEventListener('click', ()=>{ if(index<slides.length-1){ index++; update(); }});
+
+  // Keyboard and basic swipe
   window.addEventListener('keydown', (e)=>{
-    if(e.key === 'ArrowLeft') go(-1);
-    if(e.key === 'ArrowRight') go(+1);
+    if(e.key === 'ArrowLeft'){ prev.click(); }
+    if(e.key === 'ArrowRight'){ next.click(); }
   });
-
-  // Swipe
-  let x0 = null, lock = false;
-  const unify = e => e.changedTouches ? e.changedTouches[0] : e;
-  track.addEventListener('touchstart', e => { x0 = unify(e).clientX; lock = false; }, {passive:true});
-  track.addEventListener('touchmove',  e => { if(x0!==null){ const dx = unify(e).clientX - x0; if(Math.abs(dx)>24){ lock = true; } } }, {passive:true});
-  track.addEventListener('touchend',   e => {
-    if(x0===null) return; const dx = unify(e).clientX - x0;
-    if(lock){ if(dx < -24) go(+1); if(dx > 24) go(-1); }
-    x0 = null; lock = false;
-  });
+  let x0=null, lock=false; const unify=e=>e.changedTouches?e.changedTouches[0]:e;
+  track.addEventListener('touchstart', e=>{ x0=unify(e).clientX; lock=false; }, {passive:true});
+  track.addEventListener('touchmove',  e=>{ if(x0!==null){ const dx=unify(e).clientX-x0; if(Math.abs(dx)>24) lock=true; } }, {passive:true});
+  track.addEventListener('touchend',   e=>{ if(x0===null) return; const dx=unify(e).clientX-x0; if(lock){ if(dx<-24 && index<slides.length-1) index++; if(dx>24 && index>0) index--; update(); } x0=null; lock=false; });
 
   update();
 })();
@@ -205,55 +203,75 @@
   "class": "section",
   "max_blocks": 8,
   "settings": [
-    { "type": "header", "content": "Colors" },
-    { "type": "color",  "id": "bg_from", "label": "Background gradient – from", "default": "#0E1029" },
-    { "type": "color",  "id": "bg_to",   "label": "Background gradient – to",   "default": "#241A6B" },
-    { "type": "color",  "id": "card_bg",  "label": "Card surface",              "default": "#0B0E22" },
-    { "type": "color",  "id": "text_color", "label": "Text color",              "default": "#FFFFFF" },
-    { "type": "color",  "id": "sub_color",  "label": "Secondary text",          "default": "#B9C0FF" },
+    {"type":"header","content":"Background & container"},
+    {"type":"color","id":"bg_start","label":"Background start","default":"#07081D"},
+    {"type":"color","id":"bg_end","label":"Background end","default":"#241A6B"},
+    {"type":"range","id":"container_max","label":"Container max width (px)","min":960,"max":1600,"step":20,"default":1200},
 
-    { "type": "header", "content": "Controls & Progress" },
-    { "type": "color",  "id": "prev_color",      "label": "Prev button color",        "default": "#6E58E0" },
-    { "type": "color",  "id": "next_color",      "label": "Next button color",        "default": "#FF2B2B" },
-    { "type": "color",  "id": "progress_track",  "label": "Progress track",           "default": "#3D3D7A" },
-    { "type": "color",  "id": "progress_fill",   "label": "Progress fill",            "default": "#FF2B2B" },
-    { "type": "range",  "id": "ctrl_size",       "label": "Arrow size (px)",          "min": 40, "max": 72, "step": 2, "default": 56 },
-    { "type": "range",  "id": "bar_w",           "label": "Progress width (px, max)", "min": 280, "max": 720, "step": 10, "default": 520 },
+    {"type":"header","content":"Layout & media"},
+    {"type":"range","id":"image_col_pc","label":"Image column width (desktop %)","min":45,"max":70,"step":1,"default":62},
+    {"type":"range","id":"card_h_desktop","label":"Card min-height (desktop)","min":420,"max":860,"step":10,"default":620},
+    {"type":"range","id":"card_radius","label":"Card corner radius","min":0,"max":40,"step":1,"default":20},
+    {"type":"range","id":"image_radius","label":"Image corner radius (default)","min":0,"max":36,"step":1,"default":0},
+    {"type":"select","id":"image_ratio_mobile","label":"Image ratio (mobile)","options":[{"value":"16 / 10","label":"16:10"},{"value":"4 / 3","label":"4:3"},{"value":"3 / 2","label":"3:2"},{"value":"1 / 1","label":"1:1"}],"default":"16 / 10"},
+    {"type":"select","id":"image_ratio_desktop","label":"Image ratio (desktop)","options":[{"value":"4 / 3","label":"4:3"},{"value":"3 / 2","label":"3:2"},{"value":"16 / 9","label":"16:9"}],"default":"4 / 3"},
+    {"type":"select","id":"image_fit","label":"Image fit","options":[{"value":"cover","label":"Cover"},{"value":"contain","label":"Contain"}],"default":"cover"},
 
-    { "type": "header", "content": "Layout & Radii" },
-    { "type": "range",  "id": "card_radius",     "label": "Card corner radius",       "min": 0, "max": 44, "step": 1, "default": 24 },
-    { "type": "range",  "id": "media_radius",    "label": "Image corner radius",      "min": 0, "max": 36, "step": 1, "default": 0 },
-    { "type": "range",  "id": "card_h_desktop",  "label": "Card min height (desktop)", "min": 420, "max": 900, "step": 10, "default": 600 },
-    { "type": "select", "id": "mobile_ratio",    "label": "Mobile image ratio",       "default": "4x3", "options": [ {"value":"4x3","label":"4:3"}, {"value":"16x10","label":"16:10"}, {"value":"3x2","label":"3:2"} ] },
-    { "type": "range",  "id": "max_width",       "label": "Max container width",       "min": 960, "max": 1600, "step": 20, "default": 1200 },
+    {"type":"header","content":"Typography & alignment (section defaults)"},
+    {"type":"range","id":"title_size_desktop","label":"Title size desktop","min":28,"max":64,"step":1,"default":44},
+    {"type":"range","id":"title_size_mobile","label":"Title size mobile","min":20,"max":40,"step":1,"default":28},
+    {"type":"select","id":"title_weight","label":"Title weight","options":[{"value":"700","label":"Bold"},{"value":"800","label":"Extra Bold"}],"default":"800"},
+    {"type":"range","id":"body_size_desktop","label":"Body size desktop","min":14,"max":22,"step":1,"default":18},
+    {"type":"range","id":"body_size_mobile","label":"Body size mobile","min":14,"max":20,"step":1,"default":16},
+    {"type":"select","id":"body_weight","label":"Body weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"}],"default":"400"},
+    {"type":"color","id":"title_color","label":"Title color","default":"#FFFFFF"},
+    {"type":"color","id":"body_color","label":"Body color","default":"#E6E9FF"},
+    {"type":"color","id":"bullet_color","label":"Bullet color","default":"#FFFFFF"},
+    {"type":"select","id":"text_align","label":"Text align","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"select","id":"vertical_align","label":"Vertical align","options":[{"value":"start","label":"Top"},{"value":"center","label":"Center"},{"value":"end","label":"Bottom"}],"default":"center"},
 
-    { "type": "header", "content": "Typography & Alignment" },
-    { "type": "text",   "id": "h2_size",         "label": "Heading size (CSS)",        "default": "clamp(30px,5vw,52px)" },
-    { "type": "select", "id": "h2_weight",       "label": "Heading weight",            "default": "800", "options": [ {"value":"600","label":"600"}, {"value":"700","label":"700"}, {"value":"800","label":"800"} ] },
-    { "type": "text",   "id": "p_size",          "label": "Paragraph size (CSS)",      "default": "clamp(16px,1.9vw,19px)" },
-    { "type": "text",   "id": "eyebrow_size",    "label": "Eyebrow size (CSS)",        "default": "12px" },
-    { "type": "select", "id": "copy_align",      "label": "Text alignment",            "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"center","label":"Center"}, {"value":"right","label":"Right"} ] }
+    {"type":"header","content":"Controls (arrows & progress)"},
+    {"type":"color","id":"prev_bg","label":"Prev button background","default":"#6E58E0"},
+    {"type":"color","id":"prev_icon","label":"Prev icon color","default":"#FFFFFF"},
+    {"type":"color","id":"next_bg","label":"Next button background","default":"#EC1C24"},
+    {"type":"color","id":"next_icon","label":"Next icon color","default":"#FFFFFF"},
+    {"type":"color","id":"progress_fill","label":"Progress fill","default":"#EC1C24"},
+    {"type":"color","id":"progress_track","label":"Progress track","default":"rgba(255,255,255,0.25)"},
+    {"type":"range","id":"progress_height","label":"Progress height","min":4,"max":10,"step":1,"default":6}
   ],
   "blocks": [
     {
-      "type": "service",
-      "name": "Service",
-      "settings": [
-        { "type": "text", "id": "eyebrow", "label": "Eyebrow (small label)", "default": "Client Story" },
-        { "type": "text", "id": "title",   "label": "Title", "default": "Digital Marketing" },
-        { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
-        { "type": "textarea", "id": "bullets", "label": "Bullets (one per line)", "default": "First item\nSecond item\nThird item" },
-        { "type": "image_picker", "id": "image", "label": "Image (left)" }
+      "type":"service",
+      "name":"Service",
+      "settings":[
+        {"type":"image_picker","id":"image","label":"Image (left)"},
+        {"type":"text","id":"title","label":"Title","default":"Digital Marketing"},
+        {"type":"textarea","id":"subcopy","label":"Sub copy","default":"Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged."},
+        {"type":"textarea","id":"bullets","label":"Bullets (one per line)","default":"First item\nSecond item\nThird item"},
+
+        {"type":"header","content":"Optional per-block overrides"},
+        {"type":"checkbox","id":"override_radius","label":"Override image corner radius","default":false},
+        {"type":"range","id":"image_radius_override","label":"Image radius (override)","min":0,"max":36,"step":1,"default":0},
+        {"type":"checkbox","id":"text_align_override","label":"Override text align","default":false},
+        {"type":"select","id":"text_align_block","label":"Text align (block)","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+        {"type":"checkbox","id":"vertical_align_override","label":"Override vertical align","default":false},
+        {"type":"select","id":"vertical_align_block","label":"Vertical align (block)","options":[{"value":"start","label":"Top"},{"value":"center","label":"Center"},{"value":"end","label":"Bottom"}],"default":"center"},
+        {"type":"checkbox","id":"title_color_override","label":"Override title color","default":false},
+        {"type":"color","id":"title_color_block","label":"Title color (block)","default":"#FFFFFF"},
+        {"type":"checkbox","id":"body_color_override","label":"Override body color","default":false},
+        {"type":"color","id":"body_color_block","label":"Body color (block)","default":"#E6E9FF"},
+        {"type":"checkbox","id":"bullet_color_override","label":"Override bullet color","default":false},
+        {"type":"color","id":"bullet_color_block","label":"Bullet color (block)","default":"#FFFFFF"}
       ]
     }
   ],
   "presets": [
     {
-      "name": "ai horizontal section",
-      "blocks": [
-        { "type": "service", "settings": { "eyebrow":"Client Story", "title": "SEO", "subcopy": "Massive Output. Measurable Impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research" } },
-        { "type": "service", "settings": { "eyebrow":"Automation", "title": "Digital Marketing" } },
-        { "type": "service", "settings": { "eyebrow":"UX", "title": "UX/UI & CRO" } }
+      "name":"ai horizontal section",
+      "blocks":[
+        {"type":"service","settings":{"title":"SEO","subcopy":"Massive Output. Measurable Impact.","bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits"}},
+        {"type":"service","settings":{"title":"Digital Marketing","bullets":"AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail"}},
+        {"type":"service","settings":{"title":"Development","subcopy":"Systems, products and platforms that scale.","bullets":"AI & Personalisation (Technology)\nApplications & Extensions\nPlatform Implementation\nSubscriptions & Loyalty\nSystems Architecture"}}
       ]
     }
   ]
