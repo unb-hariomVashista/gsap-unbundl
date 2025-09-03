@@ -612,6 +612,45 @@
         "speed": 30
       }
     },
+    "lead_capture_cM4jqn": {
+      "type": "lead-capture",
+      "name": "Lead Capture",
+      "settings": {
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "accent": "#2146ff",
+        "use_theme_button_color": false,
+        "surface": "#00000005",
+        "border": "#00000005",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_bg_hover": "#1b37c9",
+        "btn_text_hover": "#ffffff",
+        "cta_style": "primary",
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "btn_radius": 4,
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day."
+      }
+    },
     "aifa_qs_GF47YC": {
       "type": "AIFAQs",
       "blocks": {
@@ -767,45 +806,6 @@
         "bg_start": "#07081d",
         "bg_end": "#241a6b"
       }
-    },
-    "lead_capture_cM4jqn": {
-      "type": "lead-capture",
-      "name": "Lead Capture",
-      "settings": {
-        "bg": "#0b0e1c",
-        "text": "#ffffff",
-        "muted": "#b8c0cc",
-        "accent": "#2146ff",
-        "use_theme_button_color": false,
-        "surface": "#00000005",
-        "border": "#00000005",
-        "pad_t": 96,
-        "pad_b": 96,
-        "radius": 14,
-        "left_inset_desktop": 120,
-        "grid_split_desktop": 6,
-        "eyebrow": "GET IN TOUCH",
-        "heading": "Let’s build something legendary",
-        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
-        "cta_text": "Request a callback",
-        "submit_text": "Request a callback",
-        "btn_bg": "#2146ff",
-        "btn_text": "#ffffff",
-        "btn_bg_hover": "#1b37c9",
-        "btn_text_hover": "#ffffff",
-        "cta_style": "primary",
-        "include_last_name": false,
-        "include_phone": true,
-        "include_company": true,
-        "how_heard_toggle": false,
-        "how_heard_label": "How did you hear about us?",
-        "subject_placeholder": "I Have a Project",
-        "btn_radius": 4,
-        "show_consent": true,
-        "consent_required": false,
-        "consent_label": "I agree to be contacted at the details provided.",
-        "fineprint": "We reply within one business day."
-      }
     }
   },
   "order": [
@@ -816,8 +816,8 @@
     "aiprocess_U3CKYx",
     "aimediacallout_9jbz6f",
     "scroller",
+    "lead_capture_cM4jqn",
     "aifa_qs_GF47YC",
-    "aihorizontalshowcase_d6yHp6",
-    "lead_capture_cM4jqn"
+    "aihorizontalshowcase_d6yHp6"
   ]
 }
