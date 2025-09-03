@@ -18,7 +18,7 @@
     /* Design Tokens */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
+    --footer-muted: {{ section.settings.muted | default: '#B8C0CC' }};
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
@@ -77,6 +77,7 @@
     font-weight: 700;
     line-height: 1.2;
     margin: 0 0 24px;
+    color: var(--footer-text);
   }
   .ub-footer__newsletter-form { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
   .ub-footer__newsletter-input { width: 100%; height: 52px; border: 1px solid var(--footer-border); background: transparent; color: var(--footer-text); border-radius: 8px; padding: 14px 16px; font-size: 16px; outline: none; transition: all .18s ease; }
@@ -165,6 +166,16 @@
     
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
+      {%- if section.settings.logo != blank -%}
+        <div class="ub-footer__logo-wrapper" style="margin-bottom: 40px; text-align: left;">
+          <img 
+            src="{{ section.settings.logo | image_url: width: 120 }}" 
+            alt="{{ shop.name }} logo" 
+            width="100"
+            loading="lazy"
+          >
+        </div>
+      {%- endif -%}
       <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
       {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
         <input type="hidden" name="contact[tags]" value="newsletter">
@@ -622,43 +633,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {% schema %}
 {
-  "name": "Ubundl Footer V5 Particle",
+  "name": "Ubundl Footer V6 Particle",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
-    { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#000000" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
     { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
-    { "type": "color", "id": "surface", "label": "Content surface", "default": "rgba(255,255,255,0.05)" },
+    { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
     
     { "type": "header", "content": "📐 Layout & Spacing" },
-    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 48 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 24 },
-    
-    { "type": "header", "content": "🏷️ Footer Logo" },
-    { "type": "image_picker", "id": "logo", "label": "Logo (SVG recommended)" },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 40 },
     
     { "type": "header", "content": "📧 Newsletter Section" },
-    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter signup", "default": true },
-    { "type": "text", "id": "newsletter_title", "label": "Newsletter Title", "default": "Join the Inner Circle" },
-    { "type": "textarea", "id": "newsletter_description", "label": "Newsletter Description", "default": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox." },
-    { "type": "text", "id": "newsletter_placeholder", "label": "Email Placeholder", "default": "Enter your email" },
-    { "type": "text", "id": "newsletter_button_text", "label": "Button Text", "default": "Subscribe" },
+    { "type": "image_picker", "id": "logo", "label": "Logo (SVG recommended)" },
+    { "type": "text", "id": "newsletter_title", "label": "Newsletter Title", "default": "Get to know more about our work." },
+    { "type": "text", "id": "newsletter_placeholder", "label": "Email Placeholder", "default": "Email Address*" },
+    { "type": "text", "id": "newsletter_button_text", "label": "Button Text", "default": "Submit" },
+    { "type": "richtext", "id": "privacy_text", "label": "Privacy Policy Text", "default": "<p>Learn more about how your information will be used in our <a href=\"#\">Privacy Policy.</a></p>" },
 
-    { "type": "header", "content": "🧭 Navigation" },
-    { "type": "link_list", "id": "primary_nav_menu", "label": "Primary Navigation Menu", "info": "Displays main site links above the columns." },
-    
     { "type": "header", "content": "📱 Social Media Links" },
-    { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+    { "type": "url", "id": "social_newsletter_link", "label": "Newsletter URL" },
+    { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
     { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
     { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
-    { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
-    { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
     
     { "type": "header", "content": "✨ Liquid Particle Animation" },
-    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 600, "step": 10, "default": 180 },
+    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 400, "step": 10, "default": 150 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
-    { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
     { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
     { "type": "range", "id": "particle_size", "label": "Particle Size (px)", "min": 4, "max": 24, "step": 1, "default": 12 },
     { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 1, "max": 10, "step": 1, "default": 5, "info": "A higher value means a stronger reaction to the mouse." },
@@ -675,31 +678,32 @@ document.addEventListener('DOMContentLoaded', () => {
       ]
     },
     {
-      "type": "text_column",
-      "name": "Text Column",
+      "type": "social_column",
+      "name": "Social Column",
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "About Us" },
-        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>We're reimagining the future of e-commerce.</p>" }
+        { "type": "text", "id": "title", "label": "Title", "default": "Social" }
       ]
     },
     {
       "type": "contact_column",
       "name": "Contact Column",
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "Get in Touch" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Contact" },
         { "type": "textarea", "id": "address", "label": "Address" },
-        { "type": "text", "id": "phone", "label": "Phone Number" },
-        { "type": "text", "id": "email", "label": "Email Address" }
+        { "type": "text", "id": "press_inquiries", "label": "Press Inquiries Email" },
+        { "type": "text", "id": "careers", "label": "Careers Email" },
+        { "type": "text", "id": "become_client", "label": "Become a Client Email" }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Ubundl Footer V5 Particle",
+      "name": "Ubundl Footer V6 Particle",
       "blocks": [
-        { "type": "link_list_column", "settings": { "title": "Company" } },
-        { "type": "link_list_column", "settings": { "title": "Products" } },
-        { "type": "contact_column", "settings": { "title": "Contact" } }
+        { "type": "social_column" },
+        { "type": "link_list_column", "settings": { "title": "Legalities" } },
+        { "type": "contact_column", "settings": { "title": "Contact" } },
+        { "type": "contact_column", "settings": { "title": "Headquarters" } }
       ]
     }
   ]
