@@ -34,37 +34,7 @@
     overflow: hidden;
   }
   
-  #ubundl-footer-{{ sid }} {
-  /* …existing… */
-  overflow: hidden;            /* ensure no canvas spill */
-  max-height: 820px;           /* ≈800px ceiling on desktop */
-}
-
-/* Animation wrapper now covers the whole footer behind content */
-.ub-footer__animation-wrapper {
-  position: absolute;
-  inset: 0;                    /* fill the footer */
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;        /* don’t block links */
-}
-
-/* Canvas sits inside the wrapper; no clicks needed on it */
-.particle-canvas-{{ sid }} {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;        /* was 'auto' */
-  opacity: 0;
-  transition: opacity 0.8s ease-in-out;
-}
-.particle-canvas-{{ sid }}.loaded { opacity: 1; }
-
-/* Mobile: remove the animation layer visually */
-@media (max-width: 768px) {
-  .ub-footer__animation-wrapper { display: none; }
-}
-
+  
   /* Animation Wrapper - Sits above the content */
   .ub-footer__animation-wrapper {
     position: relative;
@@ -267,23 +237,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
   const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
   if (!sectionEl || !animationWrapper) return;
-document.addEventListener('DOMContentLoaded', () => {
-  const sectionId = '{{ section.id }}';
-  const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
-  const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
-  if (!sectionEl || !animationWrapper) return;
-
-  // ⛔ Disable particles on mobile
-  const isMobile = window.matchMedia('(max-width: 768px)').matches;
-  if (isMobile) {
-    animationWrapper.style.display = 'none';
-    return; // do not init canvas / GSAP loop
-  }
-
-  const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
-  if (!canvas || typeof gsap === 'undefined') return;
-  /* …rest of your existing code… */
-});
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
   if (!canvas || typeof gsap === 'undefined') return;
