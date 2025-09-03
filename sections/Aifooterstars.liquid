@@ -23,8 +23,8 @@
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-surface: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
-    --footer-pad-t: {{ section.settings.pad_t | default: 64 }}px;
-    --footer-pad-b: {{ section.settings.pad_b | default: 32 }}px;
+    --footer-pad-t: {{ section.settings.pad_t | default: 48 }}px;
+    --footer-pad-b: {{ section.settings.pad_b | default: 24 }}px;
     --btn-bg: var(--footer-accent);
     --btn-text: #FFFFFF;
     --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
@@ -52,7 +52,7 @@
     position: relative;
     width: 100%;
     height: {{ section.settings.animation_height | default: 200 }}px;
-    margin-top: 32px; /* Reduced space between content and animation */
+    margin-top: -80px; /* Pulls the animation up behind the content panel */
   }
 
   /* Particle Bed Canvas */
@@ -649,8 +649,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
     
     { "type": "header", "content": "📐 Layout & Spacing" },
-    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 64 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 32 },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 48 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 24 },
     
     { "type": "header", "content": "🏷️ Footer Logo" },
     { "type": "image_picker", "id": "logo", "label": "Logo (SVG recommended)" },
