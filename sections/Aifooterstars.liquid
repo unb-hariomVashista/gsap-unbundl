@@ -1,10 +1,11 @@
 {% comment %}
-  Section: Ubundl Footer V8 - Hybrid Layout Particle Footer
+  Section: Ubundl Footer V7 - Split Layout Particle Footer
   ✨ FEATURES:
-  - Layered content panel with animation behind it on desktop.
-  - Clean split layout on mobile: Subtle animation on top, content below.
-  - Tamed, performant, non-interactive animation for mobile.
-  - Fully configurable, mobile-first, and highly performant.
+  - Clean split layout: Animation on top, content below.
+  - Mobile-first design ensures a great experience on all devices.
+  - Compact and minimalist layout for a professional look.
+  - Full-featured with newsletter, link columns, and contact accordion.
+  - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
 {% comment %} Load GSAP for the animation engine {% endcomment %}
@@ -17,7 +18,7 @@
     /* Design Tokens */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: '#B8C0CC' }};
+    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
@@ -28,70 +29,17 @@
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
-    padding: var(--footer-pad-t) 24px var(--footer-pad-b);
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
     overflow: hidden;
   }
-
-  /* Animation Wrapper - Sits above the content on mobile */
+  
+  /* Animation Wrapper - Sits above the content */
   .ub-footer__animation-wrapper {
     position: relative;
     width: 100%;
-    height: {{ section.settings.animation_height_mobile | default: 200 }}px;
+    height: {{ section.settings.animation_height | default: 250 }}px;
     z-index: 1;
-    display: none; /* Hidden by default, shown on mobile */
-  }
-
-  /* Main content wrapper - Sits below the animation on mobile */
-  .ub-footer__content-wrapper {
-    max-width: 1200px;
-    width: 100%;
-    margin: 0 auto;
-    position: relative;
-    z-index: 2;
-  }
-
-  /* DESKTOP LAYOUT */
-  @media (min-width: 769px) {
-    .ub-footer__surface-panel {
-      background-color: var(--footer-surface);
-      border: 1px solid var(--footer-border);
-      border-radius: 14px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 32px;
-      position: relative;
-      z-index: 2;
-    }
-    
-    .ub-footer__animation-wrapper--desktop {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: {{ section.settings.animation_height | default: 300 }}px;
-      z-index: 1;
-    }
-  }
-  
-  /* MOBILE LAYOUT */
-  @media (max-width: 768px) {
-    #ubundl-footer-{{ sid }} {
-      display: flex;
-      flex-direction: column;
-      height: 100vh; /* Make footer full screen on mobile */
-      padding: 0;
-    }
-    .ub-footer__animation-wrapper {
-      display: block;
-      flex-shrink: 0; 
-    }
-    .ub-footer__content-wrapper {
-      flex-grow: 1;
-      overflow-y: auto; /* Allow content to scroll if needed */
-      padding: 40px 24px;
-    }
   }
   
   .particle-canvas-{{ sid }} {
@@ -108,16 +56,24 @@
     opacity: 1;
   }
 
-  .ub-footer__grid-wrapper {
+  /* Main content wrapper - Sits below the animation */
+  .ub-footer__content-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: var(--footer-pad-t) 24px var(--footer-pad-b);
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1fr 1.5fr;
     gap: 64px;
   }
   
   @media (max-width: 992px) {
-    .ub-footer__grid-wrapper {
+    .ub-footer__content-wrapper {
       grid-template-columns: 1fr;
       gap: 48px;
+      padding: 40px 24px;
     }
   }
 
@@ -125,14 +81,6 @@
   .ub-footer__newsletter-wrapper {
     display: flex;
     flex-direction: column;
-  }
-  .ub-footer__logo-wrapper {
-    margin-bottom: 40px;
-    text-align: left;
-  }
-  .ub-footer__logo-wrapper img {
-    max-width: 100px;
-    height: auto;
   }
   .ub-footer__newsletter-title {
     font-size: clamp(32px, 5vw, 48px);
@@ -204,79 +152,72 @@
   </div>
   
   <div class="ub-footer__content-wrapper">
-    <div class="ub-footer__surface-panel">
-      <div class="ub-footer__grid-wrapper">
-        <!-- Left Column -->
-        <div class="ub-footer__newsletter-wrapper">
-          {%- if section.settings.logo != blank -%}
-            <div class="ub-footer__logo-wrapper">
-              <img 
-                src="{{ section.settings.logo | image_url: width: 120 }}" 
-                alt="{{ shop.name }} logo" 
-                width="100"
-                loading="lazy"
-              >
-            </div>
-          {%- endif -%}
-          <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
-          {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
-            <input type="hidden" name="contact[tags]" value="newsletter">
-            <input type="text" name="contact[honeypot]" class="ub-footer__honeypot" tabindex="-1" autocomplete="off">
-            <div class="ub-footer__form-wrapper">
-              <input type="email" name="contact[email]" class="ub-footer__newsletter-input" placeholder="{{ section.settings.newsletter_placeholder }}" required aria-describedby="newsletter-message-{{ section.id }}" autocomplete="email">
-              <div class="ub-footer__form-message" id="newsletter-message-{{ section.id }}" role="status" aria-live="polite"></div>
-            </div>
-            <button type="submit" class="ub-cta" aria-describedby="newsletter-message-{{ section.id }}">
-              <span>{{ section.settings.newsletter_button_text }}</span>
-            </button>
-          {%- endform -%}
-          <p class="ub-footer__privacy-text">{{ section.settings.privacy_text }}</p>
+    <!-- Left Column -->
+    <div class="ub-footer__newsletter-wrapper">
+      {%- if section.settings.logo != blank -%}
+        <div class="ub-footer__logo-wrapper" style="margin-bottom: 40px; text-align: left;">
+          <img 
+            src="{{ section.settings.logo | image_url: width: 120 }}" 
+            alt="{{ shop.name }} logo" 
+            width="100"
+            loading="lazy"
+          >
         </div>
-
-        <!-- Right Column -->
-        <div class="ub-footer__links-grid">
-          {%- for block in section.blocks -%}
-            <div class="ub-footer__column {% if block.type == 'contact_column' %}ub-footer__column--collapsible{% endif %}" {{ block.shopify_attributes }}>
-              {%- case block.type -%}
-                {%- when 'link_list_column' -%}
-                  <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-                  {%- if block.settings.menu != blank -%}
-                    <ul class="ub-footer__links">
-                      {%- for link in linklists[block.settings.menu].links -%}
-                        <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-                      {%- endfor -%}
-                    </ul>
-                  {%- endif -%}
-                {%- when 'social_column' -%}
-                  <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-                  <ul class="ub-footer__links">
-                    {%- if section.settings.social_newsletter_link != blank -%}<li><a href="{{ section.settings.social_newsletter_link }}">Newsletter</a></li>{%- endif -%}
-                    {%- if section.settings.social_linkedin != blank -%}<li><a href="{{ section.settings.social_linkedin }}">LinkedIn</a></li>{%- endif -%}
-                    {%- if section.settings.social_instagram != blank -%}<li><a href="{{ section.settings.social_instagram }}">Instagram</a></li>{%- endif -%}
-                    {%- if section.settings.social_twitter != blank -%}<li><a href="{{ section.settings.social_twitter }}">X</a></li>{%- endif -%}
-                  </ul>
-                {%- when 'contact_column' -%}
-                  <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
-                    <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-                    <span class="ub-footer__collapsible-icon">+</span>
-                  </div>
-                  <div class="ub-footer__collapsible-content">
-                    <div class="ub-footer__contact-info">
-                      {% if block.settings.address != blank %}<p>{{ block.settings.address | newline_to_br }}</p>{% endif %}
-                      {% if block.settings.press_inquiries != blank %}<p><b>Press Inquiries</b><br><a href="mailto:{{ block.settings.press_inquiries }}">{{ block.settings.press_inquiries }}</a></p>{% endif %}
-                      {% if block.settings.careers != blank %}<p><b>Careers</b><br><a href="mailto:{{ block.settings.careers }}">{{ block.settings.careers }}</a></p>{% endif %}
-                      {% if block.settings.become_client != blank %}<p><b>Become a Client</b><br><a href="mailto:{{ block.settings.become_client }}">{{ block.settings.become_client }}</a></p>{% endif %}
-                    </div>
-                  </div>
-              {%- endcase -%}
-            </div>
-          {%- endfor -%}
+      {%- endif -%}
+      <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+      {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <input type="text" name="contact[honeypot]" class="ub-footer__honeypot" tabindex="-1" autocomplete="off">
+        <div class="ub-footer__form-wrapper">
+          <input type="email" name="contact[email]" class="ub-footer__newsletter-input" placeholder="{{ section.settings.newsletter_placeholder }}" required aria-describedby="newsletter-message-{{ section.id }}" autocomplete="email">
+          <div class="ub-footer__form-message" id="newsletter-message-{{ section.id }}" role="status" aria-live="polite"></div>
         </div>
-      </div>
+        <button type="submit" class="ub-cta" aria-describedby="newsletter-message-{{ section.id }}">
+          <span>{{ section.settings.newsletter_button_text }}</span>
+        </button>
+      {%- endform -%}
+      <p class="ub-footer__privacy-text">{{ section.settings.privacy_text }}</p>
     </div>
-  </div>
-  <div id="particle-animation-wrapper-desktop-{{ sid }}" class="ub-footer__animation-wrapper--desktop">
-      <canvas id="particle-canvas-desktop-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+
+    <!-- Right Column -->
+    <div class="ub-footer__links-grid">
+      {%- for block in section.blocks -%}
+        <div class="ub-footer__column {% if block.type == 'contact_column' %}ub-footer__column--collapsible{% endif %}" {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+            {%- when 'link_list_column' -%}
+              <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+              {%- if block.settings.menu != blank -%}
+                <ul class="ub-footer__links">
+                  {%- for link in linklists[block.settings.menu].links -%}
+                    <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+             {%- when 'social_column' -%}
+              <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+               <ul class="ub-footer__links">
+                {%- if section.settings.social_newsletter_link != blank -%}<li><a href="{{ section.settings.social_newsletter_link }}">Newsletter</a></li>{%- endif -%}
+                {%- if section.settings.social_linkedin != blank -%}<li><a href="{{ section.settings.social_linkedin }}">LinkedIn</a></li>{%- endif -%}
+                {%- if section.settings.social_instagram != blank -%}<li><a href="{{ section.settings.social_instagram }}">Instagram</a></li>{%- endif -%}
+                {%- if section.settings.social_twitter != blank -%}<li><a href="{{ section.settings.social_twitter }}">X</a></li>{%- endif -%}
+              </ul>
+            {%- when 'contact_column' -%}
+               <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
+                <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+                <span class="ub-footer__collapsible-icon">+</span>
+              </div>
+              <div class="ub-footer__collapsible-content">
+                <div class="ub-footer__contact-info">
+                  {% if block.settings.address != blank %}<p>{{ block.settings.address | newline_to_br }}</p>{% endif %}
+                  {% if block.settings.press_inquiries != blank %}<p><b>Press Inquiries</b><br><a href="mailto:{{ block.settings.press_inquiries }}">{{ block.settings.press_inquiries }}</a></p>{% endif %}
+                  {% if block.settings.careers != blank %}<p><b>Careers</b><br><a href="mailto:{{ block.settings.careers }}">{{ block.settings.careers }}</a></p>{% endif %}
+                  {% if block.settings.become_client != blank %}<p><b>Become a Client</b><br><a href="mailto:{{ block.settings.become_client }}">{{ block.settings.become_client }}</a></p>{% endif %}
+                </div>
+              </div>
+          {%- endcase -%}
+        </div>
+      {%- endfor -%}
+    </div>
   </div>
 </footer>
 
@@ -293,29 +234,20 @@
 document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
-  if (!sectionEl) return;
+  const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
+  if (!sectionEl || !animationWrapper) return;
 
-  const isMobile = window.innerWidth <= 768;
-
-  const animationWrapper = isMobile 
-    ? document.getElementById(`particle-animation-wrapper-${sectionId}`)
-    : document.getElementById(`particle-animation-wrapper-desktop-${sectionId}`);
-  
-  const canvas = isMobile
-    ? sectionEl.querySelector(`#particle-canvas-${sectionId}`)
-    : document.getElementById(`particle-canvas-desktop-${sectionId}`);
-
-  if (!animationWrapper || !canvas || typeof gsap === 'undefined') return;
+  const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
+  if (!canvas || typeof gsap === 'undefined') return;
 
   class FooterParticleBedPBD {
     constructor(container, canvasEl, options = {}) {
         this.container = container;
         this.canvas = canvasEl;
         this.ctx = this.canvas.getContext('2d', { alpha: true });
-        this.isMobile = window.innerWidth <= 768;
         
         this.config = {
-            particleCount: this.isMobile ? options.particleCountMobile : options.particleCount,
+            particleCount: 600,
             pointSize: 12,
             gravity: 2800,
             damping: 0.06,
@@ -361,7 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
         this.seedParticles();
 
         this.onMove = (e) => {
-            if (this.isMobile) return;
             const rect = this.container.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -371,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
             this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
             this.mouse.px = x; this.mouse.py = y;
         };
-        document.body.addEventListener('mousemove', this.onMove, { passive: true });
+        this.container.addEventListener('mousemove', this.onMove, { passive: true });
         
         this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
         this.onMQ = () => (this.mq.matches ? this.stop() : this.start());
@@ -396,10 +327,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     applySize() {
-        this.isMobile = window.innerWidth <= 768;
-        const containerRect = this.container.getBoundingClientRect();
+        const rect = this.container.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.size = { w: Math.max(1, containerRect.width|0), h: Math.max(1, containerRect.height|0), dpr };
+        this.size = { w: Math.max(1, rect.width|0), h: Math.max(1, rect.height|0), dpr };
         this.canvas.width = this.size.w * dpr;
         this.canvas.height = this.size.h * dpr;
         this.canvas.style.width = this.size.w + 'px';
@@ -413,14 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     seedParticles() {
-        if(this.isMobile) {
-            this.seedParticlesMobile();
-        } else {
-            this.seedParticlesDesktop();
-        }
-    }
-    
-    seedParticlesDesktop() {
         const N = this.config.particleCount;
         const ps = this.config.pointSize;
         const r = ps / 2;
@@ -447,21 +369,6 @@ document.addEventListener('DOMContentLoaded', () => {
             this.supported[i] = 1; this.influence[i] = 0;
         }
     }
-
-    seedParticlesMobile() {
-        const N = this.config.particleCount;
-        const ps = this.config.pointSize;
-        const r = ps / 2;
-        const { w, h } = this.size;
-
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            this.P[ix] = Math.random() * w;
-            this.P[ix + 1] = Math.random() * h;
-            this.V[ix] = (Math.random() - 0.5) * 5;
-            this.V[ix + 1] = -Math.random() * 10 - 5; // Upward velocity
-        }
-    }
     
     start() {
         if (!this.tickerRunning && this.isVisible) {
@@ -483,32 +390,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const dt = Math.min(0.033, Math.max(0.001, now - this.lastTime));
         this.lastTime = now;
         this.simTime += dt;
-        if(this.isMobile) {
-            this.stepMobile(dt);
-        } else {
-            this.stepDesktop(dt);
-        }
+        this.step(dt);
         this.draw();
     }
 
-    stepMobile(dt) {
-        const N = this.config.particleCount;
-        const { w, h } = this.size;
-        const r = this.config.pointSize / 2;
-
-        for (let i = 0; i < N; i++) {
-            const ix = i * 2;
-            this.P[ix] += this.V[ix] * dt;
-            this.P[ix + 1] += this.V[ix + 1] * dt;
-
-            // Loop particles from top to bottom and side to side
-            if (this.P[ix + 1] < -r) this.P[ix + 1] = h + r;
-            if (this.P[ix] < -r) this.P[ix] = w + r;
-            if (this.P[ix] > w + r) this.P[ix] = -r;
-        }
-    }
-
-    stepDesktop(dt) {
+    step(dt) {
         const N = this.config.particleCount;
         const { w, h } = this.size;
         const { pointSize: ps, gravity, damping, repulsionRadius, repulsionStrength, solverPasses } = this.config;
@@ -640,13 +526,11 @@ document.addEventListener('DOMContentLoaded', () => {
             this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
             this.ctx.fill();
         }
-        
-        if(!this.isMobile) {
-            this.ctx.fillStyle = this.config.accentColor;
-            this.ctx.beginPath();
-            this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
-            this.ctx.fill();
-        }
+
+        this.ctx.fillStyle = this.config.accentColor;
+        this.ctx.beginPath();
+        this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
+        this.ctx.fill();
     }
     
     buildGrid() {
@@ -713,7 +597,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Initialize the animation ---
   const settings = {
     particleCount: {{ section.settings.particle_count | default: 600 }},
-    particleCountMobile: {{ section.settings.particle_count_mobile | default: 40 }},
     pointSize: {{ section.settings.particle_size | default: 12 }},
     repulsionStrength: {{ section.settings.mouse_sensitivity | default: 5 | times: 30000 }},
     gravity: {{ section.settings.gravity | default: 2800 }},
@@ -722,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
@@ -733,7 +616,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {% schema %}
 {
-  "name": "Ubundl Footer V8 Particle",
+  "name": "Ubundl Footer V6 Particle",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#000000" },
@@ -760,11 +643,9 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
     
     { "type": "header", "content": "✨ Liquid Particle Animation" },
-    { "type": "range", "id": "animation_height", "label": "Animation Area Height (Desktop)", "min": 100, "max": 400, "step": 10, "default": 300 },
-    { "type": "range", "id": "animation_height_mobile", "label": "Animation Area Height (Mobile)", "min": 100, "max": 400, "step": 10, "default": 250 },
+    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 400, "step": 10, "default": 150 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
-    { "type": "range", "id": "particle_count", "label": "Particle Count (Desktop)", "min": 200, "max": 1500, "step": 50, "default": 600 },
-    { "type": "range", "id": "particle_count_mobile", "label": "Particle Count (Mobile)", "min": 10, "max": 200, "step": 5, "default": 40 },
+    { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
     { "type": "range", "id": "particle_size", "label": "Particle Size (px)", "min": 4, "max": 24, "step": 1, "default": 12 },
     { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 1, "max": 10, "step": 1, "default": 5, "info": "A higher value means a stronger reaction to the mouse." },
     { "type": "range", "id": "gravity", "label": "Gravity", "min": 1000, "max": 5000, "step": 100, "default": 2800 },
