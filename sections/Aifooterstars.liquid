@@ -51,8 +51,9 @@
   .ub-footer__animation-wrapper {
     position: relative;
     width: 100%;
-    height: {{ section.settings.animation_height | default: 200 }}px;
-    margin-top: -80px; /* Pulls the animation up behind the content panel */
+    height: {{ section.settings.animation_height | default: 180 }}px;
+    margin-top: -100px; /* Pulls the animation up behind the content panel */
+    z-index: 1;
   }
 
   /* Particle Bed Canvas */
@@ -62,7 +63,6 @@
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
     pointer-events: auto; /* Allow mouse events on the canvas */
     opacity: 0;
     transition: opacity 0.8s ease-in-out;
@@ -93,6 +93,8 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     padding: 32px;
+    position: relative;
+    z-index: 2;
   }
 
   /* Newsletter Section */
@@ -142,11 +144,23 @@
   .ub-footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; }
   @media(min-width: 992px) { .ub-footer__grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
   .ub-footer__column-title { font-size: 16px; font-weight: 700; color: var(--footer-text); margin: 0 0 20px; }
-  .ub-footer__links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-  .ub-footer__links a { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: all .18s ease; }
+  .ub-footer__links a,
+  .ub-footer__text-content p,
+  .ub-footer__contact-info p { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: color .18s ease; margin: 0 0 8px; }
   .ub-footer__links a:hover { color: var(--footer-accent); transform: translateX(8px); }
+  .ub-footer__contact-info a { color: var(--footer-muted); text-decoration: none; }
+  .ub-footer__contact-info a:hover { color: var(--footer-accent); text-decoration: underline; }
 
-  /* Copyright and Social Icons (now inside the panel) */
+  /* Collapsible Contact Column */
+  .ub-footer__collapsible-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .ub-footer__collapsible-header .ub-footer__column-title { margin: 0; transition: color 0.3s ease; }
+  .ub-footer__collapsible-header:hover .ub-footer__column-title { color: var(--footer-accent); }
+  .ub-footer__collapsible-icon { font-size: 28px; font-weight: 300; color: var(--footer-muted); transition: transform 0.3s ease; line-height: 1; }
+  .ub-footer__column--collapsible.active .ub-footer__collapsible-icon { transform: rotate(45deg); }
+  .ub-footer__collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
+  .ub-footer__column--collapsible.active .ub-footer__collapsible-content { max-height: 300px; padding-top: 20px; }
+
+  /* Copyright and Social Icons */
   .ub-footer__bottom { padding-top: 32px; margin-top: 48px; border-top: 1px solid var(--footer-border); display: flex; flex-direction: column-reverse; align-items: center; gap: 24px; }
   @media(min-width: 768px){ .ub-footer__bottom { flex-direction: row; justify-content: space-between; } }
   .ub-footer__copyright { font-size: 14px; color: var(--footer-muted); text-align: center; }
@@ -211,15 +225,41 @@
 
       <div class="ub-footer__grid">
         {%- for block in section.blocks -%}
-          <div class="ub-footer__column" {{ block.shopify_attributes }}>
-            <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-            {%- if block.settings.menu != blank -%}
-              <ul class="ub-footer__links">
-                {%- for link in linklists[block.settings.menu].links -%}
-                  <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a></li>
-                {%- endfor -%}
-              </ul>
-            {%- endif -%}
+          <div class="ub-footer__column {% if block.type == 'contact_column' %}ub-footer__column--collapsible{% endif %}" {{ block.shopify_attributes }}>
+            {%- case block.type -%}
+              {%- when 'link_list_column' -%}
+                <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+                {%- if block.settings.menu != blank -%}
+                  <ul class="ub-footer__links">
+                    {%- for link in linklists[block.settings.menu].links -%}
+                      <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              {%- when 'text_column' -%}
+                <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+                <div class="ub-footer__text-content">
+                  {{ block.settings.content }}
+                </div>
+              {%- when 'contact_column' -%}
+                 <div class="ub-footer__collapsible-header" onclick="toggleContactAccordion(this)">
+                  <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+                  <span class="ub-footer__collapsible-icon">+</span>
+                </div>
+                <div class="ub-footer__collapsible-content">
+                  <div class="ub-footer__contact-info">
+                    {% if block.settings.address != blank %}
+                      <p>{{ block.settings.address | newline_to_br }}</p>
+                    {% endif %}
+                    {% if block.settings.phone != blank %}
+                      <p><a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></p>
+                    {% endif %}
+                    {% if block.settings.email != blank %}
+                      <p><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
+                    {% endif %}
+                  </div>
+                </div>
+            {%- endcase -%}
           </div>
         {%- endfor -%}
       </div>
@@ -253,6 +293,15 @@
     <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
   </div>
 </footer>
+
+<script>
+  function toggleContactAccordion(header) {
+    const item = header.closest('.ub-footer__column--collapsible');
+    if (item) {
+      item.classList.toggle('active');
+    }
+  }
+</script>
 
 <script type="module">
 document.addEventListener('DOMContentLoaded', () => {
@@ -673,7 +722,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
     
     { "type": "header", "content": "✨ Liquid Particle Animation" },
-    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 600, "step": 10, "default": 200 },
+    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 600, "step": 10, "default": 180 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
     { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
     { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
@@ -690,6 +739,24 @@ document.addEventListener('DOMContentLoaded', () => {
         { "type": "text", "id": "title", "label": "Title", "default": "Quick Links" },
         { "type": "link_list", "id": "menu", "label": "Menu" }
       ]
+    },
+    {
+      "type": "text_column",
+      "name": "Text Column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "About Us" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>We're reimagining the future of e-commerce.</p>" }
+      ]
+    },
+    {
+      "type": "contact_column",
+      "name": "Contact Column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Get in Touch" },
+        { "type": "textarea", "id": "address", "label": "Address" },
+        { "type": "text", "id": "phone", "label": "Phone Number" },
+        { "type": "text", "id": "email", "label": "Email Address" }
+      ]
     }
   ],
   "presets": [
@@ -698,7 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
       "blocks": [
         { "type": "link_list_column", "settings": { "title": "Company" } },
         { "type": "link_list_column", "settings": { "title": "Products" } },
-        { "type": "link_list_column", "settings": { "title": "Support" } }
+        { "type": "contact_column", "settings": { "title": "Contact" } }
       ]
     }
   ]
