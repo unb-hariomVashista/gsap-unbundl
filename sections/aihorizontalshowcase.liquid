@@ -1,195 +1,242 @@
 {% comment %}
-AI Horizontal Section – simple, reliable
-- Image left (desktop), copy right; stacks on mobile
-- Centered arrows with progress bar between
-- Minimal, meaningful controls
+  Unbundl — Split Carousel (image left, text right)
+  - Native horizontal scroll; buttons step by card width
+  - Arrows clustered with a progress bar between (center-to-center distance editable)
+  - Image size/ratio, typography, alignments, arrow colors, radii — all controllable
 {% endcomment %}
 
 <style>
-  #aihs-{{ section.id }}{
+  #ai-hs-{{ section.id }}{
     --bg-start: {{ section.settings.bg_start }};
     --bg-end:   {{ section.settings.bg_end }};
-    --container: {{ section.settings.container_max }}px;
-    --card-h-d: {{ section.settings.card_h_desktop }}px;
-    --img-h-m:  {{ section.settings.image_h_mobile }}px;
-    --img-radius: {{ section.settings.image_radius }}px;
+    --container-w: {{ section.settings.container_w }}px;
+
     --card-radius: {{ section.settings.card_radius }}px;
-    --img-col: {{ section.settings.image_col_desktop }}%;
-    --gap: clamp(16px, 3vw, 32px);
+    --img-radius: {{ section.settings.image_radius }}px;
 
-    --title-size: {{ section.settings.title_size }}px;
-    --body-size:  {{ section.settings.body_size }}px;
-    --bullet-size: {{ section.settings.bullet_size }}px;
+    --img-col: {{ section.settings.img_col_percent }}%;
+    --title-d: {{ section.settings.title_size_d }}px;
+    --title-m: {{ section.settings.title_size_m }}px;
+    --title-weight: {{ section.settings.title_weight }};
+    --body-d: {{ section.settings.body_size_d }}px;
+    --body-m: {{ section.settings.body_size_m }}px;
+    --body-weight: {{ section.settings.body_weight }};
     --title-color: {{ section.settings.title_color }};
-    --body-color:  {{ section.settings.body_color }};
+    --body-color: {{ section.settings.body_color }};
     --bullet-color: {{ section.settings.bullet_color }};
+
     --text-align: {{ section.settings.text_align }};
+    --v-align: {{ section.settings.v_align }};
 
-    --btn-prev: {{ section.settings.prev_bg }};
-    --btn-next: {{ section.settings.next_bg }};
-    --btn-icon: {{ section.settings.arrow_icon }};
-    --btn-size: 56px;
-
-    --bar-bg: {{ section.settings.bar_bg }};
+    --ctrl-size-d: 56px;
+    --ctrl-size-m: 48px;
+    --arrow-cc: {{ section.settings.arrow_cc }}px; /* center-to-center distance */
+    --prev-bg: {{ section.settings.prev_bg }};
+    --prev-ico: {{ section.settings.prev_ico }};
+    --next-bg: {{ section.settings.next_bg }};
+    --next-ico: {{ section.settings.next_ico }};
     --bar-fill: {{ section.settings.bar_fill }};
+    --bar-track: {{ section.settings.bar_track }};
     --bar-h: {{ section.settings.bar_h }}px;
-  }
 
-  #aihs-{{ section.id }}{
     background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
-    padding: clamp(40px, 6vw, 72px) 0;
-    color: #fff;
+    padding: clamp(36px, 6vw, 72px) 0;
+    color:#fff;
   }
-  #aihs-{{ section.id }} .inner{ max-width: var(--container); margin:0 auto; padding: 0 clamp(16px,4vw,32px); }
+  #ai-hs-{{ section.id }} .inner{
+    max-width: var(--container-w);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 32px);
+  }
 
-  /* Track: one slide per "page" horizontally */
-  #aihs-{{ section.id }} .track{
+  /* viewport/track */
+  #ai-hs-{{ section.id }} .viewport{ overflow:hidden; }
+  #ai-hs-{{ section.id }} .track{
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 100%;
-    gap: 24px;
+    gap: clamp(16px, 3vw, 28px);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    scroll-behavior: smooth;
-    padding-bottom: 16px;
   }
-  #aihs-{{ section.id }} .track::-webkit-scrollbar{ display:none; }
+  #ai-hs-{{ section.id }} .track::-webkit-scrollbar{ display:none; }
 
-  /* Slide card */
-  #aihs-{{ section.id }} .card{
+  /* card layout */
+  #ai-hs-{{ section.id }} .card{
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.06);
     border-radius: var(--card-radius);
-    overflow: hidden;
     scroll-snap-align: start;
     display: grid;
     grid-template-columns: 1fr;
+    overflow: hidden;
   }
-
-  /* Desktop split */
   @media (min-width: 900px){
-    #aihs-{{ section.id }} .track{ grid-auto-columns: 100%; }
-    #aihs-{{ section.id }} .card{
-      grid-template-columns: var(--img-col) calc(100% - var(--img-col));
-      min-height: var(--card-h-d);
+    #ai-hs-{{ section.id }} .track{ grid-auto-columns: 100%; }
+    #ai-hs-{{ section.id }} .card{
+      grid-template-columns: var(--img-col) 1fr;
+      min-height: {{ section.settings.card_min_h }}px;
     }
   }
 
-  /* Image */
-  #aihs-{{ section.id }} .media{ position: relative; overflow: hidden; background:#0b0f25; }
-  #aihs-{{ section.id }} .media img{ width:100%; height:100%; object-fit: cover; display:block; }
-
-  @media (max-width: 899px){
-    #aihs-{{ section.id }} .media{ height: var(--img-h-m); border-radius: var(--img-radius); }
+  /* media (left) */
+  #ai-hs-{{ section.id }} .media{
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--img-radius);
+    margin: clamp(12px, 2.6vw, 20px);
   }
+  #ai-hs-{{ section.id }} .media img{
+    width: 100%; height: 100%; object-fit: {{ section.settings.object_fit }};
+    display: block;
+    border-radius: inherit;
+  }
+  /* aspect ratios via CSS aspect-ratio */
+  #ai-hs-{{ section.id }} .media{ aspect-ratio: {{ section.settings.ratio_m | replace:':',' / ' }}; }
   @media (min-width: 900px){
-    #aihs-{{ section.id }} .media{ border-radius: var(--img-radius) 0 0 var(--img-radius); }
+    #ai-hs-{{ section.id }} .media{
+      margin: clamp(16px, 2.6vw, 24px);
+      aspect-ratio: {{ section.settings.ratio_d | replace:':',' / ' }};
+    }
   }
 
-  /* Copy */
-  #aihs-{{ section.id }} .copy{
-    padding: clamp(18px, 3.2vw, 36px);
+  /* copy (right) */
+  #ai-hs-{{ section.id }} .copy{
+    padding: clamp(18px, 3vw, 28px) clamp(18px, 3vw, 32px);
     display: grid;
-    align-content: center;
-    gap: clamp(10px, 1.5vw, 16px);
+    align-content: var(--v-align);
+    gap: clamp(10px, 2vw, 14px);
     text-align: var(--text-align);
   }
-  #aihs-{{ section.id }} .title{
+  #ai-hs-{{ section.id }} .title{
     margin: 0;
-    font-weight: 800;
-    line-height: 1.1;
-    font-size: clamp(26px, 4.2vw, var(--title-size));
     color: var(--title-color);
+    font-weight: var(--title-weight);
+    line-height: 1.1;
+    font-size: var(--title-m);
   }
-  #aihs-{{ section.id }} .body{
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .title{ font-size: var(--title-d); }
+  }
+  #ai-hs-{{ section.id }} .body{
     margin: 0;
-    line-height: 1.6;
-    font-size: clamp(16px, 1.8vw, var(--body-size));
     color: var(--body-color);
+    font-weight: var(--body-weight);
+    line-height: 1.6;
+    font-size: var(--body-m);
   }
-  #aihs-{{ section.id }} .bullets{ list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; color: var(--bullet-color); }
-  #aihs-{{ section.id }} .bullets li{ display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: start; font-size: var(--bullet-size); }
-  #aihs-{{ section.id }} .dot{ width: 6px; height: 6px; border-radius: 999px; background: var(--bullet-color); margin-top: .6em; }
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .body{ font-size: var(--body-d); }
+  }
+  #ai-hs-{{ section.id }} .bullets{
+    margin: 6px 0 0; padding: 0; list-style: none;
+    display: grid; gap: 6px; color: var(--bullet-color);
+  }
+  #ai-hs-{{ section.id }} .bullets li{
+    display:grid; grid-template-columns: 10px 1fr; gap: 8px;
+  }
+  #ai-hs-{{ section.id }} .dot{ width:6px; height:6px; border-radius:50%; background: var(--bullet-color); margin-top:.6em; }
 
-  /* Controls: centered; progress between arrows */
-  #aihs-{{ section.id }} .controls{
+  /* controls cluster (centered, fixed arrow spacing) */
+  #ai-hs-{{ section.id }} .cluster{
     display: grid;
-    grid-template-columns: auto minmax(200px, 1fr) auto;
+    grid-template-columns: var(--ctrl-size-m) calc(var(--arrow-cc) - var(--ctrl-size-m)) var(--ctrl-size-m);
     align-items: center;
-    gap: 16px;
-    max-width: var(--container);
-    margin: clamp(12px, 3.5vw, 20px) auto 0;
-    padding: 0 clamp(16px,4vw,32px);
+    justify-content: center;
+    gap: 0;
+    margin: clamp(14px, 4vw, 24px) auto 0;
+    width: max-content;
   }
-  #aihs-{{ section.id }} .btn{
-    width: var(--btn-size); height: var(--btn-size);
-    display: grid; place-items: center;
-    border-radius: 999px;
-    border: none; cursor: pointer;
-    transition: transform .15s ease, opacity .15s ease;
-    color: var(--btn-icon);
+  #ai-hs-{{ section.id }} .btn{
+    width: var(--ctrl-size-m); height: var(--ctrl-size-m);
+    border-radius: 999px; display:grid; place-items:center;
+    border: none; cursor: pointer; transition: transform .15s ease, opacity .15s ease;
   }
-  #aihs-{{ section.id }} .btn[disabled]{ opacity:.4; cursor:not-allowed; }
-  #aihs-{{ section.id }} .btn:active{ transform: translateY(1px) scale(.98); }
-  #aihs-{{ section.id }} .btn-prev{ background: var(--btn-prev); justify-self: start; }
-  #aihs-{{ section.id }} .btn-next{ background: var(--btn-next); justify-self: end; }
-  #aihs-{{ section.id }} .btn svg{ width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.25; fill: none; }
+  #ai-hs-{{ section.id }} .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  #ai-hs-{{ section.id }} .btn:active{ transform: translateY(1px) scale(.98); }
+  #ai-hs-{{ section.id }} .btn--prev{ background: var(--prev-bg); color: var(--prev-ico); }
+  #ai-hs-{{ section.id }} .btn--next{ background: var(--next-bg); color: var(--next-ico); }
+  #ai-hs-{{ section.id }} .btn svg{ width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.25; fill: none; }
 
-  #aihs-{{ section.id }} .bar{ height: var(--bar-h); background: var(--bar-bg); border-radius: 99px; position: relative; overflow:hidden; }
-  #aihs-{{ section.id }} .bar > span{ position:absolute; inset:0 auto 0 0; width:0%; background: var(--bar-fill); border-radius: inherit; transition: width .3s ease; }
+  #ai-hs-{{ section.id }} .bar{
+    height: var(--bar-h);
+    background: var(--bar-track);
+    border-radius: 99px;
+    position: relative; overflow: hidden;
+    width: calc(var(--arrow-cc) - var(--ctrl-size-m));
+  }
+  #ai-hs-{{ section.id }} .bar span{
+    position:absolute; inset:0 100% 0 0; background: var(--bar-fill); width:0%;
+  }
+
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .cluster{
+      grid-template-columns: var(--ctrl-size-d) calc(var(--arrow-cc) - var(--ctrl-size-d)) var(--ctrl-size-d);
+    }
+    #ai-hs-{{ section.id }} .btn{ width: var(--ctrl-size-d); height: var(--ctrl-size-d); }
+    #ai-hs-{{ section.id }} .btn svg{ width: 26px; height: 26px; }
+    #ai-hs-{{ section.id }} .bar{ width: calc(var(--arrow-cc) - var(--ctrl-size-d)); }
+  }
+
+  /* theme editor custom css passthrough */
+  {% if section.settings.custom_css != blank %}
+  #ai-hs-{{ section.id }} { {{ section.settings.custom_css }} }
+  {% endif %}
 </style>
 
-<section id="aihs-{{ section.id }}">
+<section id="ai-hs-{{ section.id }}">
   <div class="inner">
-    <div class="track" id="aihs-track-{{ section.id }}" role="region" aria-label="AI horizontal section">
-      {%- for block in section.blocks -%}
-        {%- assign items = block.settings.bullets | split: '\n' -%}
-        <article class="card" {{ block.shopify_attributes }}>
-          <div class="media">
-            {%- if block.settings.image != blank -%}
-              <img
-                src="{{ block.settings.image | image_url: width: 1600 }}"
-                srcset="
-                  {{ block.settings.image | image_url: width: 800 }} 800w,
-                  {{ block.settings.image | image_url: width: 1200 }} 1200w,
-                  {{ block.settings.image | image_url: width: 1600 }} 1600w"
-                sizes="(max-width: 899px) calc(100vw - 48px), (min-width:900px) calc(var(--container) * var(--img-col) / 100)"
-                alt="{{ block.settings.image.alt | escape }}"
-                loading="lazy">
-            {%- else -%}
-              <div style="width:100%;height:100%;display:grid;place-items:center;color:#9aa2ff;background:linear-gradient(180deg,#111634,#0d1028);">Add image</div>
-            {%- endif -%}
-          </div>
-          <div class="copy">
-            {% if block.settings.title != blank %}
+    <div class="viewport">
+      <div class="track" id="aiTrack-{{ section.id }}" role="region" aria-label="Unbundl carousel">
+        {%- for block in section.blocks -%}
+          {%- assign items = block.settings.bullets | split: '\n' -%}
+          <article class="card" {{ block.shopify_attributes }}>
+            <figure class="media">
+              {%- if block.settings.image != blank -%}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1600 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 700 }} 700w,
+                    {{ block.settings.image | image_url: width: 1100 }} 1100w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                  sizes="(max-width: 899px) 92vw, {{ section.settings.img_col_percent }}vw"
+                  alt="{{ block.settings.image.alt | escape }}">
+              {%- else -%}
+                <img
+                  src="https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?q=80&w=1600&auto=format&fit=crop"
+                  alt="Placeholder image">
+              {%- endif -%}
+            </figure>
+
+            <div class="copy">
               <h3 class="title">{{ block.settings.title }}</h3>
-            {% endif %}
-            {% if block.settings.subcopy != blank %}
               <p class="body">{{ block.settings.subcopy }}</p>
-            {% endif %}
-            {% if block.settings.bullets != blank %}
               <ul class="bullets">
                 {%- for li in items -%}
-                  {% assign l = li | strip %}{% if l != blank %}
+                  {% assign l = li | strip %}
+                  {% if l != blank %}
                     <li><span class="dot"></span><span>{{ l }}</span></li>
                   {% endif %}
                 {%- endfor -%}
               </ul>
-            {% endif %}
-          </div>
-        </article>
-      {%- endfor -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
     </div>
 
-    <div class="controls">
-      <button class="btn btn-prev" type="button" id="aihs-prev-{{ section.id }}" aria-label="Previous">
-        <svg viewBox="0 0 56 24"><path d="M54 12H10"/><path d="M18 4L10 12l8 8"/></svg>
+    <!-- Controls cluster -->
+    <div class="cluster" id="aiCluster-{{ section.id }}">
+      <button class="btn btn--prev" id="aiPrev-{{ section.id }}" aria-label="Previous">
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H10"/><path d="M18 4 10 12l8 8"/></svg>
       </button>
-      <div class="bar" aria-hidden="true"><span id="aihs-bar-{{ section.id }}"></span></div>
-      <button class="btn btn-next" type="button" id="aihs-next-{{ section.id }}" aria-label="Next">
-        <svg viewBox="0 0 56 24"><path d="M2 12h46"/><path d="M38 4l8 8-8 8"/></svg>
+
+      <div class="bar" aria-hidden="true"><span id="aiBar-{{ section.id }}"></span></div>
+
+      <button class="btn btn--next" id="aiNext-{{ section.id }}" aria-label="Next">
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h44"/><path d="M38 4l8 8-8 8"/></svg>
       </button>
     </div>
   </div>
@@ -198,68 +245,61 @@ AI Horizontal Section – simple, reliable
 <script>
 (() => {
   const id = "{{ section.id }}";
-  const track = document.getElementById(`aihs-track-${id}`);
-  if(!track) return;
+  const track = document.getElementById(`aiTrack-${id}`);
+  if (!track) return;
 
-  const prev = document.getElementById(`aihs-prev-${id}`);
-  const next = document.getElementById(`aihs-next-${id}`);
-  const bar  = document.getElementById(`aihs-bar-${id}`);
+  const prev = document.getElementById(`aiPrev-${id}`);
+  const next = document.getElementById(`aiNext-${id}`);
+  const bar  = document.getElementById(`aiBar-${id}`);
 
   let step = 0;
 
-  const computeStep = () => {
+  function computeStep(){
     const first = track.querySelector('.card');
-    if(!first) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 0);
+    if (!first) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap || 0);
     step = first.getBoundingClientRect().width + gap;
-  };
+  }
 
-  const updateBtns = () => {
+  function updateButtons(){
     const max = track.scrollWidth - track.clientWidth - 1;
     prev.disabled = track.scrollLeft <= 0;
     next.disabled = track.scrollLeft >= max;
-  };
+  }
 
-  const updateBar = () => {
+  function updateBar(){
     const denom = Math.max(1, track.scrollWidth - track.clientWidth);
     const pct = Math.min(100, Math.max(0, (track.scrollLeft / denom) * 100));
     bar.style.width = pct + '%';
-  };
+  }
 
-  const go = dir => {
+  function go(dir){
     computeStep();
     track.scrollBy({ left: dir * step, behavior: 'smooth' });
-  };
+  }
 
-  track.addEventListener('scroll', () => { updateBtns(); updateBar(); }, { passive:true });
+  // events
+  track.addEventListener('scroll', () => { updateButtons(); updateBar(); }, { passive:true });
   prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(+1));
+  next.addEventListener('click', () => go(1));
 
-  // Keyboard support
   track.tabIndex = 0;
-  track.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(+1); }
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
   });
 
-  // Basic touch swipe
-  let x0 = null, moved = false;
-  const pt = e => (e.changedTouches ? e.changedTouches[0] : e);
-  track.addEventListener('touchstart', e => { x0 = pt(e).clientX; moved=false; }, { passive:true });
-  track.addEventListener('touchmove',  e => { if(x0!==null && Math.abs(pt(e).clientX - x0) > 12) moved = true; }, { passive:true });
-  track.addEventListener('touchend',   e => {
-    if(x0===null) return;
-    const dx = pt(e).clientX - x0;
-    if(moved){
-      if(dx < -24) go(+1);
-      else if(dx > 24) go(-1);
-    }
-    x0=null;moved=false;
-  }, { passive:true });
+  // init after layout & images
+  const init = () => { computeStep(); updateButtons(); updateBar(); };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+  window.addEventListener('load', init);
+  window.addEventListener('resize', init);
 
-  // Init
-  computeStep(); updateBtns(); updateBar();
-  addEventListener('resize', () => { computeStep(); updateBtns(); updateBar(); });
+  // Shopify editor hot reload hooks
+  document.addEventListener('shopify:section:load', (e) => { if (e.detail.sectionId === id) init(); });
+  document.addEventListener('shopify:section:reorder', init);
 })();
 </script>
 
@@ -269,40 +309,65 @@ AI Horizontal Section – simple, reliable
   "class": "section",
   "max_blocks": 8,
   "settings": [
-    { "type": "range", "id": "container_max", "label": "Container width (px)", "min": 900, "max": 1600, "step": 10, "default": 1200 },
+    { "type": "header", "content": "Background & container" },
+    { "type": "color", "id": "bg_start", "label": "Background start", "default": "#07081D" },
+    { "type": "color", "id": "bg_end",   "label": "Background end",   "default": "#241A6B" },
+    { "type": "range", "id": "container_w", "label": "Container max width (px)", "min": 960, "max": 1600, "step": 10, "default": 1200 },
 
-    { "type": "header", "content": "Layout & sizes" },
-    { "type": "range", "id": "image_col_desktop", "label": "Image column on desktop (%)", "min": 50, "max": 80, "step": 1, "default": 62 },
-    { "type": "range", "id": "card_h_desktop", "label": "Card height (desktop px)", "min": 420, "max": 900, "step": 10, "default": 640 },
-    { "type": "range", "id": "image_h_mobile", "label": "Image height (mobile px)", "min": 300, "max": 720, "step": 10, "default": 480 },
-    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 40, "step": 1, "default": 20 },
-    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 32, "step": 1, "default": 0 },
+    { "type": "header", "content": "Layout & media" },
+    { "type": "range", "id": "img_col_percent", "label": "Image column width (desktop %)", "min": 40, "max": 70, "step": 1, "default": 58 },
+    { "type": "range", "id": "card_min_h", "label": "Card min-height (desktop)", "min": 360, "max": 820, "step": 10, "default": 460 },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 44, "step": 1, "default": 0 },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 36, "step": 1, "default": 0 },
+    { "type": "select", "id": "ratio_m", "label": "Image ratio (mobile)", "default": "16:10", "options": [
+      { "value": "16:10", "label": "16:10" }, { "value": "4:3", "label": "4:3" },
+      { "value": "3:2",  "label": "3:2"  }, { "value": "1:1", "label": "1:1" }
+    ]},
+    { "type": "select", "id": "ratio_d", "label": "Image ratio (desktop)", "default": "3:2", "options": [
+      { "value": "4:3", "label": "4:3" }, { "value": "3:2", "label": "3:2" }, { "value": "16:9", "label": "16:9" }
+    ]},
+    { "type": "select", "id": "object_fit", "label": "Image fit", "default": "cover", "options": [
+      { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" }
+    ]},
 
-    { "type": "header", "content": "Typography & colors" },
-    { "type": "range", "id": "title_size", "label": "Title size (px)", "min": 28, "max": 64, "step": 1, "default": 40 },
-    { "type": "range", "id": "body_size", "label": "Body size (px)", "min": 14, "max": 22, "step": 1, "default": 18 },
-    { "type": "range", "id": "bullet_size", "label": "Bullet size (px)", "min": 12, "max": 20, "step": 1, "default": 16 },
-    { "type": "select", "id": "text_align", "label": "Text alignment", "options": [{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}], "default": "left" },
-    { "type": "color", "id": "title_color", "label": "Title color", "default": "#FFFFFF" },
-    { "type": "color", "id": "body_color", "label": "Body color", "default": "#E9EAFB" },
+    { "type": "header", "content": "Typography & alignment (section defaults)" },
+    { "type": "range", "id": "title_size_d", "label": "Title size desktop", "min": 32, "max": 80, "step": 1, "default": 56 },
+    { "type": "range", "id": "title_size_m", "label": "Title size mobile",  "min": 20, "max": 40, "step": 1, "default": 28 },
+    { "type": "select", "id": "title_weight", "label": "Title weight", "default": "800", "options": [
+      { "value": "700", "label": "Bold" }, { "value": "800", "label": "Extra Bold" }
+    ]},
+    { "type": "range", "id": "body_size_d", "label": "Body size desktop", "min": 14, "max": 22, "step": 1, "default": 18 },
+    { "type": "range", "id": "body_size_m", "label": "Body size mobile",  "min": 14, "max": 20, "step": 1, "default": 16 },
+    { "type": "select", "id": "body_weight", "label": "Body weight", "default": "400", "options": [
+      { "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }
+    ]},
+    { "type": "color", "id": "title_color",  "label": "Title color",  "default": "#FFFFFF" },
+    { "type": "color", "id": "body_color",   "label": "Body color",   "default": "#E6E9FF" },
     { "type": "color", "id": "bullet_color", "label": "Bullet color", "default": "#FFFFFF" },
+    { "type": "select", "id": "text_align", "label": "Text align", "default": "left", "options": [
+      { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }
+    ]},
+    { "type": "select", "id": "v_align", "label": "Vertical align", "default": "center", "options": [
+      { "value": "start", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "end", "label": "Bottom" }
+    ]},
 
-    { "type": "header", "content": "Controls" },
-    { "type": "color", "id": "prev_bg", "label": "Prev button color", "default": "#6E58E0" },
-    { "type": "color", "id": "next_bg", "label": "Next button color", "default": "#FF2B2B" },
-    { "type": "color", "id": "arrow_icon", "label": "Arrow icon color", "default": "#FFFFFF" },
-    { "type": "color", "id": "bar_bg", "label": "Progress bar background", "default": "rgba(255,255,255,0.28)" },
-    { "type": "color", "id": "bar_fill", "label": "Progress bar fill", "default": "#FF2B2B" },
-    { "type": "range", "id": "bar_h", "label": "Progress bar height (px)", "min": 3, "max": 10, "step": 1, "default": 6 },
+    { "type": "header", "content": "Controls (arrows & progress)" },
+    { "type": "range", "id": "arrow_cc", "label": "Arrow center-to-center (px)", "min": 140, "max": 320, "step": 2, "default": 200 },
+    { "type": "color", "id": "prev_bg",  "label": "Prev button background", "default": "#3C51D1" },
+    { "type": "color", "id": "prev_ico", "label": "Prev icon color",        "default": "#FFFFFF" },
+    { "type": "color", "id": "next_bg",  "label": "Next button background", "default": "#EC1C24" },
+    { "type": "color", "id": "next_ico", "label": "Next icon color",        "default": "#FFFFFF" },
+    { "type": "color", "id": "bar_fill",  "label": "Progress fill",  "default": "#EC1C24" },
+    { "type": "color", "id": "bar_track", "label": "Progress track", "default": "rgba(255,255,255,0.25)" },
+    { "type": "range", "id": "bar_h", "label": "Progress height", "min": 4, "max": 10, "step": 1, "default": 6 },
 
-    { "type": "header", "content": "Background" },
-    { "type": "color", "id": "bg_start", "label": "Gradient start", "default": "#0E1029" },
-    { "type": "color", "id": "bg_end", "label": "Gradient end", "default": "#241A6B" }
+    { "type": "header", "content": "Custom CSS" },
+    { "type": "textarea", "id": "custom_css", "label": "Inline CSS", "default": "/* custom css */" }
   ],
   "blocks": [
     {
       "type": "service",
-      "name": "Slide",
+      "name": "Service",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Image (left)" },
         { "type": "text", "id": "title", "label": "Title", "default": "Digital Marketing" },
@@ -315,7 +380,7 @@ AI Horizontal Section – simple, reliable
     {
       "name": "ai horizontal section",
       "blocks": [
-        { "type": "service", "settings": { "title": "SEO", "subcopy": "Massive output. Measurable impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
+        { "type": "service", "settings": { "title": "SEO", "subcopy": "Massive Output. Measurable Impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
         { "type": "service", "settings": { "title": "Digital Marketing" } },
         { "type": "service", "settings": { "title": "Development", "subcopy": "Systems, products and platforms that scale." } }
       ]
