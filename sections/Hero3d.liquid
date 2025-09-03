@@ -3,8 +3,6 @@
   - EXACT 2.1 typography kept
   - Canvas flow-field (fbm) + bloom + crisp pass
   - No white residue: destination-out trail fade
-  - MODIFIED: Added particle color controls (Hue, Saturation, Lightness)
-  - FIX: Corrected schema step limit for hue range
 {% endcomment %}
 {%- assign id = section.id -%}
 
@@ -40,11 +38,6 @@
   --bloom-blur: {{ section.settings.canvas_bloom_blur | default: 12 }}px;
   --bloom-alpha:{{ section.settings.canvas_bloom_alpha_x100 | default:90 | divided_by: 100.0 }};
   --density:    {{ section.settings.canvas_density | default: 3 }};
-
-  /* Particle Color Variables */
-  --particle-hue: {{ section.settings.canvas_base_hue | default: 200 }};
-  --particle-saturation: {{ section.settings.canvas_saturation_x100 | default: 70 }}%;
-  --particle-lightness: {{ section.settings.canvas_lightness_x100 | default: 60 }}%;
 }
 
 /* stage */
@@ -65,12 +58,12 @@
   justify-content:var(--v-align);text-align:center;}
 .card{
   padding:var(--card-pad);
-  border-radius:24px;
-  background: transparent !important;
+  border-radius:24px;                 /* was: opx */
+  background: transparent !important; /* no tint */
   background-image: none !important;
   border: 0 !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
+  backdrop-filter: none !important;   /* was: bbackdrop-filter */
   -webkit-backdrop-filter: none !important;
 }
 
@@ -122,9 +115,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     BG_FADE:     parseFloat(cs.getPropertyValue('--bg-fade'))||0.10,
     BLOOM_BLUR:  cs.getPropertyValue('--bloom-blur')||'12px',
     BLOOM_ALPHA: parseFloat(cs.getPropertyValue('--bloom-alpha'))||0.90,
-    PARTICLE_HUE:  parseInt(cs.getPropertyValue('--particle-hue'))||200,
-    PARTICLE_SAT:  cs.getPropertyValue('--particle-saturation')||'70%',
-    PARTICLE_LIT:  cs.getPropertyValue('--particle-lightness')||'60%',
     DENSITY:     Math.max(1, parseFloat(cs.getPropertyValue('--density'))||3)
   };
 
@@ -192,9 +182,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       const sp=this.speed*(STEP + 0.6*fbm(this.y+100,this.x-200,t*0.0007) + 0.3);
       const nx=this.x+vx*sp*dt, ny=this.y+vy*sp*dt;
 
-      const dynamicHue = OPT.PARTICLE_HUE + (a*180/Math.PI) + t*0.001*HUE_SHIFT_SPEED + this.seed*0.1;
-      actx.strokeStyle = `hsla(${(dynamicHue + 360) % 360}, ${OPT.PARTICLE_SAT}, ${OPT.PARTICLE_LIT}, ${OPT.LINE_ALPHA})`;
+      // luminous stroke into accumulator
+      const baseHue = ((a*180/Math.PI) + t*0.001*HUE_SHIFT_SPEED + this.seed*0.1) % 360;
       actx.lineWidth=this.width;
+      actx.strokeStyle=`hsla(${(baseHue+360)%360},70%,60%,${OPT.LINE_ALPHA})`;
       actx.beginPath(); actx.moveTo(this.x,this.y); actx.lineTo(nx,ny); actx.stroke();
 
       this.px=this.x; this.py=this.y; this.x=nx; this.y=ny; this.life+=dt;
@@ -216,7 +207,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     particles = new Array(count);
     for(let i=0;i<count;i++) particles[i]=new Particle(i);
     actx.lineCap='round'; actx.lineJoin='round';
-    actx.globalCompositeOperation='screen';
+    actx.globalCompositeOperation='screen'; // additive without harsh whites
     updateRadius();
   }
 
@@ -245,6 +236,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function frame(now){
     const dt=Math.min(0.05,(now-last)/16.6667); last=now;
 
+    // destination-out fade so trails never burn white
     actx.save(); actx.globalCompositeOperation='destination-out';
     actx.fillStyle=`rgba(0,0,0,${OPT.ACCUM_FADE})`; actx.fillRect(0,0,W,H); actx.restore();
     actx.globalCompositeOperation='screen';
@@ -253,18 +245,22 @@ document.addEventListener('DOMContentLoaded',()=>{
 
     for(let i=0;i<particles.length;i++) particles[i].step(now,dt);
 
+    // background wash
     ctx.save();
     ctx.globalCompositeOperation='source-over';
     ctx.fillStyle=`rgba(2,4,12,${OPT.BG_FADE})`; ctx.fillRect(0,0,W,H);
     ctx.restore();
 
+    // subtle backdrop
     ctx.globalAlpha=0.08; paintBackdrop(0.5); ctx.globalAlpha=1;
 
+    // bloom pass
     ctx.save();
     ctx.filter=`blur(${OPT.BLOOM_BLUR}) saturate(130%) brightness(120%)`;
-    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=OPT.BLOUM_ALPHA;
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=OPT.BLOOM_ALPHA;
     ctx.drawImage(accum,0,0); ctx.restore();
 
+    // crisp pass
     ctx.save();
     ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.95;
     ctx.drawImage(accum,0,0); ctx.restore();
@@ -308,49 +304,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     ],"default":"center" },
 
     { "type":"header","content":"Colours" },
-    { "id":"bg_from","type":"color","label":"Background from","default":"#07081D" },
+    { "id":"bg_from","type":"color","label":"Background from","default":"#111145" },
     { "id":"bg_to","type":"color","label":"Background to","default":"#07081D" }
 
     ,{ "type":"header","content":"Canvas background" },
     { "id":"enable_canvas_bg","type":"checkbox","label":"Enable celestial canvas","default":true },
-
-    {
-      "type": "header",
-      "content": "Particle Colours",
-      "info": "Controls the colour of the flowing particles."
-    },
-    {
-      "id": "canvas_base_hue",
-      "type": "range",
-      "label": "Particle Base Hue",
-      "min": 0,
-      "max": 360,
-      "step": 4,
-      "unit": "°",
-      "default": 200,
-      "info": "0=Red, 120=Green, 240=Blue"
-    },
-    {
-      "id": "canvas_saturation_x100",
-      "type": "range",
-      "label": "Particle Saturation (%)",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "default": 70
-    },
-    {
-      "id": "canvas_lightness_x100",
-      "type": "range",
-      "label": "Particle Lightness (%)",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "default": 60
-    },
-
     { "id":"canvas_line_alpha_x100","type":"range","label":"Line alpha (×100)","min":2,"max":20,"step":1,"default":8 },
     { "id":"canvas_accum_fade_x100","type":"range","label":"Trail fade (×100)","min":2,"max":20,"step":1,"default":5 },
     { "id":"canvas_bg_fade_x100","type":"range","label":"BG wash (×100)","min":0,"max":20,"step":1,"default":10 },
