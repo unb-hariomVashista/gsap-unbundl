@@ -14,16 +14,18 @@
     "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
       "blocks": {
-        "link_list_column_iwAHrW": {
-          "type": "link_list_column",
+        "contact_column_UJ6NCF": {
+          "type": "contact_column",
           "settings": {
-            "title": "Quick Links",
-            "menu": "main-menu"
+            "title": "Get in Touch",
+            "address": "",
+            "phone": "",
+            "email": ""
           }
         }
       },
       "block_order": [
-        "link_list_column_iwAHrW"
+        "contact_column_UJ6NCF"
       ],
       "name": "Ubundl Footer V4 Liquid",
       "settings": {
@@ -32,7 +34,7 @@
         "muted": "#ffffff",
         "surface": "#ffffff0d",
         "border": "#ffffff33",
-        "pad_t": 16,
+        "pad_t": 52,
         "pad_b": 48,
         "logo": "shopify://shop_images/Logo_83b3f08f-7fa6-460e-b0f6-3a7bdd540472.svg",
         "show_newsletter": true,
