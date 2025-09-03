@@ -1,15 +1,12 @@
 {% comment %}
-  Section: Ubundl Footer V4 - Liquid Particle Bed
+  Section: Ubundl Footer V5 - Clean Layout with Particle Animation
   ✨ FEATURES:
+  - Clean separation of content and animation for better UX.
+  - Translucent content panels for a layered, modern look.
+  - Animation is confined to the bottom, preventing interference with clickable elements.
   - GSAP + Canvas 2D for high-performance particle physics.
-  - Position-Based Dynamics (PBD) for realistic "sandpile" effect.
-  - Interactive mouse repulsion and wandering "disruptor" star.
-  - Dynamic color influence effect.
   - Fully configurable through Shopify Theme Editor.
-  - Performance-optimized with Intersection Observer.
-  - Enhanced accessibility & reduced motion support.
-  - Smart form validation with honeepot spam protection.
-  - Memory leak prevention & cleanup on section unload.
+  - Performance-optimized with Intersection Observer and reduced motion support.
 {% endcomment %}
 
 {% comment %} Load GSAP for the animation engine {% endcomment %}
@@ -39,7 +36,23 @@
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
     overflow: hidden;
-    min-height: 460px;
+  }
+
+  /* NEW: Wrapper for all footer content */
+  .ub-footer__content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* NEW: Wrapper for the animation canvas */
+  .ub-footer__animation-wrapper {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.animation_height | default: 300 }}px;
+    margin-top: 48px;
   }
 
   /* Particle Bed Canvas */
@@ -50,7 +63,7 @@
     width: 100%;
     height: 100%;
     z-index: 1;
-    pointer-events: none;
+    pointer-events: auto; /* Allow mouse events on the canvas */
     opacity: 0;
     transition: opacity 0.8s ease-in-out;
   }
@@ -72,26 +85,23 @@
     }
   }
 
-  .ub-footer__container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-    position: relative;
-    z-index: 2;
+  /* Surface Panel Style for Content Overlays */
+  .ub-footer__surface-panel {
+    background-color: var(--footer-surface);
+    border: 1px solid var(--footer-border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 32px;
   }
 
   /* Newsletter Section */
   .ub-footer__newsletter {
     padding: 48px;
-    background-color: var(--footer-surface);
-    border: 1px solid var(--footer-border);
-    border-radius: 14px;
     text-align: center;
-    margin-bottom: 80px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     position: relative;
     overflow: hidden;
+    margin: 0 -32px 48px; /* Adjust padding to fit within the panel */
   }
 
   .ub-footer__newsletter::before {
@@ -109,94 +119,26 @@
     left: 100%;
   }
 
-  .ub-footer__logo-wrapper {
-    margin-bottom: 24px;
-  }
-
-  .ub-footer__logo-wrapper img {
-    max-height: 60px;
-    width: auto;
-    filter: brightness(1.1);
-    transition: filter 0.3s ease;
-  }
-
-  .ub-footer__newsletter-title {
-    font-size: clamp(28px, 4vw, 42px);
-    font-weight: 800;
-    line-height: 1.1;
-    margin: 0 0 12px;
-    color: var(--footer-text);
-  }
-
-  .ub-footer__newsletter-description {
-    color: var(--footer-muted);
-    font-size: 16px;
-    max-width: 50ch;
-    margin: 0 auto 24px;
-    line-height: 1.6;
-  }
+  .ub-footer__logo-wrapper { margin-bottom: 24px; }
+  .ub-footer__logo-wrapper img { max-height: 60px; width: auto; }
+  .ub-footer__newsletter-title { font-size: clamp(28px, 4vw, 42px); font-weight: 800; line-height: 1.1; margin: 0 0 12px; color: var(--footer-text); }
+  .ub-footer__newsletter-description { color: var(--footer-muted); font-size: 16px; max-width: 50ch; margin: 0 auto 24px; line-height: 1.6; }
 
   /* Form with States */
-  .ub-footer__newsletter-form {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    max-width: 480px;
-    margin: 0 auto;
-    position: relative;
-  }
-
-  .ub-footer__form-wrapper {
-    position: relative;
-    flex-grow: 1;
-  }
-
-  .ub-footer__newsletter-input {
-    width: 100%;
-    height: 52px;
-    border: 1px solid var(--footer-border);
-    background: rgba(255,255,255,0.08);
-    color: var(--footer-text);
-    border-radius: 8px;
-    padding: 14px 16px;
-    font-size: 16px;
-    outline: none;
-    transition: all .18s ease;
-  }
-
-  .ub-footer__newsletter-input:focus {
-    border-color: var(--footer-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
-    background: rgba(255,255,255,0.12);
-  }
-
+  .ub-footer__newsletter-form { display: flex; justify-content: center; gap: 12px; max-width: 480px; margin: 0 auto; position: relative; }
+  .ub-footer__form-wrapper { position: relative; flex-grow: 1; }
+  .ub-footer__newsletter-input { width: 100%; height: 52px; border: 1px solid var(--footer-border); background: rgba(255,255,255,0.08); color: var(--footer-text); border-radius: 8px; padding: 14px 16px; font-size: 16px; outline: none; transition: all .18s ease; }
+  .ub-footer__newsletter-input:focus { border-color: var(--footer-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent); background: rgba(255,255,255,0.12); }
   .ub-footer__newsletter-input.error { border-color: #ff4757; }
   .ub-footer__newsletter-input.success { border-color: #2ed573; }
-
-  .ub-footer__form-message {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    font-size: 14px;
-    margin-top: 8px;
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: all 0.3s ease;
-  }
+  .ub-footer__form-message { position: absolute; top: 100%; left: 0; font-size: 14px; margin-top: 8px; opacity: 0; transform: translateY(-10px); transition: all 0.3s ease; }
   .ub-footer__form-message.show { opacity: 1; transform: translateY(0); }
   .ub-footer__form-message.error { color: #ff4757; }
   .ub-footer__form-message.success { color: #2ed573; }
-
   .ub-footer__honeypot { position: absolute; left: -9999px; }
 
   /* CTA Button */
-  .ub-cta {
-    position: relative; display: inline-flex; align-items: center; justify-content: center;
-    gap: 10px; text-decoration: none; border-radius: 8px; height: 52px;
-    font: 700 16px/1 'Inter', sans-serif; padding: 14px 24px; border: 2px solid var(--btn-bg);
-    color: var(--btn-text); background: var(--btn-bg); cursor: pointer;
-    transition: all .18s ease; overflow: hidden; min-width: 140px;
-  }
+  .ub-cta { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; border-radius: 8px; height: 52px; font: 700 16px/1 'Inter', sans-serif; padding: 14px 24px; border: 2px solid var(--btn-bg); color: var(--btn-text); background: var(--btn-bg); cursor: pointer; transition: all .18s ease; overflow: hidden; min-width: 140px; }
   .ub-cta:hover { transform: translateY(-2px); background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
   .ub-cta.loading { pointer-events: none; opacity: 0.8; }
   .ub-cta .cta-arrow { transition: transform .28s ease; }
@@ -207,15 +149,20 @@
   @keyframes spin { 100% { transform: rotate(360deg); } }
 
   /* Link Styles */
-  .ub-footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; margin-bottom: 80px; }
+  .ub-footer__primary-nav { margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--footer-border); }
+  .ub-footer__primary-nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: center;}
+  .ub-footer__primary-nav-list a { color: var(--footer-text); text-decoration: none; font-size: 16px; font-weight: 700; transition: color .18s ease; }
+  .ub-footer__primary-nav-list a:hover { color: var(--footer-accent); }
+  
+  .ub-footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; }
   @media(min-width: 992px) { .ub-footer__grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
   .ub-footer__column-title { font-size: 16px; font-weight: 700; color: var(--footer-text); margin: 0 0 20px; }
   .ub-footer__links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
   .ub-footer__links a { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: all .18s ease; }
   .ub-footer__links a:hover { color: var(--footer-accent); transform: translateX(8px); }
 
-  /* Social Icons */
-  .ub-footer__bottom { padding-top: 32px; border-top: 1px solid var(--footer-border); display: flex; flex-direction: column-reverse; align-items: center; gap: 24px; }
+  /* Social Icons & Copyright */
+  .ub-footer__bottom { padding: 32px; background-color: var(--footer-surface); border: 1px solid var(--footer-border); border-radius: 14px; display: flex; flex-direction: column-reverse; align-items: center; gap: 24px; margin-top: 48px;}
   @media(min-width: 768px){ .ub-footer__bottom { flex-direction: row; justify-content: space-between; } }
   .ub-footer__copyright { font-size: 14px; color: var(--footer-muted); text-align: center; }
   .ub-footer__social-icons { display: flex; gap: 16px; }
@@ -225,71 +172,72 @@
 
   /* Mobile Optimizations */
   @media (max-width: 768px) {
-    .ub-footer__newsletter { padding: 32px 24px; }
+    .ub-footer__surface-panel { padding: 24px; }
+    .ub-footer__newsletter { padding: 32px 24px; margin: 0 -24px 32px; }
     .ub-footer__newsletter-form { flex-direction: column; gap: 16px; }
     .ub-cta { width: 100%; }
   }
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ section.id }}">
-  <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
-  <div class="ub-footer__container">
-    
-    {% if section.settings.show_newsletter %}
-      <div class="ub-footer__newsletter">
-        {%- if section.settings.logo != blank -%}
-          <div class="ub-footer__logo-wrapper">
-            <img 
-              src="{{ section.settings.logo | image_url: width: 320 }}" 
-              alt="{{ shop.name }} logo" 
-              width="{{ section.settings.logo.width }}"
-              height="{{ section.settings.logo.height }}"
-              loading="lazy"
-            >
-          </div>
-        {%- endif -%}
-        <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
-        <p class="ub-footer__newsletter-description">{{ section.settings.newsletter_description }}</p>
-        
-        {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
-          <input type="hidden" name="contact[tags]" value="newsletter">
-          <input type="text" name="contact[honeypot]" class="ub-footer__honeypot" tabindex="-1" autocomplete="off">
-          
-          <div class="ub-footer__form-wrapper">
-            <input 
-              type="email" 
-              name="contact[email]" 
-              class="ub-footer__newsletter-input" 
-              placeholder="{{ section.settings.newsletter_placeholder }}" 
-              required
-              aria-describedby="newsletter-message-{{ section.id }}"
-              autocomplete="email"
-            >
-            <div class="ub-footer__form-message" id="newsletter-message-{{ section.id }}" role="status" aria-live="polite"></div>
-          </div>
-          
-          <button type="submit" class="ub-cta" aria-describedby="newsletter-message-{{ section.id }}">
-            <span class="cta-text">{{ section.settings.newsletter_button_text }}</span>
-            <span class="cta-arrow" aria-hidden="true">→</span>
-            <div class="loading-spinner" aria-hidden="true"></div>
-          </button>
-        {%- endform -%}
-      </div>
-    {% endif %}
-
-    <div class="ub-footer__grid">
-      {%- for block in section.blocks -%}
-        <div class="ub-footer__column" {{ block.shopify_attributes }}>
-          <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
-          {%- if block.settings.menu != blank -%}
-            <ul class="ub-footer__links">
-              {%- for link in linklists[block.settings.menu].links -%}
-                <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a></li>
-              {%- endfor -%}
-            </ul>
+  <div class="ub-footer__content-wrapper">
+    <div class="ub-footer__surface-panel">
+      {% if section.settings.show_newsletter %}
+        <div class="ub-footer__newsletter">
+          {%- if section.settings.logo != blank -%}
+            <div class="ub-footer__logo-wrapper">
+              <img 
+                src="{{ section.settings.logo | image_url: width: 320 }}" 
+                alt="{{ shop.name }} logo" 
+                width="{{ section.settings.logo.width }}"
+                height="{{ section.settings.logo.height }}"
+                loading="lazy"
+              >
+            </div>
           {%- endif -%}
+          <h3 class="ub-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+          <p class="ub-footer__newsletter-description">{{ section.settings.newsletter_description }}</p>
+          
+          {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <input type="text" name="contact[honeypot]" class="ub-footer__honeypot" tabindex="-1" autocomplete="off">
+            <div class="ub-footer__form-wrapper">
+              <input type="email" name="contact[email]" class="ub-footer__newsletter-input" placeholder="{{ section.settings.newsletter_placeholder }}" required aria-describedby="newsletter-message-{{ section.id }}" autocomplete="email">
+              <div class="ub-footer__form-message" id="newsletter-message-{{ section.id }}" role="status" aria-live="polite"></div>
+            </div>
+            <button type="submit" class="ub-cta" aria-describedby="newsletter-message-{{ section.id }}">
+              <span class="cta-text">{{ section.settings.newsletter_button_text }}</span>
+              <span class="cta-arrow" aria-hidden="true">→</span>
+              <div class="loading-spinner" aria-hidden="true"></div>
+            </button>
+          {%- endform -%}
         </div>
-      {%- endfor -%}
+      {% endif %}
+
+      {%- if section.settings.primary_nav_menu != blank -%}
+        <nav class="ub-footer__primary-nav" aria-label="Primary footer navigation">
+          <ul class="ub-footer__primary-nav-list">
+            {%- for link in section.settings.primary_nav_menu.links -%}
+              <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      <div class="ub-footer__grid">
+        {%- for block in section.blocks -%}
+          <div class="ub-footer__column" {{ block.shopify_attributes }}>
+            <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
+            {%- if block.settings.menu != blank -%}
+              <ul class="ub-footer__links">
+                {%- for link in linklists[block.settings.menu].links -%}
+                  <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
     </div>
 
     <div class="ub-footer__bottom">
@@ -315,13 +263,18 @@
       </div>
     </div>
   </div>
+
+  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
+    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+  </div>
 </footer>
 
 <script type="module">
 document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
-  if (!sectionEl) return;
+  const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
+  if (!sectionEl || !animationWrapper) return;
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
   if (!canvas || typeof gsap === 'undefined') return;
@@ -388,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
             this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
             this.mouse.px = x; this.mouse.py = y;
         };
-        window.addEventListener('mousemove', this.onMove, { passive: true });
+        this.container.addEventListener('mousemove', this.onMove, { passive: true });
         
         this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
         this.onMQ = () => (this.mq.matches ? this.stop() : this.start());
@@ -655,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lerpColor(colorA, colorB, amount) {
         const parseColor = (hex) => {
-            if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 }; // Default to white on error
+            if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 };
             return {
                 r: parseInt(hex.substring(1, 3), 16),
                 g: parseInt(hex.substring(3, 5), 16),
@@ -665,18 +618,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const cA = parseColor(colorA);
         const cB = parseColor(colorB);
-
         const r = Math.round(cA.r + (cB.r - cA.r) * amount);
         const g = Math.round(cA.g + (cB.g - cA.g) * amount);
         const b = Math.round(cA.b + (cB.b - cA.b) * amount);
-
         return `rgb(${r},${g},${b})`;
     }
     
     cleanup() {
         this.stop();
         if(this.observer) this.observer.disconnect();
-        window.removeEventListener('mousemove', this.onMove);
+        this.container.removeEventListener('mousemove', this.onMove);
         this.mq.removeEventListener ? this.mq.removeEventListener('change', this.onMQ) : this.mq.removeListener(this.onMQ);
     }
   }
@@ -692,7 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
@@ -703,13 +654,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {% schema %}
 {
-  "name": "Ubundl Footer V4 Liquid",
+  "name": "Ubundl Footer V5 Particle",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
     { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
-    { "type": "color", "id": "surface", "label": "Newsletter surface", "default": "rgba(255,255,255,0.05)" },
+    { "type": "color", "id": "surface", "label": "Content surface", "default": "rgba(255,255,255,0.05)" },
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
     
     { "type": "header", "content": "📐 Layout & Spacing" },
@@ -725,6 +676,9 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "textarea", "id": "newsletter_description", "label": "Newsletter Description", "default": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox." },
     { "type": "text", "id": "newsletter_placeholder", "label": "Email Placeholder", "default": "Enter your email" },
     { "type": "text", "id": "newsletter_button_text", "label": "Button Text", "default": "Subscribe" },
+
+    { "type": "header", "content": "🧭 Navigation" },
+    { "type": "link_list", "id": "primary_nav_menu", "label": "Primary Navigation Menu", "info": "Displays main site links above the columns." },
     
     { "type": "header", "content": "📱 Social Media Links" },
     { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
@@ -734,6 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
     
     { "type": "header", "content": "✨ Liquid Particle Animation" },
+    { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 600, "step": 10, "default": 300 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
     { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
     { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
@@ -754,7 +709,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ],
   "presets": [
     {
-      "name": "Ubundl Footer V4 Liquid",
+      "name": "Ubundl Footer V5 Particle",
       "blocks": [
         { "type": "link_list_column", "settings": { "title": "Company" } },
         { "type": "link_list_column", "settings": { "title": "Products" } },
