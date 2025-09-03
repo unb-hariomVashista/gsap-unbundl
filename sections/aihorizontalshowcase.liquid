@@ -1,168 +1,152 @@
 {% comment %}
-  Unbundl — Image Left / Copy Right Carousel (prototype parity)
-  • Track translates 100% per slide
-  • Centered long-arrow controls with progress bar
-  • Mobile stacks; desktop two-column card
+  Unbundl – AI Horizontal Section (image left, copy right)
+  • Desktop: large image (1.4fr) + copy (1fr)
+  • Mobile: stacked, generous image ratio
+  • Centered controls (prev / progress / next) with editor colors
+  • Theme-editor controls for colors, typography, alignment, radii, heights
 {% endcomment %}
 
 <style>
+  /* ====== Scoped to this section ====== */
   #ub-{{ section.id }}{
-    --ub-bg:#07081D;         /* page bg */
-    --ub-card:#0C1030;       /* card surface */
-    --ub-text:#FFFFFF;
-    --ub-sub:#B9C0FF;
-    --ub-accent:#FF2B2B;     /* red */
-    --ub-track:rgba(255,255,255,.25);
+    /* design tokens from settings */
+    --bg: linear-gradient(180deg, {{ section.settings.bg_from }}, {{ section.settings.bg_to }});
+    --card-bg: {{ section.settings.card_bg }};
+    --text: {{ section.settings.text_color }};
+    --sub: {{ section.settings.sub_color }};
 
-    --container: 1200px;
-    --gutter: clamp(16px,4vw,40px);
-    --radius: {{ section.settings.radius | default: 20 }}px;
-    --media-ratio: {{ section.settings.media_ratio | default: '4/3' }};
-    --card-min-h: {{ section.settings.card_min_h | default: 520 }}px;
+    --prev: {{ section.settings.prev_color }};
+    --next: {{ section.settings.next_color }};
+    --progress-track: {{ section.settings.progress_track }};
+    --progress-fill: {{ section.settings.progress_fill }};
 
-    --ctrl-size: 56px;
-    --ctrl-size-m: 48px;
+    --card-radius: {{ section.settings.card_radius }}px;
+    --media-radius: {{ section.settings.media_radius }}px;
+    --card-min-h: {{ section.settings.card_h_desktop }}px;
+
+    --h2-size: {{ section.settings.h2_size }};
+    --h2-weight: {{ section.settings.h2_weight }};
+    --p-size: {{ section.settings.p_size }};
+    --eyebrow-size: {{ section.settings.eyebrow_size }};
+    --copy-align: {{ section.settings.copy_align }};
+
+    --ctrl-size: {{ section.settings.ctrl_size }}px;
     --ctrl-gap: 18px;
-    --bar-w: min(520px, 45vw);
+    --bar-w: min({{ section.settings.bar_w }}px, 45vw);
     --bar-h: 6px;
 
-    background: var(--ub-bg);
-    color: var(--ub-text);
-    padding: clamp(40px,8vw,96px) 24px;
-    overflow: clip;
+    --gutter: clamp(16px, 4vw, 40px);
+    --container: {{ section.settings.max_width }}px;
   }
-  #ub-{{ section.id }} .ub-container{ max-width:var(--container); margin:0 auto; }
-  #ub-{{ section.id }} .ub-viewport{ overflow:hidden; width:100%; }
+
+  #ub-{{ section.id }}{ background: var(--bg); color: var(--text); }
+  #ub-{{ section.id }} .ub-wrap{ max-width: var(--container); margin:0 auto; padding: clamp(40px, 8vw, 96px) 24px; }
+
+  /* viewport + track */
+  #ub-{{ section.id }} .ub-viewport{ overflow: hidden; width:100%; }
   #ub-{{ section.id }} .ub-track{
-    display:grid;
+    display: grid;
     grid-template-columns: repeat(var(--slide-count,1), 100%);
     transition: transform .6s cubic-bezier(.22,1,.36,1);
     will-change: transform;
   }
 
+  /* slide/card */
   #ub-{{ section.id }} .ub-slide{ padding: var(--gutter); }
   #ub-{{ section.id }} .ub-card{
-    background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
-    border:1px solid rgba(255,255,255,.06);
-    border-radius: var(--radius);
+    background: var(--card-bg);
+    border-radius: var(--card-radius);
     min-height: var(--card-min-h);
-    display:grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(20px,3vw,48px);
-    align-items:center;
-    padding: clamp(16px,2.5vw,32px);
+    display: grid; gap: clamp(20px, 3vw, 48px);
+    grid-template-columns: 1.4fr 1fr; /* bigger media */
+    align-items: center;
+    padding: clamp(16px, 2.5vw, 32px);
   }
-  #ub-{{ section.id }} .ub-media{
-    border-radius: var(--radius);
-    overflow:hidden;
-    aspect-ratio: var(--media-ratio);
-    background:#111633;
-  }
+
+  /* media */
+  #ub-{{ section.id }} .ub-media{ border-radius: var(--media-radius); overflow:hidden; background:#111633; }
   #ub-{{ section.id }} .ub-media img{ width:100%; height:100%; object-fit:cover; display:block; }
 
-  #ub-{{ section.id }} .ub-copy{ display:grid; align-content:start; gap:16px; }
-  #ub-{{ section.id }} .ub-eyebrow{ color:var(--ub-sub); letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
-  #ub-{{ section.id }} .ub-h2{ font-size: clamp(28px,4.2vw,40px); line-height:1.15; margin:0; font-weight:800; }
-  #ub-{{ section.id }} .ub-p{ color:rgba(255,255,255,.8); font-size: clamp(16px,1.6vw,18px); line-height:1.6; margin:0; }
-  #ub-{{ section.id }} .ub-list{ margin:.25rem 0 0; padding-left:1.1rem; }
-  #ub-{{ section.id }} .ub-list li{ margin:.25rem 0; }
-  #ub-{{ section.id }} .ub-quote{ margin-top:12px; font-size: clamp(14px,1.4vw,16px); color:rgba(255,255,255,.65); }
+  /* copy */
+  #ub-{{ section.id }} .ub-copy{ display:grid; align-content:start; gap: 12px; text-align: var(--copy-align); }
+  #ub-{{ section.id }} .ub-eyebrow{ color: var(--sub); letter-spacing:.08em; text-transform:uppercase; font-size: var(--eyebrow-size); }
+  #ub-{{ section.id }} .ub-h2{ font-size: var(--h2-size); line-height:1.15; margin:0; font-weight: var(--h2-weight); }
+  #ub-{{ section.id }} .ub-p{ color: var(--sub); font-size: var(--p-size); line-height:1.6; margin:0; }
+  #ub-{{ section.id }} .ub-bullets{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:6px; }
+  #ub-{{ section.id }} .ub-bullets li{ display:grid; grid-template-columns:10px 1fr; gap:8px; }
+  #ub-{{ section.id }} .ub-bullets .dot{ width:6px; height:6px; border-radius:50%; background: var(--text); margin-top:.55em; }
 
-  /* Controls */
-  #ub-{{ section.id }} .ub-controls{
-    display:grid;
-    grid-auto-flow:column;
-    place-items:center;
-    justify-content:center;
-    gap: var(--ctrl-gap);
-    margin-top: clamp(20px,5vw,36px);
-  }
-  #ub-{{ section.id }} .ub-btn{
-    width:var(--ctrl-size); height:var(--ctrl-size);
-    display:grid; place-items:center;
-    border-radius:999px; border:none; cursor:pointer;
-    background: rgba(255,255,255,.14); color:#fff;
-    transition: transform .18s ease, opacity .2s ease, background .2s ease;
-  }
-  #ub-{{ section.id }} .ub-btn--next{ background: var(--ub-accent); }
-  #ub-{{ section.id }} .ub-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  /* controls */
+  #ub-{{ section.id }} .ub-controls{ display:grid; grid-auto-flow:column; place-items:center; justify-content:center; gap: var(--ctrl-gap); margin-top: clamp(20px, 5vw, 36px); }
+  #ub-{{ section.id }} .ub-btn{ width: var(--ctrl-size); height: var(--ctrl-size); display:grid; place-items:center; border-radius:999px; border:none; cursor:pointer; transition: transform .18s ease, opacity .2s ease; color:#fff; }
+  #ub-{{ section.id }} .ub-btn--prev{ background: var(--prev); }
+  #ub-{{ section.id }} .ub-btn--next{ background: var(--next); }
+  #ub-{{ section.id }} .ub-btn:disabled{ opacity:.45; cursor:not-allowed; }
   #ub-{{ section.id }} .ub-btn:active{ transform: translateY(1px) scale(.98); }
-  #ub-{{ section.id }} .ub-btn svg{ width:26px; height:26px; stroke:currentColor; stroke-width:2.25; fill:none; }
+  #ub-{{ section.id }} .ub-btn svg{ width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.25; fill:none; }
+  #ub-{{ section.id }} .ub-progress{ width: var(--bar-w); height: var(--bar-h); border-radius: 99px; background: var(--progress-track); position: relative; overflow: hidden; }
+  #ub-{{ section.id }} .ub-progress__fill{ position:absolute; inset:0 auto 0 0; width:0%; background: var(--progress-fill); border-radius: inherit; transition: width .4s ease; }
 
-  #ub-{{ section.id }} .ub-progress{
-    width: var(--bar-w);
-    height: var(--bar-h);
-    border-radius:99px;
-    background: var(--ub-track);
-    position:relative;
-    overflow:hidden;
-  }
-  #ub-{{ section.id }} .ub-progress__fill{
-    position:absolute; inset:0 auto 0 0; width:0%;
-    background: var(--ub-accent); border-radius:inherit; transition:width .4s ease;
-  }
-
+  /* responsive */
   @media (max-width: 900px){
-    #ub-{{ section.id }}{ --ctrl-size: var(--ctrl-size-m); }
-    #ub-{{ section.id }} .ub-card{ grid-template-columns:1fr; min-height:auto; }
-    #ub-{{ section.id }} .ub-media{ aspect-ratio: 16/10; }
-    #ub-{{ section.id }} .ub-progress{ width: min(68vw,360px); }
+    #ub-{{ section.id }} .ub-card{ grid-template-columns: 1fr; min-height: auto; }
+    #ub-{{ section.id }} .ub-media{ aspect-ratio: {% if section.settings.mobile_ratio == '16x10' %}16/10{% elsif section.settings.mobile_ratio == '3x2' %}3/2{% else %}4/3{% endif %}; }
+    #ub-{{ section.id }} .ub-controls{ gap:14px; }
+    #ub-{{ section.id }} .ub-progress{ width: min(68vw, 360px); }
   }
 </style>
 
 <section id="ub-{{ section.id }}">
-  <div class="ub-container">
+  <div class="ub-wrap">
     <div class="ub-viewport">
-      <div class="ub-track" id="ubTrack-{{ section.id }}" style="--slide-count: {{ section.blocks.size }}">
-        {% for block in section.blocks %}
-          {% assign items = block.settings.bullets | split: '\n' %}
+      <div class="ub-track" id="ubTrack-{{ section.id }}" style="--slide-count:{{ section.blocks.size }}">
+        {%- for block in section.blocks -%}
+          {%- assign items = block.settings.bullets | split: '\n' -%}
           <article class="ub-slide" {{ block.shopify_attributes }}>
             <div class="ub-card">
               <figure class="ub-media">
-                {% if block.settings.image %}
+                {%- if block.settings.image != blank -%}
                   <img
                     src="{{ block.settings.image | image_url: width: 1400 }}"
-                    srcset="
-                      {{ block.settings.image | image_url: width: 700 }} 700w,
-                      {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                      {{ block.settings.image | image_url: width: 1600 }} 1600w"
-                    sizes="(max-width: 899px) 92vw, 50vw"
+                    srcset="{{ block.settings.image | image_url: width: 700 }} 700w, {{ block.settings.image | image_url: width: 1100 }} 1100w, {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                    sizes="(max-width: 899px) 92vw, 56vw"
                     alt="{{ block.settings.image.alt | escape }}">
-                {% else %}
-                  <svg viewBox="0 0 800 600" role="img" aria-label="Placeholder" style="width:100%;height:100%;display:block;background:#111633"></svg>
-                {% endif %}
+                {%- endif -%}
               </figure>
-
               <div class="ub-copy">
-                {% if block.settings.eyebrow != blank %}<span class="ub-eyebrow">{{ block.settings.eyebrow }}</span>{% endif %}
-                <h2 class="ub-h2">{{ block.settings.title }}</h2>
-                {% if block.settings.subcopy != blank %}<p class="ub-p">{{ block.settings.subcopy }}</p>{% endif %}
-
-                {% if items.size > 0 %}
-                  <ul class="ub-list">
-                    {% for li in items %}
-                      {% assign l = li | strip %}{% if l != blank %}<li>{{ l }}</li>{% endif %}
-                    {% endfor %}
-                  </ul>
-                {% endif %}
-
-                {% if block.settings.quote != blank %}<p class="ub-quote">{{ block.settings.quote }}</p>{% endif %}
+                {%- if block.settings.eyebrow != blank -%}
+                  <span class="ub-eyebrow">{{ block.settings.eyebrow }}</span>
+                {%- endif -%}
+                {%- if block.settings.title != blank -%}
+                  <h2 class="ub-h2">{{ block.settings.title }}</h2>
+                {%- endif -%}
+                {%- if block.settings.subcopy != blank -%}
+                  <p class="ub-p">{{ block.settings.subcopy }}</p>
+                {%- endif -%}
+                <ul class="ub-bullets">
+                  {%- for li in items -%}
+                    {%- assign l = li | strip -%}
+                    {%- if l != blank -%}
+                      <li><span class="dot"></span><span>{{ l }}</span></li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
               </div>
             </div>
           </article>
-        {% endfor %}
+        {%- endfor -%}
       </div>
     </div>
 
-    <!-- Centered controls -->
+    <!-- Controls -->
     <div class="ub-controls">
-      <button class="ub-btn ub-btn--prev" id="ubPrev-{{ section.id }}" aria-label="Previous slide">
+      <button class="ub-btn ub-btn--prev" id="ubPrev-{{ section.id }}" aria-label="Previous" disabled>
         <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H6"/><path d="M14 4L6 12l8 8"/></svg>
       </button>
       <div class="ub-progress" aria-hidden="true">
         <span class="ub-progress__fill" id="ubBar-{{ section.id }}"></span>
       </div>
-      <button class="ub-btn ub-btn--next" id="ubNext-{{ section.id }}" aria-label="Next slide">
+      <button class="ub-btn ub-btn--next" id="ubNext-{{ section.id }}" aria-label="Next">
         <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h48"/><path d="M42 4l8 8-8 8"/></svg>
       </button>
     </div>
@@ -171,48 +155,43 @@
 
 <script>
 (() => {
-  const id = "{{ section.id }}";
+  const id = '{{ section.id }}';
   const track = document.getElementById(`ubTrack-${id}`);
   if (!track) return;
-
   const slides = Array.from(track.children);
   const prev = document.getElementById(`ubPrev-${id}`);
   const next = document.getElementById(`ubNext-${id}`);
   const bar  = document.getElementById(`ubBar-${id}`);
 
   let index = 0;
-
   function update(){
     track.style.transform = `translateX(-${index * 100}%)`;
     const pct = ((index + 1) / slides.length) * 100;
-    bar.style.width = pct + '%';
-    prev.disabled = index === 0;
-    next.disabled = index === slides.length - 1;
+    if (bar) bar.style.width = pct + '%';
+    if (prev) prev.disabled = index === 0;
+    if (next) next.disabled = index === slides.length - 1;
   }
+  function go(dir){
+    index = Math.min(slides.length - 1, Math.max(0, index + dir));
+    update();
+  }
+  prev && prev.addEventListener('click', () => go(-1));
+  next && next.addEventListener('click', () => go(+1));
 
-  prev.addEventListener('click', () => { if(index>0){ index--; update(); }});
-  next.addEventListener('click', () => { if(index<slides.length-1){ index++; update(); }});
-
-  // Keyboard support
-  track.tabIndex = 0;
-  track.addEventListener('keydown', (e) => {
-    if(e.key === 'ArrowLeft'){ e.preventDefault(); prev.click(); }
-    if(e.key === 'ArrowRight'){ e.preventDefault(); next.click(); }
+  // Keyboard
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowLeft') go(-1);
+    if(e.key === 'ArrowRight') go(+1);
   });
 
-  // Basic swipe
+  // Swipe
   let x0 = null, lock = false;
   const unify = e => e.changedTouches ? e.changedTouches[0] : e;
-  track.addEventListener('touchstart', e => { x0 = unify(e).clientX; lock=false; }, {passive:true});
-  track.addEventListener('touchmove',  e => { if(x0!==null){ const dx = unify(e).clientX - x0; if(Math.abs(dx)>24){ lock=true; } }}, {passive:true});
+  track.addEventListener('touchstart', e => { x0 = unify(e).clientX; lock = false; }, {passive:true});
+  track.addEventListener('touchmove',  e => { if(x0!==null){ const dx = unify(e).clientX - x0; if(Math.abs(dx)>24){ lock = true; } } }, {passive:true});
   track.addEventListener('touchend',   e => {
-    if(x0===null) return;
-    const dx = unify(e).clientX - x0;
-    if(lock){
-      if(dx < -24 && index < slides.length-1) index++;
-      if(dx >  24 && index > 0)               index--;
-      update();
-    }
+    if(x0===null) return; const dx = unify(e).clientX - x0;
+    if(lock){ if(dx < -24) go(+1); if(dx > 24) go(-1); }
     x0 = null; lock = false;
   });
 
@@ -226,21 +205,45 @@
   "class": "section",
   "max_blocks": 8,
   "settings": [
-    { "type":"range", "id":"card_min_h", "label":"Card min height (desktop)", "min":380, "max":820, "step":10, "default":520 },
-    { "type":"range", "id":"radius",     "label":"Corner radius",             "min":8,   "max":40,  "step":1,  "default":20 },
-    { "type":"text",  "id":"media_ratio","label":"Image aspect ratio (e.g. 4/3 or 16/10)", "default":"4/3" }
+    { "type": "header", "content": "Colors" },
+    { "type": "color",  "id": "bg_from", "label": "Background gradient – from", "default": "#0E1029" },
+    { "type": "color",  "id": "bg_to",   "label": "Background gradient – to",   "default": "#241A6B" },
+    { "type": "color",  "id": "card_bg",  "label": "Card surface",              "default": "#0B0E22" },
+    { "type": "color",  "id": "text_color", "label": "Text color",              "default": "#FFFFFF" },
+    { "type": "color",  "id": "sub_color",  "label": "Secondary text",          "default": "#B9C0FF" },
+
+    { "type": "header", "content": "Controls & Progress" },
+    { "type": "color",  "id": "prev_color",      "label": "Prev button color",        "default": "#6E58E0" },
+    { "type": "color",  "id": "next_color",      "label": "Next button color",        "default": "#FF2B2B" },
+    { "type": "color",  "id": "progress_track",  "label": "Progress track",           "default": "#3D3D7A" },
+    { "type": "color",  "id": "progress_fill",   "label": "Progress fill",            "default": "#FF2B2B" },
+    { "type": "range",  "id": "ctrl_size",       "label": "Arrow size (px)",          "min": 40, "max": 72, "step": 2, "default": 56 },
+    { "type": "range",  "id": "bar_w",           "label": "Progress width (px, max)", "min": 280, "max": 720, "step": 10, "default": 520 },
+
+    { "type": "header", "content": "Layout & Radii" },
+    { "type": "range",  "id": "card_radius",     "label": "Card corner radius",       "min": 0, "max": 44, "step": 1, "default": 24 },
+    { "type": "range",  "id": "media_radius",    "label": "Image corner radius",      "min": 0, "max": 36, "step": 1, "default": 0 },
+    { "type": "range",  "id": "card_h_desktop",  "label": "Card min height (desktop)", "min": 420, "max": 900, "step": 10, "default": 600 },
+    { "type": "select", "id": "mobile_ratio",    "label": "Mobile image ratio",       "default": "4x3", "options": [ {"value":"4x3","label":"4:3"}, {"value":"16x10","label":"16:10"}, {"value":"3x2","label":"3:2"} ] },
+    { "type": "range",  "id": "max_width",       "label": "Max container width",       "min": 960, "max": 1600, "step": 20, "default": 1200 },
+
+    { "type": "header", "content": "Typography & Alignment" },
+    { "type": "text",   "id": "h2_size",         "label": "Heading size (CSS)",        "default": "clamp(30px,5vw,52px)" },
+    { "type": "select", "id": "h2_weight",       "label": "Heading weight",            "default": "800", "options": [ {"value":"600","label":"600"}, {"value":"700","label":"700"}, {"value":"800","label":"800"} ] },
+    { "type": "text",   "id": "p_size",          "label": "Paragraph size (CSS)",      "default": "clamp(16px,1.9vw,19px)" },
+    { "type": "text",   "id": "eyebrow_size",    "label": "Eyebrow size (CSS)",        "default": "12px" },
+    { "type": "select", "id": "copy_align",      "label": "Text alignment",            "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"center","label":"Center"}, {"value":"right","label":"Right"} ] }
   ],
   "blocks": [
     {
-      "type":"service",
-      "name":"Service",
-      "settings":[
-        { "type":"text",     "id":"eyebrow", "label":"Eyebrow (optional)", "default":"Client Story" },
-        { "type":"text",     "id":"title",   "label":"Title", "default":"Digital Marketing" },
-        { "type":"textarea", "id":"subcopy", "label":"Sub copy", "default":"Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
-        { "type":"textarea", "id":"bullets", "label":"Bullets (one per line)", "default":"First item\nSecond item\nThird item" },
-        { "type":"text",     "id":"quote",   "label":"Quote (optional)", "default":"— Team Lead • Unbundl" },
-        { "type":"image_picker", "id":"image","label":"Image (left)" }
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow (small label)", "default": "Client Story" },
+        { "type": "text", "id": "title",   "label": "Title", "default": "Digital Marketing" },
+        { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
+        { "type": "textarea", "id": "bullets", "label": "Bullets (one per line)", "default": "First item\nSecond item\nThird item" },
+        { "type": "image_picker", "id": "image", "label": "Image (left)" }
       ]
     }
   ],
@@ -248,9 +251,9 @@
     {
       "name": "ai horizontal section",
       "blocks": [
-        { "type":"service", "settings":{ "eyebrow":"Client Story", "title":"We shipped in half the time without sacrificing craft.", "subcopy":"A nimble, AI-assisted workflow let us iterate faster while keeping brand integrity intact.", "bullets":"Discovery loops\nDaily shipping\nBrand integrity", "quote":"— Alexandra Ruiz, VP Digital • Northbeam" } },
-        { "type":"service", "settings":{ "eyebrow":"Automation", "title":"CX that scales: human ideas, machine speed.", "subcopy":"We plug orchestration, analytics, and content ops together so the whole pipeline hums.", "bullets":"Lower CAC\nHigher LTV\nHappier team" } },
-        { "type":"service", "settings":{ "eyebrow":"Creative Velocity", "title":"Content, commerce, and data working as one.", "subcopy":"One system of record for assets and performance so wins recycle across the funnel.", "bullets":"Measure daily\nRecycle wins\nShip faster" } }
+        { "type": "service", "settings": { "eyebrow":"Client Story", "title": "SEO", "subcopy": "Massive Output. Measurable Impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research" } },
+        { "type": "service", "settings": { "eyebrow":"Automation", "title": "Digital Marketing" } },
+        { "type": "service", "settings": { "eyebrow":"UX", "title": "UX/UI & CRO" } }
       ]
     }
   ]
