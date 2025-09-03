@@ -11,39 +11,34 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "aifooterstars_qJTNdJ": {
+    "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
-      "name": "Ubundl Footer Starfield",
+      "name": "Ubundl Footer V4 Liquid",
       "settings": {
-        "bg": "#000000",
-        "text": "#ffffff",
-        "muted": "#b8c0cc",
-        "accent_color": "#2146ff",
-        "surface": "#ffffff0d",
-        "border": "#ffffff33",
+        "bg": "#0B0E1C",
+        "text": "#FFFFFF",
+        "muted": "#B8C0CC",
+        "surface": "rgba(255,255,255,0.05)",
+        "border": "rgba(255,255,255,0.2)",
         "pad_t": 96,
         "pad_b": 48,
-        "logo": "shopify://shop_images/unbundl-logo1.svg",
         "show_newsletter": true,
         "newsletter_title": "Join the Inner Circle",
         "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_text": "Subscribe",
-        "primary_nav_menu": "main-menu",
         "social_facebook": "",
-        "social_instagram": "https://instagram.com/weunbundl",
+        "social_instagram": "",
         "social_twitter": "",
         "social_linkedin": "",
         "social_youtube": "",
-        "star_count": 2000,
-        "star_color": "#000000",
-        "star_size": 5,
-        "light_intensity": 2,
-        "mouse_sensitivity": 2.5,
-        "animation_speed": 1.6,
-        "enable_shooting_stars": false,
-        "enable_constellations": true,
-        "particle_trails": true
+        "particle_color": "#FFFFFF",
+        "accent_color": "#007BFF",
+        "particle_count": 400,
+        "particle_size": 12,
+        "mouse_sensitivity": 9,
+        "gravity": 2800,
+        "damping": 6
       }
     },
     "aifooter_8nQNWp": {
@@ -108,7 +103,7 @@
     }
   },
   "order": [
-    "aifooterstars_qJTNdJ",
+    "aifooterstars_xYrDEL",
     "aifooter_8nQNWp",
     "footer"
   ]

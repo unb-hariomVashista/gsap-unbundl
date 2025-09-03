@@ -748,48 +748,54 @@
         "pad_b": 96
       }
     },
-    "aihorizontalshowcase_nGmeCH": {
+    "aihorizontalshowcase_d6yHp6": {
       "type": "aihorizontalshowcase",
       "blocks": {
-        "service_7JCYea": {
+        "service_mXag7P": {
           "type": "service",
           "settings": {
-            "title": "Digital Marketing",
-            "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
-            "bullets": "First item\nSecond item\nThird item",
-            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
+            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp",
+            "title": "SEO",
+            "subcopy": "Massive Output. Measurable Impact.",
+            "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits"
           }
         },
-        "service_yt3E3B": {
+        "service_PhWtdb": {
           "type": "service",
           "settings": {
             "title": "Digital Marketing",
             "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
-            "bullets": "First item\nSecond item\nThird item",
-            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
+            "bullets": "AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail"
           }
         },
-        "service_zpEhzt": {
+        "service_nM3izP": {
           "type": "service",
           "settings": {
-            "title": "Digital Marketing",
-            "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
-            "bullets": "First item\nSecond item\nThird item",
-            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
+            "title": "Development",
+            "subcopy": "Systems, products and platforms that scale.",
+            "bullets": "AI & Personalisation (Technology)\nApplications & Extensions\nPlatform Implementation\nSubscriptions & Loyalty\nSystems Architecture"
           }
         }
       },
       "block_order": [
-        "service_7JCYea",
-        "service_yt3E3B",
-        "service_zpEhzt"
+        "service_mXag7P",
+        "service_PhWtdb",
+        "service_nM3izP"
       ],
       "name": "ai horizontal section",
       "settings": {
-        "card_h_mobile": 420,
-        "card_h_desktop": 520,
-        "card_radius": 28,
-        "image_radius": 24
+        "container_max": 1200,
+        "card_h_desktop": 420,
+        "card_radius": 0,
+        "image_radius": 0,
+        "text_align": "left",
+        "title_color": "#FFFFFF",
+        "body_color": "#E6E9FF",
+        "bullet_color": "#FFFFFF",
+        "prev_bg": "#6E58E0",
+        "next_bg": "#EC1C24",
+        "bg_start": "#07081D",
+        "bg_end": "#241A6B"
       }
     }
   },
@@ -803,6 +809,6 @@
     "scroller",
     "lead_capture_cM4jqn",
     "aifa_qs_GF47YC",
-    "aihorizontalshowcase_nGmeCH"
+    "aihorizontalshowcase_d6yHp6"
   ]
 }
