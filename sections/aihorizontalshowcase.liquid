@@ -1,125 +1,117 @@
 {% comment %}
-  Unbundl – Split Services Carousel (simple)
-  • Image left, text right (mobile stacks)
-  • Big arrows + red progress bar
-  • Minimal settings: heights + radii
+  AI Horizontal Section – Unbundl Carousel
+  • Image left, copy right (mobile stacks)
+  • Big chevron arrows + red progress bar (Unbundl colors)
+  • No external libs; smooth scroll-snap track
+  • Minimal editor controls: heights & radii
 {% endcomment %}
 
 <style>
-  #svc-min-{{ section.id }}{
-    /* Unbundl-ish background */
-    background: linear-gradient(180deg, #0E1029 0%, #241A6B 100%);
-    padding: 28px 0 40px;
-    overflow:hidden;
-  }
-  #svc-min-{{ section.id }} .inner{
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 clamp(16px,4vw,32px);
-  }
+  #ai-{{ section.id }} {
+    --ub-bg-1: #0E1029;
+    --ub-bg-2: #241A6B;
+    --ub-card: #0B0E22;
+    --ub-text: #FFFFFF;
+    --ub-muted: rgba(255,255,255,.86);
+    --ub-track: rgba(255,255,255,.35);
+    --ub-red: #EC1C24;   /* Unbundl red */
+    --ub-violet: #6E58E0;/* Unbundl violet */
 
-  /* Track */
-  #svc-min-{{ section.id }} .track{
-    display:grid;
+    background: linear-gradient(180deg, var(--ub-bg-1) 0%, var(--ub-bg-2) 100%);
+    color: var(--ub-text);
+    padding: clamp(28px, 6vw, 72px) 0 40px;
+    overflow: hidden;
+  }
+  #ai-{{ section.id }} .inner { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px,4vw,32px); }
+
+  /* ================= Track ================= */
+  #ai-{{ section.id }} .track {
+    display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 90%;
     gap: 16px;
-    overflow-x:auto;
+    overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width:none;
-    scroll-behavior:smooth;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
     padding-bottom: 20px;
   }
-  #svc-min-{{ section.id }} .track::-webkit-scrollbar{ display:none; }
+  #ai-{{ section.id }} .track::-webkit-scrollbar { display: none; }
   @media (min-width: 900px){
-    #svc-min-{{ section.id }} .track{
-      grid-auto-columns: 46%;
-      gap: 28px;
-    }
+    #ai-{{ section.id }} .track { grid-auto-columns: 46%; gap: 28px; }
   }
 
-  /* Card */
-  #svc-min-{{ section.id }} .card{
-    background:#0B0E22;
+  /* ================= Card ================= */
+  #ai-{{ section.id }} .card {
+    background: var(--ub-card);
     border-radius: {{ section.settings.card_radius }}px;
-    overflow:hidden;
-    scroll-snap-align:start;
-    display:grid;
+    overflow: hidden;
+    scroll-snap-align: start;
+    display: grid;
     grid-template-columns: 1fr;
   }
   @media (max-width: 899px){
-    #svc-min-{{ section.id }} .card{ height:auto; }
-    #svc-min-{{ section.id }} .media{ height: {{ section.settings.card_h_mobile }}px; }
+    #ai-{{ section.id }} .card { height: auto; }
+    #ai-{{ section.id }} .media { height: {{ section.settings.card_h_mobile }}px; }
   }
   @media (min-width: 900px){
-    #svc-min-{{ section.id }} .card{
+    #ai-{{ section.id }} .card {
       height: {{ section.settings.card_h_desktop }}px;
       grid-template-columns: 55% 45%;
     }
   }
 
-  /* Image (left) */
-  #svc-min-{{ section.id }} .media{ position:relative; overflow:hidden; }
-  #svc-min-{{ section.id }} .media img{
-    width:100%; height:100%; object-fit:cover; display:block;
-    border-radius: 0;
+  /* Media (left) */
+  #ai-{{ section.id }} .media { position: relative; overflow: hidden; background:#111633; }
+  #ai-{{ section.id }} .media img {
+    width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0;
   }
   @media (min-width: 900px){
-    #svc-min-{{ section.id }} .media img{
-      border-radius: {{ section.settings.image_radius }}px 0 0 {{ section.settings.image_radius }}px;
-    }
+    #ai-{{ section.id }} .media img { border-radius: {{ section.settings.image_radius }}px 0 0 {{ section.settings.image_radius }}px; }
   }
   @media (max-width: 899px){
-    #svc-min-{{ section.id }} .media img{ border-radius: {{ section.settings.image_radius }}px; }
+    #ai-{{ section.id }} .media img { border-radius: {{ section.settings.image_radius }}px; }
   }
 
   /* Copy (right) */
-  #svc-min-{{ section.id }} .copy{
-    padding: clamp(18px,3.6vw,32px);
-    display:grid; align-content:center; gap:12px; text-align:left;
+  #ai-{{ section.id }} .copy {
+    padding: clamp(18px, 3.6vw, 32px);
+    display: grid; align-content: center; gap: 12px; text-align: left;
   }
-  #svc-min-{{ section.id }} .title{
-    margin:0; color:#fff; font-weight:800; line-height:1.1;
-    font-size: clamp(24px,5.2vw,44px);
-  }
-  #svc-min-{{ section.id }} .body{
-    margin:0; color:#fff; opacity:.95;
-    font-size: clamp(15px,3.5vw,18px);
-  }
-  #svc-min-{{ section.id }} .bullets{ list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; color:#fff; }
-  #svc-min-{{ section.id }} .bullets li{ display:grid; grid-template-columns:10px 1fr; gap:8px; }
-  #svc-min-{{ section.id }} .dot{ width:6px; height:6px; border-radius:50%; background:#fff; margin-top:.55em; }
+  #ai-{{ section.id }} .title { margin: 0; font-weight: 800; line-height: 1.1; font-size: clamp(24px, 5.2vw, 44px); }
+  #ai-{{ section.id }} .body  { margin: 0; color: var(--ub-muted); font-size: clamp(15px, 3.3vw, 18px); }
+  #ai-{{ section.id }} .bullets { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+  #ai-{{ section.id }} .bullets li { display: grid; grid-template-columns: 10px 1fr; gap: 8px; }
+  #ai-{{ section.id }} .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; margin-top: .55em; }
 
-  /* Controls */
-  #svc-min-{{ section.id }} .controls{
-    display:grid; grid-template-columns: 1fr auto 1fr; align-items:center; gap:12px;
-    max-width:1400px; margin:8px auto 0; padding:0 clamp(16px,4vw,32px);
+  /* ================= Controls ================= */
+  #ai-{{ section.id }} .controls {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    max-width: 1400px; margin: 8px auto 0; padding: 0 clamp(16px,4vw,32px);
   }
-  #svc-min-{{ section.id }} .progress{
-    justify-self:center; width:min(1400px, 60%); height:4px;
-    background:#FFFFFF; border-radius:999px; position:relative; overflow:hidden;
+  #ai-{{ section.id }} .progress {
+    justify-self: center; width: min(1400px, 60%); height: 6px;
+    background: var(--ub-track); border-radius: 99px; position: relative; overflow: hidden;
   }
-  #svc-min-{{ section.id }} .progress > span{
-    position:absolute; inset:0 100% 0 0; width:0%; background:#EC1C24;
-  }
+  #ai-{{ section.id }} .progress > span { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--ub-red); }
 
-  #svc-min-{{ section.id }} .arrow{
-    --size:56px; width:var(--size); height:var(--size); border-radius:999px;
-    display:grid; place-items:center; cursor:pointer; user-select:none;
-    transition:transform .15s ease, opacity .15s ease;
+  #ai-{{ section.id }} .arrow {
+    --size: 56px; width: var(--size); height: var(--size); border-radius: 999px;
+    display: grid; place-items: center; cursor: pointer; user-select: none;
+    transition: transform .15s ease, opacity .15s ease;
   }
-  #svc-min-{{ section.id }} .prev{ justify-self:start; background:#6E58E0; }
-  #svc-min-{{ section.id }} .next{ justify-self:end;   background:#EC1C24; }
-  #svc-min-{{ section.id }} .arrow[aria-disabled="true"]{ opacity:.45; pointer-events:none; }
-  #svc-min-{{ section.id }} .arrow:hover{ transform:translateY(-1px); }
-  #svc-min-{{ section.id }} .arrow svg{ width:28px; height:28px; stroke:#fff; fill:none; stroke-width:2.25; }
-  #svc-min-{{ section.id }} .arrow svg .tail{ stroke-linecap:round; }
+  #ai-{{ section.id }} .prev { justify-self: start; background: var(--ub-violet); }
+  #ai-{{ section.id }} .next { justify-self: end;   background: var(--ub-red); }
+  #ai-{{ section.id }} .arrow[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  #ai-{{ section.id }} .arrow:hover { transform: translateY(-1px); }
+  #ai-{{ section.id }} .arrow svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2.25; }
+  #ai-{{ section.id }} .arrow svg .tail { stroke-linecap: round; }
 </style>
 
-<section id="svc-min-{{ section.id }}">
+<section id="ai-{{ section.id }}">
   <div class="inner">
-    <div class="track" id="svc-min-track-{{ section.id }}" role="region" aria-label="Services slider">
+    <div class="track" id="ai-track-{{ section.id }}" role="region" aria-label="AI horizontal slider">
       {%- for block in section.blocks -%}
         {%- assign items = block.settings.bullets | split: '\n' -%}
         <article class="card" {{ block.shopify_attributes }}>
@@ -127,22 +119,24 @@
             {%- if block.settings.image != blank -%}
               <img
                 src="{{ block.settings.image | image_url: width: 1400 }}"
-                srcset="
-                  {{ block.settings.image | image_url: width: 600 }} 600w,
-                  {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                  {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                srcset="{{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 1000 }} 1000w, {{ block.settings.image | image_url: width: 1600 }} 1600w"
                 sizes="(max-width: 899px) calc(100vw - 48px), 55vw"
                 alt="{{ block.settings.image.alt | escape }}">
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
             {%- endif -%}
           </div>
           <div class="copy">
             <h3 class="title">{{ block.settings.title }}</h3>
-            <p class="body">{{ block.settings.subcopy }}</p>
+            {%- if block.settings.subcopy != blank -%}
+              <p class="body">{{ block.settings.subcopy }}</p>
+            {%- endif -%}
             <ul class="bullets">
               {%- for li in items -%}
-                {% assign l = li | strip %}{% if l != blank %}
+                {%- assign l = li | strip -%}
+                {%- if l != blank -%}
                   <li><span class="dot"></span><span>{{ l }}</span></li>
-                {% endif %}
+                {%- endif -%}
               {%- endfor -%}
             </ul>
           </div>
@@ -167,10 +161,10 @@
 <script>
 (() => {
   const id = "{{ section.id }}";
-  const track = document.getElementById(`svc-min-track-${id}`);
+  const track = document.getElementById(`ai-track-${id}`);
   if (!track) return;
 
-  const root = track.closest(`#svc-min-${id}`);
+  const root = track.closest(`#ai-${id}`);
   const prev = root.querySelector('.prev');
   const next = root.querySelector('.next');
   const fill = root.querySelector('.progress > span');
@@ -178,7 +172,8 @@
   let step = 0;
   function computeStep(){
     const card = track.querySelector('.card'); if (!card) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap || 0);
+    const styles = getComputedStyle(track);
+    const gap = parseFloat(styles.columnGap || styles.gap || 0);
     step = card.getBoundingClientRect().width + gap;
   }
   function updateButtons(){
@@ -188,55 +183,62 @@
   }
   function updateProgress(){
     const denom = Math.max(1, track.scrollWidth - track.clientWidth);
-    fill.style.width = Math.min(100, Math.max(0, (track.scrollLeft / denom) * 100)) + '%';
+    const pct = Math.min(100, Math.max(0, (track.scrollLeft / denom) * 100));
+    fill.style.width = pct + '%';
   }
   function go(dir){ computeStep(); track.scrollBy({ left: dir * step, behavior:'smooth' }); }
 
   track.addEventListener('scroll', () => { updateButtons(); updateProgress(); }, { passive:true });
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(+1));
+
+  // Keyboard support
   track.tabIndex = 0;
   track.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight'){ e.preventDefault(); go(+1); }
-    if (e.key === 'ArrowLeft'){ e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowLeft'){  e.preventDefault(); go(-1); }
   });
 
   computeStep(); updateButtons(); updateProgress();
   addEventListener('resize', () => { computeStep(); updateButtons(); updateProgress(); });
+
+  // Theme editor events
+  document.addEventListener('shopify:section:load', (ev) => {
+    if (ev.detail.sectionId === id){ computeStep(); updateButtons(); updateProgress(); }
+  });
 })();
 </script>
 
 {% schema %}
 {
-  "name": "horizontal carousel",
+  "name": "ai horizontal section",
   "class": "section",
   "max_blocks": 8,
   "settings": [
-    { "type":"range", "id":"card_h_mobile",   "label":"Card image height (mobile)", "min":240, "max":720, "step":10, "default":420 },
-    { "type":"range", "id":"card_h_desktop",  "label":"Card height (desktop)",       "min":380, "max":820, "step":10, "default":520 },
-    { "type":"range", "id":"card_radius",     "label":"Card corner radius",          "min":8,   "max":44,  "step":1,  "default":28 },
-    { "type":"range", "id":"image_radius",    "label":"Image corner radius",         "min":0,   "max":36,  "step":1,  "default":24 }
+    { "type": "range", "id": "card_h_mobile",  "label": "Card image height (mobile)", "min": 240, "max": 720, "step": 10, "default": 420 },
+    { "type": "range", "id": "card_h_desktop", "label": "Card height (desktop)", "min": 380, "max": 820, "step": 10, "default": 520 },
+    { "type": "range", "id": "card_radius",    "label": "Card corner radius", "min": 8, "max": 44, "step": 1, "default": 28 },
+    { "type": "range", "id": "image_radius",   "label": "Image corner radius", "min": 0, "max": 36, "step": 1, "default": 24 }
   ],
   "blocks": [
     {
-      "type":"service",
-      "name":"Service",
-      "settings":[
-        { "type":"text",     "id":"title",    "label":"Title",   "default":"Digital Marketing" },
-        { "type":"textarea", "id":"subcopy",  "label":"Sub copy","default":"Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
-        { "type":"textarea", "id":"bullets",  "label":"Bullet items (one per line)", "default":"AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail" },
-        { "type":"image_picker", "id":"image", "label":"Image (left)" }
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        { "type": "text",     "id": "title",   "label": "Title",    "default": "Digital Marketing" },
+        { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
+        { "type": "textarea", "id": "bullets", "label": "Bullet items (one per line)", "default": "First item\nSecond item\nThird item" },
+        { "type": "image_picker", "id": "image", "label": "Image (left)" }
       ]
     }
   ],
-  "presets":[
+  "presets": [
     {
-      "name":"horizontal carousel",
-      "blocks":[
-        { "type":"service", "settings":{ "title":"SEO", "subcopy":"Massive Output. Measurable Impact.", "bullets":"Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
-        { "type":"service", "settings":{ "title":"Digital Marketing" } },
-        { "type":"service", "settings":{ "title":"Development", "subcopy":"Systems, products and platforms that scale." } },
-        { "type":"service", "settings":{ "title":"UX/UI & CRO", "subcopy":"Data-driven design across the journey." } }
+      "name": "ai horizontal section",
+      "blocks": [
+        { "type": "service", "settings": { "title": "SEO", "subcopy": "Massive Output. Measurable Impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
+        { "type": "service", "settings": { "title": "Digital Marketing", "bullets": "AI & Personalisation (Marketing)\nAutomation & Segmentation\nCampaign Management\nCompetitor Research\nEmail" } },
+        { "type": "service", "settings": { "title": "Development", "subcopy": "Systems, products and platforms that scale.", "bullets": "Applications & Extensions\nPlatform Implementation\nSubscriptions & Loyalty\nSystems Architecture" } }
       ]
     }
   ]
