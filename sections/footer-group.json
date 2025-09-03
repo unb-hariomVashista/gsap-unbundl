@@ -13,6 +13,36 @@
   "sections": {
     "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
+      "blocks": {
+        "link_list_column_g9U4Wy": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Quick Links",
+            "menu": "main-menu"
+          }
+        },
+        "social_column_MJjBN3": {
+          "type": "social_column",
+          "settings": {
+            "title": "Social"
+          }
+        },
+        "contact_column_xL6zjq": {
+          "type": "contact_column",
+          "settings": {
+            "title": "Contact",
+            "address": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area, Kirti Nagar, New Delhi, Delhi, 110015",
+            "press_inquiries": "+91-9811466190",
+            "careers": "hr@unbundl.com",
+            "become_client": "hello@unbundl.com"
+          }
+        }
+      },
+      "block_order": [
+        "link_list_column_g9U4Wy",
+        "social_column_MJjBN3",
+        "contact_column_xL6zjq"
+      ],
       "name": "Ubundl Footer V4 Liquid",
       "settings": {
         "bg": "#000620",
