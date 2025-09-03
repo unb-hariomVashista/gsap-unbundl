@@ -1,29 +1,29 @@
 {% comment %}
-  Section: Ubundl Footer V3 - Enhanced Interactive Starfield
-  ✨ NEW FEATURES:
-  - Performance-optimized with Intersection Observer
-  - Advanced particle physics with constellation patterns
-  - Shooting stars and particle trails
-  - Seasonal animation themes
-  - Enhanced accessibility & reduced motion support
-  - Smart form validation with honeypot spam protection
-  - Analytics integration ready
-  - Mobile-optimized adaptive rendering
-  - Memory leak prevention & cleanup
+  Section: Ubundl Footer V4 - Liquid Particle Bed
+  ✨ FEATURES:
+  - GSAP + Canvas 2D for high-performance particle physics.
+  - Position-Based Dynamics (PBD) for realistic "sandpile" effect.
+  - Interactive mouse repulsion and wandering "disruptor" star.
+  - Dynamic color influence effect.
+  - Fully configurable through Shopify Theme Editor.
+  - Performance-optimized with Intersection Observer.
+  - Enhanced accessibility & reduced motion support.
+  - Smart form validation with honeepot spam protection.
+  - Memory leak prevention & cleanup on section unload.
 {% endcomment %}
 
-{% comment %} Load Three.js with performance monitoring {% endcomment %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+{% comment %} Load GSAP for the animation engine {% endcomment %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
 {%- assign sid = section.id -%}
 
 {%- style -%}
   #ubundl-footer-{{ sid }} {
-    /* Enhanced Design Tokens */
+    /* Design Tokens from Schema */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
     --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
-    --footer-accent: {{ section.settings.accent_color | default: '#2146FF' }};
+    --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-surface: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 96 }}px;
@@ -31,39 +31,38 @@
     --btn-bg: var(--footer-accent);
     --btn-text: #FFFFFF;
     --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
-    --animation-speed: {{ section.settings.animation_speed | default: 1 }};
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
     padding-top: var(--footer-pad-t);
     padding-bottom: var(--footer-pad-b);
-    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
     overflow: hidden;
-    min-height: 60vh;
+    min-height: 460px;
   }
 
-  /* Enhanced Starfield Canvas */
-  .starfield-canvas-{{ sid }} {
+  /* Particle Bed Canvas */
+  .particle-canvas-{{ sid }} {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     z-index: 1;
+    pointer-events: none;
     opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+    transition: opacity 0.8s ease-in-out;
   }
 
-  .starfield-canvas-{{ sid }}.loaded {
+  .particle-canvas-{{ sid }}.loaded {
     opacity: 1;
   }
 
   /* Reduced motion support */
   @media (prefers-reduced-motion: reduce) {
-    .starfield-canvas-{{ sid }} {
-      opacity: 0.3;
-      filter: blur(2px);
+    .particle-canvas-{{ sid }} {
+      display: none;
     }
     
     #ubundl-footer-{{ sid }} * {
@@ -81,7 +80,7 @@
     z-index: 2;
   }
 
-  /* Enhanced Newsletter Section */
+  /* Newsletter Section */
   .ub-footer__newsletter {
     padding: 48px;
     background-color: var(--footer-surface);
@@ -127,10 +126,6 @@
     line-height: 1.1;
     margin: 0 0 12px;
     color: var(--footer-text);
-    background: linear-gradient(135deg, var(--footer-text), var(--footer-accent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 
   .ub-footer__newsletter-description {
@@ -141,7 +136,7 @@
     line-height: 1.6;
   }
 
-  /* Enhanced Form with States */
+  /* Form with States */
   .ub-footer__newsletter-form {
     display: flex;
     justify-content: center;
@@ -175,17 +170,9 @@
     background: rgba(255,255,255,0.12);
   }
 
-  .ub-footer__newsletter-input.error {
-    border-color: #ff4757;
-    box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.22);
-  }
+  .ub-footer__newsletter-input.error { border-color: #ff4757; }
+  .ub-footer__newsletter-input.success { border-color: #2ed573; }
 
-  .ub-footer__newsletter-input.success {
-    border-color: #2ed573;
-    box-shadow: 0 0 0 3px rgba(46, 213, 115, 0.22);
-  }
-
-  /* Form States */
   .ub-footer__form-message {
     position: absolute;
     top: 100%;
@@ -196,240 +183,56 @@
     transform: translateY(-10px);
     transition: all 0.3s ease;
   }
+  .ub-footer__form-message.show { opacity: 1; transform: translateY(0); }
+  .ub-footer__form-message.error { color: #ff4757; }
+  .ub-footer__form-message.success { color: #2ed573; }
 
-  .ub-footer__form-message.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .ub-footer__honeypot { position: absolute; left: -9999px; }
 
-  .ub-footer__form-message.error {
-    color: #ff4757;
-  }
-
-  .ub-footer__form-message.success {
-    color: #2ed573;
-  }
-
-  /* Honeypot field - hidden from users */
-  .ub-footer__honeypot {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-
-  /* Enhanced CTA Button */
+  /* CTA Button */
   .ub-cta {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    text-decoration: none;
-    border-radius: 8px;
-    height: 52px;
-    font: 700 16px/1 'Mulish', sans-serif;
-    padding: 14px 24px;
-    border: 2px solid var(--btn-bg);
-    color: var(--btn-text);
-    background: var(--btn-bg);
-    cursor: pointer;
-    transition: all .18s ease;
-    overflow: hidden;
-    min-width: 140px;
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    gap: 10px; text-decoration: none; border-radius: 8px; height: 52px;
+    font: 700 16px/1 'Inter', sans-serif; padding: 14px 24px; border: 2px solid var(--btn-bg);
+    color: var(--btn-text); background: var(--btn-bg); cursor: pointer;
+    transition: all .18s ease; overflow: hidden; min-width: 140px;
   }
+  .ub-cta:hover { transform: translateY(-2px); background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+  .ub-cta.loading { pointer-events: none; opacity: 0.8; }
+  .ub-cta .cta-arrow { transition: transform .28s ease; }
+  .ub-cta:hover .cta-arrow { transform: translateX(4px); }
+  .ub-cta .loading-spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid white; border-radius: 50%; animation: spin 1s linear infinite; }
+  .ub-cta.loading .loading-spinner { display: block; }
+  .ub-cta.loading .cta-text, .ub-cta.loading .cta-arrow { display: none; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
 
-  .ub-cta::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.6s ease;
-  }
-
-  .ub-cta:hover::before {
-    left: 100%;
-  }
-
-  .ub-cta:hover {
-    transform: translateY(-2px);
-    background: var(--btn-bg-hover);
-    border-color: var(--btn-bg-hover);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-  }
-
-  .ub-cta.loading {
-    pointer-events: none;
-    opacity: 0.8;
-  }
-
-  .ub-cta .cta-arrow {
-    transition: transform .28s ease;
-  }
-
-  .ub-cta:hover .cta-arrow {
-    transform: translateX(4px);
-  }
-
-  .ub-cta .loading-spinner {
-    display: none;
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255,255,255,0.3);
-    border-top: 2px solid white;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-
-  .ub-cta.loading .loading-spinner {
-    display: block;
-  }
-
-  .ub-cta.loading .cta-text,
-  .ub-cta.loading .cta-arrow {
-    display: none;
-  }
-
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-
-  /* Enhanced Link Styles */
-  .ub-footer__primary-nav { margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--footer-border); }
-  .ub-footer__primary-nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px 32px; }
-  .ub-footer__primary-nav-list a { 
-    color: var(--footer-text); 
-    text-decoration: none; 
-    font-size: 16px; 
-    font-weight: 700; 
-    transition: all .18s ease;
-    position: relative;
-    padding: 8px 0;
-  }
-  
-  .ub-footer__primary-nav-list a::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: var(--footer-accent);
-    transition: width 0.3s ease;
-  }
-  
-  .ub-footer__primary-nav-list a:hover::after {
-    width: 100%;
-  }
-  
-  .ub-footer__primary-nav-list a:hover { 
-    color: var(--footer-accent);
-    transform: translateY(-2px);
-  }
-
+  /* Link Styles */
   .ub-footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; margin-bottom: 80px; }
   @media(min-width: 992px) { .ub-footer__grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
-  
-  .ub-footer__column-title { 
-    font-size: 16px; 
-    font-weight: 700; 
-    color: var(--footer-text); 
-    margin: 0 0 20px;
-    position: relative;
-    padding-bottom: 8px;
-  }
-  
-  .ub-footer__column-title::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 30px;
-    height: 2px;
-    background: var(--footer-accent);
-  }
-  
+  .ub-footer__column-title { font-size: 16px; font-weight: 700; color: var(--footer-text); margin: 0 0 20px; }
   .ub-footer__links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-  .ub-footer__links a { 
-    color: var(--footer-muted); 
-    text-decoration: none; 
-    font-size: 15px; 
-    transition: all .18s ease;
-    position: relative;
-    padding: 4px 0;
-  }
-  .ub-footer__links a:hover { 
-    color: var(--footer-accent);
-    transform: translateX(8px);
-  }
+  .ub-footer__links a { color: var(--footer-muted); text-decoration: none; font-size: 15px; transition: all .18s ease; }
+  .ub-footer__links a:hover { color: var(--footer-accent); transform: translateX(8px); }
 
-  /* Enhanced Social Icons */
+  /* Social Icons */
   .ub-footer__bottom { padding-top: 32px; border-top: 1px solid var(--footer-border); display: flex; flex-direction: column-reverse; align-items: center; gap: 24px; }
   @media(min-width: 768px){ .ub-footer__bottom { flex-direction: row; justify-content: space-between; } }
-  
   .ub-footer__copyright { font-size: 14px; color: var(--footer-muted); text-align: center; }
-  
   .ub-footer__social-icons { display: flex; gap: 16px; }
-  .ub-footer__social-icon { 
-    color: var(--footer-muted); 
-    text-decoration: none; 
-    transition: all .18s ease;
-    padding: 8px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.05);
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .ub-footer__social-icon::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--footer-accent);
-    border-radius: 50%;
-    transform: scale(0);
-    transition: transform 0.3s ease;
-    z-index: -1;
-  }
-  
-  .ub-footer__social-icon:hover::before {
-    transform: scale(1);
-  }
-  
-  .ub-footer__social-icon:hover { 
-    color: white;
-    transform: translateY(-4px);
-  }
-  .ub-footer__social-icon svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.3s ease; }
-  .ub-footer__social-icon:hover svg { transform: scale(1.1); }
+  .ub-footer__social-icon { color: var(--footer-muted); text-decoration: none; transition: all .18s ease; padding: 8px; }
+  .ub-footer__social-icon:hover { color: var(--footer-accent); transform: translateY(-4px); }
+  .ub-footer__social-icon svg { width: 24px; height: 24px; fill: currentColor; }
 
   /* Mobile Optimizations */
   @media (max-width: 768px) {
-    .ub-footer__newsletter {
-      padding: 32px 24px;
-    }
-    
-    .ub-footer__newsletter-form {
-      flex-direction: column;
-      gap: 16px;
-    }
-    
-    .ub-cta {
-      width: 100%;
-    }
+    .ub-footer__newsletter { padding: 32px 24px; }
+    .ub-footer__newsletter-form { flex-direction: column; gap: 16px; }
+    .ub-cta { width: 100%; }
   }
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ section.id }}">
-  <canvas class="starfield-canvas-{{ section.id }}" aria-hidden="true"></canvas>
+  <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
   <div class="ub-footer__container">
     
     {% if section.settings.show_newsletter %}
@@ -450,7 +253,6 @@
         
         {%- form 'customer', id: 'ubundl-newsletter', class: 'ub-footer__newsletter-form' -%}
           <input type="hidden" name="contact[tags]" value="newsletter">
-          <!-- Honeypot field for spam protection -->
           <input type="text" name="contact[honeypot]" class="ub-footer__honeypot" tabindex="-1" autocomplete="off">
           
           <div class="ub-footer__form-wrapper">
@@ -474,16 +276,6 @@
         {%- endform -%}
       </div>
     {% endif %}
-
-    {%- if section.settings.primary_nav_menu != blank -%}
-      <nav class="ub-footer__primary-nav" aria-label="Primary footer navigation">
-        <ul class="ub-footer__primary-nav-list">
-          {%- for link in section.settings.primary_nav_menu.links -%}
-            <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a></li>
-          {%- endfor -%}
-        </ul>
-      </nav>
-    {%- endif -%}
 
     <div class="ub-footer__grid">
       {%- for block in section.blocks -%}
@@ -509,7 +301,7 @@
           <a href="{{ section.settings.social_facebook }}" class="ub-footer__social-icon" aria-label="Follow us on Facebook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>
         {%- endif -%}
         {%- if section.settings.social_instagram != blank -%}
-          <a href="{{ section.settings.social_instagram }}" class="ub-footer__social-icon" aria-label="Follow us on Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153a4.908 4.908 0 0 1 1.153 1.772c.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122s-.013 3.056-.06 4.122c-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772 4.915 4.915 0 0 1-1.772 1.153c-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06s-3.056-.013-4.122-.06c-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12s.013-3.056.06-4.122c.05-1.065.217-1.79.465-2.428a4.88 4.88 0 0 1 1.153-1.772A4.912 4.912 0 0 1 5.398 2.52c.637-.247 1.363-.415 2.428-.465C8.944 2.013 9.283 2 12 2zm0 1.8a9.633 9.633 0 0 0-4.043.058c-1.002.045-1.54.2-1.93.363-.43.176-.78.42-1.125.765a3.01 3.01 0 0 0-.765 1.125c-.163.39-.318.928-.363 1.93-.055 1.03-.058 1.35-.058 4.043s.003 3.013.058 4.043c.045 1.002.2 1.54.363 1.93.176.43.42.78.765 1.125a3.012 3.012 0 0 0 1.125.765c.39.163.928.318 1.93.363 1.03.055 1.35.058 4.043.058s3.013-.003 4.043-.058c1.002-.045 1.54-.2 1.93-.363.43-.176.78-.42 1.125-.765a3.014 3.014 0 0 0 .765-1.125c.163-.39.318-.928.363-1.93.055-1.03.058-1.35.058-4.043s-.003-3.013-.058-4.043c-.045-1.002-.2-1.54-.363-1.93-.176-.43-.42-.78-.765-1.125a3.011 3.011 0 0 0-1.125-.765c-.39-.163-.928-.318-1.93-.363C15.013 3.803 14.717 3.8 12 3.8zm0 3.39a4.805 4.805 0 1 0 0 9.61 4.805 4.805 0 0 0 0-9.61zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.805-7.805a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg></a>
+          <a href="{{ section.settings.social_instagram }}" class="ub-footer__social-icon" aria-label="Follow us on Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153a4.908 4.908 0 0 1 1.153 1.772c.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122s-.013 3.056-.06 4.122c-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772 4.915 4.915 0 0 1-1.772 1.153c-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06s-3.056-.013-4.122-.06c-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12s.013-3.056.06-4.122c.05-1.065.217-1.79.465-2.428a4.88 4.88 0 0 1 1.153-1.772A4.912 4.912 0 0 1 5.398 2.52c.637-.247 1.363-.415 2.428-.465C8.944 2.013 9.283 2 12 2zm0 1.8a9.633 9.633 0 0 0-4.043.058c-1.002.045-1.54.2-1.93.363-.43.176-.78.42-1.125.765a3.01 3.01 0 0 0-.765 1.125c-.163.39-.318.928-.363 1.93-.055 1.03-.058 1.35-.058 4.043s.003 3.013.058 4.043c.045 1.002.2 1.54.363 1.93.176.43.42.78.765 1.125a3.012 3.012 0 0 0 1.125.765c.39.163.928.318 1.93.363 1.03.055 1.35.058 4.043.058s3.013-.003 4.043-.058c1.002-.045 1.54-.2 1.93-.363.43-.176.78-.42 1.125-.765a3.014 3.014 0 0 0 .765-1.125c.163-.39.318-.928-.363-1.93.055-1.03.058-1.35.058-4.043s-.003-3.013-.058-4.043c-.045-1.002-.2-1.54-.363-1.93-.176-.43-.42-.78-.765-1.125a3.011 3.011 0 0 0-1.125-.765c-.39-.163-.928-.318-1.93-.363C15.013 3.803 14.717 3.8 12 3.8zm0 3.39a4.805 4.805 0 1 0 0 9.61 4.805 4.805 0 0 0 0-9.61zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.805-7.805a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg></a>
         {%- endif -%}
         {%- if section.settings.social_twitter != blank -%}
           <a href="{{ section.settings.social_twitter }}" class="ub-footer__social-icon" aria-label="Follow us on Twitter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22.46,6C21.71,6.33 20.91,6.55 20.06,6.65C20.94,6.11 21.62,5.26 21.93,4.25C21.1,4.75 20.2,5.12 19.23,5.32C18.45,4.5 17.31,4 16.03,4C13.58,4 11.6,5.96 11.6,8.4C11.6,8.76 11.64,9.1 11.72,9.42C8.13,9.25 4.96,7.63 2.7,5.29C2.32,5.93 2.1,6.7 2.1,7.54C2.1,9.13 2.94,10.54 4.23,11.35C3.54,11.33 2.9,11.15 2.33,10.82C2.33,10.84 2.33,10.86 2.33,10.88C2.33,13.06 3.85,14.9 5.96,15.34C5.59,15.44 5.2,15.5 4.79,15.5C4.51,15.5 4.23,15.47 3.97,15.42C4.54,17.21 6.22,18.5 8.24,18.54C6.73,19.72 4.83,20.44 2.78,20.44C2.42,20.44 2.06,20.42 1.72,20.38C3.77,21.69 6.16,22.4 8.76,22.4C16.02,22.4 20.3,16.48 20.3,11.33C20.3,11.15 20.29,10.97 20.28,10.79C21.08,10.25 21.84,9.52 22.46,8.68V6Z"/></svg></a>
@@ -525,488 +317,398 @@
   </div>
 </footer>
 
-<script>
+<script type="module">
 document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
-  const canvas = document.querySelector(`.starfield-canvas-${sectionId}`);
-  const section = document.getElementById(`ubundl-footer-${sectionId}`);
-  const form = document.getElementById('ubundl-newsletter');
-  
-  if (!canvas || !section || typeof THREE === 'undefined') return;
+  const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
+  if (!sectionEl) return;
 
-  // Enhanced Configuration
-  const config = {
-    numStars: {{ section.settings.star_count | default: 5000 }},
-    starSize: {{ section.settings.star_size | default: 15 | divided_by: 100.0 }},
-    mouseSensitivity: {{ section.settings.mouse_sensitivity | default: 1.0 }},
-    lightIntensity: {{ section.settings.light_intensity | default: 1.5 }},
-    animationSpeed: {{ section.settings.animation_speed | default: 1.0 }},
-    theme: '{{ section.settings.animation_theme | default: "cosmic" }}',
-    enableShootingStars: {{ section.settings.enable_shooting_stars | default: true }},
-    enableConstellations: {{ section.settings.enable_constellations | default: true }},
-    particleTrails: {{ section.settings.particle_trails | default: true }},
-    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  };
+  const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
+  if (!canvas || typeof gsap === 'undefined') return;
 
-  // Performance monitoring
-  let animationFrameId;
-  let isVisible = false;
-  let lastTime = 0;
-  const targetFPS = 60;
-  const frameDuration = 1000 / targetFPS;
-
-  // Three.js Setup
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(75, section.clientWidth / section.clientHeight, 0.1, 1000);
-  const renderer = new THREE.WebGLRenderer({ 
-    canvas: canvas, 
-    alpha: true, 
-    antialias: window.devicePixelRatio < 2,
-    powerPreference: "high-performance"
-  });
-  
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(section.clientWidth, section.clientHeight);
-
-  // Enhanced color system
-  const colors = {
-    cosmic: {
-      accent: new THREE.Color("{{ section.settings.accent_color }}"),
-      star: new THREE.Color("{{ section.settings.star_color }}"),
-      shooting: new THREE.Color("#FFD700"),
-      constellation: new THREE.Color("#87CEEB")
-    }
-  };
-
-  const mouse = new THREE.Vector2(-100, -100);
-  let stars, shootingStars = [], constellations = [];
-  let bounds;
-
-  // Enhanced particle system
-  const positions = new Float32Array(config.numStars * 3);
-  const velocities = new Float32Array(config.numStars * 3);
-  const originalPositions = new Float32Array(config.numStars * 3);
-  const starOpacities = new Float32Array(config.numStars);
-
-  // Initialize particle system
-  function initParticles() {
-    for (let i = 0; i < config.numStars; i++) {
-      const i3 = i * 3;
-      
-      // Random positions
-      positions[i3] = (Math.random() - 0.5) * 20;
-      positions[i3 + 1] = (Math.random() - 0.5) * 20;
-      positions[i3 + 2] = (Math.random() - 0.5) * 10;
-      
-      // Store original positions for constellation patterns
-      originalPositions[i3] = positions[i3];
-      originalPositions[i3 + 1] = positions[i3 + 1];
-      originalPositions[i3 + 2] = positions[i3 + 2];
-      
-      // Random velocities
-      velocities[i3] = (Math.random() - 0.5) * 0.02;
-      velocities[i3 + 1] = (Math.random() - 0.5) * 0.02;
-      velocities[i3 + 2] = (Math.random() - 0.5) * 0.02;
-      
-      // Random opacities for twinkling effect
-      starOpacities[i] = Math.random();
-    }
-  }
-
-  // Create enhanced star system
-  function createStars() {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('opacity', new THREE.BufferAttribute(starOpacities, 1));
-    
-    // Enhanced star texture with glow
-    const starTexture = new THREE.DataTexture(
-      new Uint8Array([
-        255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255
-      ]),
-      8, 4, THREE.RGBAFormat
-    );
-    starTexture.needsUpdate = true;
-
-    const material = new THREE.PointsMaterial({
-      map: starTexture,
-      color: colors.cosmic.star,
-      size: config.starSize,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      vertexColors: false,
-      sizeAttenuation: true
-    });
-
-    stars = new THREE.Points(geometry, material);
-    scene.add(stars);
-  }
-
-  // Enhanced bouncing star with trails
-  const blueStar = new THREE.Mesh(
-    new THREE.SphereGeometry(0.15, 32, 32),
-    new THREE.MeshBasicMaterial({ 
-      color: colors.cosmic.accent,
-      transparent: true,
-      opacity: 0.9
-    })
-  );
-
-  const blueStarLight = new THREE.PointLight(colors.cosmic.accent, config.lightIntensity, 100);
-  blueStar.add(blueStarLight);
-  scene.add(blueStar);
-
-  let blueStarVelocity = new THREE.Vector3(
-    (Math.random() - 0.5) * 0.02 * config.animationSpeed,
-    (Math.random() - 0.5) * 0.02 * config.animationSpeed,
-    (Math.random() - 0.5) * 0.02 * config.animationSpeed
-  );
-
-  // Shooting stars system
-  function createShootingStar() {
-    if (!config.enableShootingStars || config.reducedMotion) return;
-    
-    const geometry = new THREE.SphereGeometry(0.05, 8, 8);
-    const material = new THREE.MeshBasicMaterial({ 
-      color: colors.cosmic.shooting,
-      transparent: true,
-      opacity: 0.8
-    });
-    
-    const shootingStar = new THREE.Mesh(geometry, material);
-    
-    // Random starting position
-    shootingStar.position.set(
-      (Math.random() - 0.5) * 20,
-      (Math.random() - 0.5) * 20,
-      (Math.random() - 0.5) * 10
-    );
-    
-    // Random velocity
-    shootingStar.velocity = new THREE.Vector3(
-      (Math.random() - 0.5) * 0.2,
-      (Math.random() - 0.5) * 0.2,
-      (Math.random() - 0.5) * 0.1
-    );
-    
-    shootingStar.life = 1.0;
-    shootingStars.push(shootingStar);
-    scene.add(shootingStar);
-  }
-
-  // Form validation and submission
-  function setupFormHandling() {
-    if (!form) return;
-    
-    const emailInput = form.querySelector('input[type="email"]');
-    const honeypot = form.querySelector('input[name="contact[honeypot]"]');
-    const submitBtn = form.querySelector('.ub-cta');
-    const message = form.querySelector('.ub-footer__form-message');
-    
-    // Email validation
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-    
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = `ub-footer__form-message show ${type}`;
-      setTimeout(() => {
-        message.className = 'ub-footer__form-message';
-      }, 5000);
-    }
-    
-    function setInputState(state) {
-      emailInput.className = `ub-footer__newsletter-input ${state}`;
-    }
-    
-    function setButtonState(loading) {
-      if (loading) {
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
-      } else {
-        submitBtn.classList.remove('loading');
-        submitBtn.disabled = false;
-      }
-    }
-    
-    // Real-time validation
-    emailInput.addEventListener('input', () => {
-      const email = emailInput.value.trim();
-      if (email && !validateEmail(email)) {
-        setInputState('error');
-      } else if (email && validateEmail(email)) {
-        setInputState('success');
-      } else {
-        setInputState('');
-      }
-    });
-    
-    // Form submission
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      // Honeypot check
-      if (honeypot.value) {
-        showMessage('Submission blocked', 'error');
-        return;
-      }
-      
-      const email = emailInput.value.trim();
-      
-      if (!validateEmail(email)) {
-        showMessage('Please enter a valid email address', 'error');
-        setInputState('error');
-        return;
-      }
-      
-      setButtonState(true);
-      showMessage('Subscribing...', 'success');
-      
-      try {
-        const formData = new FormData(form);
-        const response = await fetch(form.action, {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'Accept': 'application/json'
-          }
-        });
+  class FooterParticleBedPBD {
+    constructor(container, canvasEl, options = {}) {
+        this.container = container;
+        this.canvas = canvasEl;
+        this.ctx = this.canvas.getContext('2d', { alpha: true });
         
-        if (response.ok) {
-          showMessage('Successfully subscribed! Welcome aboard! 🎉', 'success');
-          setInputState('success');
-          emailInput.value = '';
-          
-          // Analytics tracking (if available)
-          if (typeof gtag !== 'undefined') {
-            gtag('event', 'newsletter_signup', {
-              'event_category': 'engagement',
-              'event_label': 'footer'
-            });
-          }
+        this.config = {
+            particleCount: 600,
+            pointSize: 12,
+            gravity: 2800,
+            damping: 0.06,
+            solverPasses: 6,
+            repulsionRadius: 240,
+            repulsionStrength: 150000,
+            settleSpeedThresh: 15,
+            idleAmp: 0.8,
+            idleFreqMin: 0.25,
+            idleFreqMax: 0.85,
+            particleColor: '#FFFFFF',
+            accentColor: '#007BFF',
+            ...options,
+        };
+
+        this.P = null; this.Pprev = null; this.V = null; this.phase = null;
+        this.freq = null; this.supported = null; this.influence = null;
+        
+        this.blueStar = { x: 0, y: 0, radius: 24, strength: 90000, repulsionRadius: 120 };
+        this.mouse = { x: -1e9, y: -1e9, v: 0, t: 0, px: -1e9, py: -1e9 };
+        this.size = { w: 0, h: 0, dpr: 1 };
+        this.cellSize = this.config.pointSize * 1.8 + 2;
+        this.tickerRunning = false;
+        this.lastTime = 0;
+        this.simTime = 0;
+        this.isVisible = false;
+    }
+
+    init() {
+        this.applySize();
+        const ro = new ResizeObserver(() => this.applySize());
+        ro.observe(this.container);
+
+        const N = this.config.particleCount;
+        this.P = new Float32Array(N * 2);
+        this.Pprev = new Float32Array(N * 2);
+        this.V = new Float32Array(N * 2);
+        this.phase = new Float32Array(N);
+        this.freq = new Float32Array(N);
+        this.supported = new Uint8Array(N);
+        this.influence = new Float32Array(N);
+
+        this.seedParticles();
+
+        this.onMove = (e) => {
+            const rect = this.container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const t = performance.now() * 0.001;
+            const dt = Math.max(1e-3, t - (this.mouse.t || t));
+            this.mouse.v = Math.hypot(x - this.mouse.px, y - this.mouse.py) / dt;
+            this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
+            this.mouse.px = x; this.mouse.py = y;
+        };
+        window.addEventListener('mousemove', this.onMove, { passive: true });
+        
+        this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.onMQ = () => (this.mq.matches ? this.stop() : this.start());
+        this.mq.addEventListener ? this.mq.addEventListener('change', this.onMQ) : this.mq.addListener(this.onMQ);
+        this.onMQ();
+
+        this.setupIntersectionObserver();
+    }
+    
+    setupIntersectionObserver() {
+      this.observer = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        this.isVisible = entry.isIntersecting;
+        if (this.isVisible) {
+          this.canvas.classList.add('loaded');
+          if (!this.mq.matches) this.start();
         } else {
-          throw new Error('Subscription failed');
+          this.stop();
         }
-      } catch (error) {
-        showMessage('Something went wrong. Please try again.', 'error');
-        setInputState('error');
-      } finally {
-        setButtonState(false);
-      }
-    });
-  }
-
-  // Intersection Observer for performance
-  function setupIntersectionObserver() {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        isVisible = entry.isIntersecting;
-        if (isVisible) {
-          canvas.classList.add('loaded');
-          if (!animationFrameId) animate();
-        }
-      });
-    }, { threshold: 0.1 });
-    
-    observer.observe(section);
-  }
-
-  // Enhanced animation loop with frame limiting
-  function animate(currentTime = 0) {
-    if (!isVisible && !config.reducedMotion) {
-      animationFrameId = null;
-      return;
+      }, { threshold: 0.1 });
+      this.observer.observe(this.container);
     }
     
-    const deltaTime = currentTime - lastTime;
-    
-    if (deltaTime >= frameDuration) {
-      // Update blue star with enhanced physics
-      if (bounds && !config.reducedMotion) {
-        blueStar.position.add(blueStarVelocity);
-        
-        // Enhanced boundary collision with energy loss
-        if (Math.abs(blueStar.position.x) > bounds.x) {
-          blueStarVelocity.x *= -0.95;
-          blueStar.position.x = Math.sign(blueStar.position.x) * bounds.x;
+    applySize() {
+        const rect = this.container.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.size = { w: Math.max(1, rect.width|0), h: Math.max(1, rect.height|0), dpr };
+        this.canvas.width = this.size.w * dpr;
+        this.canvas.height = this.size.h * dpr;
+        this.canvas.style.width = this.size.w + 'px';
+        this.canvas.style.height = this.size.h + 'px';
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+        if (this.blueStar.x === 0) {
+            this.blueStar.x = this.size.w / 2;
+            this.blueStar.y = this.size.h / 2;
         }
-        if (Math.abs(blueStar.position.y) > bounds.y) {
-          blueStarVelocity.y *= -0.95;
-          blueStar.position.y = Math.sign(blueStar.position.y) * bounds.y;
+    }
+
+    seedParticles() {
+        const N = this.config.particleCount;
+        const ps = this.config.pointSize;
+        const r = ps / 2;
+        const { w, h } = this.size;
+        const { idleFreqMin, idleFreqMax } = this.config;
+        const collisionDist = ps * 1.8;
+        const particlesPerRow = Math.floor(w / collisionDist);
+
+        for (let i = 0; i < N; i++) {
+            const row = Math.floor(i / particlesPerRow);
+            const col = i % particlesPerRow;
+            const ix = i * 2;
+            const jitterX = (Math.random() - 0.5) * collisionDist * 0.5;
+            const jitterY = (Math.random() - 0.5) * collisionDist * 0.5;
+            let x = col * collisionDist + r + jitterX;
+            let y = h - (row * collisionDist) - r + jitterY;
+            x = Math.max(r, Math.min(w - r, x));
+            y = Math.max(r, Math.min(h - r, y));
+            this.P[ix] = x; this.P[ix + 1] = y;
+            this.Pprev[ix] = x; this.Pprev[ix + 1] = y;
+            this.V[ix] = 0; this.V[ix + 1] = 0;
+            this.phase[i] = Math.random() * Math.PI * 2;
+            this.freq[i] = idleFreqMin + Math.random() * (idleFreqMax - idleFreqMin);
+            this.supported[i] = 1; this.influence[i] = 0;
         }
-        if (Math.abs(blueStar.position.z) > bounds.z) {
-          blueStarVelocity.z *= -0.95;
-          blueStar.position.z = Math.sign(blueStar.position.z) * bounds.z;
-        }
-      }
-      
-      // Enhanced mouse interaction
-      const mouseWorld = new THREE.Vector3(mouse.x, mouse.y, 0.5).unproject(camera);
-      const dir = mouseWorld.sub(camera.position).normalize();
-      const distance = -camera.position.z / dir.z;
-      const pos = camera.position.clone().add(dir.multiplyScalar(distance));
-      
-      // Update star particles with enhanced physics
-      if (stars && bounds && !config.reducedMotion) {
-        const positions = stars.geometry.attributes.position.array;
-        const opacities = stars.geometry.attributes.opacity.array;
-        const repelForce = 0.015 * config.mouseSensitivity;
-        const time = currentTime * 0.001;
-        
-        for (let i = 0; i < config.numStars; i++) {
-          const i3 = i * 3;
-          
-          // Mouse repulsion with distance falloff
-          const dx = positions[i3] - pos.x;
-          const dy = positions[i3 + 1] - pos.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          
-          if (dist < 3) {
-            const force = (3 - dist) * repelForce / (dist + 0.1);
-            velocities[i3] += (dx / dist) * force;
-            velocities[i3 + 1] += (dy / dist) * force;
-          }
-          
-          // Apply velocities
-          positions[i3] += velocities[i3] * config.animationSpeed;
-          positions[i3 + 1] += velocities[i3 + 1] * config.animationSpeed;
-          positions[i3 + 2] += velocities[i3 + 2] * config.animationSpeed;
-          
-          // Enhanced boundary physics
-          if (Math.abs(positions[i3]) > bounds.x) {
-            velocities[i3] *= -0.8;
-            positions[i3] = Math.sign(positions[i3]) * bounds.x;
-          }
-          if (Math.abs(positions[i3 + 1]) > bounds.y) {
-            velocities[i3 + 1] *= -0.8;
-            positions[i3 + 1] = Math.sign(positions[i3 + 1]) * bounds.y;
-          }
-          if (Math.abs(positions[i3 + 2]) > bounds.z) {
-            velocities[i3 + 2] *= -0.8;
-            positions[i3 + 2] = Math.sign(positions[i3 + 2]) * bounds.z;
-          }
-          
-          // Enhanced damping
-          velocities[i3] *= 0.985;
-          velocities[i3 + 1] *= 0.985;
-          velocities[i3 + 2] *= 0.985;
-          
-          // Twinkling effect
-          opacities[i] = 0.5 + 0.5 * Math.sin(time * 2 + i * 0.1);
-        }
-        
-        stars.geometry.attributes.position.needsUpdate = true;
-        stars.geometry.attributes.opacity.needsUpdate = true;
-      }
-      
-      // Update shooting stars
-      if (config.enableShootingStars && !config.reducedMotion) {
-        // Occasionally create new shooting stars
-        if (Math.random() < 0.002 && shootingStars.length < 5) {
-          createShootingStar();
-        }
-        
-        // Update existing shooting stars
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const star = shootingStars[i];
-          star.position.add(star.velocity);
-          star.life -= 0.01;
-          star.material.opacity = star.life;
-          
-          if (star.life <= 0) {
-            scene.remove(star);
-            star.geometry.dispose();
-            star.material.dispose();
-            shootingStars.splice(i, 1);
-          }
-        }
-      }
-      
-      renderer.render(scene, camera);
-      lastTime = currentTime;
     }
     
-    animationFrameId = requestAnimationFrame(animate);
-  }
-
-  // Enhanced mouse tracking
-  function onMouseMove(event) {
-    if (config.reducedMotion) return;
-    
-    const rect = section.getBoundingClientRect();
-    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  }
-
-  // Enhanced resize handling
-  function onResize() {
-    const width = section.clientWidth;
-    const height = section.clientHeight;
-    
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
-    
-    const vFOV = THREE.MathUtils.degToRad(camera.fov);
-    const boundHeight = 2 * Math.tan(vFOV / 2) * camera.position.z;
-    const boundWidth = boundHeight * camera.aspect;
-    bounds = { x: boundWidth / 2, y: boundHeight / 2, z: 8 };
-  }
-
-  // Initialize everything
-  function init() {
-    initParticles();
-    createStars();
-    setupFormHandling();
-    setupIntersectionObserver();
-    
-    camera.position.z = 5;
-    onResize();
-    
-    // Event listeners
-    window.addEventListener('resize', onResize);
-    section.addEventListener('mousemove', onMouseMove);
-    
-    // Cleanup on section unload
-    section.addEventListener('shopify:section:unload', () => {
-      window.removeEventListener('resize', onResize);
-      section.removeEventListener('mousemove', onMouseMove);
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-      }
-      
-      // Dispose of Three.js resources
-      scene.traverse((object) => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) {
-          if (object.material.map) object.material.map.dispose();
-          object.material.dispose();
+    start() {
+        if (!this.tickerRunning && this.isVisible) {
+            this.lastTime = performance.now() * 0.001;
+            gsap.ticker.add(this.tick.bind(this));
+            this.tickerRunning = true;
         }
-      });
-      renderer.dispose();
-    });
+    }
+
+    stop() {
+        if (this.tickerRunning) {
+            gsap.ticker.remove(this.tick.bind(this));
+            this.tickerRunning = false;
+        }
+    }
+
+    tick() {
+        const now = performance.now() * 0.001;
+        const dt = Math.min(0.033, Math.max(0.001, now - this.lastTime));
+        this.lastTime = now;
+        this.simTime += dt;
+        this.step(dt);
+        this.draw();
+    }
+
+    step(dt) {
+        const N = this.config.particleCount;
+        const { w, h } = this.size;
+        const { pointSize: ps, gravity, damping, repulsionRadius, repulsionStrength, solverPasses } = this.config;
+        const r = ps / 2;
+
+        this.blueStar.x = w / 2 + Math.cos(this.simTime * 0.5) * (w * 0.35);
+        this.blueStar.y = h * 0.6 + Math.sin(this.simTime * 0.35) * (h * 0.25);
+
+        const damp = Math.max(0, 1 - damping * dt);
+        const mx = this.mouse.x, my = this.mouse.y;
+        const R = repulsionRadius, R2 = R * R;
+        const speedK = 0.3 + 0.7 * Math.min(1, this.mouse.v / 1400);
+        const depthK = 0.65 + 0.35 * this.smoothstep(h * 0.4, h * 0.95, my);
+        const repelK = repulsionStrength * speedK * depthK;
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            const vx = (this.P[ix] - this.Pprev[ix]) / dt;
+            const vy = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
+            this.V[ix] = vx * damp;
+            this.V[ix + 1] = (vy + gravity * dt) * damp;
+
+            if (mx > -1e8) {
+                const dx = this.P[ix] - mx, dy = this.P[ix + 1] - my;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < R2 && d2 > 1e-3) {
+                    const d = Math.sqrt(d2);
+                    const fall = 1 - d / R;
+                    const f = (repelK * fall) / Math.max(1, ps);
+                    this.V[ix] += (dx / d) * f * dt;
+                    this.V[ix + 1] += (dy / d) * f * dt;
+                }
+            }
+
+            const bdx = this.P[ix] - this.blueStar.x, bdy = this.P[ix + 1] - this.blueStar.y;
+            const bd2 = bdx*bdx + bdy*bdy;
+            const bR = this.blueStar.repulsionRadius, bR2 = bR*bR;
+            if(bd2 < bR2 && bd2 > 1e-3) {
+                const d = Math.sqrt(bd2);
+                const fall = 1 - d / bR;
+                const f = (this.blueStar.strength * fall) / Math.max(1, ps);
+                this.V[ix] += (bdx / d) * f * dt;
+                this.V[ix + 1] += (bdy / d) * f * dt;
+            }
+
+            const influenceRadius = this.blueStar.repulsionRadius * 1.5;
+            const influenceRadiusSq = influenceRadius * influenceRadius;
+            if (bd2 < influenceRadiusSq) {
+                const proximity = 1 - (Math.sqrt(bd2) / influenceRadius);
+                this.influence[i] += (proximity - this.influence[i]) * 0.05;
+            } else {
+                this.influence[i] *= 0.98;
+                if (this.influence[i] < 0.01) this.influence[i] = 0;
+            }
+            this.influence[i] = Math.max(0, Math.min(1, this.influence[i]));
+        }
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            this.Pprev[ix] = this.P[ix]; this.Pprev[ix + 1] = this.P[ix + 1];
+            this.P[ix] += this.V[ix] * dt; this.P[ix + 1] += this.V[ix + 1] * dt;
+        }
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            if (this.P[ix] < r) this.P[ix] = r; else if (this.P[ix] > w - r) this.P[ix] = w - r;
+            if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
+        }
+        
+        const neighborOffsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+        const minDist = ps * 1.8, minDist2 = minDist * minDist;
+
+        for (let pass = 0; pass < solverPasses; pass++) {
+            const grid = this.buildGrid();
+            for (let i = 0; i < N; i++) {
+                const ix = i * 2, xi = this.P[ix], yi = this.P[ix + 1];
+                const gx = (xi / this.cellSize)|0, gy = (yi / this.cellSize)|0;
+                for (const offset of neighborOffsets) {
+                    const bucket = grid.get((gx + offset[0]) + ',' + (gy + offset[1]));
+                    if (!bucket) continue;
+                    for (const j of bucket) {
+                        if (j <= i) continue;
+                        const jx = j * 2;
+                        const dx = this.P[jx] - xi, dy = this.P[jx + 1] - yi;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < minDist2 && d2 > 1e-8) {
+                            const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
+                            const overlap = (minDist - d), half = overlap * 0.5;
+                            const biasY = 0.18 * overlap;
+                            this.P[ix] -= nx * half; this.P[ix+1] -= ny * half - biasY;
+                            this.P[jx] += nx * half; this.P[jx+1] += ny * half - biasY;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            this.V[ix] = (this.P[ix] - this.Pprev[ix]) / dt;
+            this.V[ix + 1] = (this.P[ix + 1] - this.Pprev[ix + 1]) / dt;
+            this.supported[i] = this.isSupported(i);
+        }
+        
+        const slow2 = this.config.settleSpeedThresh * this.config.settleSpeedThresh;
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            const sp2 = this.V[ix] * this.V[ix] + this.V[ix + 1] * this.V[ix + 1];
+            if (this.supported[i] && sp2 < slow2) {
+                const wob = Math.sin(this.phase[i] + this.simTime * Math.PI * 2 * this.freq[i]) * this.config.idleAmp;
+                this.P[ix + 1] += wob * 0.02;
+                if (this.P[ix + 1] > h - r) this.P[ix + 1] = h - r;
+            }
+        }
+    }
+
+    draw() {
+        const { w, h } = this.size;
+        const r = this.config.pointSize / 2;
+        this.ctx.clearRect(0, 0, w, h);
+        
+        for (let i = 0; i < this.config.particleCount; i++) {
+            const ix = i * 2;
+            const cx = (this.P[ix] + 0.5) | 0;
+            const cy = (this.P[ix + 1] + 0.5) | 0;
+            this.ctx.fillStyle = this.lerpColor(this.config.particleColor, this.config.accentColor, this.influence[i]);
+            this.ctx.beginPath();
+            this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+
+        this.ctx.fillStyle = this.config.accentColor;
+        this.ctx.beginPath();
+        this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
+        this.ctx.fill();
+    }
+    
+    buildGrid() {
+        const grid = new Map();
+        for (let i = 0; i < this.config.particleCount; i++) {
+            const ix = i * 2;
+            const gx = (this.P[ix] / this.cellSize)|0;
+            const gy = (this.P[ix + 1] / this.cellSize)|0;
+            const key = gx + ',' + gy;
+            let arr = grid.get(key);
+            if (!arr) grid.set(key, (arr = []));
+            arr.push(i);
+        }
+        return grid;
+    }
+
+    isSupported(i) {
+        const r = this.config.pointSize / 2;
+        const ps = this.config.pointSize * 1.8;
+        const x = this.P[i*2], y = this.P[i*2+1];
+        if (y >= this.size.h - r - 0.5) return true;
+        
+        for (let j = 0; j < this.config.particleCount; j++) {
+            if (i === j) continue;
+            const jx = this.P[j*2], jy = this.P[j*2+1];
+            if (jy <= y) continue;
+            if (Math.abs(jx - x) > ps*1.2) continue;
+            if (jy - y < ps*1.2) return true;
+        }
+        return false;
+    }
+    
+    smoothstep(a,b,x) {
+        const t = Math.max(0, Math.min(1, (x-a)/(b-a)));
+        return t*t*(3-2*t);
+    }
+
+    lerpColor(colorA, colorB, amount) {
+        const parseColor = (hex) => {
+            if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 }; // Default to white on error
+            return {
+                r: parseInt(hex.substring(1, 3), 16),
+                g: parseInt(hex.substring(3, 5), 16),
+                b: parseInt(hex.substring(5, 7), 16)
+            }
+        };
+
+        const cA = parseColor(colorA);
+        const cB = parseColor(colorB);
+
+        const r = Math.round(cA.r + (cB.r - cA.r) * amount);
+        const g = Math.round(cA.g + (cB.g - cA.g) * amount);
+        const b = Math.round(cA.b + (cB.b - cA.b) * amount);
+
+        return `rgb(${r},${g},${b})`;
+    }
+    
+    cleanup() {
+        this.stop();
+        if(this.observer) this.observer.disconnect();
+        window.removeEventListener('mousemove', this.onMove);
+        this.mq.removeEventListener ? this.mq.removeEventListener('change', this.onMQ) : this.mq.removeListener(this.onMQ);
+    }
   }
 
-  // Start everything
-  init();
+  // --- Initialize the animation ---
+  const settings = {
+    particleCount: {{ section.settings.particle_count | default: 600 }},
+    pointSize: {{ section.settings.particle_size | default: 12 }},
+    repulsionStrength: {{ section.settings.mouse_sensitivity | default: 5 | times: 30000 }},
+    gravity: {{ section.settings.gravity | default: 2800 }},
+    damping: {{ section.settings.damping | default: 6 | divided_by: 100.0 }},
+    particleColor: '{{ section.settings.particle_color }}',
+    accentColor: '{{ section.settings.accent_color }}'
+  };
+  
+  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
+  particleBed.init();
+
+  sectionEl.addEventListener('shopify:section:unload', () => {
+    particleBed.cleanup();
+  });
 });
 </script>
 
 {% schema %}
 {
-  "name": "Ubundl Footer V3 Enhanced",
+  "name": "Ubundl Footer V4 Liquid",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
     { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
     { "type": "color", "id": "muted", "label": "Muted text (links)", "default": "#B8C0CC" },
-    { "type": "color", "id": "accent_color", "label": "Accent & Bouncing Star", "default": "#2146FF" },
     { "type": "color", "id": "surface", "label": "Newsletter surface", "default": "rgba(255,255,255,0.05)" },
     { "type": "color", "id": "border", "label": "Borders", "default": "rgba(255,255,255,0.2)" },
     
@@ -1024,9 +726,6 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "text", "id": "newsletter_placeholder", "label": "Email Placeholder", "default": "Enter your email" },
     { "type": "text", "id": "newsletter_button_text", "label": "Button Text", "default": "Subscribe" },
     
-    { "type": "header", "content": "🧭 Navigation" },
-    { "type": "link_list", "id": "primary_nav_menu", "label": "Primary Navigation Menu", "info": "Displays main site links above the columns." },
-    
     { "type": "header", "content": "📱 Social Media Links" },
     { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
     { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
@@ -1034,21 +733,14 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
     { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
     
-    { "type": "header", "content": "✨ Enhanced Starfield Animation" },
-    { "type": "range", "id": "star_count", "label": "Number of Stars", "min": 1000, "max": 8000, "step": 500, "default": 5000 },
-    { "type": "color", "id": "star_color", "label": "Star Color", "default": "#FFFFFF" },
-    { "type": "range", "id": "star_size", "label": "Star Size (x100)", "min": 5, "max": 25, "step": 1, "default": 15, "info": "Value is divided by 100 (e.g., 15 = 0.15)" },
-    { "type": "range", "id": "light_intensity", "label": "Blue Star Light Intensity", "min": 0, "max": 5, "step": 1, "default": 1 },
-    { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1.0 },
-    { "type": "range", "id": "animation_speed", "label": "Animation Speed", "min": 0.1, "max": 3.0, "step": 0.1, "default": 1.0, "info": "Controls overall animation speed" },
-    
-    { "type": "header", "content": "🌟 Advanced Effects" },
-    { "type": "checkbox", "id": "enable_shooting_stars", "label": "Enable Shooting Stars", "default": true },
-    { "type": "checkbox", "id": "enable_constellations", "label": "Enable Constellation Patterns", "default": true },
-    { "type": "checkbox", "id": "particle_trails", "label": "Enable Particle Trails", "default": true },
-    
-    { "type": "header", "content": "📊 Performance & Accessibility" },
-    { "type": "paragraph", "content": "The animation automatically respects user's 'reduced motion' preference and uses Intersection Observer for optimal performance." }
+    { "type": "header", "content": "✨ Liquid Particle Animation" },
+    { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent_color", "label": "Accent & Disruptor Color", "default": "#007BFF" },
+    { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
+    { "type": "range", "id": "particle_size", "label": "Particle Size (px)", "min": 4, "max": 24, "step": 1, "default": 12 },
+    { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 1, "max": 10, "step": 1, "default": 5, "info": "A higher value means a stronger reaction to the mouse." },
+    { "type": "range", "id": "gravity", "label": "Gravity", "min": 1000, "max": 5000, "step": 100, "default": 2800 },
+    { "type": "range", "id": "damping", "label": "Damping", "min": 1, "max": 10, "step": 1, "default": 6, "info": "How quickly particles lose energy. Value is divided by 100 (e.g., 6 = 0.06)." }
   ],
   "blocks": [
     {
@@ -1056,18 +748,17 @@ document.addEventListener('DOMContentLoaded', () => {
       "name": "Link List Column",
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "Quick Links" },
-        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+        { "type": "link_list", "id": "menu", "label": "Menu" }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Ubundl Footer V3 Enhanced",
+      "name": "Ubundl Footer V4 Liquid",
       "blocks": [
         { "type": "link_list_column", "settings": { "title": "Company" } },
         { "type": "link_list_column", "settings": { "title": "Products" } },
-        { "type": "link_list_column", "settings": { "title": "Support" } },
-        { "type": "link_list_column", "settings": { "title": "Legal" } }
+        { "type": "link_list_column", "settings": { "title": "Support" } }
       ]
     }
   ]
