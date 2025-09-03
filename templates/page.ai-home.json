@@ -748,62 +748,49 @@
         "pad_b": 96
       }
     },
-    "aihorizontalshowcase_TExN3e": {
+    "aihorizontalshowcase_nGmeCH": {
       "type": "aihorizontalshowcase",
       "blocks": {
-        "slide_HzXhgU": {
-          "type": "slide",
+        "service_7JCYea": {
+          "type": "service",
           "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/a9ce986d-3bab-4a15-ad28-856c5a75d751.png",
-            "heading_text": "Quantifiable Gains at Scale",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Massive Output. Measurable Impact.. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million. Creativity shouldn’t cost more—it should do more.</p>",
-            "subheading_color": "#cccccc",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
+            "title": "Digital Marketing",
+            "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
+            "bullets": "First item\nSecond item\nThird item",
+            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
           }
         },
-        "slide_bPyWij": {
-          "type": "slide",
+        "service_yt3E3B": {
+          "type": "service",
           "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "heading_text": "Creativity Refined, Not Replaced",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.</p>",
-            "subheading_color": "#ffffff",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
+            "title": "Digital Marketing",
+            "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
+            "bullets": "First item\nSecond item\nThird item",
+            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
           }
         },
-        "slide_ebzTzY": {
-          "type": "slide",
+        "service_zpEhzt": {
+          "type": "service",
           "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__398ebadc-caa0-4000-a8f4-973c028888ee_3.png",
-            "heading_text": "AI-Powered Creative Velocity",
-            "heading_color": "#ffffff",
-            "heading_align": "left",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "<p>Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time.</p>",
-            "subheading_color": "#ffffff",
-            "subheading_align": "left",
-            "subheading_font": "Nunito Sans, sans-serif"
+            "title": "Digital Marketing",
+            "subcopy": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
+            "bullets": "First item\nSecond item\nThird item",
+            "image": "shopify://shop_images/Frame_10591_1200x1200_7681d5d5-a873-491a-bbed-2b62ab3f0f2d.webp"
           }
         }
       },
       "block_order": [
-        "slide_HzXhgU",
-        "slide_bPyWij",
-        "slide_ebzTzY"
+        "service_7JCYea",
+        "service_yt3E3B",
+        "service_zpEhzt"
       ],
-      "name": "AI Horizontal Pro",
-      "settings": {}
+      "name": "ai horizontal section",
+      "settings": {
+        "card_h_mobile": 420,
+        "card_h_desktop": 520,
+        "card_radius": 28,
+        "image_radius": 24
+      }
     }
   },
   "order": [
@@ -816,6 +803,6 @@
     "scroller",
     "lead_capture_cM4jqn",
     "aifa_qs_GF47YC",
-    "aihorizontalshowcase_TExN3e"
+    "aihorizontalshowcase_nGmeCH"
   ]
 }
