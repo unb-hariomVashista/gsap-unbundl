@@ -1,11 +1,11 @@
 {% comment %}
-  Section: Ubundl Footer V6 - Minimalist Particle Footer
+  Section: Ubundl Footer V7 - Split Layout Particle Footer
   ✨ FEATURES:
-  - Compact, minimalist design inspired by modern web standards.
-  - Two-column layout for clear content hierarchy.
-  - Integrated contact accordion and link lists.
-  - Animation is tightly integrated at the bottom for a subtle, premium feel.
-  - Fully responsive to fit on a single screen on mobile devices.
+  - Clean split layout: Animation on top, content below.
+  - Mobile-first design ensures a great experience on all devices.
+  - Compact and minimalist layout for a professional look.
+  - Full-featured with newsletter, link columns, and contact accordion.
+  - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
 {% comment %} Load GSAP for the animation engine {% endcomment %}
@@ -18,7 +18,7 @@
     /* Design Tokens */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: '#B8C0CC' }};
+    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
@@ -29,33 +29,26 @@
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
-    padding: var(--footer-pad-t) 24px var(--footer-pad-b);
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 60vh;
-    max-height: 800px;
   }
   
-  @media (max-width: 768px) {
-    #ubundl-footer-{{ sid }} {
-      min-height: 100vh;
-      height: 100vh;
-      padding: 40px 24px;
-    }
+  /* Animation Wrapper - Sits above the content */
+  .ub-footer__animation-wrapper {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.animation_height | default: 250 }}px;
+    z-index: 1;
   }
-
-  /* Particle Canvas now spans the full footer */
+  
   .particle-canvas-{{ sid }} {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
-    pointer-events: none; /* Let clicks pass through to content */
+    pointer-events: auto;
     opacity: 0;
     transition: opacity 0.8s ease-in-out;
   }
@@ -63,12 +56,12 @@
     opacity: 1;
   }
 
-  /* Main content wrapper */
+  /* Main content wrapper - Sits below the animation */
   .ub-footer__content-wrapper {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    margin-bottom: auto; /* Pushes content to top */
+    padding: var(--footer-pad-t) 24px var(--footer-pad-b);
     position: relative;
     z-index: 2;
     display: grid;
@@ -80,6 +73,7 @@
     .ub-footer__content-wrapper {
       grid-template-columns: 1fr;
       gap: 48px;
+      padding: 40px 24px;
     }
   }
 
@@ -153,8 +147,10 @@
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ sid }}">
-  <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
-
+  <div id="particle-animation-wrapper-{{ sid }}" class="ub-footer__animation-wrapper">
+    <canvas id="particle-canvas-{{ section.id }}" class="particle-canvas-{{ sid }}" aria-hidden="true"></canvas>
+  </div>
+  
   <div class="ub-footer__content-wrapper">
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
@@ -238,7 +234,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
-  if (!sectionEl) return;
+  const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
+  if (!sectionEl || !animationWrapper) return;
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
   if (!canvas || typeof gsap === 'undefined') return;
