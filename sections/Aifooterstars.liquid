@@ -1,10 +1,11 @@
 {% comment %}
-  Section: Ubundl Footer V10 - Final Hybrid Particle Footer
+  Section: Ubundl Footer V7 - Split Layout Particle Footer
   ✨ FEATURES:
-  - Clean split layout on desktop: Animation on top, content below.
-  - Animation is completely hidden on mobile for a clean, fast experience.
-  - Mobile-first, compact design.
+  - Clean split layout: Animation on top, content below.
+  - Mobile-first design ensures a great experience on all devices.
+  - Compact and minimalist layout for a professional look.
   - Full-featured with newsletter, link columns, and contact accordion.
+  - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
 {% comment %} Load GSAP for the animation engine {% endcomment %}
@@ -17,11 +18,14 @@
     /* Design Tokens */
     --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
     --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: '#B8C0CC' }};
+    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
     --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
     --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
     --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --footer-pad-b: {{ section.settings.pad_b | default: 40 }}px;
+    --btn-bg: var(--footer-accent);
+    --btn-text: #FFFFFF;
+    --btn-bg-hover: {{ section.settings.accent_color | color_lighten: 10 }};
     
     background-color: var(--footer-bg);
     color: var(--footer-text);
@@ -29,14 +33,7 @@
     position: relative;
     overflow: hidden;
   }
-
-  /* Desktop specific styles */
-  @media (min-width: 769px) {
-    #ubundl-footer-{{ sid }} {
-      max-height: 700px;
-    }
-  }
-
+  
   /* Animation Wrapper - Sits above the content */
   .ub-footer__animation-wrapper {
     position: relative;
@@ -76,22 +73,7 @@
     .ub-footer__content-wrapper {
       grid-template-columns: 1fr;
       gap: 48px;
-    }
-  }
-  
-  @media (max-width: 768px) {
-    .ub-footer__content-wrapper {
-        padding: 40px 24px;
-    }
-  }
-
-  /* MOBILE: Hide animation */
-  @media (max-width: 768px) {
-    .ub-footer__animation-wrapper {
-      display: none;
-    }
-    #ubundl-footer-{{ sid }} {
-       padding: 60px 24px;
+      padding: 40px 24px;
     }
   }
 
@@ -99,14 +81,6 @@
   .ub-footer__newsletter-wrapper {
     display: flex;
     flex-direction: column;
-  }
-   .ub-footer__logo-wrapper {
-    margin-bottom: 40px;
-    text-align: left;
-  }
-  .ub-footer__logo-wrapper img {
-    max-width: 100px;
-    height: auto;
   }
   .ub-footer__newsletter-title {
     font-size: clamp(32px, 5vw, 48px);
@@ -181,7 +155,7 @@
     <!-- Left Column -->
     <div class="ub-footer__newsletter-wrapper">
       {%- if section.settings.logo != blank -%}
-        <div class="ub-footer__logo-wrapper">
+        <div class="ub-footer__logo-wrapper" style="margin-bottom: 40px; text-align: left;">
           <img 
             src="{{ section.settings.logo | image_url: width: 120 }}" 
             alt="{{ shop.name }} logo" 
@@ -261,12 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
   const animationWrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
-  
-  if (window.innerWidth < 769) {
-    if(animationWrapper) animationWrapper.style.display = 'none';
-    return;
-  };
-  
   if (!sectionEl || !animationWrapper) return;
 
   const canvas = sectionEl.querySelector(`#particle-canvas-${sectionId}`);
@@ -637,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accentColor: '{{ section.settings.accent_color }}'
   };
   
-  const particleBed = new FooterParticleBedPBD(animationWrapper, canvas, settings);
+  const particleBed = new FooterParticleBedPBD(sectionEl, canvas, settings);
   particleBed.init();
 
   sectionEl.addEventListener('shopify:section:unload', () => {
