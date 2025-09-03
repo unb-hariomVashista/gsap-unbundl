@@ -3,8 +3,7 @@
   ✨ FEATURES:
   - Clean split layout: Animation on top, content below.
   - Mobile-first design ensures a great experience on all devices.
-  - Compact and minimalist layout for a professional look.
-  - Full-featured with newsletter, link columns, and contact accordion.
+  - SEPARATE mobile animation for a refined, performant experience.
   - High-performance GSAP + Canvas 2D animation.
 {% endcomment %}
 
@@ -269,9 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
         this.container = container;
         this.canvas = canvasEl;
         this.ctx = this.canvas.getContext('2d', { alpha: true });
+        this.isMobile = window.innerWidth <= 768;
         
         this.config = {
-            particleCount: 600,
+            particleCount: this.isMobile ? options.particleCountMobile : options.particleCount,
             pointSize: 12,
             gravity: 2800,
             damping: 0.06,
@@ -317,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
         this.seedParticles();
 
         this.onMove = (e) => {
+            if (this.isMobile) return;
             const rect = this.container.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -352,6 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     applySize() {
         const rect = this.container.getBoundingClientRect();
+        this.isMobile = rect.width <= 768;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.size = { w: Math.max(1, rect.width|0), h: Math.max(1, rect.height|0), dpr };
         this.canvas.width = this.size.w * dpr;
@@ -367,6 +369,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     seedParticles() {
+        if(this.isMobile) {
+            this.seedParticlesMobile();
+        } else {
+            this.seedParticlesDesktop();
+        }
+    }
+    
+    seedParticlesDesktop() {
         const N = this.config.particleCount;
         const ps = this.config.pointSize;
         const r = ps / 2;
@@ -393,6 +403,21 @@ document.addEventListener('DOMContentLoaded', () => {
             this.supported[i] = 1; this.influence[i] = 0;
         }
     }
+
+    seedParticlesMobile() {
+        const N = this.config.particleCount;
+        const ps = this.config.pointSize;
+        const r = ps / 2;
+        const { w, h } = this.size;
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            this.P[ix] = Math.random() * w;
+            this.P[ix + 1] = Math.random() * h;
+            this.V[ix] = (Math.random() - 0.5) * 5;
+            this.V[ix + 1] = -Math.random() * 10 - 5; // Upward velocity
+        }
+    }
     
     start() {
         if (!this.tickerRunning && this.isVisible) {
@@ -414,11 +439,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const dt = Math.min(0.033, Math.max(0.001, now - this.lastTime));
         this.lastTime = now;
         this.simTime += dt;
-        this.step(dt);
+        if(this.isMobile) {
+            this.stepMobile(dt);
+        } else {
+            this.stepDesktop(dt);
+        }
         this.draw();
     }
 
-    step(dt) {
+    stepMobile(dt) {
+        const N = this.config.particleCount;
+        const { w, h } = this.size;
+        const r = this.config.pointSize / 2;
+
+        for (let i = 0; i < N; i++) {
+            const ix = i * 2;
+            this.P[ix] += this.V[ix] * dt;
+            this.P[ix + 1] += this.V[ix + 1] * dt;
+
+            // Loop particles from top to bottom and side to side
+            if (this.P[ix + 1] < -r) this.P[ix + 1] = h + r;
+            if (this.P[ix] < -r) this.P[ix] = w + r;
+            if (this.P[ix] > w + r) this.P[ix] = -r;
+        }
+    }
+
+    stepDesktop(dt) {
         const N = this.config.particleCount;
         const { w, h } = this.size;
         const { pointSize: ps, gravity, damping, repulsionRadius, repulsionStrength, solverPasses } = this.config;
@@ -550,11 +596,13 @@ document.addEventListener('DOMContentLoaded', () => {
             this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
             this.ctx.fill();
         }
-
-        this.ctx.fillStyle = this.config.accentColor;
-        this.ctx.beginPath();
-        this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
-        this.ctx.fill();
+        
+        if(!this.isMobile) {
+            this.ctx.fillStyle = this.config.accentColor;
+            this.ctx.beginPath();
+            this.ctx.arc((this.blueStar.x + 0.5)|0, (this.blueStar.y + 0.5)|0, this.blueStar.radius / 2, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
     }
     
     buildGrid() {
@@ -621,6 +669,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Initialize the animation ---
   const settings = {
     particleCount: {{ section.settings.particle_count | default: 600 }},
+    particleCountMobile: {{ section.settings.particle_count_mobile | default: 40 }},
     pointSize: {{ section.settings.particle_size | default: 12 }},
     repulsionStrength: {{ section.settings.mouse_sensitivity | default: 5 | times: 30000 }},
     gravity: {{ section.settings.gravity | default: 2800 }},
@@ -640,7 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {% schema %}
 {
-  "name": "Ubundl Footer V6 Particle",
+  "name": "Ubundl Footer V7 Particle",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#000000" },
@@ -669,7 +718,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { "type": "header", "content": "✨ Liquid Particle Animation" },
     { "type": "range", "id": "animation_height", "label": "Animation Area Height (px)", "min": 100, "max": 400, "step": 10, "default": 150 },
     { "type": "color", "id": "particle_color", "label": "Particle Color", "default": "#FFFFFF" },
-    { "type": "range", "id": "particle_count", "label": "Particle Count", "min": 200, "max": 1500, "step": 50, "default": 600 },
+    { "type": "range", "id": "particle_count", "label": "Particle Count (Desktop)", "min": 200, "max": 1500, "step": 50, "default": 600 },
+    { "type": "range", "id": "particle_count_mobile", "label": "Particle Count (Mobile)", "min": 10, "max": 200, "step": 5, "default": 40 },
     { "type": "range", "id": "particle_size", "label": "Particle Size (px)", "min": 4, "max": 24, "step": 1, "default": 12 },
     { "type": "range", "id": "mouse_sensitivity", "label": "Mouse Sensitivity", "min": 1, "max": 10, "step": 1, "default": 5, "info": "A higher value means a stronger reaction to the mouse." },
     { "type": "range", "id": "gravity", "label": "Gravity", "min": 1000, "max": 5000, "step": 100, "default": 2800 },
