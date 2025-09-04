@@ -123,22 +123,22 @@
     {% for block in section.blocks %}
       <div class="case-study">
         <div class="case-study-content">
-          <img src="{{ block.settings.title_img | image_url }}" class="desk-content" width="100%" height="auto">
+          <img src="{{ block.settings.title_img | image_url }}" alt="{{ block.settings.title_img.alt  | escape }}" class="desk-content" width="100%" height="auto">
           <p>{{ block.settings.description }}</p>
           <div class="case-study-services">
             <h2>{{ block.settings.service_title }}</h2>
             <ul>
               <li>
-                <img src="{{ block.settings.serv_img1 | image_url }}" width="100%" height="auto">
+                <img src="{{ block.settings.serv_img1 | image_url }}" alt="{{ block.settings.serv_img1.alt | escape }}"  width="100%" height="auto">
                 <h3>{{- block.settings.service1 }}</h3>
               </li>
               <li>
-                <img src="{{ block.settings.serv_img2 | image_url }}" width="100%" height="auto">
+                <img src="{{ block.settings.serv_img2 | image_url }}" alt="{{ block.settings.serv_img3.alt | escape }}"  width="100%" height="auto">
                 <h3>{{ block.settings.service2 }}</h3>
               </li>
               <li>
                 {% if block.settings.serv_img3 != blank %}
-                  <img src="{{ block.settings.serv_img3 | image_url }}" width="100%" height="auto">
+                  <img src="{{ block.settings.serv_img3 | image_url }}"  alt="{{ block.settings.serv_img3.alt | escape }}"  width="100%" height="auto">
                 {% endif %}
                 <h3>{{- block.settings.service3 }}</h3>
               </li>
@@ -147,8 +147,8 @@
           <a href="{{ block.settings.link }}" class="btn">{{ block.settings.btn_txt }}</a>
         </div>
         <div class="case-study-image">
-          <img src="{{ block.settings.title_img | image_url }}" class="mob-content" width="100%" height="auto">
-          <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.title }}" width="100%" height="auto">
+          <img src="{{ block.settings.title_img | image_url }}" alt="{{ block.settings.title_img.alt | escape }}"  class="mob-content" width="100%" height="auto">
+          <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt |  escape }}" width="100%" height="auto">
         </div>
       </div>
     {% endfor %}

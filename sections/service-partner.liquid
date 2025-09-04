@@ -18,25 +18,25 @@
     height: 48px;
   }
   .service-partner-container .card-img img {
-   height: 100%;
-   object-fit: contain;
+    height: 100%;
+    object-fit: contain;
   }
   @media (max-width: 749px) {
-  .service-partner-container h2 {
-    text-align: center;
-    font-size: 32px;
-    margin-bottom: 5rem;
-    padding-top: 4rem;
-  }
-  .service-partner-container .card-container {
-    column-gap: 3.3rem;
-    row-gap: 3.9rem;
-    padding-bottom: 4rem;
-  }
-  .service-partner-container .card-img {
-    flex: 0 0 calc(100% / 3 - 3.3rem* 2 / 3);
-    height: 2.3rem;
-  }
+    .service-partner-container h2 {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 5rem;
+      padding-top: 4rem;
+    }
+    .service-partner-container .card-container {
+      column-gap: 3.3rem;
+      row-gap: 3.9rem;
+      padding-bottom: 4rem;
+    }
+    .service-partner-container .card-img {
+      flex: 0 0 calc(100% / 3 - 3.3rem* 2 / 3);
+      height: 2.3rem;
+    }
   }
 </style>
 <div class="service-partner-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
@@ -44,39 +44,43 @@
   <div class="card-container">
     {% for block in section.blocks %}
       <div class="card-img">
-        <img src="{{ block.settings.img | image_url }}" height="auto" width="100%" alt="partner_image">
+        <img
+          src="{{ block.settings.img | image_url }}"
+          height="auto"
+          width="100%"
+          alt="{{ block.settings.img.alt | escape  }}">
       </div>
     {% endfor %}
   </div>
 </div>
 {% schema %}
-{
-  "name": "Service Partner",
-  "settings": [
-        {
+  {
+    "name": "Service Partner",
+    "settings": [
+      {
         "type": "text",
         "id": "title",
         "label": "Title",
         "default": "Our Partners"
-        }
-  ],
-  "blocks": [
-    {
-      "name": "card-img",
-      "type": "card-img",
-      "settings": [
-         {
-          "type": "image_picker",
-          "id": "img",
-          "label": "Image"
-        }
-      ]
-    }
-  ],
-  "presets": [
-    {
-     "name": "Service Partner"
-    }
-  ]
-}
+      }
+    ],
+    "blocks": [
+      {
+        "name": "card-img",
+        "type": "card-img",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "img",
+            "label": "Image"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Service Partner"
+      }
+    ]
+  }
 {% endschema %}
