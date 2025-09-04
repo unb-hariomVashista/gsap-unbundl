@@ -237,7 +237,7 @@
       <h1 class="mulish-extraBold">{{ section.settings.title }}</h1>
       <h2>{{ section.settings.subtitle }}</h2>
     </div>
-    <img src="{{ section.settings.mob-img | image_url }}" class="mob-content" width="100%" height="auto">
+    <img src="{{ section.settings.mob-img | image_url }}"  alt="{{ section.settings.mob-img.alt | escape }}"  class="mob-content" width="100%" height="auto">
     <div class="second_part">
       <div class="countdown-wrapper">
         <div class="countdown-container">
