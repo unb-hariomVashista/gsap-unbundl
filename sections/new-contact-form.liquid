@@ -4,11 +4,14 @@
     gap: 3rem;
     margin: 0 5%;
   }
-  .gif_wrapper, .new-form_wrap {
-    flex: 0 0 calc(100%/2 - 3rem/2);
+  .gif_wrapper,
+  .new-form_wrap {
+    flex: 0 0 calc(100% / 2 - 3rem/2);
     overflow: hidden;
   }
-  .new-form_wrap .field:after, .new-form_wrap .field__input:focus, .new-form_wrap .field:hover.field:after {
+  .new-form_wrap .field:after,
+  .new-form_wrap .field__input:focus,
+  .new-form_wrap .field:hover.field:after {
     box-shadow: unset;
     border-bottom: 1px solid #AAAAAA;
   }
@@ -60,14 +63,19 @@
   </div>
   <div class="new-form_wrap">
     <h2 class="form-head">{{ section.settings.head }}</h2>
-    {%- form 'contact', id: 'ContactForm' -%}
+    {%- form 'contact'
+      , id: 'ContactForm' -%}
       {%- if form.posted_successfully? -%}
         <script>
           window.location.href = '/pages/thank-you';
         </script>
       {%- elsif form.errors -%}
         <div class="form__message">
-          <h2 class="form-status caption-large text-body" role="alert" tabindex="-1" autofocus>
+          <h2
+            class="form-status caption-large text-body"
+            role="alert"
+            tabindex="-1"
+            autofocus>
             {% render 'icon-error' %}
             {{ 'templates.contact.form.error_heading' | t }}
           </h2>
@@ -89,22 +97,20 @@
           id="ContactForm-name"
           name="contact[{{ 'templates.contact.form.name' | t }}]"
           value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
-          placeholder="{{ 'templates.contact.form.name' | t }}"
-        >
+          placeholder="{{ 'templates.contact.form.name' | t }}">
         <label class="field__label" for="ContactForm-name">{{ 'templates.contact.form.name' | t }}</label>
       </div>
       <div class="field">
-          <input
-            class="field__input"
-            autocomplete="name"
-            type="text"
-            id="ContactForm-name"
-            name="contact[company]"
-            value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
-            placeholder="{{ 'templates.contact.form.name' | t }}"
-          >
-          <label class="field__label" for="ContactForm-name">Company Name</label>
-        </div>
+        <input
+          class="field__input"
+          autocomplete="name"
+          type="text"
+          id="ContactForm-name"
+          name="contact[company]"
+          value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+          placeholder="{{ 'templates.contact.form.name' | t }}">
+        <label class="field__label" for="ContactForm-name">Company Name</label>
+      </div>
       <div class="field field--with-error">
         <input
           autocomplete="email"
@@ -117,25 +123,24 @@
           value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
           aria-required="true"
           {% if form.errors contains 'email' %}
-            aria-invalid="true"
-            aria-describedby="ContactForm-email-error"
+          aria-invalid="true"
+          aria-describedby="ContactForm-email-error"
           {% endif %}
-          placeholder="{{ 'templates.contact.form.email' | t }}"
-        >
+          placeholder="{{ 'templates.contact.form.email' | t }}">
         <label class="field__label" for="ContactForm-email">
           {{- 'templates.contact.form.email' | t }}
         </label>
-        {% comment %}
+      {% comment %} 
         {%- if form.errors contains 'email' -%}
-          <small class="contact__field-error" id="ContactForm-email-error">
-            <span class="visually-hidden">{{ 'accessibility.error' | t }}</span>
-            <span class="form__message">
-              {%- render 'icon-error' -%}
-              {{- form.errors.translated_fields.email | capitalize }}
-              {{ form.errors.messages.email -}}
-            </span>
-          </small>
-        {%- endif -%}
+        <small class="contact__field-error" id="ContactForm-email-error"> 
+        <span class="visually-hidden">{{ 'accessibility.error' | t }}</span> 
+        <span class="form__message"> 
+        {%- render 'icon-error' -%} 
+        {{- form.errors.translated_fields.email | capitalize }} 
+        {{ form.errors.messages.email -}} 
+        </span>
+        </small>
+        {%- endif -%} 
       {% endcomment %}
       </div>
       <div class="field">
@@ -147,8 +152,7 @@
           name="contact[{{ 'templates.contact.form.phone' | t }}]"
           pattern="[+0-9\-]*"
           value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
-          placeholder="{{ 'templates.contact.form.phone' | t }}"
-        >
+          placeholder="{{ 'templates.contact.form.phone' | t }}">
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
       </div>
       <div class="field">
@@ -157,13 +161,12 @@
           id="ContactForm-body"
           class="text-area field__input"
           name="contact[{{ 'templates.contact.form.comment' | t }}]"
-          placeholder="{{ 'templates.contact.form.comment' | t }}"
-        >
+          placeholder="{{ 'templates.contact.form.comment' | t }}">
           {{- form.body -}}
         </textarea>
         <label class="form__label field__label" for="ContactForm-body">
-          {% comment %}{{- 'templates.contact.form.comment' | t -}}{% endcomment %}
-          Tell us what you want to discuss?
+            {% comment %}{{- 'templates.contact.form.comment' | t -}}{% endcomment %}
+          Your Message
         </label>
       </div>
       <div class="contact__button">
@@ -177,23 +180,26 @@
   </div>
 </div>
 {% schema %}
-{
-  "name": "New Contact Form",
-  "tag": "section",
-  "class": "contact-page-section",
-  "settings": [{
-    "type": "video",
-    "id": "new_video",
-    "label": "Video"
-  },
   {
-    "type": "text",
-    "id": "head",
-    "label": "Heading",
-    "default": "Let's get to work! Drop us a message."
-  }],
-  "presets": [{
-    "name": "New Contact Form"
-  }]
-}
+    "name": "New Contact Form",
+    "tag": "section",
+    "class": "contact-page-section",
+    "settings": [
+      {
+        "type": "video",
+        "id": "new_video",
+        "label": "Video"
+      }, {
+        "type": "text",
+        "id": "head",
+        "label": "Heading",
+        "default": "Let's get to work! Drop us a message."
+      }
+    ],
+    "presets": [
+      {
+        "name": "New Contact Form"
+      }
+    ]
+  }
 {% endschema %}
