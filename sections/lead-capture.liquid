@@ -3,6 +3,7 @@
   - Consistent tokens with aiheader and Ai powered production 
   - Floating-label inputs, accent focus, subtle motion 
   - CTA: outline → fill hover (same as header) 
+  - V3 FIX: Permanently removed the decorative wireframe shape to solve all overflow issues. 
 {% endcomment %}
 {%- assign sid = section.id -%}
 
@@ -39,6 +40,8 @@
   , Arial
   , 'Noto Sans'
   , sans-serif;
+  position: relative;
+  overflow-x: hidden;
 }
 #lead-capture-{{ sid }}
 .lc__inner {
@@ -318,21 +321,11 @@
   border-color: var(--btn-bg);
 }
 
-
 #lead-capture-{{ sid }}
-.lc__fineprint {
-  text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-  width: 100%;
-  /* optionally ensure full width */
-}
-}#lead-capture-{{ sid }}
 .lc__fineprint {
   color: var(--muted);
   font-size: 13px;
   margin-top: 10px;
-  align-self: flex-start;
 }
 #lead-capture-{{ sid }}
 .error {
@@ -365,17 +358,6 @@
     transition: none;
     transform: none;
   }
-}
-
-/* decorative wireframe accent */
-#lead-capture-{{ sid }} .lc__shape {
-  position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 260px;
-  height: 260px;
-  opacity: .15;
-  pointer-events: none;
 }
 </style>
 
@@ -503,8 +485,6 @@
             {% endif %}
           </div>
 
-          {%- comment -%} Consent checkbox removed as requested {%- endcomment -%}
-
           <div class="lc__submit">
             <button type="submit" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}">
               <span>{{ section.settings.submit_text | default: section.settings.cta_text }}</span>
@@ -518,26 +498,6 @@
       </div>
     </div>
   </div>
-  {% if section.settings.show_wireframe_shape %}
-    <svg
-      class="lc__shape"
-      viewBox="0 0 200 200"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true">
-      <path
-        d="M20 20h160v160H20z"
-        stroke="var(--accent)"
-        stroke-width="2"
-        stroke-dasharray="8 10" />
-      <circle
-        cx="100"
-        cy="100"
-        r="46"
-        stroke="var(--accent)"
-        stroke-width="2" />
-    </svg>
-  {% endif %}
 </section>
 
 {% schema %}
@@ -743,11 +703,6 @@
         "id": "fineprint",
         "label": "Fine print (below button)",
         "default": "We reply within one business day."
-      }, {
-        "type": "checkbox",
-        "id": "show_wireframe_shape",
-        "label": "Show decorative wireframe",
-        "default": true
       }
     ],
     "blocks": [
