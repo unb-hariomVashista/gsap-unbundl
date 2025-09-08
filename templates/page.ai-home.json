@@ -27,82 +27,11 @@
         "bg_to": "#000516",
         "enable_canvas_bg": true,
         "canvas_line_alpha_x100": 20,
-        "canvas_accum_fade_x100": 20,
-        "canvas_bg_fade_x100": 15,
-        "canvas_bloom_blur": 22,
+        "canvas_accum_fade_x100": 19,
+        "canvas_bg_fade_x100": 20,
+        "canvas_bloom_blur": 4,
         "canvas_bloom_alpha_x100": 100,
         "canvas_density": 5
-      }
-    },
-    "aihorizontalshowcase_TExN3e": {
-      "type": "aihorizontalshowcase",
-      "blocks": {
-        "slide_HzXhgU": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/a9ce986d-3bab-4a15-ad28-856c5a75d751.png",
-            "heading_text": "Quantifiable Gains at Scale",
-            "heading_size": "clamp(24px,5vw,48px)",
-            "heading_weight": "800",
-            "heading_align": "center",
-            "heading_color": "#FFFFFF",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "Massive Output. Measurable Impact.. With 3,000+ AI-enhanced projects under our belt, we saved clients over $3.5 million. Creativity shouldn’t cost more—it should do more.",
-            "subheading_size": "clamp(14px,3vw,20px)",
-            "subheading_weight": "600",
-            "subheading_align": "center",
-            "subheading_color": "#CCCCCC",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        },
-        "slide_bPyWij": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "heading_text": "Creativity Refined, Not Replaced",
-            "heading_size": "clamp(24px,5vw,48px)",
-            "heading_weight": "800",
-            "heading_align": "center",
-            "heading_color": "#FFFFFF",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged.",
-            "subheading_size": "clamp(14px,3vw,20px)",
-            "subheading_weight": "600",
-            "subheading_align": "center",
-            "subheading_color": "#FFF",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        },
-        "slide_ebzTzY": {
-          "type": "slide",
-          "settings": {
-            "bg_color": "#07081d",
-            "image": "shopify://shop_images/unbundldesign_A_lifestyle_shot_of_really_hipster_dog_wearing__398ebadc-caa0-4000-a8f4-973c028888ee_3.png",
-            "heading_text": "AI-Powered Creative Velocity",
-            "heading_size": "clamp(24px,5vw,48px)",
-            "heading_weight": "800",
-            "heading_align": "center",
-            "heading_color": "#FFFFFF",
-            "heading_font": "Mulish, sans-serif",
-            "subheading_text": "Our creatives are AI-certified, syncing instant execution with brand brilliance—from brief to final in half the time.",
-            "subheading_size": "clamp(14px,3vw,20px)",
-            "subheading_weight": "600",
-            "subheading_align": "center",
-            "subheading_color": "#FFF",
-            "subheading_font": "Nunito Sans, sans-serif"
-          }
-        }
-      },
-      "block_order": [
-        "slide_HzXhgU",
-        "slide_bPyWij",
-        "slide_ebzTzY"
-      ],
-      "name": "AI Horizontal Pro",
-      "settings": {
-        "bottom_pad_mobile": 0
       }
     },
     "client_logo_marquee_TkcCFk": {
@@ -158,11 +87,11 @@
             "tag": "NO STOCK, NO SHOOT",
             "title": "AI video production",
             "description": "From scripting and storyboarding to generating new footage and voiceovers, AI-enhanced production brings efficiency to every stage of the process.",
-            "card_bg_color": "#121212",
-            "text_color": "#f3f3f3",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
+            "card_bg_color": "#ffffff",
+            "text_color": "#121212",
+            "tag_color": "#121212",
+            "title_color": "#121212",
+            "description_color": "#121212"
           }
         },
         "service_card_YVpEzC": {
@@ -196,11 +125,11 @@
             "tag": "",
             "title": "Character development",
             "description": "From generating character concepts to rapidly iterating on design and voice, AI helps create relatable, consistent characters that deepen brand storytelling.",
-            "card_bg_color": "#000000",
-            "text_color": "#ffffff",
-            "tag_color": "#ffffff",
-            "title_color": "#ffffff",
-            "description_color": "#ffffff"
+            "card_bg_color": "#ffffff",
+            "text_color": "#121212",
+            "tag_color": "#121212",
+            "title_color": "#121212",
+            "description_color": "#121212"
           }
         },
         "service_card_cCwfK3": {
@@ -524,6 +453,7 @@
     },
     "aiprocess_U3CKYx": {
       "type": "aiprocess",
+      "disabled": true,
       "name": "AI Briefing",
       "settings": {
         "bg_color": "#f2f2f2",
@@ -555,6 +485,7 @@
     },
     "aimediacallout_9jbz6f": {
       "type": "aimediacallout",
+      "disabled": true,
       "name": "Media Callout",
       "settings": {
         "container_max": 1920,
@@ -681,6 +612,45 @@
         "speed": 30
       }
     },
+    "lead_capture_cM4jqn": {
+      "type": "lead-capture",
+      "name": "Lead Capture",
+      "settings": {
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "accent": "#2146ff",
+        "use_theme_button_color": false,
+        "surface": "#00000005",
+        "border": "#00000005",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_bg_hover": "#1b37c9",
+        "btn_text_hover": "#ffffff",
+        "cta_style": "primary",
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "btn_radius": 4,
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day."
+      }
+    },
     "aifa_qs_GF47YC": {
       "type": "AIFAQs",
       "blocks": {
@@ -778,57 +748,69 @@
         "pad_b": 96
       }
     },
-    "lead_capture_cM4jqn": {
-      "type": "lead-capture",
-      "name": "Lead Capture",
+    "aihorizontalshowcase_d6yHp6": {
+      "type": "aihorizontalshowcase",
+      "blocks": {
+        "service_mXag7P": {
+          "type": "service",
+          "settings": {
+            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
+            "title": "AI is your new creative standard.",
+            "subcopy": "We compress three days into three hours and keep the craft. Designed a sample shot for Onitsuka Tiger",
+            "bullets": ""
+          }
+        },
+        "service_MhYH4g": {
+          "type": "service",
+          "settings": {
+            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
+            "title": "Make the shot without the shoot.",
+            "subcopy": "We build lifestyle scenes straight from your catalog—no studio, no schedule. Street, sun, lens flare and grit, all brand-safe. This spec was done in minutes",
+            "bullets": ""
+          }
+        },
+        "service_6xwGdY": {
+          "type": "service",
+          "settings": {
+            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
+            "title": "AI is your new creative standard.",
+            "subcopy": "We compress three days into three hours and keep the craft. Designed a sample shot for Onitsuka Tiger",
+            "bullets": ""
+          }
+        }
+      },
+      "block_order": [
+        "service_mXag7P",
+        "service_MhYH4g",
+        "service_6xwGdY"
+      ],
+      "name": "ai horizontal section",
       "settings": {
-        "bg": "#0b0e1c",
-        "text": "#ffffff",
-        "muted": "#b8c0cc",
-        "accent": "#2146ff",
-        "use_theme_button_color": false,
-        "surface": "#00000005",
-        "border": "#00000005",
-        "pad_t": 96,
-        "pad_b": 96,
-        "radius": 14,
-        "left_inset_desktop": 120,
-        "grid_split_desktop": 6,
-        "eyebrow": "GET IN TOUCH",
-        "heading": "Let’s build something legendary",
-        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
-        "cta_text": "Request a callback",
-        "submit_text": "Request a callback",
-        "btn_bg": "#2146ff",
-        "btn_text": "#ffffff",
-        "btn_bg_hover": "#1b37c9",
-        "btn_text_hover": "#ffffff",
-        "cta_style": "primary",
-        "include_last_name": false,
-        "include_phone": true,
-        "include_company": true,
-        "how_heard_toggle": false,
-        "how_heard_label": "How did you hear about us?",
-        "subject_placeholder": "I Have a Project",
-        "btn_radius": 4,
-        "show_consent": true,
-        "consent_required": false,
-        "consent_label": "I agree to be contacted at the details provided.",
-        "fineprint": "We reply within one business day.",
-        "show_wireframe_shape": true
+        "bg_start": "#07081d",
+        "bg_end": "#07081d",
+        "card_radius": 0,
+        "image_radius": 0,
+        "title_color": "#ffffff",
+        "body_color": "#e6e9ff",
+        "bullet_color": "#ffffff",
+        "text_align": "left",
+        "prev_bg": "#2146ff",
+        "next_bg": "#2146ff",
+        "bar_fill": "#87f9ac",
+        "bar_h": 6
       }
     }
   },
   "order": [
     "hero3d_4Hx66A",
-    "aihorizontalshowcase_TExN3e",
     "client_logo_marquee_TkcCFk",
     "ai_features_spotlight_yN4pwd",
     "aipoweredproduction_4jfrnN",
     "aiprocess_U3CKYx",
     "aimediacallout_9jbz6f",
     "scroller",
+    "lead_capture_cM4jqn",
     "aifa_qs_GF47YC",
-    "lead_capture_cM4jqn"
+    "aihorizontalshowcase_d6yHp6"
   ]
 }

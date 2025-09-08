@@ -1,6 +1,6 @@
 {% comment %}
   sections/scrolling-statics.liquid
-  Endless marquee of images – matches Unbundl design-system spacing/colours
+  Endless marquee of images – scoped & mobile-safe
 {% endcomment %}
 
 {%- assign top_pad    = section.settings.pad_top    | default: 80 -%}
@@ -8,87 +8,108 @@
 {%- assign bg_color   = section.settings.bg_color   | default: '#FFFFFF' -%}
 
 <style>
-  /* Container */
-  #scrolling-statics-{{ section.id }} {
+  /* === Container (scoped by section id) === */
+  #scrolling-statics-{{ section.id }}{
     --bg-light: {{ bg_color }};
     background: var(--bg-light);
     padding: {{ top_pad }}px 20px {{ bottom_pad }}px;
-    overflow: hidden;
+  }
+  #scrolling-statics-{{ section.id }} .ss-viewport{
+    overflow:hidden;
+    width:100%;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Track */
-  .ss-track {
-    display: flex;
-    width: max-content;
-    animation: ss-scroll linear {{ section.settings.speed }}s infinite;
+  /* === Track (GPU friendly) === */
+  #scrolling-statics-{{ section.id }} .ss-track{
+    display:flex;
+    width:max-content;              /* only as wide as needed */
+    will-change:transform;
+    animation: ss-scroll {{ section.settings.speed }}s linear infinite;
   }
 
-  /* Reduced motion fallback */
-  @media (prefers-reduced-motion: reduce) {
-    .ss-track { animation: none; }
+  @media (prefers-reduced-motion: reduce){
+    #scrolling-statics-{{ section.id }} .ss-track{ animation:none; }
   }
 
-  /* Item & Image */
-  .ss-item {
-    flex: 0 0 auto;
-    margin-right: {{ section.settings.gap }}px;
-  }
-  .ss-item img {
-    display: block;
-    width: auto;
+  /* === Items & Images (scoped) === */
+  #scrolling-statics-{{ section.id }} .ss-item{ flex:0 0 auto; }
+  /* use margin-left on subsequent items → no trailing gap seam */
+  #scrolling-statics-{{ section.id }} .ss-item + .ss-item{ margin-left: {{ section.settings.gap }}px; }
+
+  #scrolling-statics-{{ section.id }} .ss-item img{
+    display:block;
+    width:auto;
     height: {{ section.settings.img_height }}px;
     object-fit: cover;
     border-radius: {{ section.settings.radius }}px;
   }
 
   /* Pause on hover (desktop) */
-  @media (hover: hover) {
-    #scrolling-statics-{{ section.id }}:hover .ss-track {
-      animation-play-state: paused;
-    }
+  @media (hover:hover){
+    #scrolling-statics-{{ section.id }}:hover .ss-track{ animation-play-state:paused; }
   }
 
-  /* Animation */
-  @keyframes ss-scroll {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
+  /* Animation (translate3d for iOS rasterization) */
+  @keyframes ss-scroll{
+    from{ transform: translate3d(0,0,0); }
+    to  { transform: translate3d(-50%,0,0); }
   }
 
-  /* Mobile tweak: fluid height */
-  @media (max-width: 768px) {
-    .ss-item img {
-      height: auto;
+  /* Mobile: do not stretch to full width; keep natural aspect */
+  @media (max-width:768px){
+    #scrolling-statics-{{ section.id }} .ss-item img{
+      height:auto;
       max-height: {{ section.settings.img_height | divided_by: 1.5 }}px;
-      width: 100%;
-      object-fit: contain;
+      width:auto;
+      max-width:80vw;        /* safety bound; looks like cards, not full-bleed */
+      object-fit:contain;
     }
   }
 </style>
 
 <section id="scrolling-statics-{{ section.id }}">
-  <div class="ss-track">
-    {%- for block in section.blocks %}
-      {% if block.settings.image %}
-        <div class="ss-item">
-          <img
-            src="{{ block.settings.image | image_url: width: 800 }}"
-            alt="{{ block.settings.alt | escape }}"
-            loading="lazy"
-          >
-        </div>
-      {% endif %}
-    {%- endfor %}
-    {%- for block in section.blocks %}
-      {% if block.settings.image %}
-        <div class="ss-item" aria-hidden="true">
-          <img
-            src="{{ block.settings.image | image_url: width: 800 }}"
-            alt=""
-            loading="lazy"
-          >
-        </div>
-      {% endif %}
-    {%- endfor %}
+  <div class="ss-viewport">
+    <div class="ss-track">
+      {%- comment -%}
+        First strip: eager load (fixes iOS blank images while animating)
+      {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {% if block.settings.image %}
+          <div class="ss-item">
+            {{ block.settings.image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '360,540,720,960,1200,1600',
+                sizes: '(max-width:768px) 80vw, 33vw',
+                alt: block.settings.alt,
+                loading: 'eager',
+                fetchpriority: 'high',
+                decoding: 'async'
+            }}
+          </div>
+        {% endif %}
+      {%- endfor -%}
+
+      {%- comment -%}
+        Clone strip: lazy (seamless loop, no trailing gap because we use + .ss-item spacing)
+      {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {% if block.settings.image %}
+          <div class="ss-item" aria-hidden="true">
+            {{ block.settings.image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '360,540,720,960,1200,1600',
+                sizes: '(max-width:768px) 80vw, 33vw',
+                alt: '',
+                loading: 'lazy',
+                decoding: 'async'
+            }}
+          </div>
+        {% endif %}
+      {%- endfor -%}
+    </div>
   </div>
 </section>
 
@@ -96,91 +117,25 @@
 {
   "name": "Scrolling Statics",
   "settings": [
-    {
-      "type": "color",
-      "id": "bg_color",
-      "label": "Background color",
-      "default": "#FFFFFF"
-    },
-    {
-      "type": "range",
-      "id": "pad_top",
-      "label": "Padding top (px)",
-      "min": 40,
-      "max": 140,
-      "step": 4,
-      "default": 80
-    },
-    {
-      "type": "range",
-      "id": "pad_bottom",
-      "label": "Padding bottom (px)",
-      "min": 40,
-      "max": 140,
-      "step": 4,
-      "default": 80
-    },
-    {
-      "type": "range",
-      "id": "gap",
-      "label": "Gap between images (px)",
-      "min": 16,
-      "max": 96,
-      "step": 8,
-      "default": 48
-    },
-    {
-      "type": "range",
-      "id": "img_height",
-      "label": "Image height (px)",
-      "min": 120,
-      "max": 400,
-      "step": 20,
-      "default": 260
-    },
-    {
-      "type": "range",
-      "id": "radius",
-      "label": "Corner radius (px)",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "default": 12
-    },
-    {
-      "type": "range",
-      "id": "speed",
-      "label": "Scroll speed (seconds for full loop)",
-      "min": 10,
-      "max": 60,
-      "step": 2,
-      "default": 30
-    }
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#FFFFFF" },
+    { "type": "range", "id": "pad_top", "label": "Padding top (px)", "min": 40, "max": 140, "step": 4, "default": 80 },
+    { "type": "range", "id": "pad_bottom", "label": "Padding bottom (px)", "min": 40, "max": 140, "step": 4, "default": 80 },
+    { "type": "range", "id": "gap", "label": "Gap between images (px)", "min": 16, "max": 96, "step": 8, "default": 48 },
+    { "type": "range", "id": "img_height", "label": "Image height (px)", "min": 120, "max": 400, "step": 20, "default": 260 },
+    { "type": "range", "id": "radius", "label": "Corner radius (px)", "min": 0, "max": 40, "step": 2, "default": 12 },
+    { "type": "range", "id": "speed", "label": "Scroll speed (seconds for full loop)", "min": 10, "max": 60, "step": 2, "default": 30 }
   ],
   "blocks": [
     {
       "type": "image",
       "name": "Image",
       "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "alt",
-          "label": "Alt text",
-          "default": "Scrolling image"
-        }
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "alt", "label": "Alt text", "default": "Scrolling image" }
       ]
     }
   ],
   "max_blocks": 20,
-  "presets": [
-    {
-      "name": "Scrolling Statics"
-    }
-  ]
+  "presets": [{ "name": "Scrolling Statics" }]
 }
 {% endschema %}

@@ -11,10 +11,68 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "aifooter_JFeCAb": {
+    "aifooterstars_xYrDEL": {
+      "type": "Aifooterstars",
+      "blocks": {
+        "link_list_column_g9U4Wy": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Quick Links",
+            "menu": "main-menu"
+          }
+        },
+        "social_column_MJjBN3": {
+          "type": "social_column",
+          "settings": {
+            "title": "Social"
+          }
+        },
+        "contact_column_xL6zjq": {
+          "type": "contact_column",
+          "settings": {
+            "title": "Contact",
+            "address": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area, Kirti Nagar, New Delhi, Delhi, 110015",
+            "press_inquiries": "+91-9811466190",
+            "careers": "hr@unbundl.com",
+            "become_client": "hello@unbundl.com"
+          }
+        }
+      },
+      "block_order": [
+        "link_list_column_g9U4Wy",
+        "social_column_MJjBN3",
+        "contact_column_xL6zjq"
+      ],
+      "name": "Ubundl Footer V4 Liquid",
+      "settings": {
+        "bg": "#000620",
+        "text": "#ffffff",
+        "muted": "#ffffff",
+        "accent_color": "#007bff",
+        "border": "#ffffff33",
+        "pad_t": 120,
+        "pad_b": 48,
+        "logo": "shopify://shop_images/Logo_83b3f08f-7fa6-460e-b0f6-3a7bdd540472.svg",
+        "newsletter_title": "Join the Inner Circle",
+        "newsletter_placeholder": "Enter your email",
+        "newsletter_button_text": "Subscribe",
+        "privacy_text": "<p>Learn more about how your information will be used in our <a href=\"#\">Privacy Policy.</a></p>",
+        "social_newsletter_link": "",
+        "social_linkedin": "https://instagram.com/weunbundl",
+        "social_instagram": "https://instagram.com/weunbundl",
+        "social_twitter": "",
+        "particle_color": "#ffffff",
+        "particle_count": 1100,
+        "particle_size": 8,
+        "mouse_sensitivity": 1,
+        "gravity": 1000,
+        "damping": 1
+      }
+    },
+    "aifooter_8nQNWp": {
       "type": "aifooter",
       "blocks": {
-        "contact_column_q3qyTR": {
+        "contact_column_GDYLJA": {
           "type": "contact_column",
           "settings": {
             "title": "Get in Touch",
@@ -25,8 +83,9 @@
         }
       },
       "block_order": [
-        "contact_column_q3qyTR"
+        "contact_column_GDYLJA"
       ],
+      "disabled": true,
       "name": "Ubundl Footer V2",
       "settings": {
         "bg": "#0b0e1c",
@@ -34,11 +93,11 @@
         "muted": "#b8c0cc",
         "accent": "#2146ff",
         "use_theme_button_color": false,
-        "surface": "#00000005",
-        "border": "#00000005",
+        "surface": "#ffffff0d",
+        "border": "#ffffff33",
         "pad_t": 96,
         "pad_b": 48,
-        "logo": "shopify://shop_images/unbundl-logo1.svg",
+        "logo": "shopify://shop_images/Width_logo.svg",
         "show_newsletter": true,
         "newsletter_title": "Join the Inner Circle",
         "newsletter_description": "Get the latest updates, exclusive offers, and insider news delivered straight to your inbox.",
@@ -46,40 +105,25 @@
         "newsletter_button_text": "Subscribe",
         "primary_nav_menu": "main-menu",
         "social_facebook": "",
-        "social_instagram": "https://www.instagram.com/weunbundl/",
+        "social_instagram": "https://instgram.com/weunbundl",
         "social_twitter": "",
         "social_linkedin": "https://www.linkedin.com/company/unbundl/",
-        "social_youtube": "",
-        "show_back_to_top": true,
-        "show_wireframe_shape": true
+        "social_youtube": ""
       }
     },
     "footer": {
       "type": "footer",
-      "blocks": {
-        "text_CR3zig": {
-          "type": "text",
-          "disabled": true,
-          "settings": {
-            "heading": "Heading",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "text_CR3zig"
-      ],
       "disabled": true,
       "settings": {
         "color_scheme": "scheme-1",
         "newsletter_enable": false,
         "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": false,
+        "enable_follow_on_shop": true,
         "show_social": false,
-        "enable_country_selector": false,
-        "enable_language_selector": false,
-        "payment_enable": false,
-        "show_policy": false,
+        "enable_country_selector": true,
+        "enable_language_selector": true,
+        "payment_enable": true,
+        "show_policy": true,
         "margin_top": 0,
         "padding_top": 0,
         "padding_bottom": 0
@@ -87,7 +131,8 @@
     }
   },
   "order": [
-    "aifooter_JFeCAb",
+    "aifooterstars_xYrDEL",
+    "aifooter_8nQNWp",
     "footer"
   ]
 }

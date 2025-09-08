@@ -2,7 +2,7 @@
   Section: Ubundl Footer V2
   - Inspired by freshconsulting.com footer layout.
   - Aligned with Unbundl DS v2 design tokens for consistency.
-  - Features: Fully responsive mega-menu grid, newsletter, back-to-top button.
+  - V2 Update: Removed Back-to-Top button and decorative shape to prevent all layout overflow.
 {% endcomment %}
 
 {%- assign sid = section.id -%}
@@ -27,7 +27,7 @@
     padding: var(--footer-pad-t) 24px var(--footer-pad-b);
     font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     position: relative;
-    overflow: hidden;
+    overflow-x: hidden; /* This is the key to preventing horizontal overflow */
   }
 
   .ub-footer__container {
@@ -208,7 +208,7 @@
     transition: max-height 0.4s ease-out;
   }
   .ub-footer__column--collapsible.active .ub-footer__collapsible-content {
-    max-height: 300px; /* Estimated max height for content */
+    max-height: 300px;
     padding-top: 20px;
   }
 
@@ -289,48 +289,6 @@
     transform:translateX(4px) scaleX(1);
   }
 
-
-  /* Back to Top Button */
-  .back-to-top {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    width: 44px;
-    height: 44px;
-    background: var(--footer-surface);
-    color: var(--footer-text);
-    border: 1px solid var(--footer-border);
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(20px);
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  }
-  .back-to-top svg {
-    width: 20px;
-    height: 20px;
-  }
-  .back-to-top.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-
-  .back-to-top:hover {
-    background: var(--footer-accent);
-    border-color: var(--footer-accent);
-    color: var(--btn-text);
-    transform: scale(1.1) translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-  }
-
-
   /* Mobile Optimizations */
   @media (max-width: 768px) {
     #ubundl-footer-{{ sid }} {
@@ -350,11 +308,6 @@
     .ub-footer__grid {
       gap: 40px;
     }
-  }
-
-  /* Decorative Shape */
-  #ubundl-footer-{{ sid }} .lc__shape{ 
-    position:absolute; right:-80px; bottom:-80px; width:280px; height:280px; opacity:.08; pointer-events:none; z-index: 1;
   }
 {%- endstyle -%}
 
@@ -486,21 +439,7 @@
       </div>
     </div>
   </div>
-
-  {% if section.settings.show_wireframe_shape %}
-    <svg class="lc__shape" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20 20h160v160H20z" stroke="var(--footer-accent)" stroke-width="2" stroke-dasharray="8 10"/>
-      <circle cx="100" cy="100" r="46" stroke="var(--footer-accent)" stroke-width="2"/>
-    </svg>
-  {% endif %}
 </footer>
-
-<!-- Back to Top Button -->
-{% if section.settings.show_back_to_top %}
-<button class="back-to-top" id="backToTop-{{ sid }}" aria-label="Back to top">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 8L6 14L7.41 15.41L12 10.83L16.59 15.41L18 14L12 8Z" fill="currentColor"/></svg>
-</button>
-{% endif %}
 
 <script>
   function toggleContactAccordion(header) {
@@ -509,27 +448,6 @@
       item.classList.toggle('active');
     }
   }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    // Back to Top Button Functionality
-    const backToTopButton = document.getElementById('backToTop-{{ sid }}');
-    if (backToTopButton) {
-      window.addEventListener('scroll', () => {
-        if (window.pageYOffset > 300) {
-          backToTopButton.classList.add('show');
-        } else {
-          backToTopButton.classList.remove('show');
-        }
-      });
-
-      backToTopButton.addEventListener('click', () => {
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        });
-      });
-    }
-  });
 </script>
 
 {% schema %}
@@ -614,23 +532,7 @@
     { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
     { "type": "url", "id": "social_twitter", "label": "Twitter/X URL" },
     { "type": "url", "id": "social_linkedin", "label": "LinkedIn URL" },
-    { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
-    {
-      "type": "header",
-      "content": "Features"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_back_to_top",
-      "label": "Show 'Back to Top' Button",
-      "default": true
-    },
-    { 
-      "type": "checkbox", 
-      "id": "show_wireframe_shape", 
-      "label": "Show decorative wireframe", 
-      "default": true 
-    }
+    { "type": "url", "id": "social_youtube", "label": "YouTube URL" }
   ],
   "blocks": [
     {
@@ -730,4 +632,3 @@
   ]
 }
 {% endschema %}
-

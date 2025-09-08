@@ -1,9 +1,10 @@
-{% comment %} 
-  Lead Capture — Unbundl DS v2 
-  - Consistent tokens with aiheader and Ai powered production 
-  - Floating-label inputs, accent focus, subtle motion 
-  - CTA: outline → fill hover (same as header) 
-  - V3 FIX: Permanently removed the decorative wireframe shape to solve all overflow issues. 
+
+{% comment %}
+  Lead Capture — Unbundl DS v2
+  - Consistent tokens with aiheader and Ai powered production
+  - Floating-label inputs, accent focus, subtle motion
+  - CTA: outline → fill hover (same as header)
+  - V3 FIX: Permanently removed the decorative wireframe shape to solve all overflow issues.
 {% endcomment %}
 {%- assign sid = section.id -%}
 
@@ -56,6 +57,14 @@
   #lead-capture-{{ sid }} .lc__inner {
     grid-template-columns: repeat(12, 1fr);
     gap: 64px;
+
+    background: var(--bg);
+    color: var(--text);
+    padding: var(--pad-t) 24px var(--pad-b);
+    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    position: relative; 
+    overflow-x: hidden; 
+
   }
 }
 
@@ -255,6 +264,7 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+
 #lead-capture-{{ sid }}
 .lc__submit {
   margin-top: 16px;
@@ -359,6 +369,15 @@
     transform: none;
   }
 }
+
+  #lead-capture-{{ sid }} .lc__fineprint{ color: var(--muted); font-size: 13px; margin-top: 10px; }
+  #lead-capture-{{ sid }} .error{ color:#ffb3b3; font-size: 13px; }
+
+  .cta-arrow{ opacity:.65; transform:translateX(0) scaleX(.85); transition:transform .28s ease, opacity .2s ease; }
+  #lead-capture-{{ sid }} .ub-cta{ display:inline-flex; align-items:center; gap:10px; }
+  #lead-capture-{{ sid }} .ub-cta:hover .cta-arrow{ opacity:1; transform:translateX(4px) scaleX(1); }
+  @media (prefers-reduced-motion: reduce){ #lead-capture-{{ sid }} .ub-cta, #lead-capture-{{ sid }} .ub-cta::after, #lead-capture-{{ sid }} .cta-arrow{ transition:none; transform:none; } }
+
 </style>
 
 <section id="lead-capture-{{ sid }}">
@@ -501,250 +520,65 @@
 </section>
 
 {% schema %}
-  {
-    "name": "Lead Capture",
-    "settings": [
-      {
-        "type": "color",
-        "id": "bg",
-        "label": "Background",
-        "default": "#0B0E1C"
-      },
-      {
-        "type": "color",
-        "id": "text",
-        "label": "Primary text",
-        "default": "#FFFFFF"
-      },
-      {
-        "type": "color",
-        "id": "muted",
-        "label": "Muted text",
-        "default": "#B8C0CC"
-      },
-      {
-        "type": "color",
-        "id": "accent",
-        "label": "Accent",
-        "default": "#2146FF"
-      }, {
-        "type": "checkbox",
-        "id": "use_theme_button_color",
-        "label": "Use theme button color for accent",
-        "default": true
-      }, {
-        "type": "color",
-        "id": "surface",
-        "label": "Form surface",
-        "default": "rgba(255,255,255,0.05)"
-      }, {
-        "type": "color",
-        "id": "border",
-        "label": "Form border",
-        "default": "rgba(255,255,255,0.2)"
-      }, {
-        "type": "range",
-        "id": "pad_t",
-        "label": "Padding top (px)",
-        "min": 0,
-        "max": 240,
-        "step": 4,
-        "default": 96
-      }, {
-        "type": "range",
-        "id": "pad_b",
-        "label": "Padding bottom (px)",
-        "min": 0,
-        "max": 240,
-        "step": 4,
-        "default": 96
-      }, {
-        "type": "range",
-        "id": "radius",
-        "label": "Form radius (px)",
-        "min": 0,
-        "max": 30,
-        "step": 1,
-        "default": 14
-      }, {
-        "type": "range",
-        "id": "left_inset_desktop",
-        "label": "Left inset on desktop (px)",
-        "min": 0,
-        "max": 240,
-        "step": 8,
-        "default": 120
-      }, {
-        "type": "range",
-        "id": "grid_split_desktop",
-        "label": "Copy column width (out of 12)",
-        "min": 4,
-        "max": 8,
-        "step": 1,
-        "default": 6
-      }, {
-        "type": "text",
-        "id": "eyebrow",
-        "label": "Eyebrow",
-        "default": "GET IN TOUCH"
-      }, {
-        "type": "text",
-        "id": "heading",
-        "label": "Heading",
-        "default": "Let’s build something legendary"
-      }, {
-        "type": "richtext",
-        "id": "body_html",
-        "label": "Intro copy",
-        "default": "<p>Share a few details and our team will reach out fast.</p>"
-      }, {
-        "type": "image_picker",
-        "id": "vector",
-        "label": "Optional illustration"
-      }, {
-        "type": "text",
-        "id": "cta_text",
-        "label": "Button text (fallback)",
-        "default": "Request a callback"
-      }, {
-        "type": "text",
-        "id": "submit_text",
-        "label": "Submit button text",
-        "default": "Request a callback"
-      }, {
-        "type": "color",
-        "id": "btn_bg",
-        "label": "Button background",
-        "default": "#2146FF"
-      }, {
-        "type": "color",
-        "id": "btn_text",
-        "label": "Button text color",
-        "default": "#FFFFFF"
-      }, {
-        "type": "color",
-        "id": "btn_bg_hover",
-        "label": "Button background (hover)",
-        "default": "#1B37C9"
-      }, {
-        "type": "color",
-        "id": "btn_text_hover",
-        "label": "Button text (hover)",
-        "default": "#FFFFFF"
-      }, {
-        "type": "select",
-        "id": "cta_style",
-        "label": "CTA style",
-        "default": "primary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "Primary (filled)"
-          }, {
-            "value": "ghost",
-            "label": "Ghost (outline)"
-          }
-        ]
-      }, {
-        "type": "checkbox",
-        "id": "include_last_name",
-        "label": "Include last name",
-        "default": false
-      }, {
-        "type": "checkbox",
-        "id": "include_phone",
-        "label": "Include phone",
-        "default": true
-      }, {
-        "type": "checkbox",
-        "id": "include_company",
-        "label": "Include company",
-        "default": true
-      }, {
-        "type": "checkbox",
-        "id": "how_heard_toggle",
-        "label": "Include 'How did you hear?' field",
-        "default": false
-      }, {
-        "type": "text",
-        "id": "how_heard_label",
-        "label": "How-heard label",
-        "default": "How did you hear about us?"
-      }, {
-        "type": "text",
-        "id": "subject_placeholder",
-        "label": "Subject placeholder",
-        "default": "I Have a Project"
-      }, {
-        "type": "range",
-        "id": "btn_radius",
-        "label": "Button corner radius (px)",
-        "min": 0,
-        "max": 8,
-        "step": 1,
-        "default": 4
-      }, {
-        "type": "checkbox",
-        "id": "show_consent",
-        "label": "Show consent checkbox",
-        "default": true
-      }, {
-        "type": "checkbox",
-        "id": "consent_required",
-        "label": "Consent required",
-        "default": false
-      }, {
-        "type": "text",
-        "id": "consent_label",
-        "label": "Consent label",
-        "default": "I agree to be contacted at the details provided."
-      }, {
-        "type": "text",
-        "id": "fineprint",
-        "label": "Fine print (below button)",
-        "default": "We reply within one business day."
-      }
-    ],
-    "blocks": [
-      {
-        "type": "mini",
-        "name": "Sidebar mini-card",
-        "limit": 2,
-        "settings": [
-          {
-            "type": "text",
-            "id": "title",
-            "label": "Title",
-            "default": "Want to work with us?"
-          }, {
-            "type": "textarea",
-            "id": "body",
-            "label": "Body",
-            "default": "Tell us about your goals and we’ll suggest the best next step."
-          }, {
-            "type": "text",
-            "id": "cta_text",
-            "label": "Link text",
-            "default": "Contact us"
-          }, {
-            "type": "url",
-            "id": "cta_link",
-            "label": "Link"
-          }
-        ]
-      }
-    ],
-    "presets": [
-      {
-        "name": "Lead Capture",
-        "blocks": [
-          {
-            "type": "mini"
-          }, {
-            "type": "mini"
-          }
-        ]
-      }
-    ]
-  }
+{
+  "name": "Lead Capture",
+  "settings": [
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0B0E1C" },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#FFFFFF" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#B8C0CC" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
+    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": true },
+    { "type": "color", "id": "surface", "label": "Form surface", "default": "rgba(255,255,255,0.05)" },
+    { "type": "color", "id": "border", "label": "Form border", "default": "rgba(255,255,255,0.2)" },
+
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "radius", "label": "Form radius (px)", "min": 0, "max": 30, "step": 1, "default": 14 },
+    { "type": "range", "id": "left_inset_desktop", "label": "Left inset on desktop (px)", "min": 0, "max": 240, "step": 8, "default": 120 },
+    { "type": "range", "id": "grid_split_desktop", "label": "Copy column width (out of 12)", "min": 4, "max": 8, "step": 1, "default": 6 },
+
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "GET IN TOUCH" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Let’s build something legendary" },
+    { "type": "richtext", "id": "body_html", "label": "Intro copy", "default": "<p>Share a few details and our team will reach out fast.</p>" },
+    { "type": "image_picker", "id": "vector", "label": "Optional illustration" },
+
+    { "type": "text", "id": "cta_text", "label": "Button text (fallback)", "default": "Request a callback" },
+    { "type": "text", "id": "submit_text", "label": "Submit button text", "default": "Request a callback" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#2146FF" },
+    { "type": "color", "id": "btn_text", "label": "Button text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn_bg_hover", "label": "Button background (hover)", "default": "#1B37C9" },
+    { "type": "color", "id": "btn_text_hover", "label": "Button text (hover)", "default": "#FFFFFF" },
+    { "type": "select", "id": "cta_style", "label": "CTA style", "default": "primary", "options": [
+      {"value":"primary","label":"Primary (filled)"},
+      {"value":"ghost","label":"Ghost (outline)"}
+    ]},
+    { "type": "checkbox", "id": "include_last_name", "label": "Include last name", "default": false },
+    { "type": "checkbox", "id": "include_phone", "label": "Include phone", "default": true },
+    { "type": "checkbox", "id": "include_company", "label": "Include company", "default": true },
+    { "type": "checkbox", "id": "how_heard_toggle", "label": "Include 'How did you hear?' field", "default": false },
+    { "type": "text", "id": "how_heard_label", "label": "How-heard label", "default": "How did you hear about us?" },
+    { "type": "text", "id": "subject_placeholder", "label": "Subject placeholder", "default": "I Have a Project" },
+    { "type": "range", "id": "btn_radius", "label": "Button corner radius (px)", "min": 0, "max": 8, "step": 1, "default": 4 },
+
+    { "type": "checkbox", "id": "show_consent", "label": "Show consent checkbox", "default": true },
+    { "type": "checkbox", "id": "consent_required", "label": "Consent required", "default": false },
+    { "type": "text", "id": "consent_label", "label": "Consent label", "default": "I agree to be contacted at the details provided." },
+    { "type": "text", "id": "fineprint", "label": "Fine print (below button)", "default": "We reply within one business day." }
+  ],
+  "blocks": [
+    {
+      "type": "mini",
+      "name": "Sidebar mini-card",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Want to work with us?" },
+        { "type": "textarea", "id": "body", "label": "Body", "default": "Tell us about your goals and we’ll suggest the best next step." },
+        { "type": "text", "id": "cta_text", "label": "Link text", "default": "Contact us" },
+        { "type": "url", "id": "cta_link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Lead Capture", "blocks": [ {"type":"mini"}, {"type":"mini"} ] } ]
+}
+
 {% endschema %}
