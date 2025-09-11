@@ -13,13 +13,26 @@
   "sections": {
     "header": {
       "type": "header",
+      "disabled": true,
       "settings": {
-        "menu": "main-menu"
+        "logo_position": "middle-left",
+        "menu": "main-menu",
+        "menu_type_desktop": "dropdown",
+        "sticky_header_type": "on-scroll-up",
+        "show_line_separator": true,
+        "color_scheme": "",
+        "menu_color_scheme": "",
+        "enable_country_selector": false,
+        "enable_language_selector": false,
+        "mobile_logo_position": "center",
+        "margin_bottom": 0,
+        "padding_top": 20,
+        "padding_bottom": 20,
+        "alt": ""
       }
     },
     "aiheader_jWYM7x": {
       "type": "aiheader",
-      "disabled": true,
       "name": "AI Modern Header",
       "settings": {
         "allow_transparent_top": true,
