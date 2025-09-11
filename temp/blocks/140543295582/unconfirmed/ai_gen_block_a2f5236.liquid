@@ -1,6 +1,258 @@
+{% doc %}
+  @prompt
+    Create a band with high 20px with blue color with options to add text and add link to the texts, need to add multiple text, basically need to add multiple policies here
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-banner-{{ ai_gen_id }} {
+    width: 100%;
+    height: 20px;
+    background-color: {{ block.settings.banner_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ai-banner-content-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: {{ block.settings.text_spacing }}px;
+    white-space: nowrap;
+  }
+
+  .ai-banner-item-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    text-decoration: none;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    transition: color 0.2s ease;
+  }
+
+  .ai-banner-item-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.text_hover_color }};
+    text-decoration: underline;
+  }
+
+  .ai-banner-item-{{ ai_gen_id }}--no-link {
+    cursor: default;
+  }
+
+  .ai-banner-item-{{ ai_gen_id }}--no-link:hover {
+    text-decoration: none;
+  }
+
+  .ai-banner-separator-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    opacity: 0.7;
+    font-size: {{ block.settings.font_size }}px;
+    line-height: 1;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-banner-item-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;}
+    
+    .ai-banner-separator-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;
+    }
+    
+    .ai-banner-content-{{ ai_gen_id }} {
+      padding: 0 10px;gap: {{ block.settings.text_spacing | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-banner-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-banner-content-{{ ai_gen_id }}">
+    {% assign policy_count = 0 %}
+    {% for i in (1..5) %}
+      {% assign text_key = 'policy_' | append: i | append: '_text' %}
+      {% assign link_key = 'policy_' | append: i | append: '_link' %}
+      {% assign policy_text = block.settings[text_key] %}
+      {% assign policy_link = block.settings[link_key] %}
+      
+      {% if policy_text != blank %}
+        {% if policy_count > 0 %}
+          <span class="ai-banner-separator-{{ ai_gen_id }}">{{ block.settings.separator }}</span>
+        {% endif %}
+        {% if policy_link != blank %}
+          <a href="{{ policy_link }}" class="ai-banner-item-{{ ai_gen_id }}">
+            {{ policy_text }}
+          </a>
+        {% else %}
+          <span class="ai-banner-item-{{ ai_gen_id }} ai-banner-item-{{ ai_gen_id }}--no-link">
+            {{ policy_text }}
+          </span>
+        {% endif %}
+        
+        {% assign policy_count = policy_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Policy banner bar",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "banner_color",
+      "label": "Background color",
+      "default": "#2146ff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_hover_color",
+      "label": "Text hover color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "text_spacing",
+      "label": "Text spacing",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator",
+      "default": "|"
+    },
+    {
+      "type": "header",
+      "content": "Policy1"
+    },
+    {
+      "type": "text",
+      "id": "policy_1_text",
+      "label": "Policy text",
+      "default": "Free shipping over $50"
+    },
+    {
+      "type": "url",
+      "id": "policy_1_link",
+      "label": "Policy link"
+    },
+    {
+      "type": "header",
+      "content": "Policy 2"
+    },
+    {
+      "type": "text",
+      "id": "policy_2_text",
+      "label": "Policy text",
+      "default": "30-day returns"
+    },
+    {
+      "type": "url",
+      "id": "policy_2_link",
+      "label": "Policy link"
+    },
+    {
+      "type": "header",
+      "content": "Policy 3"
+    },
+    {
+      "type": "text",
+      "id": "policy_3_text",
+      "label": "Policy text",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "url",
+      "id": "policy_3_link",
+      "label": "Policy link"
+    },
+    {
+      "type": "header",
+      "content": "Policy 4"
+    },
+    {
+      "type": "text",
+      "id": "policy_4_text",
+      "label": "Policy text"},
+    {
+      "type": "url",
+      "id": "policy_4_link",
+      "label": "Policy link"
+    },
+    {
+      "type": "header",
+      "content": "Policy 5"
+    },
+    {
+      "type": "text",
+      "id": "policy_5_text",
+      "label": "Policy text"
+    },
+    {
+      "type": "url",
+      "id": "policy_5_link",
+      "label": "Policy link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Policy banner bar"
+    }
+  ]
+}
 {% endschema %}
