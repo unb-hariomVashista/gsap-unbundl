@@ -763,41 +763,49 @@
         "service_MhYH4g": {
           "type": "service",
           "settings": {
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "title": "Make the shot without the shoot.",
-            "subcopy": "We build lifestyle scenes straight from your catalog—no studio, no schedule. Street, sun, lens flare and grit, all brand-safe. This spec was done in minutes",
-            "bullets": ""
-          }
-        },
-        "service_6xwGdY": {
-          "type": "service",
-          "settings": {
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "title": "AI is your new creative standard.",
-            "subcopy": "We compress three days into three hours and keep the craft. Designed a sample shot for Onitsuka Tiger",
+            "image": "shopify://shop_images/New_Project_cdc04709-4c60-4e43-ab5e-bf40ba92d1aa.png",
+            "title": "Custom Models: Your brand. Your AI.",
+            "subcopy": "We don’t prompt our way to luck—we train. Unbundl fine-tunes image + text models on your product shots, guidelines, and past winners to spin out on-brand visuals at scale. New lines launch with assets day-one, not day-thirty.",
             "bullets": ""
           }
         }
       },
       "block_order": [
         "service_mXag7P",
-        "service_MhYH4g",
-        "service_6xwGdY"
+        "service_MhYH4g"
       ],
       "name": "ai horizontal section",
       "settings": {
         "bg_start": "#07081d",
         "bg_end": "#07081d",
+        "container_w": 1600,
+        "img_col_percent": 66,
+        "card_min_h": 690,
         "card_radius": 0,
         "image_radius": 0,
+        "ratio_m": "3:2",
+        "ratio_d": "3:2",
+        "object_fit": "cover",
+        "title_size_d": 56,
+        "title_size_m": 28,
+        "title_weight": "800",
+        "body_size_d": 18,
+        "body_size_m": 16,
+        "body_weight": "400",
         "title_color": "#ffffff",
         "body_color": "#e6e9ff",
         "bullet_color": "#ffffff",
         "text_align": "left",
+        "v_align": "center",
+        "arrow_cc": 200,
         "prev_bg": "#2146ff",
+        "prev_ico": "#ffffff",
         "next_bg": "#2146ff",
+        "next_ico": "#ffffff",
         "bar_fill": "#87f9ac",
-        "bar_h": 6
+        "bar_track": "#ffffff40",
+        "bar_h": 6,
+        "custom_css": "/* custom css */"
       }
     }
   },
