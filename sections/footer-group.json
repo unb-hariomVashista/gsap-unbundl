@@ -11,6 +11,38 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "17575775562d6c74ed": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_a2f5236_9kcLXY": {
+          "type": "ai_gen_block_a2f5236",
+          "settings": {
+            "banner_color": "#191e67",
+            "text_color": "#ffffff",
+            "text_hover_color": "#e0e0e0",
+            "font_size": 12,
+            "font_weight": "400",
+            "text_spacing": 20,
+            "separator": "|",
+            "policy_1_text": "Free shipping over $50",
+            "policy_1_link": "",
+            "policy_2_text": "30-day returns",
+            "policy_2_link": "",
+            "policy_3_text": "Secure checkout",
+            "policy_3_link": "",
+            "policy_4_text": "",
+            "policy_4_link": "",
+            "policy_5_text": "",
+            "policy_5_link": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_a2f5236_9kcLXY"
+      ],
+      "settings": {}
+    },
     "aifooterstars_xYrDEL": {
       "type": "Aifooterstars",
       "blocks": {
@@ -131,6 +163,7 @@
     }
   },
   "order": [
+    "17575775562d6c74ed",
     "aifooterstars_xYrDEL",
     "aifooter_8nQNWp",
     "footer"
