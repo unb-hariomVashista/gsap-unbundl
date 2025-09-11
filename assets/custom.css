@@ -19,6 +19,16 @@
 
 html {
   scroll-behavior: smooth;
+  /* Ensure in-page anchors don’t hide under the header */
+  scroll-padding-top: var(--header-h, var(--header-height, 80px));
+}
+
+/* Global: keep page content below the header on every page
+   - Uses header height from either custom AI header (--header-h)
+     or Dawn header (--header-height), with 80px fallback.
+   - Skips pages that already inject a spacer (AI header) to avoid double space. */
+body:not(:has(.header-spacer)) main#MainContent.content-for-layout {
+  padding-top: var(--header-h, var(--header-height, 80px));
 }
 /* hide account icon  */
 a.header__icon.header__icon--account.link.focus-inset.small-hide {
@@ -428,4 +438,3 @@ width:100%!important;
 .contact-page-section {
   margin-block: 12rem;
 }
-
