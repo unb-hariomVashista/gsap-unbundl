@@ -1,8 +1,10 @@
 {% comment %}
   Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
-  - Particle bed sits at bottom; can rise up to ~800px without clipping content.
-  - Mobile disabled.
-  - Cross-browser fallbacks + stable physics (sleep, substeps, floor friction).
+  - Particle bed sits at bottom; rises up to ~800px max (no content overlap).
+  - Mobile animation disabled.
+  - Stable physics: true fixed substeps, dt clamp, sleep, floor friction.
+  - Tab switch/blur: pausing + velocity reset (no “explosions”).
+  - Idle overlap: sleepers still collide (weighted), zeroed velocity.
 {% endcomment %}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -10,111 +12,113 @@
 {%- assign sid = section.id -%}
 
 {%- style -%}
-  #ubundl-footer-{{ sid }}{
-    --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
-    --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
-    --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
-    --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
-    --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
-    --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
-    --footer-pad-b: {{ section.settings.pad_b | default: 40 }}px;
-    --particle-ceiling: 800px;
+#ubundl-footer-{{ sid }}{
+  --footer-bg: {{ section.settings.bg | default: '#0B0E1C' }};
+  --footer-text: {{ section.settings.text | default: '#FFFFFF' }};
+  --footer-muted: {{ section.settings.muted | default: 'rgba(255,255,255,.7)' }};
+  --footer-accent: {{ section.settings.accent_color | default: '#007BFF' }};
+  --footer-border: {{ section.settings.border | default: 'rgba(255,255,255,0.2)' }};
+  --footer-pad-t: {{ section.settings.pad_t | default: 80 }}px;
+  --footer-pad-b: {{ section.settings.pad_b | default: 40 }}px;
+  --particle-ceiling: 800px;
 
-    /* Accent RGB for Safari-safe focus shadow */
-    --accent-r: {{ section.settings.accent_color | color_extract: 'red' }};
-    --accent-g: {{ section.settings.accent_color | color_extract: 'green' }};
-    --accent-b: {{ section.settings.accent_color | color_extract: 'blue' }};
+  /* Accent RGB for Safari-safe focus shadow */
+  --accent-r: {{ section.settings.accent_color | color_extract: 'red' }};
+  --accent-g: {{ section.settings.accent_color | color_extract: 'green' }};
+  --accent-b: {{ section.settings.accent_color | color_extract: 'blue' }};
 
-    background: var(--footer-bg);
-    color: var(--footer-text);
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-    position: relative;
-    overflow: hidden;
-  }
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
 
-  /* Animation overlay: bottom-anchored, height ≤ 800px (or footer height if smaller) */
-  .ub-footer__animation-wrapper{
-    position:absolute;
-    left:0; right:0; bottom:0;
-    height:min(var(--particle-ceiling), 100%);
-    z-index:1;
-    pointer-events:none; /* keep links clickable */
-  }
-  .particle-canvas-{{ sid }}{
-    position:absolute; inset:0;
-    width:100%; height:100%;
-    pointer-events:none;
-    opacity:0; transition:opacity .8s ease-in-out;
-  }
-  .particle-canvas-{{ sid }}.loaded{ opacity:1; }
+/* Animation overlay: bottom-anchored, height ≤ 800px (or footer height if smaller) */
+.ub-footer__animation-wrapper{
+  position:absolute; left:0; right:0; bottom:0;
+  height:min(var(--particle-ceiling), 100%);
+  z-index:1;
+  pointer-events:none; /* keep links clickable */
+}
+.particle-canvas-{{ sid }}{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  opacity:0; transition:opacity .8s ease-in-out;
+}
+.particle-canvas-{{ sid }}.loaded{ opacity:1; }
 
-  /* Content */
-  .ub-footer__content-wrapper{
-    max-width:1200px; width:100%;
-    margin:0 auto;
-    padding:var(--footer-pad-t) 24px var(--footer-pad-b);
-    position:relative; z-index:2;
-    display:grid; grid-template-columns:1fr 1.5fr; gap:64px;
-  }
-  @media (max-width: 992px){
-    .ub-footer__content-wrapper{ grid-template-columns:1fr; gap:48px; padding:40px 24px; }
-  }
+/* Content */
+.ub-footer__content-wrapper{
+  max-width:1200px; width:100%;
+  margin:0 auto;
+  padding:var(--footer-pad-t) 24px var(--footer-pad-b);
+  position:relative; z-index:2;
+  display:grid; grid-template-columns:1fr 1.5fr; gap:64px;
+}
+@media (max-width: 992px){
+  .ub-footer__content-wrapper{ grid-template-columns:1fr; gap:48px; padding:40px 24px; }
+}
 
-  .ub-footer__newsletter-wrapper{ display:flex; flex-direction:column; }
-  .ub-footer__newsletter-title{ font-size:clamp(32px,5vw,48px); font-weight:700; line-height:1.2; margin:0 0 24px; color:var(--footer-text); }
-  .ub-footer__newsletter-form{ display:flex; flex-direction:column; gap:16px; max-width:420px; }
-  .ub-footer__newsletter-input{
-    width:100%; height:52px; border:1px solid var(--footer-border);
-    background:transparent; color:var(--footer-text); border-radius:8px;
-    padding:14px 16px; font-size:16px; outline:none; transition:all .18s ease;
-  }
-  /* Safari-safe focus ring (fallback first), then color-mix if supported */
+.ub-footer__newsletter-wrapper{ display:flex; flex-direction:column; }
+.ub-footer__newsletter-title{ font-size:clamp(32px,5vw,48px); font-weight:700; line-height:1.2; margin:0 0 24px; color:var(--footer-text); }
+.ub-footer__newsletter-form{ display:flex; flex-direction:column; gap:16px; max-width:420px; }
+.ub-footer__newsletter-input{
+  width:100%; height:52px; border:1px solid var(--footer-border);
+  background:transparent; color:var(--footer-text); border-radius:8px;
+  padding:14px 16px; font-size:16px; outline:none; transition:all .18s ease;
+}
+/* Safari-safe focus ring (fallback first), then color-mix if supported */
+.ub-footer__newsletter-input:focus{
+  box-shadow:0 0 0 3px rgba(var(--accent-r), var(--accent-g), var(--accent-b), .22);
+  border-color:var(--footer-accent);
+}
+@supports (box-shadow: 0 0 0 3px color-mix(in srgb, #fff 10%, transparent)){
   .ub-footer__newsletter-input:focus{
-    box-shadow:0 0 0 3px rgba(var(--accent-r), var(--accent-g), var(--accent-b), .22);
-    border-color:var(--footer-accent);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
   }
-  @supports (box-shadow: 0 0 0 3px color-mix(in srgb, #fff 10%, transparent)){
-    .ub-footer__newsletter-input:focus{
-      box-shadow:0 0 0 3px color-mix(in srgb, var(--footer-accent) 22%, transparent);
-    }
-  }
+}
 
-  .ub-footer__form-message{ font-size:12px; margin-top:8px; opacity:0; transition:all .3s; }
-  .ub-footer__form-message.show{ opacity:1; }
-  .ub-footer__form-message.error{ color:#ff4757; }
-  .ub-footer__form-message.success{ color:#2ed573; }
-  .ub-footer__privacy-text{ font-size:12px; color:var(--footer-muted); margin-top:16px; max-width:420px; }
-  .ub-footer__privacy-text a{ color:var(--footer-muted); text-decoration:underline; }
-  .ub-footer__honeypot{ position:absolute; left:-9999px; }
+.ub-footer__form-message{ font-size:12px; margin-top:8px; opacity:0; transition:all .3s; }
+.ub-footer__form-message.show{ opacity:1; }
+.ub-footer__form-message.error{ color:#ff4757; }
+.ub-footer__form-message.success{ color:#2ed573; }
+.ub-footer__privacy-text{ font-size:12px; color:var(--footer-muted); margin-top:16px; max-width:420px; }
+.ub-footer__privacy-text a{ color:var(--footer-muted); text-decoration:underline; }
+.ub-footer__honeypot{ position:absolute; left:-9999px; }
 
-  .ub-footer__links-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
-  @media (max-width:768px){ .ub-footer__links-grid{ grid-template-columns:repeat(2,1fr); } }
-  .ub-footer__column-title{ font-size:16px; font-weight:700; color:var(--footer-text); margin:0 0 20px; }
-  .ub-footer__links{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; }
-  .ub-footer__links a, .ub-footer__contact-info p{ color:var(--footer-muted); text-decoration:none; font-size:15px; transition:color .18s; margin:0; }
-  .ub-footer__links a:hover{ color:var(--footer-accent); }
-  .ub-footer__contact-info a{ color:var(--footer-muted); text-decoration:none; }
-  .ub-footer__contact-info a:hover{ color:var(--footer-accent); text-decoration:underline; }
+/* Links grid */
+.ub-footer__links-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
+@media (max-width:768px){ .ub-footer__links-grid{ grid-template-columns:repeat(2,1fr); } }
+.ub-footer__column-title{ font-size:16px; font-weight:700; color:var(--footer-text); margin:0 0 20px; }
+.ub-footer__links{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; }
+.ub-footer__links a, .ub-footer__contact-info p{ color:var(--footer-muted); text-decoration:none; font-size:15px; transition:color .18s; margin:0; }
+.ub-footer__links a:hover{ color:var(--footer-accent); }
+.ub-footer__contact-info a{ color:var(--footer-muted); text-decoration:none; }
+.ub-footer__contact-info a:hover{ color:var(--footer-accent); text-decoration:underline; }
 
-  .ub-footer__collapsible-header{ display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
-  .ub-footer__collapsible-header .ub-footer__column-title{ margin:0; transition:color .3s; }
-  .ub-footer__collapsible-header:hover .ub-footer__column-title{ color:var(--footer-accent); }
-  .ub-footer__collapsible-icon{ font-size:28px; font-weight:300; color:var(--footer-muted); transition:transform .3s; line-height:1; }
-  .ub-footer__column--collapsible.active .ub-footer__collapsible-icon{ transform:rotate(45deg); }
-  .ub-footer__collapsible-content{ max-height:0; overflow:hidden; transition:max-height .4s ease-out; }
-  .ub-footer__column--collapsible.active .ub-footer__collapsible-content{ max-height:300px; padding-top:20px; }
+/* Collapsible contact column */
+.ub-footer__collapsible-header{ display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+.ub-footer__collapsible-header .ub-footer__column-title{ margin:0; transition:color .3s; }
+.ub-footer__collapsible-header:hover .ub-footer__column-title{ color:var(--footer-accent); }
+.ub-footer__collapsible-icon{ font-size:28px; font-weight:300; color:var(--footer-muted); transition:transform .3s; line-height:1; }
+.ub-footer__column--collapsible.active .ub-footer__collapsible-icon{ transform:rotate(45deg); }
+.ub-footer__collapsible-content{ max-height:0; overflow:hidden; transition:max-height .4s ease-out; }
+.ub-footer__column--collapsible.active .ub-footer__collapsible-content{ max-height:400px; padding-top:20px; }
 
-  .ub-cta{
-    position:relative; display:inline-flex; align-items:center; justify-content:center;
-    text-decoration:none; border-radius:8px; height:52px;
-    font:700 16px/1 'Inter', sans-serif; padding:14px 24px;
-    border:1px solid var(--footer-text); color:var(--footer-text);
-    background:transparent; cursor:pointer; transition:all .18s; max-width:420px;
-  }
-  .ub-cta:hover{ background:var(--footer-text); color:var(--footer-bg); }
+/* CTA */
+.ub-cta{
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  text-decoration:none; border-radius:8px; height:52px;
+  font:700 16px/1 'Inter', sans-serif; padding:14px 24px;
+  border:1px solid var(--footer-text); color:var(--footer-text);
+  background:transparent; cursor:pointer; transition:all .18s; max-width:420px;
+}
+.ub-cta:hover{ background:var(--footer-text); color:var(--footer-bg); }
 
-  /* Mobile: hide animation layer entirely */
-  @media (max-width:768px){ .ub-footer__animation-wrapper{ display:none; } }
+/* Mobile: hide animation layer entirely */
+@media (max-width:768px){ .ub-footer__animation-wrapper{ display:none; } }
 {%- endstyle -%}
 
 <footer id="ubundl-footer-{{ sid }}">
@@ -150,7 +154,7 @@
               <h4 class="ub-footer__column-title">{{ block.settings.title }}</h4>
               {%- if block.settings.menu != blank -%}
               <ul class="ub-footer__links">
-                {%- for link in linklists[block.settings.menu].links -%}
+                {%- for link in block.settings.menu.links -%}
                   <li><a href="{{ link.url }}">{{ link.title }}</a></li>
                 {%- endfor -%}
               </ul>
@@ -195,20 +199,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionId = '{{ section.id }}';
   const sectionEl = document.getElementById(`ubundl-footer-${sectionId}`);
   const wrapper = document.getElementById(`particle-animation-wrapper-${sectionId}`);
-  if(!sectionEl || !wrapper) return;
+  if(!sectionEl || !wrapper || typeof gsap === 'undefined') return;
 
-  const isMobile = window.matchMedia('(max-width: 768px)');
-  const isMobileNow = isMobile.matches;
-  if(isMobileNow){ wrapper.style.display='none'; return; }
+  // Disable animation on mobile
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  if(isMobile){ wrapper.style.display='none'; return; }
 
   const canvas = wrapper.querySelector(`#particle-canvas-${sectionId}`);
-  if(!canvas || typeof gsap === 'undefined') return;
+  if(!canvas) return;
 
   class FooterParticleBedPBD {
     constructor(container, canvasEl, opts = {}){
       this.container = container;
       this.canvas = canvasEl;
-      this.ctx = this.canvas.getContext('2d', {alpha:true});
+      this.ctx = this.canvas.getContext('2d', { alpha: true });
 
       this.cfg = Object.assign({
         particleCount: {{ section.settings.particle_count | default: 600 }},
@@ -224,11 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
         idleFreqMax: 0.85,
         particleColor: '{{ section.settings.particle_color }}',
         accentColor: '{{ section.settings.accent_color }}',
-        sleepFrames: 45,              // frames below threshold before sleeping
-        sleepSpeedThresh: 9,          // slightly lower than settle threshold
-        floorFriction: 0.92,          // extra damping near floor
-        maxStep: 1/30,                // substep threshold
-        fixedStep: 1/60               // substep duration
+        sleepFrames: 45,        // frames below threshold before sleeping
+        sleepSpeedThresh: 9,    // slightly lower than settle threshold
+        floorFriction: 0.92,    // extra damping near floor
+        maxCatch: 0.25,         // clamp giant catch-up (tab switches)
+        fixedStep: 1/60         // true fixed substep
       }, opts);
 
       this.P = this.Pprev = this.V = this.phase = this.freq = this.sleep = this.sleepTimer = this.supported = this.influence = null;
@@ -252,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         this.ro.observe(this.container);
       }else{
         this.onResize = () => this.applySize();
-        window.addEventListener('resize', this.onResize, {passive:true});
+        window.addEventListener('resize', this.onResize, { passive:true });
       }
 
       const N = this.cfg.particleCount;
@@ -267,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
       this.influence = new Float32Array(N);
       this.seedParticles();
 
-      // Pointer tracking (pointermove first, fallback to mousemove)
+      // Pointer tracking
       this.onMove = (e) => {
         const rect = this.container.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -278,9 +282,9 @@ document.addEventListener('DOMContentLoaded', () => {
         this.mouse.x = x; this.mouse.y = y; this.mouse.t = t;
         this.mouse.px = x; this.mouse.py = y;
       };
-      sectionEl.addEventListener('pointermove', this.onMove, {passive:true});
-      sectionEl.addEventListener('mousemove', this.onMove, {passive:true});
-      sectionEl.addEventListener('mouseleave', () => { this.mouse.x = this.mouse.y = -1e9; this.mouse.v = 0; }, {passive:true});
+      sectionEl.addEventListener('pointermove', this.onMove, { passive:true });
+      sectionEl.addEventListener('mousemove', this.onMove, { passive:true });
+      sectionEl.addEventListener('mouseleave', () => { this.mouse.x = this.mouse.y = -1e9; this.mouse.v = 0; }, { passive:true });
 
       // Reduced motion
       this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -289,13 +293,13 @@ document.addEventListener('DOMContentLoaded', () => {
       else if(this.mq.addListener) this.mq.addListener(this.onMQ);
       this.onMQ();
 
-      // Visibility (fallback: always on)
+      // Visibility / intersection
       if('IntersectionObserver' in window){
         this.io = new IntersectionObserver(([entry]) => {
           this.isVisible = !!entry.isIntersecting;
           if(this.isVisible){ this.canvas.classList.add('loaded'); if(!this.mq.matches) this.start(); }
           else this.stop();
-        }, {threshold:0.1});
+        }, { threshold:0.1 });
         this.io.observe(this.container);
       }else{
         this.canvas.classList.add('loaded');
@@ -362,18 +366,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     tick(){
-      let now = performance.now()*0.001;
+      const now = performance.now() * 0.001;
       let dt = Math.max(1e-3, now - this.lastTime);
       this.lastTime = now;
 
-      // Sub-stepping for large frames (tab switch, slow devices)
-      if(dt > this.cfg.maxStep){
-        const steps = Math.min(6, Math.ceil(dt / this.cfg.fixedStep));
-        const h = dt / steps;
-        for(let s=0;s<steps;s++){ this.simTime += h; this.step(h); }
-      }else{
-        this.simTime += dt; this.step(dt);
-      }
+      // Clamp giant catch-ups (tab switches, CPU stalls)
+      dt = Math.min(dt, this.cfg.maxCatch);
+
+      // True fixed substepping
+      const h = this.cfg.fixedStep;
+      while (dt > h) { this.simTime += h; this.step(h); dt -= h; }
+      if (dt > 0)   { this.simTime += dt; this.step(dt); }
+
       this.draw();
     }
 
@@ -398,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for(let i=0;i<N;i++){
         const ix=i*2;
 
-        // Wake if near mouse or moving attractor
+        // Wake if near mouse
         if(this.sleep[i]){
           const dxm = (mx>-1e8)? this.P[ix]-mx : 9999;
           const dym = (my>-1e8)? this.P[ix+1]-my : 9999;
@@ -468,30 +472,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if(this.P[ix+1] < r) this.P[ix+1]=r;
       }
 
-      // Collisions (grid + solver)
+      // Collisions (grid + solver) — include sleepers with reduced weight
       const nbr = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
       const minDist = ps*1.8, minDist2 = minDist*minDist;
-      for(let pass=0; pass<this.cfg.solverPasses; pass++){
+
+      // Slightly increase passes if frame was large
+      const basePasses = solverPasses;
+      const extra = (dt > 1/120) ? 2 : 0;
+      const passes = Math.min(8, basePasses + extra);
+
+      for (let pass = 0; pass < passes; pass++) {
         const grid = this.buildGrid();
-        for(let i=0;i<N;i++){
-          if(this.sleep[i]) continue;
-          const ix=i*2, xi=this.P[ix], yi=this.P[ix+1];
-          const gx=(xi/this.cellSize)|0, gy=(yi/this.cellSize)|0;
-          for(const off of nbr){
-            const bucket = grid.get((gx+off[0])+','+(gy+off[1]));
-            if(!bucket) continue;
-            for(const j of bucket){
-              if(j<=i || this.sleep[j]) continue;
-              const jx=j*2;
-              const dx=this.P[jx]-xi, dy=this.P[jx+1]-yi;
-              const d2=dx*dx + dy*dy;
-              if(d2 < minDist2 && d2 > 1e-8){
-                const d = Math.sqrt(d2), nx=dx/d, ny=dy/d;
-                const overlap=(minDist - d), half=overlap*0.5;
-                const biasY = 0.18*overlap;
-                this.P[ix]   -= nx*half; this.P[ix+1]   -= ny*half - biasY;
-                this.P[jx]   += nx*half; this.P[jx+1]   += ny*half - biasY;
-              }
+        for (let i = 0; i < N; i++) {
+          const ix = i*2, xi = this.P[ix], yi = this.P[ix+1];
+          const gx = (xi/this.cellSize)|0, gy = (yi/this.cellSize)|0;
+
+          for (const off of nbr) {
+            const bucket = grid.get(`${gx+off[0]},${gy+off[1]}`); if (!bucket) continue;
+            for (const j of bucket) {
+              if (j <= i) continue;
+              const jx = j*2, dx = this.P[jx] - xi, dy = this.P[jx+1] - yi;
+              const d2 = dx*dx + dy*dy; if (d2 >= minDist2 || d2 <= 1e-8) continue;
+
+              const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
+              const overlap = (minDist - d);
+
+              // sleepers are “heavier” but still respond
+              let wi = this.sleep[i] ? 0.15 : 0.5;
+              let wj = this.sleep[j] ? 0.15 : 0.5;
+              const sum = wi + wj; wi /= sum; wj /= sum;
+
+              const biasY = 0.18 * overlap;
+              this.P[ix]     -= nx * overlap * wi; this.P[ix+1]   -= ny * overlap * wi - biasY * wi;
+              this.P[jx]     += nx * overlap * wj; this.P[jx+1]   += ny * overlap * wj - biasY * wj;
             }
           }
         }
@@ -508,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const vy = (this.P[ix+1]-this.Pprev[ix+1]) / dt;
         this.V[ix]=vx; this.V[ix+1]=vy;
 
-        // Support check: ground or any particle just below
+        // Support check: on floor or supported by something beneath
         this.supported[i] = (this.P[ix+1] >= h - r - 0.5) ? 1 : 0;
         if(!this.supported[i]){
           const psR = this.cfg.pointSize*1.8;
@@ -523,7 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const sp2 = vx*vx + vy*vy;
 
-        // Gentle idle wobble when supported and slow (but not sleeping)
+        // Gentle idle wobble only when slow, supported, and not sleeping
         if(this.supported[i] && sp2 < slow2 && !this.sleep[i]){
           const wob = Math.sin(this.phase[i] + this.simTime*Math.PI*2*this.freq[i]) * this.cfg.idleAmp;
           this.P[ix+1] += wob*0.02;
@@ -536,6 +549,12 @@ document.addEventListener('DOMContentLoaded', () => {
           if(this.sleepTimer[i] >= this.cfg.sleepFrames){ this.sleep[i]=1; }
         }else{
           this.sleep[i]=0; this.sleepTimer[i]=0;
+        }
+
+        // Keep sleepers perfectly at rest (prevents slow sag/overlap)
+        if (this.sleep[i]) {
+          this.Pprev[ix]   = this.P[ix];
+          this.Pprev[ix+1] = this.P[ix+1];
         }
       }
     }
@@ -555,6 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
         this.ctx.fill();
       }
 
+      // blue “star”
       this.ctx.fillStyle = this.cfg.accentColor;
       this.ctx.beginPath();
       this.ctx.arc((this.blueStar.x+0.5)|0, (this.blueStar.y+0.5)|0, this.blueStar.radius/2, 0, Math.PI*2);
@@ -601,13 +621,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const bed = new FooterParticleBedPBD(wrapper, canvas);
   bed.init();
 
+  // Visibility/focus guards: prevent dt spikes from entering integrator
+  const resetAndResume = () => {
+    bed.lastTime = performance.now() * 0.001;
+    if (bed.Pprev && bed.P) bed.Pprev.set(bed.P); // zero velocity on resume
+    bed.mouse.v = 0;                              // clear stale pointer velocity
+    bed.start();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) bed.stop(); else resetAndResume();
+  });
+  window.addEventListener('blur',  () => bed.stop());
+  window.addEventListener('focus', () => resetAndResume());
+
   sectionEl.addEventListener('shopify:section:unload', () => bed.cleanup());
 });
 </script>
 
 {% schema %}
 {
-  "name": "Ubundl Footer V6 Particle",
+  "name": "Ubundl Footer V7 Particle",
   "settings": [
     { "type": "header", "content": "🎨 Color Palette" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#000000" },
@@ -671,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ],
   "presets": [
     {
-      "name": "Ubundl Footer V6 Particle",
+      "name": "Ubundl Footer V7 Particle",
       "blocks": [
         { "type": "social_column" },
         { "type": "link_list_column", "settings": { "title": "Legalities" } },
