@@ -102,7 +102,7 @@
   .ub-footer__collapsible-icon{ font-size:28px; font-weight:300; color:var(--footer-muted); transition:transform .3s; line-height:1; }
   .ub-footer__column--collapsible.active .ub-footer__collapsible-icon{ transform:rotate(45deg); }
   .ub-footer__collapsible-content{ max-height:0; overflow:hidden; transition:max-height .4s ease-out; }
-  .ub-footer__column--collapsible.active .ub-footer__collapsible-content{ max-height:400px; padding-top:20px; }
+  .ub-footer__column--collapsible.active .ub-footer__collapsible-content{ max-height:300px; padding-top:20px; }
 
   .ub-cta{
     position:relative; display:inline-flex; align-items:center; justify-content:center;
@@ -362,22 +362,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     tick(){
-  const now = performance.now() * 0.001;
-  let dt = Math.max(1e-3, now - this.lastTime);
-  this.lastTime = now;
+      let now = performance.now()*0.001;
+      let dt = Math.max(1e-3, now - this.lastTime);
+      this.lastTime = now;
 
-  // clamp giant catch-up (tab switches) to 0.25s total
-  const maxCatch = 0.25;
-  dt = Math.min(dt, maxCatch);
-
-  // true fixed substepping (no 6-step cap)
-  const h = this.cfg.fixedStep; // ~1/60
-  while (dt > h) { this.simTime += h; this.step(h); dt -= h; }
-  if (dt > 0)   { this.simTime += dt; this.step(dt); }
-
-  this.draw();
-}
-
+      // Sub-stepping for large frames (tab switch, slow devices)
+      if(dt > this.cfg.maxStep){
+        const steps = Math.min(6, Math.ceil(dt / this.cfg.fixedStep));
+        const h = dt / steps;
+        for(let s=0;s<steps;s++){ this.simTime += h; this.step(h); }
+      }else{
+        this.simTime += dt; this.step(dt);
+      }
+      this.draw();
+    }
 
     step(dt){
       const N = this.cfg.particleCount;
@@ -469,11 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(this.P[ix+1] > h-r) this.P[ix+1]=h-r;
         if(this.P[ix+1] < r) this.P[ix+1]=r;
       }
-// right before collisions:
-const basePasses = this.cfg.solverPasses; // 6
-const extra = (dt > 1/120) ? 2 : 0;       // add a bit when frames are larger
-const passes = Math.min(8, basePasses + extra);
-for (let pass = 0; pass < passes; pass++) { /* buildGrid + solve */ }
+
       // Collisions (grid + solver)
       const nbr = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
       const minDist = ps*1.8, minDist2 = minDist*minDist;
@@ -502,35 +496,7 @@ for (let pass = 0; pass < passes; pass++) { /* buildGrid + solve */ }
           }
         }
       }
-// BEFORE you had: if (this.sleep[i]) continue; and also skipped sleep[j]
-for (let pass = 0; pass < this.cfg.solverPasses; pass++) {
-  const grid = this.buildGrid();
-  for (let i = 0; i < N; i++) {
-    const ix = i*2, xi = this.P[ix], yi = this.P[ix+1];
-    const gx = (xi/this.cellSize)|0, gy = (yi/this.cellSize)|0;
 
-    for (const off of nbr) {
-      const bucket = grid.get(`${gx+off[0]},${gy+off[1]}`); if (!bucket) continue;
-      for (const j of bucket) {
-        if (j <= i) continue;
-        const jx = j*2, dx = this.P[jx] - xi, dy = this.P[jx+1] - yi;
-        const d2 = dx*dx + dy*dy; if (d2 >= minDist2 || d2 <= 1e-8) continue;
-
-        const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
-        const overlap = (minDist - d);
-
-        // sleeping particles move less (feel heavier), but still enforce spacing
-        let wi = this.sleep[i] ? 0.15 : 0.5;
-        let wj = this.sleep[j] ? 0.15 : 0.5;
-        const sum = wi + wj; wi /= sum; wj /= sum;
-
-        const biasY = 0.18 * overlap;
-        this.P[ix]     -= nx * overlap * wi; this.P[ix+1]   -= ny * overlap * wi - biasY * wi;
-        this.P[jx]     += nx * overlap * wj; this.P[jx+1]   += ny * overlap * wj - biasY * wj;
-      }
-    }
-  }
-}
       // Velocity update, support + sleep
       const slow2 = this.cfg.settleSpeedThresh * this.cfg.settleSpeedThresh;
       const sleep2 = this.cfg.sleepSpeedThresh * this.cfg.sleepSpeedThresh;
@@ -554,16 +520,7 @@ for (let pass = 0; pass < this.cfg.solverPasses; pass++) {
             if(jy - this.P[ix+1] < psR*1.2){ this.supported[i]=1; break; }
           }
         }
-for (let i = 0; i < N; i++) {
-  const ix = i*2;
-  // ...your vx/vy calc, support, wobble, sleep logic...
 
-  // NEW: keep sleepers perfectly at rest so they don’t slowly sag/overlap
-  if (this.sleep[i]) {
-    this.Pprev[ix]   = this.P[ix];
-    this.Pprev[ix+1] = this.P[ix+1];
-  }
-}
         const sp2 = vx*vx + vy*vy;
 
         // Gentle idle wobble when supported and slow (but not sleeping)
@@ -643,26 +600,6 @@ for (let i = 0; i < N; i++) {
 
   const bed = new FooterParticleBedPBD(wrapper, canvas);
   bed.init();
-  <script type="module">
-  // ... your code above ...
-  const bed = new FooterParticleBedPBD(wrapper, canvas);
-  bed.init();
-
-  // NEW: visibility/focus guards so dt spikes never enter the integrator
-  const resetAndResume = () => {
-    bed.lastTime = performance.now() * 0.001;
-    bed.Pprev.set(bed.P);       // zero velocity on resume
-    bed.mouse.v = 0;            // kill any stale pointer velocity
-    bed.start();
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) bed.stop(); else resetAndResume();
-  });
-  window.addEventListener('blur',  () => bed.stop());
-  window.addEventListener('focus', () => resetAndResume());
-
-  sectionEl.addEventListener('shopify:section:unload', () => bed.cleanup());
-</script>
 
   sectionEl.addEventListener('shopify:section:unload', () => bed.cleanup());
 });
