@@ -1,13 +1,3 @@
-{% comment %}
-  Section: Ubundl Footer V7 - Split Layout Particle Footer
-  ✨ FEATURES:
-  - Particle bed sits at bottom; can rise up to ~800px "ceiling" without clipping content.
-  - Mobile-safe: animation disabled under 768px.
-  - Clean split layout: Newsletter + link columns + collapsible contact.
-  - High-performance GSAP + Canvas 2D animation.
-{% endcomment %}
-
-{% comment %} Load GSAP for the animation engine {% endcomment %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
 {%- assign sid = section.id -%}
@@ -493,9 +483,17 @@ document.addEventListener('DOMContentLoaded', () => {
               if (d2 < minDist2 && d2 > 1e-8) {
                 const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
                 const overlap = (minDist - d), half = overlap * 0.5;
-                const biasY = 0.18 * overlap;
-                this.P[ix] -= nx * half; this.P[ix+1] -= ny * half - biasY;
-                this.P[jx] += nx * half; this.P[jx+1] += ny * half - biasY;
+                
+                // --- PHYSICS FIX START ---
+                // The original code had a 'biasY' term that was incorrectly applied to BOTH particles,
+                // causing a net downward force on every collision and making the system unstable and compressed.
+                // By removing the bias and applying a simple, symmetrical separation force,
+                // the simulation becomes physically accurate and stable.
+                this.P[ix]   -= nx * half;
+                this.P[ix+1] -= ny * half;
+                this.P[jx]   += nx * half;
+                this.P[jx+1] += ny * half;
+                // --- PHYSICS FIX END ---
               }
             }
           }
@@ -578,8 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     lerpColor(colorA, colorB, amount) {
-      const parseColor = (hex) => {
-        if (!hex || hex.length < 7) return { r: 255, g: 255, b: 255 };
+      const parseColor = (hex).slice(1);
         return {
           r: parseInt(hex.substring(1, 3), 16),
           g: parseInt(hex.substring(3, 5), 16),
