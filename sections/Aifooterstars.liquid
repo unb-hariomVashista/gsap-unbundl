@@ -1,5 +1,5 @@
 {% comment %}
-  Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
+Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
   - Particle bed sits at bottom; can rise up to ~800px without clipping content.
   - Mobile disabled.
   - Cross-browser fallbacks + stable physics (sleep, substeps, floor friction).
@@ -488,9 +488,8 @@ document.addEventListener('DOMContentLoaded', () => {
               if(d2 < minDist2 && d2 > 1e-8){
                 const d = Math.sqrt(d2), nx=dx/d, ny=dy/d;
                 const overlap=(minDist - d), half=overlap*0.5;
-                const biasY = 0.18*overlap;
-                this.P[ix]   -= nx*half; this.P[ix+1]   -= ny*half - biasY;
-                this.P[jx]   += nx*half; this.P[jx+1]   += ny*half - biasY;
+                this.P[ix]   -= nx*half; this.P[ix+1]   -= ny*half;
+                this.P[jx]   += nx*half; this.P[jx+1]   += ny*half;
               }
             }
           }
