@@ -1,0 +1,404 @@
+<style>
+  .open-application-form {
+    background-color: #0A0A0F;
+    padding: 60px 120px;
+    color: #fff;
+  }
+  .contact-detail {
+    background: #0A0A0F;
+    color: #fff;
+    padding: 0 0 80px;
+    text-align: center;
+  }
+
+  .contact-detail-heading {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    letter-spacing: 0.01em;
+    color: #fff;
+    margin-top: 0;
+  }
+
+  .contact-detail-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .contact-detail-phone,
+  .contact-detail-email {
+    background: #181818;
+    border-radius: 8px;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    min-width: 230px;
+    justify-content: space-between;
+    margin: 0 0 8px;
+  }
+
+  .contact-detail-label {
+    font-family: var(--mulish-regular);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .contact-detail-link {
+    font-family: var(--mulish-regular);
+    color: #6A83FF;
+    font-size: 24px;
+    text-decoration: underline;
+    font-weight: 400;
+    word-break: break-all;
+  }
+
+  @media (min-width: 800px) {
+    .contact-detail-group {
+      flex-direction: row;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .contact-detail-phone,
+    .contact-detail-email {
+      min-width: 360px;
+      margin: 0;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .open-application-form {
+      background-color: #0A0A0F;
+      padding: 30px 20px;
+    }
+  }
+
+  /* Input CSS */
+
+  .app-form-input {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-label {
+    font-family: var(--mulish-bold);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    letter-spacing: 0;
+    line-height: 120%;
+  }
+
+  .app-required {
+    color: #fff;
+    margin-left: 2px;
+    font-size: 1rem;
+    vertical-align: middle;
+  }
+
+  .app-input {
+    background: #0A0A0F;
+    border: 1px solid #8A8A8A;
+    border-radius: 6px;
+    padding: 20px;
+    color: #b6b2bb;
+    font-size: 20px;
+    font-weight: 400;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .app-select {
+    background: #0A0A0F;
+    border: 1px solid #8A8A8A;
+    border-radius: 6px;
+    padding: 20px;
+    color: #b6b2bb;
+    font-size: 20px;
+    font-weight: 400;
+    outline: none;
+    transition: border 0.2s;
+    appearance: none;
+    background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/down-arrow.png?v=1758089975');
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 1rem auto;
+    cursor: pointer;
+  }
+
+  .app-input:focus-visible,
+  .app-select:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .submit-contain {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 70px 0 30px;
+  }
+
+  .app-submit-btn {
+    background-color: #2146FF;
+    padding: 15px 90px;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--mulish-bold);
+    cursor: pointer;
+  }
+
+  .open-application-form .app-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+  }
+
+  .open-application-form .app-form .app-form-group {
+    flex: 0 0 calc(50% - 20px)
+  }
+
+  .open-application-form .app-form-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 80px 0;
+  }
+
+  .open-application-form .app-form-heading {
+    font-family: var(--mulish-extraBold);
+    font-size: 40px;
+    margin: 0;
+    color: #fff;
+  }
+  .open-application-form .head-helper {
+    font-family: var(--mulish-bold);
+    font-size: 24px;
+    color: #6A83FF;
+    text-decoration: underline;
+    margin: 0;
+  }
+  .open-application-form .experience-group {
+    display: flex;
+    gap: 16px;
+  }
+  .open-application-form .app-input[type=number] {
+    -moz-appearance: textfield;
+  }
+  .open-application-form .app-input[type=file] {
+    cursor: pointer;
+  }
+  .open-application-form .exp-input {
+    flex: 0 0 calc(50% - 16px)
+  }
+  .open-application-form .app-input[type=number]::-webkit-inner-spin-button,
+  .open-application-form .app-input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+
+  @media screen and (max-width: 768px) {
+    .open-application-form .app-form .app-form-group {
+      flex: 0 0 100%;
+    }
+  }
+
+</style>
+
+<section class="open-application-form">
+  <div class="contact-detail">
+    <h2 class="contact-detail-heading">Contact details</h2>
+    <div class="contact-detail-group">
+      <div class="contact-detail-phone">
+        <span class="contact-detail-label">Call</span>
+        <a class="contact-detail-link" href="tel:9090909090">9090909090</a>
+      </div>
+      <div class="contact-detail-email">
+        <span class="contact-detail-label">Email</span>
+        <a class="contact-detail-link" href="mailto:hr@unbundl.com">hr@unbundl.com</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-form-container">
+
+    <div class="app-form-head">
+      <p class="head-helper">Couldn’t Find a Match?</p>
+      <h2 class="app-form-heading">Send Your Application</h2>
+    </div>
+
+    {%- form 'contact'
+      , id: 'ContactForm' -%}
+
+      <div class="app-form">
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="name">Name*</label>
+          <input
+            type="text"
+            id="name"
+            class="app-input"
+            name="contact[name]"
+            placeholder="Aman" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="email">Email*</label>
+          <input
+            type="text"
+            id="email"
+            class="app-input"
+            name="contact[email]"
+            placeholder="abc@xyz.com" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="phone">Phone*</label>
+          <input
+            type="text"
+            id="phone"
+            class="app-input"
+            name="contact[phone]"
+            placeholder="7878789090" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="location">Current Location*</label>
+          <input
+            type="text"
+            id="location"
+            class="app-input"
+            name="contact[location]"
+            placeholder="Location" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="department">Department (you wish to apply to)</label>
+          <select
+            class="app-select"
+            name="contact[department]"
+            id="department">
+            <option value="design" selected>Design</option>
+            <option value="seo">SEO</option>
+            <option value="marketing">Marketing</option>
+            <option value="tech">Tech</option>
+          </select>
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="position">Position (you wish to apply for)</label>
+          <select
+            class="app-select"
+            name="contact[position]"
+            id="position">
+            <option value="graphic designer" selected>Graphic Designer</option>
+            <option value="position">Position</option>
+          </select>
+        </div>
+
+        <div class="app-form-group">
+          <p class="app-label experience-head">Experience*</p>
+          <div class="experience-group">
+
+            <div class="app-form-input exp-input">
+              <input
+                type="number"
+                id="experience-years"
+                class="app-input"
+                name="contact[experience-years]"
+                placeholder="0" />
+            </div>
+            <div class="app-form-input exp-input">
+              <input
+                type="number"
+                id="experience-months"
+                class="app-input"
+                name="contact[experience-months]"
+                placeholder="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="linkedin">LinkedIn URL</label>
+          <input
+            type="text"
+            id="linkedin"
+            class="app-input"
+            name="contact[linkedin]"
+            placeholder="....." />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="notice-period">Notice Period (in days)</label>
+          <input
+            type="number"
+            id="notice-period"
+            class="app-input"
+            name="contact[notice-period]"
+            placeholder="0" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="resume">Resume*</label>
+          <input
+            type="file"
+            id="resume"
+            class="app-input"
+            name="contact[notice-period]"
+            placeholder="0" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="resume">Additional Files*</label>
+          <input
+            type="file"
+            id="additional-files"
+            class="app-input"
+            name="contact[additional-files]"
+            placeholder="0" />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="additional-links">Additional Links</label>
+          <input
+            type="text"
+            id="additional-links"
+            class="app-input"
+            name="contact[additional-links]"
+            placeholder="....." />
+        </div>
+
+      </div>
+
+      <div class="submit-contain">
+        <button class="app-submit-btn" type="submit">Submit Application</button>
+      </div>
+
+
+    {% endform %}
+  </div>
+
+</section>
+
+
+{% schema %}
+  {
+    "name": "Open Application Form",
+    "presets": [
+      {
+        "name": "Open Application Form"
+      }
+    ],
+    "settings": [],
+    "blocks": []
+  }
+{% endschema %}
