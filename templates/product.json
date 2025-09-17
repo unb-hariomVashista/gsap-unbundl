@@ -23,9 +23,23 @@
           "type": "title",
           "settings": {}
         },
+        "text_dgxhhB": {
+          "type": "text",
+          "settings": {
+            "text": "Starts from",
+            "text_style": "body"
+          }
+        },
         "price": {
           "type": "price",
           "settings": {}
+        },
+        "text_8eJaaV": {
+          "type": "text",
+          "settings": {
+            "text": "Note: Price may vary based on requirements",
+            "text_style": "body"
+          }
         },
         "variant_picker": {
           "type": "variant_picker",
@@ -59,7 +73,9 @@
       "block_order": [
         "vendor",
         "title",
+        "text_dgxhhB",
         "price",
+        "text_8eJaaV",
         "variant_picker",
         "quantity_selector",
         "buy_buttons",
