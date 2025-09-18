@@ -1,0 +1,52 @@
+<style>
+  .application-content {
+    margin-top: 76px;
+    padding: 80px 240px;
+  }
+
+  @media screen and (max-width: 990px) {
+    .application-content {
+      padding: 40px 60px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .application-content {
+      padding: 40px 20px;
+    }
+  }
+</style>
+
+
+<div class="application-content">
+  <div class="app-head-contain">
+    <div class="head-left">
+      <h1 class="app-head">{{ page.title }}</h1>
+    </div>
+    <a href="#singleApplicationForm" class="app-apply-btn">{{ section.settings.apply-button-text }}</a>
+  </div>
+
+  <div class="app-content">
+    {{ page.content }}
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Application content",
+    "settings": [
+      {
+        "type": "text",
+        "id": "apply-button-text",
+        "default": "Apply",
+        "label": "Apply button text"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Application content",
+        "settings": {}
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,739 @@
+<style>
+  .open-application-form {
+    background-color: #0A0A0F;
+    padding: 60px 120px;
+    color: #fff;
+  }
+  .contact-detail {
+    background: #0A0A0F;
+    color: #fff;
+    padding: 0 0 80px;
+    text-align: center;
+  }
+
+  .contact-detail-heading {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    letter-spacing: 0.01em;
+    color: #fff;
+    margin-top: 0;
+  }
+
+  .contact-detail-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .contact-detail-phone,
+  .contact-detail-email {
+    background: #181818;
+    border-radius: 8px;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    min-width: 230px;
+    justify-content: space-between;
+    margin: 0 0 8px;
+    gap: 10px;
+  }
+
+  .contact-detail-label {
+    font-family: var(--mulish-regular);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .contact-detail-link {
+    font-family: var(--mulish-regular);
+    color: #6A83FF;
+    font-size: 24px;
+    text-decoration: underline;
+    font-weight: 400;
+    word-break: break-all;
+  }
+
+  /* Input CSS */
+
+  .app-form-input {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+  }
+
+  .app-input-contain {
+    position: relative;
+    flex: 0 0 calc(50% - 20px);
+  }
+  .app-label {
+    font-family: var(--mulish-bold);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    letter-spacing: 0;
+    line-height: 120%;
+  }
+
+  .app-required {
+    color: #fff;
+    margin-left: 2px;
+    font-size: 1rem;
+    vertical-align: middle;
+  }
+
+  .app-input {
+    background: #0A0A0F;
+    border: 1px solid #8A8A8A;
+    border-radius: 4px;
+    padding: 20px;
+    color: #b6b2bb;
+    font-size: 20px;
+    font-weight: 400;
+    outline: none;
+    transition: border 0.2s;
+    width: 100%;
+  }
+
+  .app-select {
+    background: #0A0A0F;
+    border: 1px solid #8A8A8A;
+    border-radius: 6px;
+    padding: 20px;
+    color: #b6b2bb;
+    font-size: 20px;
+    font-weight: 400;
+    outline: none;
+    transition: border 0.2s;
+    appearance: none;
+    background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/down-arrow.png?v=1758089975');
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 1rem auto;
+    cursor: pointer;
+  }
+
+  .app-input:focus-visible,
+  .app-select:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .submit-contain {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 70px 0 30px;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-submit-btn {
+    background-color: #2146FF;
+    padding: 15px 90px;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--mulish-bold);
+    cursor: pointer;
+  }
+
+  .open-application-form .app-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+  }
+
+  .open-application-form .app-form .app-form-group {
+    flex: 0 0 calc(50% - 20px)
+  }
+
+  .open-application-form .app-form-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 80px 0;
+  }
+
+  .open-application-form .app-form-heading {
+    font-family: var(--mulish-extraBold);
+    font-size: 40px;
+    margin: 0;
+    color: #fff;
+  }
+  .open-application-form .head-helper {
+    font-family: var(--mulish-bold);
+    font-size: 24px;
+    color: #6A83FF;
+    text-decoration: underline;
+    margin: 0;
+  }
+  .open-application-form .experience-group {
+    display: flex;
+    gap: 16px;
+  }
+  .open-application-form .app-input[type=number] {
+    -moz-appearance: textfield;
+  }
+  .open-application-form .app-input[type=file] {
+    cursor: pointer;
+  }
+  .open-application-form .exp-input {
+    flex: 0 0 calc(50% - 16px);
+    position: relative;
+  }
+  .open-application-form .app-input[type=number]::-webkit-inner-spin-button,
+  .open-application-form .app-input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .open-application-form .exp-right {
+    font-family: var(--mulish-bold);
+    font-size: 20px;
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+
+  }
+
+
+  @media (min-width: 800px) {
+    .contact-detail-group {
+      flex-direction: row;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .contact-detail-phone,
+    .contact-detail-email {
+      min-width: 360px;
+      margin: 0;
+    }
+  }
+
+  @media screen and (max-width: 990px) {
+    .open-application-form {
+      padding: 40px 60px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .open-application-form {
+      background-color: #0A0A0F;
+      padding: 30px 20px;
+    }
+    .open-application-form .app-form-heading {
+      font-size: 28px;
+    }
+    .open-application-form .head-helper {
+      font-size: 24px;
+    }
+    .open-application-form .app-form .app-form-group {
+      flex: 0 0 100%;
+    }
+    .app-submit-btn {
+      font-size: 18px;
+    }
+    .open-application-form .app-form-head {
+      margin: 40px 0;
+    }
+
+    .open-application-form .experience-group {
+      flex-wrap: wrap;
+    }
+
+    .open-application-form .exp-input {
+      flex: 0 0 100%;
+    }
+
+    .contact-detail {
+      padding: 0 0 40px;
+    }
+
+    .contact-detail-phone,
+    .contact-detail-email {
+      width: 100%;
+    }
+
+    .submit-contain {
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+  }
+
+  @media screen and (max-width: 385px) {
+    .app-submit-btn {
+      font-size: 16px;
+    }
+  }
+
+  .file-label-contain {
+    padding: 10px;
+    background-color: #0A0A0F;
+    border: 1px solid #8A8A8A;
+    border-radius: 4px;
+  }
+
+  .custom-file-input {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: 2px dashed #575757;
+    border-radius: 4px;
+    color: #aaa;
+    background-color: #0A0A0F;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+    padding: 5px 2px;
+    transition: border-color 0.2s;
+  }
+
+  .custom-file-input:hover {
+    border-color: #888;
+    color: #fff;
+  }
+
+  .app-form .app-none {
+    display: none;
+  }
+
+  .app-error {
+    color: #ff8a8a;
+  }
+  .app-success {
+    color: #8bf88b;
+  }
+
+
+</style>
+
+<section class="open-application-form">
+  <div class="contact-detail">
+    <h2 class="contact-detail-heading">Contact details</h2>
+    <div class="contact-detail-group">
+      <div class="contact-detail-phone">
+        <span class="contact-detail-label">Call</span>
+        <a class="contact-detail-link" href="tel:9090909090">9090909090</a>
+      </div>
+      <div class="contact-detail-email">
+        <span class="contact-detail-label">Email</span>
+        <a class="contact-detail-link" href="mailto:hr@unbundl.com">hr@unbundl.com</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-form-container">
+
+    <div class="app-form-head">
+      <p class="head-helper">Couldn’t Find a Match?</p>
+      <h2 class="app-form-heading">Send Your Application</h2>
+    </div>
+
+    {% comment %} {%- form 'contact', id: 'OpenApplicationForm' -%} {% endcomment %}
+
+    <form id="singleApplicationForm" class="app-form">
+
+      <div class="app-form">
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="name">Name*</label>
+          <input
+            type="text"
+            id="name"
+            class="app-input"
+            name="contact[name]"
+            placeholder="Aman"
+            required />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="email">Email*</label>
+          <input
+            type="text"
+            id="email"
+            class="app-input"
+            name="contact[email]"
+            placeholder="abc@xyz.com"
+            required />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="phone">Phone*</label>
+          <input
+            type="text"
+            id="phone"
+            class="app-input"
+            name="contact[phone]"
+            placeholder="7878789090"
+            required />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="location">Current Location*</label>
+          <input
+            type="text"
+            id="location"
+            class="app-input"
+            name="contact[location]"
+            placeholder="Location"
+            required />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="current-ctc">Current CTC/Stipend*</label>
+          <input
+            type="text"
+            id="current-ctc"
+            class="app-input"
+            name="contact[current-ctc]"
+            placeholder="Current CTC/Stipend"
+            required />
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="expected-ctc">Expected CTC/Stipend*</label>
+          <input
+            type="text"
+            id="expected-ctc"
+            class="app-input"
+            name="contact[expected-ctc]"
+            placeholder="Expected CTC/Stipend"
+            required />
+        </div>
+
+        <div class="app-form-group">
+          <p class="app-label experience-head">Experience*</p>
+          <div class="experience-group">
+
+            <div class="app-form-input exp-input">
+              <input
+                type="number"
+                id="experience-years"
+                class="app-input"
+                name="contact[experience-years]"
+                placeholder="0"
+                required />
+              <span class="exp-right">Years</span>
+            </div>
+            <div class="app-form-input exp-input">
+              <input
+                type="number"
+                id="experience-months"
+                class="app-input"
+                name="contact[experience-months]"
+                placeholder="0"
+                required />
+              <span class="exp-right">Months</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="linkedin">LinkedIn URL</label>
+          <input
+            type="text"
+            id="linkedin"
+            class="app-input"
+            name="contact[linkedin]"
+            placeholder="....." />
+        </div>
+
+        <div class="app-form-group app-form-input">
+
+          <label class="app-label" for="notice-period">Notice Period (in days)</label>
+          <div class="app-input-contain">
+            <input
+              type="number"
+              id="notice-period"
+              class="app-input"
+              name="contact[notice-period]"
+              placeholder="0" />
+            <span class="exp-right">Days</span>
+          </div>
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <p class="app-label">Resume*</p>
+
+          <div class="file-label-contain">
+            <label class="custom-file-input" for="resume">
+              <img
+                width="13"
+                height="auto"
+                src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/file.png?v=1758173749"
+                alt="file icon">
+              &nbsp;&nbsp;<span class="file-label-text" data-text="Attach Resume/CV">Attach Resume/CV</span>
+              <input
+                type="file"
+                id="resume"
+                class="app-input"
+                name="contact[resume]"
+                style="display: none;"
+                placeholder="0"
+                required />
+            </label>
+          </div>
+
+          <div class="error-contain error-resume app-none">
+            <p class="app-error">Could not upload resume</p>
+          </div>
+
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <p class="app-label">Additional Files</p>
+          <div class="file-label-contain">
+
+            <label class="custom-file-input" for="additional-files">
+              <img
+                width="13"
+                height="auto"
+                src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/file.png?v=1758173749"
+                alt="file icon">
+              &nbsp;&nbsp;<span class="file-label-text" data-text="Upload here">Upload here</span>
+              <input
+                type="file"
+                id="additional-files"
+                class="app-input"
+                name="contact[additional-files]"
+                style="display: none;"
+                placeholder="0"
+                multiple />
+            </label>
+            </div>
+            <div class="error-contain error-additional-files app-none">
+              <p class="app-error">Could not upload additional files</p>
+            </div>
+        </div>
+
+        <div class="app-form-group app-form-input">
+          <label class="app-label" for="additional-links">Additional Links</label>
+          <input
+            type="text"
+            id="additional-links"
+            class="app-input"
+            name="contact[additional-links]"
+            placeholder="....."
+            />
+        </div>
+
+      </div>
+
+      
+      <div class="submit-contain">
+        <div class="error-contain app-none">
+          <p class="app-error">Could not submit your application! Please try again later</p>
+        </div>
+  
+        <div class="success-contain app-none">
+          <p class="app-success">Your application has been submitted</p>
+        </div>
+        <button class="app-submit-btn" type="submit">Submit Application</button>
+      </div>
+    </form>
+
+
+  {% comment %} {% endform %} {% endcomment %}
+  </div>
+
+</section>
+
+
+<script>
+  const showSuccess = () => {
+      const successElement = document.querySelector(".app-form .success-contain")
+      successElement.classList.remove("app-none")
+  }
+
+  const hideSuccess = () => {
+      const successElement = document.querySelector(".app-form .success-contain")
+      successElement.classList.add("app-none")
+  }
+
+  const showError = (message = "Could not submit your application! Please try again later", element = null) => {
+
+      if (!element) {
+        const errorElement = document.querySelector(".app-form .error-contain")
+        errorElement.querySelector(".app-error").innerText = message;
+        errorElement.classList.add("app-none");
+        return;
+      }
+
+      if (element === 'contact[resume]') {
+        const resumeError = document.querySelector(".error-resume")
+        resumeError.querySelector(".app-error").innerText = message
+        resumeError.classList.remove("app-none")
+      } else if (element === 'contact[additional-files]') {
+        const addError = document.querySelector(".error-additional-files")
+        addError.querySelector(".app-error").innerText = message;
+        addError.classList.remove("app-none")
+      }
+  }
+
+  const hideError = () => {
+      const errorElements = document.querySelectorAll(".app-form .error-contain")
+
+      errorElements.forEach((item) => {
+        item.classList.add("app-none")
+      })
+  }
+  // On File upload - change label and file size and length validation
+  const MAX_SIZE_MB = 5;
+  const MAX_FILES = 5;
+
+  const inputFiles = document.querySelectorAll('.custom-file-input .app-input');
+
+  inputFiles.forEach((inputFile) => {
+    const container = inputFile.closest('.custom-file-input');
+    const labelText = container.querySelector('.file-label-text');
+    const defaultText = labelText.dataset.text;
+
+    inputFile.addEventListener('change', function () {
+      // validate file count
+      if (this.files.length > MAX_FILES) {
+        this.value = '';
+        showError(`Only ${MAX_FILES} files allowed`, this.name)
+        return;
+      }
+
+      // Validate file size
+      for (const file of this.files) {
+        if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+          this.value = '';
+          showError(`File must be smaller than ${MAX_SIZE_MB}MB`, this.name)
+          return;
+        }
+      }
+
+      // Change label text
+      if (this.files && this.files.length > 1) {
+        labelText.textContent = `${this.files.length} files selected`;
+      } else if (this.files && this.files.length === 1) {
+        if (this.files[0].name.length > 25) {
+          labelText.textContent = this.files[0].name.slice(0, 25) + "..."
+        } else {
+          labelText.textContent = this.files[0].name; 
+        }
+      } else {
+        labelText.textContent = defaultText;
+      }
+    });
+
+  })
+
+</script>
+
+<script>
+  // Form submit handler
+
+  // First send data to Google sheet and upload to drive, then submit the form
+
+  const readFileAsBase64 = (file) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => resolve(ev.target.result.split(',')[1]);
+    reader.readAsDataURL(file);
+  });
+  };
+
+  const getFormData = async (form) => {
+  const data = new FormData();
+  data.append("name", form.elements["contact[name]"].value);
+  data.append("email", form.elements["contact[email]"].value);
+  data.append("phone", form.elements["contact[phone]"].value);
+  data.append("location", form.elements["contact[location]"].value);
+  data.append("department", form.elements["contact[department]"].value);
+  data.append("position", form.elements["contact[position]"].value);
+  data.append("experienceYears", form.elements["contact[experience-years]"].value);
+  data.append("experienceMonths", form.elements["contact[experience-months]"].value);
+  data.append("linkedin", form.elements["contact[linkedin]"].value);
+  data.append("noticePeriod", form.elements["contact[notice-period]"].value);
+  data.append("additionalLinks", form.elements["contact[additional-links]"].value);
+
+  // Resume file
+  if (form["contact[resume]"].files.length) {
+    const file = form["contact[resume]"].files[0];
+    data.append("resume-file", await readFileAsBase64(file));
+    data.append("resume-mimetype", file.type);
+    data.append("resume-filename", file.name);
+  }
+
+  // Additional files
+  for (let i = 0; i < form["contact[additional-files]"].files.length; i++) {
+    const file = form["contact[additional-files]"].files[i];
+    data.append(`additional-files-${i}-file`, await readFileAsBase64(file));
+    data.append(`additional-files-${i}-mimetype`, file.type);
+    data.append(`additional-files-${i}-filename`, file.name);
+  }
+  return data;
+  };
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    hideError()
+
+    const submitBtn = e.target.querySelector('.app-submit-btn')
+
+    submitBtn.innerText = "Submitting..."
+
+    try {
+      const data = await getFormData(e.target);
+
+      const res = await fetch("https://script.google.com/macros/s/AKfycbwsG0dCo3S688ye1fSuBMvzwGePqZ4smU23euXxipvM2K_v44TovfhBxp_7dK9nUdTNZQ/exec", {
+        method: "POST",
+        body: data,
+      });
+      const result = await res.json();
+
+      submitBtn.innerText = "Submit Application"
+
+      console.log("result: ", result)
+
+      if (result && result.status === 'success') {
+        showSuccess()
+        setTimeout(() => {
+          hideSuccess()
+        }, 20000);
+      } else {
+        showError()
+        setTimeout(() => {
+          hideError()
+        }, 20000);
+      }
+
+    } catch (error) {
+      submitBtn.innerText = "Submit Application"
+      showError()
+      console.log("Could not submit application: ")
+    }
+  };
+
+   const openApplicationForm = document.getElementById("OpenApplicationForm")
+
+  openApplicationForm.addEventListener("submit", handleFormSubmit)
+
+</script>
+
+
+{% schema %}
+  {
+    "name": "Single Application Form",
+    "presets": [
+      {
+        "name": "Single Application Form"
+      }
+    ],
+    "settings": [],
+    "blocks": []
+  }
+{% endschema %}
