@@ -33,6 +33,9 @@
     },
     "aiheader_jWYM7x": {
       "type": "aiheader",
+      "custom_css": [
+        ".ub-header {background: var(--bg-dark); color: var(--txt-dark); box-shadow: var(--shadow-dark);}"
+      ],
       "name": "AI Modern Header",
       "settings": {
         "allow_transparent_top": true,
