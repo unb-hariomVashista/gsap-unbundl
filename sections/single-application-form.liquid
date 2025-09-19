@@ -1,7 +1,7 @@
 <style>
   .open-application-form {
     background-color: #0A0A0F;
-    padding: 60px 120px;
+    padding: 60px 240px;
     color: #fff;
   }
   .contact-detail {
@@ -157,8 +157,7 @@
   .open-application-form .app-form-head {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    margin: 80px 0;
+    margin-bottom: 80px;
   }
 
   .open-application-form .app-form-heading {
@@ -219,6 +218,16 @@
     }
   }
 
+  
+  @media screen and (max-width: 1200px) {
+    .open-application-form {
+      background-color: #0A0A0F;
+      padding: 60px 120px;
+      color: #fff;
+    }
+  }
+
+  
   @media screen and (max-width: 990px) {
     .open-application-form {
       padding: 40px 60px;
@@ -318,25 +327,11 @@
 </style>
 
 <section class="open-application-form">
-  <div class="contact-detail">
-    <h2 class="contact-detail-heading">Contact details</h2>
-    <div class="contact-detail-group">
-      <div class="contact-detail-phone">
-        <span class="contact-detail-label">Call</span>
-        <a class="contact-detail-link" href="tel:9090909090">9090909090</a>
-      </div>
-      <div class="contact-detail-email">
-        <span class="contact-detail-label">Email</span>
-        <a class="contact-detail-link" href="mailto:hr@unbundl.com">hr@unbundl.com</a>
-      </div>
-    </div>
-  </div>
 
   <div class="app-form-container">
 
     <div class="app-form-head">
-      <p class="head-helper">Couldn’t Find a Match?</p>
-      <h2 class="app-form-heading">Send Your Application</h2>
+      <h2 class="app-form-heading">Apply for this job</h2>
     </div>
 
     {% comment %} {%- form 'contact', id: 'OpenApplicationForm' -%} {% endcomment %}
@@ -529,6 +524,8 @@
 
       </div>
 
+      <input type="hidden" name="contact[page]" value="{{ shop.url }}{{ request.path }}">
+
       
       <div class="submit-contain">
         <div class="error-contain app-none">
@@ -538,7 +535,7 @@
         <div class="success-contain app-none">
           <p class="app-success">Your application has been submitted</p>
         </div>
-        <button class="app-submit-btn" type="submit">Submit Application</button>
+        <button class="app-submit-btn" type="submit">Apply Now</button>
       </div>
     </form>
 
@@ -604,15 +601,24 @@
         this.value = '';
         showError(`Only ${MAX_FILES} files allowed`, this.name)
         return;
+      } else {
+        hideError()
       }
+
+      let isErr = false;
 
       // Validate file size
       for (const file of this.files) {
         if (file.size > MAX_SIZE_MB * 1024 * 1024) {
           this.value = '';
-          showError(`File must be smaller than ${MAX_SIZE_MB}MB`, this.name)
+          showError(`File must be smaller than ${MAX_SIZE_MB}MB`, this.name);
+          isErr = true;
           return;
         }
+      }
+
+      if (!isErr) {
+        hideError()
       }
 
       // Change label text
@@ -652,13 +658,18 @@
   data.append("email", form.elements["contact[email]"].value);
   data.append("phone", form.elements["contact[phone]"].value);
   data.append("location", form.elements["contact[location]"].value);
-  data.append("department", form.elements["contact[department]"].value);
-  data.append("position", form.elements["contact[position]"].value);
+  data.append("department", "");
+  data.append("position", "");
   data.append("experienceYears", form.elements["contact[experience-years]"].value);
   data.append("experienceMonths", form.elements["contact[experience-months]"].value);
   data.append("linkedin", form.elements["contact[linkedin]"].value);
   data.append("noticePeriod", form.elements["contact[notice-period]"].value);
   data.append("additionalLinks", form.elements["contact[additional-links]"].value);
+  
+  data.append("currentCTC", form.elements["contact[current-ctc]"].value);
+  data.append("expectedCTC", form.elements["contact[expected-ctc]"].value);
+  data.append("page", form.elements["contact[page]"].value);
+
 
   // Resume file
   if (form["contact[resume]"].files.length) {
@@ -684,7 +695,7 @@
 
     const submitBtn = e.target.querySelector('.app-submit-btn')
 
-    submitBtn.innerText = "Submitting..."
+    submitBtn.innerText = "Applying..."
 
     try {
       const data = await getFormData(e.target);
@@ -695,7 +706,7 @@
       });
       const result = await res.json();
 
-      submitBtn.innerText = "Submit Application"
+      submitBtn.innerText = "Apply Now"
 
       console.log("result: ", result)
 
@@ -712,13 +723,13 @@
       }
 
     } catch (error) {
-      submitBtn.innerText = "Submit Application"
+      submitBtn.innerText = "Apply Now"
       showError()
       console.log("Could not submit application: ")
     }
   };
 
-   const openApplicationForm = document.getElementById("OpenApplicationForm")
+   const openApplicationForm = document.getElementById("singleApplicationForm")
 
   openApplicationForm.addEventListener("submit", handleFormSubmit)
 

@@ -531,6 +531,8 @@
 
       </div>
 
+      <input type="hidden" name="contact[page]" value="{{ shop.url }}{{ request.path }}">
+
       
       <div class="submit-contain">
         <div class="error-contain app-none">
@@ -606,7 +608,11 @@
         this.value = '';
         showError(`Only ${MAX_FILES} files allowed`, this.name)
         return;
+      } else {
+        hideError()
       }
+
+      let isErr = false;
 
       // Validate file size
       for (const file of this.files) {
@@ -615,6 +621,10 @@
           showError(`File must be smaller than ${MAX_SIZE_MB}MB`, this.name)
           return;
         }
+      }
+
+      if (!isErr) {
+        hideError()
       }
 
       // Change label text
@@ -661,6 +671,10 @@
   data.append("linkedin", form.elements["contact[linkedin]"].value);
   data.append("noticePeriod", form.elements["contact[notice-period]"].value);
   data.append("additionalLinks", form.elements["contact[additional-links]"].value);
+
+  data.append("currentCTC", "");
+  data.append("expectedCTC", "");
+  data.append("page", form.elements["contact[page]"].value);
 
   // Resume file
   if (form["contact[resume]"].files.length) {

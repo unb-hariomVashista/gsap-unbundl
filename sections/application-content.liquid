@@ -4,6 +4,74 @@
     padding: 80px 240px;
   }
 
+  .app-head-contain {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #999999ba;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+  }
+
+  .app-head-contain .head-left .app-head {
+    font-family: var(--mulish-extraBold);
+    line-height: 125%;
+    margin: 0;
+  }
+
+  .app-head-contain .left-list {
+    display: flex;
+    gap: 30px;
+    row-gap: 10px;
+    margin: 16px 0;
+    line-height: 125%;
+    padding-left: 20px;
+    font-family: var(--mulish-regular);
+    color: #3E3E3E;
+    flex-wrap: wrap;
+  }
+
+  .app-apply-btn {
+    background-color: #2146FF;
+    color: white;
+    border: none;
+    padding: 12px 56px;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+    font-family: var(--mulish-bold);
+    text-decoration: none;
+    height: fit-content;
+  }
+
+  /* Page description css */
+
+  .app-content {
+    color: #000;
+    font-family: var(--mulish-regular);
+  }
+
+  .app-content .head {
+    font-family: var(--mulish-bold);
+    font-weight: 700;
+    font-size: 28px;
+    margin: 0;
+    margin-bottom: 24px;
+    margin-top: 30px;
+  }
+
+  .app-content .head-2 {
+    font-family: var(--mulish-bold);
+    font-weight: 700;
+    font-size: 20px;
+    margin: 0;
+    margin-bottom: 12px;
+  }
+
   @media screen and (max-width: 990px) {
     .application-content {
       padding: 40px 60px;
@@ -14,7 +82,28 @@
     .application-content {
       padding: 40px 20px;
     }
+
+    .app-head-contain {
+      margin-bottom: 32px;
+    }
+
+    .app-apply-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .app-content .head {
+      margin: 0;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .app-content .head-2 {
+      font-size: 16px;
+    }
   }
+
+
 </style>
 
 
@@ -22,12 +111,112 @@
   <div class="app-head-contain">
     <div class="head-left">
       <h1 class="app-head">{{ page.title }}</h1>
+      <ul class="left-list">
+        {% assign points = page.metafields.custom.open_role_points.value %}
+        {% for point in points %}
+          <li>{{ point }}</li>
+        {% endfor %}
+        {% comment %} <li>Design</li>
+        <li>On-Site</li>
+        <li>Full-time Employment</li>
+        <li>1-2 years</li> {% endcomment %}
+      </ul>
     </div>
     <a href="#singleApplicationForm" class="app-apply-btn">{{ section.settings.apply-button-text }}</a>
   </div>
 
   <div class="app-content">
     {{ page.content }}
+
+    {% comment %} <div class="para">
+      <p class="head">Job Description</p>
+      <p class="desc">UI/UX Designer with a minimum of 2 year of experience. Candidates will play a crucial role in designing and enhancing client's digital products, ensuring that they meet and exceed user expectations. This role will work closely with cross-functional teams, including project managers, developers, and other designers, to create seamless and engaging user interfaces.</p>
+    </div>
+    
+
+    <div class="para">
+      <p class="head">Key Responsibilities</p>
+      <div class="list-with-head">
+        <p class="head-2">User Research:</p>
+        <ul>
+          <li>Conduct user research to gain insights into user behavior's, needs, and preferences.</li>
+          <li>Analyze user feedback and market trends to inform design decisions.</li>
+        </ul>
+      </div>
+      <div class="list-with-head">
+        <p class="head-2">UX Design:</p>
+        <ul>
+          <li>Collaborate with product managers to define user personas and user journeys.</li>
+          <li>Create wireframes, user flows, and prototypes to illustrate product concepts and interactions.</li>
+          <li>Develop information architectures and navigation structures for optimal user experiences.</li>
+          <li>Perform usability testing and iterate on designs based on user feedback.</li>
+        </ul>
+      </div>
+      <div class="list-with-head">
+        <p class="head-2">UI Design:</p>
+        <ul>
+          <li>Design visually appealing user interfaces that align with brand guidelines and project objectives.</li>
+          <li>Create high-fidelity mockups and interactive prototypes.</li>
+          <li>Ensure consistency in design elements, such as typography, colors, and icons.</li>
+          <li>Work closely with developers to implement designs and provide guidance during development.</li>
+        </ul>
+      </div>
+      <div class="list-with-head">
+        <p class="head-2">Design System:</p>
+        <ul>
+          <li>Contribute to the development and maintenance of a design system to ensure design consistency across products.</li>
+          <li>Advocate for the use of design system components and best practices.</li>
+        </ul>
+      </div>
+      <div class="list-with-head">
+        <p class="head-2">Stakeholder Collaboration:</p>
+        <ul>
+          <li>Collaborate with cross-functional teams to gather input and align on design goals.</li>
+          <li>Present and communicate design concepts and rationale behind the same to the stakeholders.</li>
+        </ul>
+      </div>
+      <div class="list-with-head">
+        <p class="head-2">Stay Updated:</p>
+        <ul>
+          <li>Stay current with industry trends, emerging technologies, and design tools, especially Figma to continuously improve your skills.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="para">
+      <p class="head">Requirements</p>
+      <ul>
+        <li>Promising communication and collaboration skills.</li>
+        <li>Should have a Bachelor's degree.</li>
+        <li>Minimum 2 year of professional full-time experience in UI/UX design.</li>
+        <li>Strong portfolio showcasing their UI/UX design process and work.</li>
+        <li>Proficiency in design and prototyping Figma tools is a must-have. Experience with Adobe Creative Suite, Sketch, or similar will be an added advantage.</li>
+        <li>User interface designs for all devices (Mobiles, iPads, Desktop/Laptop).</li>
+        <li>Candidates should have experience in all stages - from concept to final handoff to the developers.</li>
+        <li>Ability to work independently and manage multiple projects simultaneously.</li>
+        <li>Candidates from the FinTech background will be preferred</li>
+        <li>Creative thinking and a user-centric approach to design with problem-solving skills.</li>
+      </ul>
+    </div>
+
+    <div class="para">
+      <p class="head">What are we offering?</p>
+      <div class="list-with-head">
+        <p class="head-2">Experience</p>
+        <ul>
+          <li>A chance for you to work with us on some of the best and up-and-coming products and services. Variety is the spice of Lemon Yellow’s portfolio - so you’ll get to test your design skills across industries.</li>
+        </ul>
+        <p class="head-2">Exposure</p>
+        <ul>
+          <li>If you believe in your design, we believe in you. Work directly with clients, interact with the brains behind the products, and learn everything first-hand. We don’t filter learning - everyone who wants to learn, gets a platform.</li>
+        </ul>
+        <p class="head-2">Empathy</p>
+        <ul>
+          <li>We have a carefully curated culture that promotes 2 things: fun & fulfilment. Your welfare - personal, professional, mental, and physical - becomes our responsibility. From Fitness Thursdays to Learning Saturdays, we try to make you laugh & learn.</li>
+        </ul>
+      </div>
+    </div> {% endcomment %}
+
   </div>
 </div>
 
