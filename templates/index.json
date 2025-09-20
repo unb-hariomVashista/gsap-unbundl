@@ -9,103 +9,13 @@
  */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "We help brands grow sustainably with speed",
-            "heading_size": "h0"
-          }
-        },
-        "text_78EBzw": {
-          "type": "text",
-          "settings": {
-            "text": "No matter what future you envision, WE turn your vision into unstoppable digital success.",
-            "text_style": "body"
-          }
-        },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Get In Touch",
-            "button_link_1": "shopify://pages/contact",
-            "button_style_secondary_1": false,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "text_78EBzw",
-        "button"
-      ],
+    "hero_uiux_6thqqV": {
+      "type": "hero-uiux",
+      "name": "hero-ui-ux",
       "settings": {
-        "image": "shopify://shop_images/1-6628b1145cbaa.webp",
-        "image_overlay_opacity": 0,
-        "image_height": "large",
-        "desktop_content_position": "middle-left",
-        "show_text_box": false,
-        "desktop_content_alignment": "left",
-        "color_scheme": "scheme-3",
-        "image_behavior": "none",
-        "mobile_content_alignment": "left",
-        "stack_images_on_mobile": false,
-        "show_text_below": false,
-        "img-alt-text": ""
-      }
-    },
-    "custom_image_banner_7fBCyt": {
-      "type": "Custom_image-banner",
-      "blocks": {
-        "heading_AYUQNy": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image banner",
-            "heading_size": "h0"
-          }
-        },
-        "text_rt4HtX": {
-          "type": "text",
-          "settings": {
-            "text": "Give customers details about the banner image(s) or content on the template.",
-            "text_style": "body"
-          }
-        },
-        "buttons_GXCxPX": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Button label",
-            "button_link_1": "",
-            "button_style_secondary_1": false,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading_AYUQNy",
-        "text_rt4HtX",
-        "buttons_GXCxPX"
-      ],
-      "disabled": true,
-      "settings": {
-        "image": "shopify://shop_images/1-6628b1145cbaa.webp",
-        "mob_image": "shopify://shop_images/frame-6592-6628b356ef661.webp",
-        "image_overlay_opacity": 0,
-        "image_height": "medium",
-        "desktop_content_position": "middle-left",
-        "show_text_box": false,
-        "desktop_content_alignment": "left",
-        "color_scheme": "scheme-3",
-        "image_behavior": "none",
-        "mobile_content_alignment": "left",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "headline": "We make growth hit different: <br>Insane Results, Sane Unit Economics.",
+        "subtext": "Outcome > vanity. We build engines that print revenue and outlast hype with Creative + Media + Technology and All things AI",
+        "background": "shopify://shop_images/unbundldesign_minimal_glass_monoliths_subtly_extruded_into_U-sh_048a28c6-a44a-40c9-9848-88f0be9ec5a5.png"
       }
     },
     "custom_partners_section_7hmANy": {
@@ -735,8 +645,7 @@
     }
   },
   "order": [
-    "image_banner",
-    "custom_image_banner_7fBCyt",
+    "hero_uiux_6thqqV",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
