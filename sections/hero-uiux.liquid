@@ -1,3 +1,11 @@
+{% comment %}
+  Section: Hero - UIUX (Pro Controls)
+  - Precise typography & layout controls (desktop + mobile)
+  - Background image with zoom-out intro + adjustable overlay
+  - Per-line headline animation (slide up, stagger)
+  - Motion-safe: honors prefers-reduced-motion
+{% endcomment %}
+
 {% schema %}
 {
   "name": "Hero - UIUX",
@@ -5,221 +13,245 @@
   "class": "hero-uiux-section shopify-section--uiux-hero",
   "settings": [
     { "type": "text", "id": "headline", "label": "Headline", "default": "Design That Converts\nGrowth That Lasts" },
-    { "type": "text", "id": "subtext", "label": "Subtext", "default": "Top-Rated UI/UX Design Services in India" },
-    { "type": "image_picker", "id": "background", "label": "Background Image" }
+    { "type": "textarea", "id": "subtext", "label": "Subtext", "default": "Top-Rated UI/UX Design Services in India" },
+    { "type": "image_picker", "id": "background", "label": "Background Image" },
+
+    { "type": "header", "content": "Layout – Desktop" },
+    {
+      "type": "select", "id": "d_v_align", "label": "Vertical alignment", "default": "center",
+      "options": [
+        { "value": "start", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "end",   "label": "Bottom" }
+      ]
+    },
+    {
+      "type": "select", "id": "d_h_align", "label": "Horizontal alignment", "default": "center",
+      "options": [
+        { "value": "start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "end",   "label": "Right" }
+      ]
+    },
+    {
+      "type": "select", "id": "d_text_align", "label": "Text alignment", "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    { "type": "range", "id": "d_offset_x", "label": "Horizontal offset (px)", "min": -100, "max": 100, "step": 2, "default": 0 },
+    { "type": "range", "id": "d_offset_y", "label": "Vertical offset (px)",   "min": -100, "max": 100, "step": 2, "default": 0 },
+    { "type": "range", "id": "desktop_min_height", "label": "Min height (vh)", "min": 50, "max": 100, "step": 1, "default": 100 },
+
+    { "type": "header", "content": "Layout – Mobile" },
+    {
+      "type": "select", "id": "m_v_align", "label": "Vertical alignment", "default": "end",
+      "options": [
+        { "value": "start", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "end",   "label": "Bottom" }
+      ]
+    },
+    {
+      "type": "select", "id": "m_h_align", "label": "Horizontal alignment", "default": "start",
+      "options": [
+        { "value": "start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "end",   "label": "Right" }
+      ]
+    },
+    {
+      "type": "select", "id": "m_text_align", "label": "Text alignment", "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    { "type": "range", "id": "m_offset_x", "label": "Horizontal offset (px)", "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "m_offset_y", "label": "Vertical offset (px)",   "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "mobile_min_height", "label": "Min height (vh)", "min": 50, "max": 100, "step": 1, "default": 90 },
+
+    { "type": "header", "content": "Sizing & Spacing" },
+    { "type": "range", "id": "max_width", "label": "Content max width (px)", "min": 480, "max": 1400, "step": 20, "default": 1100 },
+    { "type": "range", "id": "pad_x", "label": "Side padding (px)", "min": 0, "max": 64, "step": 2, "default": 24 },
+    { "type": "range", "id": "gap", "label": "Gap between headline & subtext (px)", "min": 4, "max": 48, "step": 2, "default": 16 },
+
+    { "type": "header", "content": "Typography – Headline" },
+    { "type": "color", "id": "h_color", "label": "Headline color", "default": "#FFFFFF" },
+    { "type": "range", "id": "h_weight", "label": "Font weight", "min": 300, "max": 900, "step": 100, "default": 800 },
+    { "type": "range", "id": "h_ls", "label": "Letter spacing (em ×100)", "min": -10, "max": 10, "step": 1, "default": -2 },
+    { "type": "range", "id": "h_lh", "label": "Line height (×100)", "min": 90, "max": 140, "step": 2, "default": 110 },
+    { "type": "range", "id": "h_size_d", "label": "Desktop font size (px)", "min": 28, "max": 96, "step": 1, "default": 64 },
+    { "type": "range", "id": "h_size_m", "label": "Mobile font size (px)",  "min": 18, "max": 48, "step": 1, "default": 32 },
+
+    { "type": "header", "content": "Typography – Subtext" },
+    { "type": "color", "id": "s_color", "label": "Subtext color", "default": "#FFFFFF" },
+    { "type": "range", "id": "s_weight", "label": "Font weight", "min": 300, "max": 800, "step": 100, "default": 400 },
+    { "type": "range", "id": "s_ls", "label": "Letter spacing (em ×100)", "min": -5, "max": 10, "step": 1, "default": 0 },
+    { "type": "range", "id": "s_lh", "label": "Line height (×100)", "min": 110, "max": 180, "step": 2, "default": 140 },
+    { "type": "range", "id": "s_size_d", "label": "Desktop font size (px)", "min": 12, "max": 36, "step": 1, "default": 20 },
+    { "type": "range", "id": "s_size_m", "label": "Mobile font size (px)",  "min": 12, "max": 24, "step": 1, "default": 16 },
+
+    { "type": "header", "content": "Background Overlay" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#0B0E1C" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity (%)", "min": 0, "max": 95, "step": 1, "default": 82 },
+
+    { "type": "header", "content": "Animation" },
+    { "type": "checkbox", "id": "enable_anim", "label": "Enable animations", "default": true },
+    { "type": "range", "id": "stagger_ms", "label": "Headline line stagger (ms)", "min": 60, "max": 400, "step": 10, "default": 160 },
+    { "type": "range", "id": "zoom_duration_ms", "label": "Background zoom-out (ms)", "min": 300, "max": 3000, "step": 50, "default": 1600 }
   ],
-  "presets": [{ "name": "hero-ui-ux", "category": "Unbundl UIUX" }]
+  "presets": [{ "name": "Hero UIUX", "category": "Unbundl UIUX" }]
 }
 {% endschema %}
 
-<section id="uiux-hero" class="hero-section">
-  
-  <!-- Background Image -->
+<section id="uiux-hero-{{ section.id }}" class="hero-section">
+  {% assign overlay_r = section.settings.overlay_color | color_extract: 'red' %}
+  {% assign overlay_g = section.settings.overlay_color | color_extract: 'green' %}
+  {% assign overlay_b = section.settings.overlay_color | color_extract: 'blue' %}
+  {% assign overlay_a = section.settings.overlay_opacity | default: 82 | divided_by: 100.0 %}
+
   {% if section.settings.background != blank %}
     <div class="hero-bg">
-      <img src="{{ section.settings.background | image_url: width: 2400 }}"
-           alt=""
-           class="hero-bg-image" />
+      <img src="{{ section.settings.background | image_url: width: 2400 }}" alt="" class="hero-bg-image">
     </div>
   {% else %}
     <div class="hero-bg-fallback"></div>
   {% endif %}
-  
-  <!-- Dark Overlay -->
-  <div class="hero-overlay"></div>
-  
-  <!-- Content -->
-  <div class="hero-content">
-    <h1 class="hero-headline">
-      {%- assign lines = section.settings.headline | split: "\n" -%}
-      {%- for line in lines -%}
+
+  <div class="hero-overlay" style="--overlay-r: {{ overlay_r }}; --overlay-g: {{ overlay_g }}; --overlay-b: {{ overlay_b }}; --overlay-a: {{ overlay_a }};"></div>
+
+  <div class="hero-content"
+       style="--content-max: {{ section.settings.max_width | default: 1100 }}px;
+              --pad-x: {{ section.settings.pad_x | default: 24 }}px;
+              --gap: {{ section.settings.gap | default: 16 }}px;
+              --d-offset-x: {{ section.settings.d_offset_x | default: 0 }}px;
+              --d-offset-y: {{ section.settings.d_offset_y | default: 0 }}px;
+              --m-offset-x: {{ section.settings.m_offset_x | default: 0 }}px;
+              --m-offset-y: {{ section.settings.m_offset_y | default: 0 }}px;">
+
+    <h1 class="hero-headline"
+        style="--h-color: {{ section.settings.h_color }};
+               --h-w: {{ section.settings.h_weight | default: 800 }};
+               --h-ls: {{ section.settings.h_ls | divided_by: 100.0 }}em;
+               --h-lh: {{ section.settings.h_lh | divided_by: 100.0 }};
+               --h-size-d: {{ section.settings.h_size_d | default: 64 }}px;
+               --h-size-m: {{ section.settings.h_size_m | default: 32 }}px;
+               --stagger: {{ section.settings.stagger_ms | default: 160 }}ms;">
+      {% assign lines = section.settings.headline | split: "\n" %}
+      {% for line in lines %}
         <span class="headline-line">
-          <span class="line">{{ line }}</span>
+          <span class="line" style="--delay: {{ forloop.index0 | times: section.settings.stagger_ms | default: 160 }}ms">{{ line }}</span>
         </span>
-      {%- endfor -%}
+      {% endfor %}
     </h1>
-    <p class="hero-subtext">{{ section.settings.subtext }}</p>
+
+    {% if section.settings.subtext != blank %}
+      <p class="hero-subtext"
+         style="--s-color: {{ section.settings.s_color }};
+                --s-w: {{ section.settings.s_weight | default: 400 }};
+                --s-ls: {{ section.settings.s_ls | divided_by: 100.0 }}em;
+                --s-lh: {{ section.settings.s_lh | divided_by: 100.0 }};
+                --s-size-d: {{ section.settings.s_size_d | default: 20 }}px;
+                --s-size-m: {{ section.settings.s_size_m | default: 16 }}px;">{{ section.settings.subtext }}</p>
+    {% endif %}
   </div>
 </section>
 
 {% style %}
-  /* Remove theme padding for this hero section */
-  .shopify-section--uiux-hero {
-    padding: 0 !important;
-    margin: 0 !important;
+  .shopify-section--uiux-hero{ padding:0 !important; margin:0 !important; }
+
+  #uiux-hero-{{ section.id }}.hero-section{
+    position:relative;
+    min-height: {{ section.settings.desktop_min_height | default: 100 }}vh;
+    width:100%;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    isolation:isolate;
   }
-  
-  /* Hero Section Container */
-  .hero-section {
-    position: relative;
-    min-height: 100vh;
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: white;
-    z-index: 1;
-  }
-  
-  /* Background Image */
-  .hero-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-  
-  .hero-bg-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation: zoomOut 2s ease-out forwards;
-    transform: scale(1.1);
-  }
-  
-  /* Fallback Background */
-  .hero-bg-fallback {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to bottom, #0B0E1C, #0B0E1C);
-    z-index: 1;
-  }
-  
-  /* Dark Overlay */
-  .hero-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(11, 14, 28, 0.82);
-    z-index: 2;
-  }
-  
-  /* Content Container */
-  .hero-content {
-    position: relative;
-    z-index: 10;
-    padding: 0 1.5rem;
-    max-width: 80rem;
-    width: 100%;
-  }
-  
-  /* Headline Styles */
-  .hero-headline {
-    font-size: clamp(2.2rem, 6vw, 4.5rem);
-    font-weight: bold;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-    color: white !important;
-    margin: 0;
-    position: relative;
-    z-index: 10;
-  }
-  
-  .headline-line {
-    display: block;
-    overflow: hidden;
-  }
-  
-  .line {
-    display: inline-block;
-    color: white !important;
-    animation: slideUp 1s ease-out forwards;
-    transform: translateY(100px);
-    opacity: 0;
-  }
-  
-  /* Stagger animation delays for each line */
-  .line:nth-child(1) {
-    animation-delay: 0.3s;
-  }
-  
-  .headline-line:nth-child(2) .line {
-    animation-delay: 0.5s;
-  }
-  
-  .headline-line:nth-child(3) .line {
-    animation-delay: 0.7s;
-  }
-  
-  /* Subtext Styles */
-  .hero-subtext {
-    margin-top: 1.5rem;
-    font-size: 1.125rem;
-    color: white !important;
-    position: relative;
-    z-index: 10;
-    animation: fadeInUp 1s ease-out forwards;
-    animation-delay: 0.8s;
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  
-  /* CSS Animations */
-  @keyframes zoomOut {
-    from {
-      transform: scale(1.1);
-    }
-    to {
-      transform: scale(1);
+  @media (max-width:768px){
+    #uiux-hero-{{ section.id }}.hero-section{
+      min-height: {{ section.settings.mobile_min_height | default: 90 }}vh;
     }
   }
-  
-  @keyframes slideUp {
-    to {
-      transform: translateY(0);
-      opacity: 1;
+
+  .hero-bg, .hero-bg-fallback{ position:absolute; inset:0; z-index:1; }
+  .hero-bg-image{
+    width:100%; height:100%; object-fit:cover; transform:scale(1.08);
+    {% if section.settings.enable_anim %}
+      animation: hero-zoom-{{ section.id }} {{ section.settings.zoom_duration_ms | default: 1600 }}ms ease-out forwards;
+    {% endif %}
+  }
+  .hero-bg-fallback{ background:#0B0E1C; }
+
+  .hero-overlay{ position:absolute; inset:0; z-index:2; background: rgba(var(--overlay-r), var(--overlay-g), var(--overlay-b), var(--overlay-a)); }
+
+  .hero-content{
+    position:relative; z-index:3;
+    max-width: var(--content-max); width:100%;
+    padding-inline: var(--pad-x);
+    display:flex; flex-direction:column; gap: var(--gap);
+
+    /* Desktop alignment */
+    justify-content: {% if section.settings.d_v_align == 'start' %}flex-start{% elsif section.settings.d_v_align == 'end' %}flex-end{% else %}center{% endif %};
+    align-items:     {% if section.settings.d_h_align == 'start' %}flex-start{% elsif section.settings.d_h_align == 'end' %}flex-end{% else %}center{% endif %};
+    text-align: {{ section.settings.d_text_align | default: 'center' }};
+    transform: translate(var(--d-offset-x), var(--d-offset-y));
+  }
+  @media (max-width:768px){
+    .hero-content{
+      /* Mobile alignment */
+      justify-content: {% if section.settings.m_v_align == 'start' %}flex-start{% elsif section.settings.m_v_align == 'end' %}flex-end{% else %}center{% endif %};
+      align-items:     {% if section.settings.m_h_align == 'start' %}flex-start{% elsif section.settings.m_h_align == 'end' %}flex-end{% else %}center{% endif %};
+      text-align: {{ section.settings.m_text_align | default: 'left' }};
+      transform: translate(var(--m-offset-x), var(--m-offset-y));
     }
   }
-  
-  @keyframes fadeInUp {
-    to {
-      opacity: 0.85;
-      transform: translateY(0);
-    }
+
+  .hero-headline{
+    margin:0;
+    color: var(--h-color);
+    font-weight: var(--h-w);
+    letter-spacing: var(--h-ls);
+    line-height: var(--h-lh);
+    font-size: var(--h-size-d);
   }
-  
-  /* Respect reduced motion preferences */
-  @media (prefers-reduced-motion: reduce) {
-    .hero-bg-image,
-    .line,
-    .hero-subtext {
-      animation: none !important;
-      transform: none !important;
-      opacity: 1 !important;
-    }
-    
-    .hero-subtext {
-      opacity: 0.85 !important;
-    }
+  @media (max-width:768px){ .hero-headline{ font-size: var(--h-size-m); } }
+
+  .headline-line{ display:block; overflow:hidden; }
+  .line{
+    display:inline-block; transform: translateY(100px); opacity:0;
+    {% if section.settings.enable_anim %}
+      animation: hero-line-{{ section.id }} 700ms ease-out forwards;
+      animation-delay: var(--delay, 0ms);
+    {% endif %}
   }
-  
-  /* Responsive Design */
-  @media (min-width: 640px) {
-    .hero-subtext {
-      font-size: 1.25rem;
-    }
+
+  .hero-subtext{
+    margin:0;
+    color: var(--s-color);
+    font-weight: var(--s-w);
+    letter-spacing: var(--s-ls);
+    line-height: var(--s-lh);
+    font-size: var(--s-size-d);
+    opacity:0; transform: translateY(30px);
+    {% if section.settings.enable_anim %}
+      animation: hero-sub-{{ section.id }} 700ms ease-out forwards;
+      animation-delay: calc(var(--stagger, 160ms) * 1.5);
+    {% endif %}
   }
-  
-  @media (max-width: 768px) {
-    .hero-content {
-      padding: 0 1rem;
-    }
-    
-    .hero-headline {
-      font-size: clamp(1.8rem, 8vw, 3rem);
-    }
-    
-    .hero-subtext {
-      font-size: 1rem;
-    }
+  @media (max-width:768px){ .hero-subtext{ font-size: var(--s-size-m); } }
+
+  @keyframes hero-zoom-{{ section.id }}{ from{ transform:scale(1.08); } to{ transform:scale(1); } }
+  @keyframes hero-line-{{ section.id }}{ to{ transform: translateY(0); opacity:1; } }
+  @keyframes hero-sub-{{ section.id }}{ to{ opacity:.92; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-bg-image, .line, .hero-subtext{ animation:none !important; transform:none !important; opacity:1 !important; }
   }
 {% endstyle %}
