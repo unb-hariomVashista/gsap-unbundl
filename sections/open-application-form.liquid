@@ -7,7 +7,8 @@
   .contact-detail {
     background: #0A0A0F;
     color: #fff;
-    padding: 0 0 80px;
+    padding: 0;
+    padding-top: 80px;
     text-align: center;
   }
 
@@ -159,6 +160,7 @@
     flex-direction: column;
     align-items: center;
     margin: 80px 0;
+    margin-top: 40px;
   }
 
   .open-application-form .app-form-heading {
@@ -239,7 +241,7 @@
     .contact-detail-link {
       font-size: 20px;
     }
-    .app-input {
+    .app-input, .app-select {
       padding: 14.5px 20px;
       font-size: 16px;
     }
@@ -268,7 +270,8 @@
     }
 
     .contact-detail {
-      padding: 0 0 40px;
+      padding: 0;
+      padding-top: 80px;
     }
 
     .contact-detail-phone,
@@ -347,19 +350,6 @@
 </style>
 
 <section class="open-application-form">
-  <div class="contact-detail">
-    <h2 class="contact-detail-heading">Contact details</h2>
-    <div class="contact-detail-group">
-      <div class="contact-detail-phone">
-        <span class="contact-detail-label">Call</span>
-        <a class="contact-detail-link" href="tel:9090909090">9090909090</a>
-      </div>
-      <div class="contact-detail-email">
-        <span class="contact-detail-label">Email</span>
-        <a class="contact-detail-link" href="mailto:hr@unbundl.com">hr@unbundl.com</a>
-      </div>
-    </div>
-  </div>
 
   <div class="app-form-container">
 
@@ -577,6 +567,20 @@
 
 
   {% comment %} {% endform %} {% endcomment %}
+  </div>
+
+  <div class="contact-detail">
+    <h2 class="contact-detail-heading">Contact details</h2>
+    <div class="contact-detail-group">
+      <div class="contact-detail-phone">
+        <span class="contact-detail-label">Call</span>
+        <a class="contact-detail-link" href="tel:9090909090">9090909090</a>
+      </div>
+      <div class="contact-detail-email">
+        <span class="contact-detail-label">Email</span>
+        <a class="contact-detail-link" href="mailto:hr@unbundl.com">hr@unbundl.com</a>
+      </div>
+    </div>
   </div>
 
 </section>
