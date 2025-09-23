@@ -11,13 +11,149 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 100,
         "padding_bottom": 28
       }
+    },
+    "open_roles_section_AJqDJ4": {
+      "type": "open-roles-section",
+      "blocks": {
+        "open_role_RpAp7y": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "Design",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "design"
+          }
+        },
+        "open_role_F3M9xP": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "Design",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "design"
+          }
+        },
+        "open_role_wwEEDC": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "Marketing",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "marketing"
+          }
+        },
+        "open_role_kVrbCe": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "SEO",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "seo"
+          }
+        },
+        "open_role_9eEjgT": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "SEO",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "seo"
+          }
+        },
+        "open_role_9EpMGz": {
+          "type": "open_role",
+          "settings": {
+            "position_title": "Position",
+            "department": "Tech",
+            "location": "On-site",
+            "employment_type": "Full-time Employment",
+            "apply_link": "",
+            "select_department": "tech"
+          }
+        }
+      },
+      "block_order": [
+        "open_role_RpAp7y",
+        "open_role_F3M9xP",
+        "open_role_wwEEDC",
+        "open_role_kVrbCe",
+        "open_role_9eEjgT",
+        "open_role_9EpMGz"
+      ],
+      "name": "Open Roles",
+      "settings": {
+        "section_heading": "Open Roles at Unbundl"
+      }
+    },
+    "open_application_form_XKfecB": {
+      "type": "open-application-form",
+      "name": "Open Application Form",
+      "settings": {}
+    },
+    "hiring_section_dtm9JN": {
+      "type": "hiring-section",
+      "blocks": {
+        "card_EppeDi": {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+          }
+        },
+        "card_FyhHbR": {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>"
+          }
+        },
+        "card_ir4UBR": {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>"
+          }
+        },
+        "card_ztqbcn": {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_EppeDi",
+        "card_FyhHbR",
+        "card_ir4UBR",
+        "card_ztqbcn"
+      ],
+      "name": "Career hiring section",
+      "settings": {
+        "heading": "Unbundl’s Hiring, Simplified",
+        "subheading": "Our process is fast, transparent, and designed to respect your time."
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "open_roles_section_AJqDJ4",
+    "open_application_form_XKfecB",
+    "hiring_section_dtm9JN"
   ]
 }

@@ -11,13 +11,71 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 100,
         "padding_bottom": 28
       }
+    },
+    "application_content_rcqQwM": {
+      "type": "application-content",
+      "name": "Application content",
+      "settings": {}
+    },
+    "single_application_form_DK3xN3": {
+      "type": "single-application-form",
+      "name": "Single Application Form",
+      "settings": {}
+    },
+    "hiring_section_z4aAX8": {
+      "type": "hiring-section",
+      "blocks": {
+        "card_AQCbeD": {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+          }
+        },
+        "card_fA7C7K": {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>"
+          }
+        },
+        "card_qk3aWp": {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>"
+          }
+        },
+        "card_kMCdJi": {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_AQCbeD",
+        "card_fA7C7K",
+        "card_qk3aWp",
+        "card_kMCdJi"
+      ],
+      "name": "Career hiring section",
+      "settings": {
+        "heading": "Unbundl’s Hiring, Simplified",
+        "subheading": "Our process is fast, transparent, and designed to respect your time."
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "application_content_rcqQwM",
+    "single_application_form_DK3xN3",
+    "hiring_section_z4aAX8"
   ]
 }
