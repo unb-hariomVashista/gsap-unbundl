@@ -93,11 +93,46 @@
     background-color: #4f46e5;
   }
 
+  .open-roles-section .view-all {
+    background-color: #fff;
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 125%;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+    font-family: var(--mulish-bold);
+    text-decoration: none;
+    line-height: 125%;
+    border: 1.5px solid #2146FF;
+  }
+
+  .open-roles-section .btn-contain {
+    display: flex;
+    justify-content: center;
+    padding: 55px 0;
+  }
+
   /* Mobile Responsive Design */
   @media (max-width: 768px) {
     .open-roles-section {
       padding: 20px;
     }
+
+    .open-roles-section .view-all {
+      font-size: 18px;
+    }
+
+
+  .open-roles-section .btn-contain {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0;
+  }
 
     .apply-btn {
       width: unset;
@@ -167,6 +202,10 @@
       <a class="apply-btn" href="{{ block.settings.apply_link }}">Apply</a>
     </div>
   {% endfor %}
+
+  <div class="btn-contain">
+    <a href="{{ section.settings.view_all_link }}" class="view-all">View All</a>
+  </div>
 </section>
 
 
@@ -190,6 +229,11 @@
         "id": "section_heading",
         "label": "Heading",
         "default": "Open Roles at Unbundl"
+      },
+      {
+        "type": "url",
+        "id": "view_all_link",
+        "label": "View All Link"
       }
     ],
     "blocks": [
