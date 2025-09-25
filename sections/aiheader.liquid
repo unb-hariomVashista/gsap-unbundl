@@ -233,7 +233,7 @@
 
   /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
-  .ub-cta{ display:none; }
+  .ub-cta{ display:none !important; }
 }
 
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
