@@ -70,7 +70,7 @@
 }
 .ub-header--hide{ transform:translateY(-110%); }
 
-{% if page and page.metafields.custom.header_background_state == true %}
+{% if page and page.metafields.custom.header_background_state == false %}
   .ub-header--transparent{ background:black; color:var(--txt-trans); }
   {%  else %}
   .ub-header--transparent{ background:transparent; color:var(--txt-trans); }
@@ -634,29 +634,33 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 
   const applyTheme = () => {
   const headerH = (header.offsetHeight || 80) + 2;
-  const sample = document.elementFromPoint(innerWidth/2, headerH) || document.body;
+  const sample = document.elementFromPoint(innerWidth / 2, headerH) || document.body;
 
+  // Optional per-section controls:
   const hostSection = sample.closest('.shopify-section');
-  const forced   = hostSection && hostSection.dataset.headerTheme;   // 'light' | 'dark'
-  const noTrans  = hostSection && hostSection.dataset.noTransparent; // any truthy
-  const under    = forced || guessTheme(sample);                     // what’s below the header?
+  const forced  = hostSection && hostSection.dataset.headerTheme;    // 'light' | 'dark'
+  const noTrans = hostSection && hostSection.dataset.noTransparent;  // any truthy
+
+  // What’s beneath the header right now?
+  const underTheme = forced || guessTheme(sample); // 'light' | 'dark'
 
   let t;
-  if (scrollY < topThreshold) {
-    // If page/section forces a theme or disables transparency -> honor that.
-    if (!allowTransparentTop || noTrans || forced) {
-      t = under;
-    } else {
-      // KEY: only go transparent on dark imagery; stay light on white backgrounds
-      t = (under === 'light') ? 'light' : 'dark';
-    }
+  if (scrollY < (Number(header.dataset.topThreshold) || 50)) {
+    // AT THE VERY TOP:
+    // → be transparent ONLY on dark surfaces and when allowed
+    // → otherwise be LIGHT (white)
+    const canBeTransparent = (header.dataset.transparent === 'true') && !noTrans && !forced;
+    t = (canBeTransparent && underTheme === 'dark') ? 'transparent' : 'light';
   } else {
-    t = under;
+    // SCROLLED:
+    // → follow forced or detected surface theme (light/dark)
+    t = forced || underTheme;
   }
 
   header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
   header.classList.add(`ub-header--${t}`);
-  setDocTheme(t);
+  // Treat transparent as dark for internal contrast needs
+  document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t);
 };
 
 
