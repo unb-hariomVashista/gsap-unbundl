@@ -11,22 +11,6 @@
 {%- style -%}
 /* ===== Tokens ===== */
 :root{
-  /* === CTA master colors (edit these only) === */
---cta-light-text:rgb(255, 255, 255);        /* idle text/border on LIGHT header   */
---cta-light-fill:rgb(0, 21, 126);        /* hover fill on LIGHT header         */
---cta-light-text-hover:  #FFFFFF;        /* hover text on LIGHT header         */
---cta-light-idle-bg:    #2146FF; /* idle bg on LIGHT so it’s not “white on white” */
-
---cta-dark-text:#FFFFFF;        /* idle text/border on DARK header    */
---cta-dark-fill:         #2146FF;        /* hover fill on DARK header          */
---cta-dark-text-hover:rgb(255, 255, 255);        /* hover text on DARK header          */
---cta-dark-idle-bg:     #2146FF; /* idle bg on DARK so it’s not “black on black” */
-
---cta-trans-text:        #FFFFFF;        /* idle text/border on TRANSPARENT    */
---cta-trans-fill:        #FFFFFF;        /* hover fill on TRANSPARENT          */
---cta-trans-text-hover:  #0B0F1C;        /* hover text on TRANSPARENT          */
---cta-trans-idle-bg:     rgba(7, 3, 3, 0.12); /* slightly stronger for hero images */
-
   --u-blue-500:#2146FF; --u-blue-700:#1735B8;
   --u-deep-900:#07081D;
   --shadow-light:0 2px 12px rgba(33,70,255,0.04),0 8px 32px rgba(33,70,255,0.08);
@@ -47,7 +31,7 @@
   --ham-dark:  {{ section.settings.hamburger_dark_color | default: '#ffffff' }};
   --ham-light: {{ section.settings.hamburger_light_color | default: '#0f172a' }};
 
-  --cta-radius: {{ section.settings.cta_radius | default: 4 }}px;
+  --cta-radius: {{ section.settings.cta_radius | default: 12 }}px;
   --cta-weight: {{ section.settings.cta_weight | default: 700 }};
   --cta-pad-x: {{ section.settings.cta_padding_horizontal | default: 18 }}px;
   --cta-pad-y: {{ section.settings.cta_padding_vertical | default: 10 }}px;
@@ -55,7 +39,6 @@
   {% assign _ls = section.settings.cta_letter_spacing | default: 8 %}
   --cta-ls: {{ _ls | divided_by: 100.0 }}em;
   --logo-wide: {{ section.settings.logo_reveal_width | default: 180 }}px;
-  
 }
 
 /* Avoid CLS */
@@ -70,7 +53,7 @@
 }
 .ub-header--hide{ transform:translateY(-110%); }
 
-{% if page and page.metafields.custom.header_background_state == false %}
+{% if page and page.metafields.custom.header_background_state == true %}
   .ub-header--transparent{ background:black; color:var(--txt-trans); }
   {%  else %}
   .ub-header--transparent{ background:transparent; color:var(--txt-trans); }
@@ -201,56 +184,41 @@
   transform:scaleX(0); transform-origin:left center; transition:transform .28s ease;
 }
 
-/* LIGHT header CTA (idle + hover) */
-.ub-header--light .ub-cta{
-  color:var(--cta-light-text);
-  box-shadow:0 6px 20px rgba(33,70,255,.12);
-  background:var(--cta-light-idle-bg);
-  border-color:var(--cta-light-text);
-}
-.ub-header--light .ub-cta::after{ background:var(--cta-light-fill); }
-.ub-header--light .ub-cta:hover{
-  color:var(--cta-light-text-hover);
-  border-color:transparent;
-  transform:translateY(-1px);
-}
+/* light header → blue fill */
+.ub-header--light .ub-cta{ color:var(--u-deep-900); box-shadow:0 6px 20px rgba(33,70,255,.12); }
+.ub-header--light .ub-cta::after{ background:var(--u-blue-500); }
+.ub-header--light .ub-cta:hover{ color:#fff; border-color:transparent; transform:translateY(-1px); }
 .ub-header--light .ub-cta:hover::after{ transform:scaleX(1); }
 
 /* dark/transparent → white fill */
-/* DARK header CTA (idle + hover) */
-.ub-header--dark .ub-cta{
-  color:var(--cta-dark-text);
-  background:var(--cta-dark-idle-bg);
-  border-color:var(--cta-dark-text);
-  box-shadow:0 10px 28px rgba(0,0,0,.30);
-}
-
-.ub-header--dark .ub-cta::after{ background:var(--cta-dark-fill); }
-.ub-header--dark .ub-cta:hover{
-  color:var(--cta-dark-text-hover);
-  border-color:transparent;
-  transform:translateY(-1px);
-}
-.ub-header--dark .ub-cta:hover::after{ transform:scaleX(1); }
+.ub-header--dark .ub-cta,
+.ub-header--transparent .ub-cta{ color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.30); }
+.ub-header--dark .ub-cta::after,
+.ub-header--transparent .ub-cta::after{ background:#fff; }
+.ub-header--dark .ub-cta:hover,
+.ub-header--transparent .ub-cta:hover{ color:#0b0f1c; border-color:transparent; transform:translateY(-1px); }
+.ub-header--dark .ub-cta:hover::after,
+.ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
 
 /* Drawer CTA = full width, same animation */
-.ub-drawer .ub-cta{
-  display:block; width:100%; text-align:center; margin:0 0 18px;
-  border:2px solid currentColor;
-}
+.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
 
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
 @media (max-width: {{ section.settings.mobile_breakpoint | default: 960 }}px){
   /* Layout: logo left, hamburger right */
   .ub-header__inner{ justify-content:space-between; align-items:center; gap:12px; }
-  .ub-ham{ display:block; margin-left:auto; }
+
+  /* Left: logo */
+  .ub-logo{ margin-left:0; }
+
+  /* Right: hamburger (override any earlier left-order rules) */
+  .ub-ham{ display:block; order:0 !important; margin-left:auto; }
+
   /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
-  .ub-cta--desktop{ display:none !important; }
+  .ub-cta{ display:none; }
 }
-
-
 
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
 .ub-ham span:nth-child(1){ top:30%; } .ub-ham span:nth-child(2){ top:50%; } .ub-ham span:nth-child(3){ top:70%; }
@@ -258,22 +226,6 @@
 .ub-header--light .ub-ham span{ background: var(--ham-light) !important; }
 .ub-header--transparent .ub-ham span,
 .ub-header--dark .ub-ham span{ background: var(--ham-dark) !important; }
-
-/* TRANSPARENT header CTA (idle + hover) */
-.ub-header--transparent .ub-cta{
-  color:var(--cta-trans-text);
-  background:var(--cta-trans-idle-bg);
-  border-color:var(--cta-trans-text);
-  box-shadow:0 10px 28px rgba(0,0,0,.30);
-}
-
-.ub-header--transparent .ub-cta::after{ background:var(--cta-trans-fill); }
-.ub-header--transparent .ub-cta:hover{
-  color:var(--cta-trans-text-hover);
-  border-color:transparent;
-  transform:translateY(-1px);
-}
-.ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
 .ub-ham--open span:nth-child(1){ transform:translate(-50%, 10%) rotate(45deg); }
 .ub-ham--open span:nth-child(2){ opacity:0; }
 .ub-ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
@@ -285,7 +237,7 @@
 /* Mega: fixed dropdown, tall enough to reach scrim */
 .ub-mega{
   position:fixed; left:0; right:0; top:var(--header-h,80px);
-  height:max-content; opacity:0; visibility:hidden; pointer-events:none;
+  height:72vh; opacity:0; visibility:hidden; pointer-events:none;
   transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 2);
 }
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; }
@@ -313,33 +265,20 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 }
 .ub-mega__cta:hover{ transform:translateY(-1px); box-shadow:0 6px 22px rgba(33,70,255,.14); }
 
-.ub-mega__grid {
-  /* max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto; padding:28px var(--px) 36px;
-  display:grid; grid-template-columns:repeat(4,minmax(240px,1fr)); gap:28px; */
-  max-width: 95%;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding: 24px 0  40px 0;
+.ub-mega__grid{
+  max-width:{{ section.settings.max_width | default: 1400 }}px; margin:0 auto; padding:28px var(--px) 36px;
+  display:grid; grid-template-columns:repeat(4,minmax(240px,1fr)); gap:28px;
 }
-.ub-mega__grid  .ub-mega__col {
-  flex: 0 0 calc(100%/4 - 24px*3/4);
-}
-/* @media(max-width:1200px){ .ub-mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
+@media(max-width:1200px){ .ub-mega__grid{ grid-template-columns:repeat(3,minmax(220px,1fr)); } }
 @media(max-width:900px){ .ub-mega__grid{ grid-template-columns:repeat(2,minmax(200px,1fr)); } }
-@media(max-width:600px){ .ub-mega__grid{ grid-template-columns:1fr; } } */
+@media(max-width:600px){ .ub-mega__grid{ grid-template-columns:1fr; } }
 
-.ub-mega__col h4 a { margin:0 0 10px; font-size: 18px; color: inherit; font-family: var(--mulish-extraBold);  }
-.ub-mega__col h4 {
-    margin: 10px 0;
-    color: inherit;
-}
-.ub-mega__col h4 a{  text-decoration:none; }
+.ub-mega__col h4{ margin:0 0 10px; font:800 16px/1.2 'Mulish',sans-serif; color: currentColor; opacity:.92; }
+.ub-mega__col h4 a{ color:inherit; text-decoration:none; }
 .ub-mega__col h4 a:hover{ color:var(--u-blue-500); }
-.ub-mega__col ul{ list-style:none; margin:0; padding:0; flex-direction: column; gap: 8px; }
+.ub-mega__col ul{ list-style:none; margin:0; padding:0; }
 .ub-mega__col li+li{ margin-top:8px; }
-.ub-mega__col a{ display:block; font:400 14px/1.5 'Nunito Sans',sans-serif; color:inherit; text-decoration:none; opacity:.92; padding:4px 0; }
+.ub-mega__col a{ display:block; font:700 14px/1.5 'Nunito Sans',sans-serif; color:inherit; text-decoration:none; opacity:.92; padding:4px 0; }
 .ub-mega__col a:hover{ opacity:1; transform:translateX(4px); transition:transform .16s ease, opacity .16s ease; }
 
 /* ===== Drawer ===== */
@@ -416,44 +355,45 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 
 <header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
   <div class="ub-header__inner">
+
   <a href="{{ routes.root_url }}"
-   class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
-   aria-label="{{ section.settings.logo_alt | default: shop.name }}">
-  {% if section.settings.logo %}
-    <!-- Icon (square) -->
-    {%- comment -%} Mark: light (blue on white) {%- endcomment -%}
-<img class="logo--mark logo--mark--light"
-     src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
-     alt="{{ section.settings.logo_alt | default: shop.name }}"
-     height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
-     loading="eager" decoding="async">
+     class="ub-logo{% if section.settings.logo_hover_light %} has-light-wordmark{% endif %}"
+     aria-label="{{ section.settings.logo_alt | default: shop.name }}">
+    {% if section.settings.logo %}
+      <!-- Icon (square) -->
+      {%- comment -%} Mark: light (blue on white) {%- endcomment -%}
+      <img class="logo--mark logo--mark--light"
+           src="{{ section.settings.logo | image_url: width: section.settings.logo_size }}"
+           alt="{{ section.settings.logo_alt | default: shop.name }}"
+           height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+           loading="eager" decoding="async">
 
-{%- comment -%} Mark: dark (white on dark/transparent) {%- endcomment -%}
-{% if section.settings.logo_mark_dark %}
-  <img class="logo--mark logo--mark--dark"
-       src="{{ section.settings.logo_mark_dark | image_url: width: section.settings.logo_size }}"
-       alt="" aria-hidden="true"
-       height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
-       loading="eager" decoding="async">
-{% endif %}
+      {%- comment -%} Mark: dark (white on dark/transparent) {%- endcomment -%}
+      {% if section.settings.logo_mark_dark %}
+        <img class="logo--mark logo--mark--dark"
+             src="{{ section.settings.logo_mark_dark | image_url: width: section.settings.logo_size }}"
+             alt="" aria-hidden="true"
+             height="{{ section.settings.logo_size }}" width="{{ section.settings.logo_size }}"
+             loading="eager" decoding="async">
+      {% endif %}
 
-    {% comment %} Wordmarks: dark/transparent vs light {% endcomment %}
-    {% if section.settings.logo_hover %}
-      <img class="logo--word logo--word--dark"
-           src="{{ section.settings.logo_hover | image_url: width: 360 }}"
-           alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
-      <link rel="preload" as="image" href="{{ section.settings.logo_hover | image_url: width: 360 }}">
+      {% comment %} Wordmarks: dark/transparent vs light {% endcomment %}
+      {% if section.settings.logo_hover %}
+        <img class="logo--word logo--word--dark"
+             src="{{ section.settings.logo_hover | image_url: width: 360 }}"
+             alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
+        <link rel="preload" as="image" href="{{ section.settings.logo_hover | image_url: width: 360 }}">
+      {% endif %}
+      {% if section.settings.logo_hover_light %}
+        <img class="logo--word logo--word--light"
+             src="{{ section.settings.logo_hover_light | image_url: width: 360 }}"
+             alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
+        <link rel="preload" as="image" href="{{ section.settings.logo_hover_light | image_url: width: 360 }}">
+      {% endif %}
+    {% else %}
+      <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
     {% endif %}
-    {% if section.settings.logo_hover_light %}
-      <img class="logo--word logo--word--light"
-           src="{{ section.settings.logo_hover_light | image_url: width: 360 }}"
-           alt="" aria-hidden="true" height="{{ section.settings.logo_size }}">
-      <link rel="preload" as="image" href="{{ section.settings.logo_hover_light | image_url: width: 360 }}">
-    {% endif %}
-  {% else %}
-    <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
-  {% endif %}
-</a>
+  </a>
 
 
     <nav class="ub-nav" aria-label="Main">
@@ -502,9 +442,9 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     </nav>
 
     {% if section.settings.show_cta %}
-  {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
-  <a href="{{ _cta_href }}" class="ub-cta ub-cta--desktop"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
-{% endif %}
+      {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
+      <a href="{{ _cta_href }}" class="ub-cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
+    {% endif %}
 
     <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam"><span></span><span></span><span></span></button>
   </div>
@@ -627,42 +567,24 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
       }
       cur = cur.parentElement;
     }
-    return 'light';
+    return 'dark';
   };
 
   const setDocTheme = (t) => { document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t); };
 
-  const applyTheme = () => {
-  const headerH = (header.offsetHeight || 80) + 2;
-  const sample = document.elementFromPoint(innerWidth / 2, headerH) || document.body;
-
-  // Optional per-section controls:
-  const hostSection = sample.closest('.shopify-section');
-  const forced  = hostSection && hostSection.dataset.headerTheme;    // 'light' | 'dark'
-  const noTrans = hostSection && hostSection.dataset.noTransparent;  // any truthy
-
-  // What’s beneath the header right now?
-  const underTheme = forced || guessTheme(sample); // 'light' | 'dark'
-
-  let t;
-  if (scrollY < (Number(header.dataset.topThreshold) || 50)) {
-    // AT THE VERY TOP:
-    // → be transparent ONLY on dark surfaces and when allowed
-    // → otherwise be LIGHT (white)
-    const canBeTransparent = (header.dataset.transparent === 'true') && !noTrans && !forced;
-    t = (canBeTransparent && underTheme === 'dark') ? 'transparent' : 'light';
-  } else {
-    // SCROLLED:
-    // → follow forced or detected surface theme (light/dark)
-    t = forced || underTheme;
-  }
-
-  header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
-  header.classList.add(`ub-header--${t}`);
-  // Treat transparent as dark for internal contrast needs
-  document.documentElement.setAttribute('data-ub-theme', t === 'transparent' ? 'dark' : t);
-};
-
+  const applyTheme = (t) => {
+    if (scrollY < topThreshold) {
+      if (!allowTransparentTop) {
+        t = 'light';
+      } else {
+        const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
+        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
+      }
+    }
+    header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
+    header.classList.add(`ub-header--${t}`);
+    setDocTheme(t);
+  };
 
   const rescan = () => {
     const el = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
