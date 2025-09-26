@@ -456,9 +456,7 @@
       {{ content_for_layout }}
     </main>
 
-    {% if template != 'page.open-roles' and template != 'page.career-new' and template != 'page.single-open-role' %}
-      {% sections 'footer-group' %}
-    {% endif %}
+    {% sections 'footer-group' %}
 
     <ul hidden>
       <li id="a11y-refresh-page-message">{{ 'accessibility.refresh_page' | t }}</li>
