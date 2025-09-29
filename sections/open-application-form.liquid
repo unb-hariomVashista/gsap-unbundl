@@ -346,6 +346,10 @@
     color: #8bf88b;
   }
 
+  .app-form .app-select.position option.pos-none {
+    display: none;
+  }
+
 
 </style>
 
@@ -389,7 +393,7 @@
         <div class="app-form-group app-form-input">
           <label class="app-label" for="phone">Phone*</label>
           <input
-            type="text"
+            type="number"
             id="phone"
             class="app-input"
             name="contact[phone]"
@@ -413,8 +417,10 @@
           <select
             class="app-select"
             name="contact[department]"
-            id="department">
-            <option value="design" selected>Design</option>
+            id="department"
+            required>
+            <option value="" selected>Department</option>
+            <option value="design"d>Design</option>
             <option value="seo">SEO</option>
             <option value="marketing">Marketing</option>
             <option value="tech">Tech</option>
@@ -424,11 +430,26 @@
         <div class="app-form-group app-form-input">
           <label class="app-label" for="position">Position (you wish to apply for)</label>
           <select
-            class="app-select"
+            class="app-select position"
             name="contact[position]"
-            id="position">
-            <option value="graphic designer" selected>Graphic Designer</option>
-            <option value="position">Position</option>
+            id="position"
+            required>
+            <option value="" selected>Position</option>
+            <option class="pos-none" value="Web Dev Intern" data-department="tech">Web Dev Intern</option>
+            <option class="pos-none" value="PHP Dev Intern" data-department="tech">PHP Dev Intern</option>
+            <option class="pos-none" value="Associate Web Developer" data-department="tech">Associate Web Developer</option>
+            <option class="pos-none" value="Project Coordinator" data-department="tech">Project Coordinator</option>
+
+            <option class="pos-none" value="" data-department="marketing">Performance Marketing Associate</option>
+            <option class="pos-none" value="E Com Marketplace Associate" data-department="marketing">E Com Marketplace Associate</option>
+            <option class="pos-none" value="PM Intern" data-department="marketing">Performance Marketing Intern</option>
+            <option class="pos-none" value="E Commerce Intern" data-department="marketing">E Commerce Intern</option>
+
+            <option class="pos-none" value="Associate Graphic Designer" data-department="design">Associate Graphic Designer</option>
+            <option class="pos-none" value="Video Editor" data-department="design">Video Editor</option>
+            <option class="pos-none" value="Graphic Design Intern" data-department="design">Graphic Design Intern</option>
+
+            <option class="pos-none" value="SEO Lead" data-department="seo">SEO Lead</option>
           </select>
         </div>
 
@@ -457,16 +478,6 @@
               <span class="exp-right">Months</span>
             </div>
           </div>
-        </div>
-
-        <div class="app-form-group app-form-input">
-          <label class="app-label" for="linkedin">LinkedIn URL</label>
-          <input
-            type="text"
-            id="linkedin"
-            class="app-input"
-            name="contact[linkedin]"
-            placeholder="....." />
         </div>
 
         <div class="app-form-group app-form-input">
@@ -512,32 +523,6 @@
         </div>
 
         <div class="app-form-group app-form-input">
-          <p class="app-label">Additional Files</p>
-          <div class="file-label-contain">
-
-            <label class="custom-file-input" for="additional-files">
-              <img
-                width="13"
-                height="auto"
-                src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/file.png?v=1758173749"
-                alt="file icon">
-              &nbsp;&nbsp;<span class="file-label-text" data-text="Upload here">Upload here</span>
-              <input
-                type="file"
-                id="additional-files"
-                class="app-input"
-                name="contact[additional-files]"
-                style="display: none;"
-                placeholder="0"
-                multiple />
-            </label>
-            </div>
-            <div class="error-contain error-additional-files app-none">
-              <p class="app-error">Could not upload additional files</p>
-            </div>
-        </div>
-
-        <div class="app-form-group app-form-input">
           <label class="app-label" for="additional-links">Additional Links</label>
           <input
             type="text"
@@ -554,7 +539,7 @@
 
       
       <div class="submit-contain">
-        <div class="error-contain app-none">
+        <div class="error-contain bottom app-none">
           <p class="app-error">Could not submit your application! Please try again later</p>
         </div>
   
@@ -585,6 +570,31 @@
 
 </section>
 
+<script>
+  // Js for updating position based on department
+
+  const department = document.getElementById("department")
+
+  let prevDepartmentPositions = null;
+
+  department.addEventListener("change", (e) => {
+
+    if (prevDepartmentPositions) {
+      prevDepartmentPositions.forEach((pos) => {
+        pos.classList.add("pos-none")
+      })
+    }
+
+    const departmentPositions = document.querySelectorAll(`.app-form .app-select.position option[data-department=${e.target.value}]`)
+
+    departmentPositions.forEach((pos) => {
+      pos.classList.remove("pos-none")
+    })
+
+    prevDepartmentPositions = departmentPositions;
+  })
+</script>
+
 
 <script>
   const showSuccess = () => {
@@ -600,9 +610,9 @@
   const showError = (message = "Could not submit your application! Please try again later", element = null) => {
 
       if (!element) {
-        const errorElement = document.querySelector(".app-form .error-contain")
+        const errorElement = document.querySelector(".app-form .error-contain.bottom")
         errorElement.querySelector(".app-error").innerText = message;
-        errorElement.classList.add("app-none");
+        errorElement.classList.remove("app-none");
         return;
       }
 
@@ -692,39 +702,31 @@
   };
 
   const getFormData = async (form) => {
-  const data = new FormData();
-  data.append("name", form.elements["contact[name]"].value);
-  data.append("email", form.elements["contact[email]"].value);
-  data.append("phone", form.elements["contact[phone]"].value);
-  data.append("location", form.elements["contact[location]"].value);
-  data.append("department", form.elements["contact[department]"].value);
-  data.append("position", form.elements["contact[position]"].value);
-  data.append("experienceYears", form.elements["contact[experience-years]"].value);
-  data.append("experienceMonths", form.elements["contact[experience-months]"].value);
-  data.append("linkedin", form.elements["contact[linkedin]"].value);
-  data.append("noticePeriod", form.elements["contact[notice-period]"].value);
-  data.append("additionalLinks", form.elements["contact[additional-links]"].value);
+    const data = new FormData();
+    data.append("name", form.elements["contact[name]"].value);
+    data.append("email", form.elements["contact[email]"].value);
+    data.append("phone", form.elements["contact[phone]"].value);
+    data.append("location", form.elements["contact[location]"].value);
+    data.append("department", form.elements["contact[department]"].value);
+    data.append("position", form.elements["contact[position]"].value);
+    data.append("experienceYears", form.elements["contact[experience-years]"].value);
+    data.append("experienceMonths", form.elements["contact[experience-months]"].value);
+    data.append("noticePeriod", form.elements["contact[notice-period]"].value);
+    data.append("additionalLinks", form.elements["contact[additional-links]"].value);
 
-  data.append("currentCTC", "");
-  data.append("expectedCTC", "");
-  data.append("page", form.elements["contact[page]"].value);
+    data.append("currentCTC", "");
+    data.append("expectedCTC", "");
+    data.append("page", form.elements["contact[page]"].value);
 
-  // Resume file
-  if (form["contact[resume]"].files.length) {
-    const file = form["contact[resume]"].files[0];
-    data.append("resume-file", await readFileAsBase64(file));
-    data.append("resume-mimetype", file.type);
-    data.append("resume-filename", file.name);
-  }
+    // Resume file
+    if (form["contact[resume]"].files.length) {
+      const file = form["contact[resume]"].files[0];
+      data.append("resume-file", await readFileAsBase64(file));
+      data.append("resume-mimetype", file.type);
+      data.append("resume-filename", file.name);
+    }
 
-  // Additional files
-  for (let i = 0; i < form["contact[additional-files]"].files.length; i++) {
-    const file = form["contact[additional-files]"].files[i];
-    data.append(`additional-files-${i}-file`, await readFileAsBase64(file));
-    data.append(`additional-files-${i}-mimetype`, file.type);
-    data.append(`additional-files-${i}-filename`, file.name);
-  }
-  return data;
+    return data;
   };
 
   const handleFormSubmit = async (e) => {
@@ -746,7 +748,6 @@
 
       submitBtn.innerText = "Submit Application"
 
-      console.log("result: ", result)
 
       if (result && result.status === 'success') {
         showSuccess()
