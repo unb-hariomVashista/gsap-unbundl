@@ -1,80 +1,708 @@
 {% comment %}
-  Shopify Liquid Section: Home Banner
-  - Converted from Figma-generated code.
-  - Added dynamic settings for text, images, and layout.
-  - Fixed image issues (added width/height, replaced localhost URLs).
+  Home Banner section with animated creative showcase
+  - Desktop: hero copy + three infinite vertical columns (down → up → slow down)
+  - Mobile: hero copy + three horizontal marquee rows
+  - Height capped at 1000px on desktop, seamless looping via JS duplication
 {% endcomment %}
 
-<div class="bg-white content-stretch flex flex-col items-start relative size-full" data-name="Scrolling Image Banner Section">
-  <div class="grid grid-cols-[repeat(2,_minmax(0px,_1fr))] grid-rows-[repeat(1,_minmax(0px,_1fr))] h-[1000px] overflow-clip relative shrink-0 w-full">
-    <div class="[grid-area:1_/_1] bg-gradient-to-r box-border content-stretch flex from-[rgba(15,23,43,0.9)] items-center px-[48px] py-0 relative shrink-0 to-[rgba(0,0,0,0)]">
-      <div class="basis-0 grow h-[402px] min-h-px min-w-px relative shrink-0">
-        <div class="bg-clip-padding border-0 border-[transparent] border-solid box-border h-[402px] relative w-full">
-          <div class="absolute h-[180px] left-0 top-0 w-[475.5px]">
-            <p class="absolute font-['Mulish:ExtraBold',_sans-serif] font-extrabold leading-[60px] left-0 text-[48px] text-white top-0 w-[258px]">
-              {{ section.settings.heading_line1 }}
-            </p>
-            <div class="absolute h-[120px] left-0 top-0 w-[450.781px]">
-              <p class="absolute font-['Mulish:ExtraBold_Italic',_sans-serif] font-extrabold italic leading-[60px] left-0 text-[#fcd000] text-[48px] top-0 w-[451px]">
-                {{ section.settings.heading_line2 }}
-              </p>
-            </div>
-            <p class="absolute font-['Mulish:ExtraBold',_sans-serif] font-extrabold leading-[60px] left-0 text-[48px] text-nowrap text-white top-[120px] whitespace-pre">
-              {{ section.settings.heading_line3 }}
-            </p>
-          </div>
-          <div class="absolute h-[130px] left-0 top-[204px] w-[475.5px]">
-            <p class="absolute font-['Nunito_Sans:Regular',_sans-serif] font-normal leading-[32.5px] left-0 text-[#d1d5dc] text-[20px] top-[-0.5px] w-[447px]">
-              {{ section.settings.paragraph_text }}
-            </p>
-          </div>
-          <div class="absolute bg-[#fcd000] h-[36px] left-0 overflow-clip rounded-[14px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] top-[366px] w-[177.266px]">
-            <a href="{{ section.settings.cta_link }}" class="absolute font-['Mulish:Medium',_sans-serif] font-medium leading-[20px] left-[32px] text-[#101828] text-[14px] text-nowrap top-[8px] whitespace-pre">
-              {{ section.settings.cta_text }}
-            </a>
+{% assign column1_count = 0 %}
+{% assign column2_count = 0 %}
+{% assign column3_count = 0 %}
+{% for block in section.blocks %}
+  {% case block.settings.column %}
+    {% when 'column_1' %}
+      {% assign column1_count = column1_count | plus: 1 %}
+    {% when 'column_2' %}
+      {% assign column2_count = column2_count | plus: 1 %}
+    {% when 'column_3' %}
+      {% assign column3_count = column3_count | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+
+{% style %}
+#home-banner-{{ section.id }} {
+  --card-gap: 1.5rem;
+  --card-radius: 0.75rem;
+  --card-shadow: 0 20px 45px rgba(10, 18, 40, 0.35);
+  --accent-color: #fcd000;
+  position: relative;
+  isolation: isolate;
+}
+
+#home-banner-{{ section.id }} .creative-showcase {
+  position: relative;
+  background:
+    radial-gradient(130% 100% at 15% 20%, rgba(33, 70, 255, 0.28) 0%, transparent 60%),
+    linear-gradient(130deg, rgba(15, 23, 43, 0.95) 0%, rgba(21, 36, 79, 0.8) 50%, rgba(15, 23, 43, 0.85) 100%);
+  color: #ffffff;
+  border-radius: clamp(1.25rem, 2vw, 2rem);
+  overflow: hidden;
+  padding: clamp(2.75rem, 5vw, 4rem);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__frame {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 990px) {
+  #home-banner-{{ section.id }} .creative-showcase__frame {
+    height: min(1000px, 88vh);
+  }
+}
+
+#home-banner-{{ section.id }} .creative-showcase__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 7vw, 5rem);
+  height: 100%;
+}
+
+@media (min-width: 990px) {
+  #home-banner-{{ section.id }} .creative-showcase__grid {
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+#home-banner-{{ section.id }} .creative-showcase__banner {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__banner-inner {
+  max-width: min(520px, 92vw);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 600 0.875rem/1.2 "Nunito Sans", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(252, 208, 0, 0.75);
+  margin-bottom: 1.5rem;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__heading {
+  font-family: "Mulish", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.8vw, 3.5rem);
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__heading span {
+  font-style: italic;
+  color: var(--accent-color);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__trademark {
+  font-size: 0.5em;
+  vertical-align: super;
+  margin-left: 0.15em;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__paragraph {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.65;
+  color: rgba(226, 232, 240, 0.88);
+  margin-bottom: 2.25rem;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background-color: var(--accent-color);
+  color: #0f172b;
+  border-radius: 0.95rem;
+  padding: 0.95rem 2.75rem;
+  font-family: "Mulish", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 18px 36px rgba(252, 208, 0, 0.35);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__cta::after {
+  content: "→";
+  position: absolute;
+  right: 1.4rem;
+  transform: translateX(0.95rem);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__cta:hover,
+#home-banner-{{ section.id }} .creative-showcase__cta:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 28px 45px rgba(252, 208, 0, 0.4);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__cta:hover::after,
+#home-banner-{{ section.id }} .creative-showcase__cta:focus-visible::after {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__desktop {
+  display: none;
+}
+
+@media (min-width: 990px) {
+  #home-banner-{{ section.id }} .creative-showcase__desktop {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--card-gap);
+    max-height: 100%;
+  }
+}
+
+#home-banner-{{ section.id }} .scroll-column,
+#home-banner-{{ section.id }} .scroll-row {
+  position: relative;
+  overflow: hidden;
+}
+
+#home-banner-{{ section.id }} .scroll-column {
+  border-radius: 1.2rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(15, 23, 43, 0.04));
+  padding: 1.25rem 0;
+}
+
+#home-banner-{{ section.id }} .scroll-column::before,
+#home-banner-{{ section.id }} .scroll-column::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.75rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#home-banner-{{ section.id }} .scroll-column::before {
+  top: 0;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.9), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-column::after {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(17, 24, 39, 0.9), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-track {
+  display: flex;
+  gap: var(--card-gap);
+  animation-duration: var(--scroll-duration, 40s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+#home-banner-{{ section.id }} .scroll-column .scroll-track {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#home-banner-{{ section.id }} .scroll-column[data-direction="down"] .scroll-track {
+  animation-name: creative-scroll-down-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .scroll-column[data-direction="up"] .scroll-track {
+  animation-name: creative-scroll-up-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .creative-showcase__list {
+  display: flex;
+  gap: var(--card-gap);
+  flex-direction: column;
+}
+
+#home-banner-{{ section.id }} .scroll-row {
+  border-radius: 1.1rem;
+}
+
+#home-banner-{{ section.id }} .scroll-row::before,
+#home-banner-{{ section.id }} .scroll-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#home-banner-{{ section.id }} .scroll-row::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(17, 24, 39, 0.9), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-row::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(17, 24, 39, 0.9), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-row .scroll-track {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+#home-banner-{{ section.id }} .scroll-row[data-direction="left"] .scroll-track {
+  animation-name: creative-scroll-left-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .scroll-row[data-direction="right"] .scroll-track {
+  animation-name: creative-scroll-right-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .scroll-row .creative-showcase__list {
+  flex-direction: row;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__item {
+  list-style: none;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  background: rgba(15, 23, 43, 0.35);
+  transform: translateZ(0);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__item:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 48px rgba(9, 13, 26, 0.45);
+}
+
+#home-banner-{{ section.id }} .scroll-row .creative-showcase__item {
+  flex: 0 0 clamp(12rem, 60vw, 16rem);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: rgba(17, 24, 39, 0.4);
+}
+
+#home-banner-{{ section.id }} .scroll-row .creative-showcase__media {
+  aspect-ratio: 4 / 3;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__media img,
+#home-banner-{{ section.id }} .creative-showcase__media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#home-banner-{{ section.id }} .creative-showcase__item--placeholder svg {
+  height: 100%;
+  width: 100%;
+  fill: rgba(148, 163, 184, 0.25);
+}
+
+#home-banner-{{ section.id }} .creative-showcase__mobile {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 990px) {
+  #home-banner-{{ section.id }} .creative-showcase__mobile {
+    display: none;
+  }
+}
+
+@keyframes creative-scroll-down-{{ section.id }} {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+@keyframes creative-scroll-up-{{ section.id }} {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes creative-scroll-left-{{ section.id }} {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes creative-scroll-right-{{ section.id }} {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home-banner-{{ section.id }} .scroll-track {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  #home-banner-{{ section.id }} .creative-showcase__item,
+  #home-banner-{{ section.id }} .creative-showcase__cta {
+    transition: none !important;
+  }
+}
+{% endstyle %}
+
+<section id="home-banner-{{ section.id }}" class="home-banner" data-creative-showcase>
+  <div class="creative-showcase">
+    <div class="creative-showcase__frame">
+      <div class="creative-showcase__grid">
+        <div class="creative-showcase__banner">
+          <div class="creative-showcase__banner-inner">
+            {% if section.settings.eyebrow_text != blank %}
+              <span class="creative-showcase__eyebrow">{{ section.settings.eyebrow_text }}</span>
+            {% endif %}
+            <h2 class="creative-showcase__heading">
+              {{ section.settings.heading_intro }}
+              {% if section.settings.heading_highlight != blank %}
+                <span>{{ section.settings.heading_highlight }}</span>
+              {% endif %}
+              {% if section.settings.heading_outro != blank %}
+                <br />{{ section.settings.heading_outro }}
+              {% endif %}
+              {% if section.settings.heading_show_tm %}
+                <span class="creative-showcase__trademark">™</span>
+              {% endif %}
+            </h2>
+            {% if section.settings.paragraph_text != blank %}
+              <p class="creative-showcase__paragraph">{{ section.settings.paragraph_text }}</p>
+            {% endif %}
+            {% if section.settings.cta_text != blank %}
+              <a class="creative-showcase__cta" href="{{ section.settings.cta_link | default: '#' }}">
+                {{ section.settings.cta_text }}
+              </a>
+            {% endif %}
           </div>
         </div>
-      </div>
-    </div>
-    <div class="[grid-area:1_/_2] relative shrink-0">
-      <div class="absolute content-stretch flex flex-col h-[2480px] items-start left-[32px] overflow-clip top-[32px] w-[153.164px]">
-        <div class="h-[2480px] relative shrink-0 w-full">
-          {% for block in section.blocks %}
-          <div class="absolute bg-[rgba(255,255,255,0)] box-border content-stretch flex flex-col h-[192px] items-start left-0 overflow-clip rounded-[14px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] top-{{ forloop.index0 | times: 208 }}px w-[153.164px]">
-            <div class="h-[192px] relative shrink-0 w-full">
-              <img alt="{{ block.settings.image_alt }}" class="absolute inset-0 max-w-none object-50%-50% object-cover pointer-events-none size-full" src="{{ block.settings.image | image_url }}" width="153" height="192" />
+
+        <div class="creative-showcase__desktop">
+          <div class="scroll-column" data-direction="down" style="--scroll-duration: 42s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_1' %}
+                    <li class="creative-showcase__item" {{ block.shopify_attributes }}>
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 900 }}"
+                            srcset="{{ block.settings.image | image_url: width: 450 }} 450w, {{ block.settings.image | image_url: width: 700 }} 700w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                            sizes="(min-width: 1200px) 17vw, 28vw"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column1_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
             </div>
           </div>
-          {% endfor %}
+
+          <div class="scroll-column" data-direction="up" style="--scroll-duration: 42s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_2' %}
+                    <li class="creative-showcase__item" {{ block.shopify_attributes }}>
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 900 }}"
+                            srcset="{{ block.settings.image | image_url: width: 450 }} 450w, {{ block.settings.image | image_url: width: 700 }} 700w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                            sizes="(min-width: 1200px) 17vw, 28vw"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column2_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="scroll-column" data-direction="down" style="--scroll-duration: 78s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_3' %}
+                    <li class="creative-showcase__item" {{ block.shopify_attributes }}>
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 900 }}"
+                            srcset="{{ block.settings.image | image_url: width: 450 }} 450w, {{ block.settings.image | image_url: width: 700 }} 700w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                            sizes="(min-width: 1200px) 17vw, 28vw"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column3_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
         </div>
+
+        <div class="creative-showcase__mobile">
+          <div class="scroll-row" data-direction="left" style="--scroll-duration: 36s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_1' %}
+                    <li class="creative-showcase__item">
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 700 }}"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column1_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="scroll-row" data-direction="right" style="--scroll-duration: 38s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_2' %}
+                    <li class="creative-showcase__item">
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 700 }}"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column2_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="scroll-row" data-direction="left" style="--scroll-duration: 64s;">
+            <div class="scroll-track" data-scroll-track>
+              <ul class="creative-showcase__list">
+                {% for block in section.blocks %}
+                  {% if block.settings.column == 'column_3' %}
+                    <li class="creative-showcase__item">
+                      <figure class="creative-showcase__media">
+                        {% if block.settings.image != blank %}
+                          <img
+                            src="{{ block.settings.image | image_url: width: 700 }}"
+                            alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading_highlight | escape }}"
+                            loading="lazy"
+                          >
+                        {% else %}
+                          {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {% endif %}
+                      </figure>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if column3_count == 0 %}
+                  <li class="creative-showcase__item creative-showcase__item--placeholder">
+                    {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
-</div>
+</section>
+
+<script>
+(function() {
+  var sectionId = 'home-banner-{{ section.id }}';
+
+  function duplicateLists() {
+    var section = document.getElementById(sectionId);
+    if (!section) return;
+
+    var tracks = section.querySelectorAll('[data-scroll-track]');
+    tracks.forEach(function(track) {
+      if (track.dataset.duplicated === 'true') return;
+      var list = track.querySelector('.creative-showcase__list');
+      if (!list) return;
+
+      var clone = list.cloneNode(true);
+      clone.classList.add('is-clone');
+      clone.querySelectorAll('[data-shopify-editor-block]').forEach(function(node) {
+        node.removeAttribute('data-shopify-editor-block');
+      });
+      track.appendChild(clone);
+      track.dataset.duplicated = 'true';
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', duplicateLists);
+  } else {
+    duplicateLists();
+  }
+
+  document.addEventListener('shopify:section:load', function(event) {
+    if (event.detail.sectionId === '{{ section.id }}') {
+      duplicateLists();
+    }
+  });
+})();
+</script>
 
 {% schema %}
 {
   "name": "Home Banner",
   "settings": [
-    { "type": "text", "id": "heading_line1", "label": "Heading Line 1", "default": "Scale Your" },
-    { "type": "text", "id": "heading_line2", "label": "Heading Line 2", "default": "Creative Impact" },
-    { "type": "text", "id": "heading_line3", "label": "Heading Line 3", "default": "Beyond Limits" },
-    { "type": "textarea", "id": "paragraph_text", "label": "Paragraph Text", "default": "Unleash your brand's creative potential with our performance-driven design system. Bold, unapologetic creativity that drives real results and measurable growth." },
-    { "type": "text", "id": "cta_text", "label": "CTA Text", "default": "Let's Talk Growth" },
-    { "type": "url", "id": "cta_link", "label": "CTA Link", "default": "/" }
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Eyebrow",
+      "default": "Performance Design Studio"
+    },
+    {
+      "type": "text",
+      "id": "heading_intro",
+      "label": "Heading intro",
+      "default": "Scale your"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Heading highlight",
+      "default": "Creative Impact"
+    },
+    {
+      "type": "text",
+      "id": "heading_outro",
+      "label": "Heading outro",
+      "default": "Beyond Limits"
+    },
+    {
+      "type": "checkbox",
+      "id": "heading_show_tm",
+      "label": "Show trademark symbol",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "paragraph_text",
+      "label": "Supporting paragraph",
+      "default": "Unleash your brand's creative potential with our performance-driven design system. Bold, unapologetic creativity that drives measurable growth."
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "Let's Talk Growth"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link",
+      "default": "/"
+    }
   ],
   "blocks": [
     {
       "type": "image_block",
-      "name": "Image Block",
+      "name": "Creative image",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Image" },
-        { "type": "text", "id": "image_alt", "label": "Image Alt Text" }
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Alt text"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column",
+          "default": "column_1",
+          "options": [
+            { "value": "column_1", "label": "Column 1 (left / top)" },
+            { "value": "column_2", "label": "Column 2 (middle)" },
+            { "value": "column_3", "label": "Column 3 (right / bottom)" }
+          ]
+        }
       ]
     }
   ],
   "presets": [
-    { "name": "Default" }
+    {
+      "name": "Home Banner – Creative Showcase",
+      "category": "Hero"
+    }
   ]
 }
 {% endschema %}
