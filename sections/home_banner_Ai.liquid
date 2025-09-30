@@ -20,6 +20,7 @@
   {% endcase %}
 {% endfor %}
 
+
 {% assign overlay_color = section.settings.overlay_color | default: '#0B0E1C' %}
 {% assign overlay_r = overlay_color | color_extract: 'red' %}
 {% assign overlay_g = overlay_color | color_extract: 'green' %}
@@ -336,6 +337,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
+  animation-duration: var(--scroll-duration, 40s);
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
@@ -404,6 +406,7 @@
 #home-banner-{{ section.id }} .scroll-row .scroll-track {
   flex-direction: row;
   gap: var(--card-gap);
+  animation-duration: var(--scroll-duration, 32s);
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
@@ -470,21 +473,21 @@
 
 @keyframes hb-scroll-down-{{ section.id }} {
   0% { transform: translateY(0); }
-  100% { transform: translateY(-50%); }
+  100% { transform: translateY(-33.333%); }
 }
 
 @keyframes hb-scroll-up-{{ section.id }} {
-  0% { transform: translateY(-50%); }
+  0% { transform: translateY(-33.333%); }
   100% { transform: translateY(0); }
 }
 
 @keyframes hb-scroll-left-{{ section.id }} {
   0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  100% { transform: translateX(-33.333%); }
 }
 
 @keyframes hb-scroll-right-{{ section.id }} {
-  0% { transform: translateX(-50%); }
+  0% { transform: translateX(-33.333%); }
   100% { transform: translateX(0); }
 }
 
@@ -566,21 +569,26 @@
         <div class="scroll-column" data-direction="{{ section.settings.col1_direction | default: 'down' }}" style="--scroll-duration: {{ section.settings.col1_speed | default: 42 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_1' %}
-                  <li class="creative-card" {{ block.shopify_attributes }}>
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column1_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column1_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_1' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -589,21 +597,26 @@
         <div class="scroll-column" data-direction="{{ section.settings.col2_direction | default: 'up' }}" style="--scroll-duration: {{ section.settings.col2_speed | default: 46 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_2' %}
-                  <li class="creative-card" {{ block.shopify_attributes }}>
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column2_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column2_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_2' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -612,21 +625,26 @@
         <div class="scroll-column" data-direction="{{ section.settings.col3_direction | default: 'down' }}" style="--scroll-duration: {{ section.settings.col3_speed | default: 68 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_3' %}
-                  <li class="creative-card" {{ block.shopify_attributes }}>
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column3_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column3_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_3' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -637,21 +655,26 @@
         <div class="scroll-row" data-direction="{{ section.settings.row1_direction | default: 'left' }}" style="--scroll-duration: {{ section.settings.row1_speed | default: 28 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_1' %}
-                  <li class="creative-card">
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column1_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column1_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_1' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -660,21 +683,26 @@
         <div class="scroll-row" data-direction="{{ section.settings.row2_direction | default: 'right' }}" style="--scroll-duration: {{ section.settings.row2_speed | default: 32 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_2' %}
-                  <li class="creative-card">
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column2_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column2_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_2' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -683,21 +711,26 @@
         <div class="scroll-row" data-direction="{{ section.settings.row3_direction | default: 'left' }}" style="--scroll-duration: {{ section.settings.row3_speed | default: 40 }}s;">
           <div class="scroll-track" data-scroll-track>
             <ul class="creative-list">
-              {% for block in section.blocks %}
-                {% if block.settings.column == 'column_3' %}
-                  <li class="creative-card">
-                    <figure class="creative-media">
-                      {% if block.settings.image != blank %}
-                        <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
-                      {% else %}
-                        {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {% endif %}
-                    </figure>
-                  </li>
-                {% endif %}
-              {% endfor %}
-              {% if column3_count == 0 %}
-                <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+              {% if column3_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_3' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
               {% endif %}
             </ul>
           </div>
@@ -706,48 +739,6 @@
     </div>
   </div>
 </section>
-
-<script>
-(function() {
-  var sectionId = 'home-banner-{{ section.id }}';
-
-  function duplicateTracks(root) {
-    if (!root) return;
-    var tracks = root.querySelectorAll('[data-scroll-track]');
-    tracks.forEach(function(track) {
-      if (track.dataset.duplicated === 'true') return;
-      var list = track.querySelector('.creative-list');
-      if (!list) return;
-      var clone = list.cloneNode(true);
-      clone.classList.add('is-clone');
-      clone.querySelectorAll('[data-shopify-editor-block]').forEach(function(node) {
-        node.removeAttribute('data-shopify-editor-block');
-      });
-      track.appendChild(clone);
-      track.dataset.duplicated = 'true';
-    });
-  }
-
-  function init() {
-    var section = document.getElementById(sectionId);
-    if (!section) return;
-    duplicateTracks(section);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-
-  document.addEventListener('shopify:section:load', function(event) {
-    if (event.detail.sectionId === '{{ section.id }}') {
-      var section = document.getElementById(sectionId);
-      duplicateTracks(section);
-    }
-  });
-})();
-</script>
 
 {% schema %}
 {
