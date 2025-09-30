@@ -1,0 +1,80 @@
+{% comment %}
+  Shopify Liquid Section: Home Banner
+  - Converted from Figma-generated code.
+  - Added dynamic settings for text, images, and layout.
+  - Fixed image issues (added width/height, replaced localhost URLs).
+{% endcomment %}
+
+<div class="bg-white content-stretch flex flex-col items-start relative size-full" data-name="Scrolling Image Banner Section">
+  <div class="grid grid-cols-[repeat(2,_minmax(0px,_1fr))] grid-rows-[repeat(1,_minmax(0px,_1fr))] h-[1000px] overflow-clip relative shrink-0 w-full">
+    <div class="[grid-area:1_/_1] bg-gradient-to-r box-border content-stretch flex from-[rgba(15,23,43,0.9)] items-center px-[48px] py-0 relative shrink-0 to-[rgba(0,0,0,0)]">
+      <div class="basis-0 grow h-[402px] min-h-px min-w-px relative shrink-0">
+        <div class="bg-clip-padding border-0 border-[transparent] border-solid box-border h-[402px] relative w-full">
+          <div class="absolute h-[180px] left-0 top-0 w-[475.5px]">
+            <p class="absolute font-['Mulish:ExtraBold',_sans-serif] font-extrabold leading-[60px] left-0 text-[48px] text-white top-0 w-[258px]">
+              {{ section.settings.heading_line1 }}
+            </p>
+            <div class="absolute h-[120px] left-0 top-0 w-[450.781px]">
+              <p class="absolute font-['Mulish:ExtraBold_Italic',_sans-serif] font-extrabold italic leading-[60px] left-0 text-[#fcd000] text-[48px] top-0 w-[451px]">
+                {{ section.settings.heading_line2 }}
+              </p>
+            </div>
+            <p class="absolute font-['Mulish:ExtraBold',_sans-serif] font-extrabold leading-[60px] left-0 text-[48px] text-nowrap text-white top-[120px] whitespace-pre">
+              {{ section.settings.heading_line3 }}
+            </p>
+          </div>
+          <div class="absolute h-[130px] left-0 top-[204px] w-[475.5px]">
+            <p class="absolute font-['Nunito_Sans:Regular',_sans-serif] font-normal leading-[32.5px] left-0 text-[#d1d5dc] text-[20px] top-[-0.5px] w-[447px]">
+              {{ section.settings.paragraph_text }}
+            </p>
+          </div>
+          <div class="absolute bg-[#fcd000] h-[36px] left-0 overflow-clip rounded-[14px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] top-[366px] w-[177.266px]">
+            <a href="{{ section.settings.cta_link }}" class="absolute font-['Mulish:Medium',_sans-serif] font-medium leading-[20px] left-[32px] text-[#101828] text-[14px] text-nowrap top-[8px] whitespace-pre">
+              {{ section.settings.cta_text }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="[grid-area:1_/_2] relative shrink-0">
+      <div class="absolute content-stretch flex flex-col h-[2480px] items-start left-[32px] overflow-clip top-[32px] w-[153.164px]">
+        <div class="h-[2480px] relative shrink-0 w-full">
+          {% for block in section.blocks %}
+          <div class="absolute bg-[rgba(255,255,255,0)] box-border content-stretch flex flex-col h-[192px] items-start left-0 overflow-clip rounded-[14px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] top-{{ forloop.index0 | times: 208 }}px w-[153.164px]">
+            <div class="h-[192px] relative shrink-0 w-full">
+              <img alt="{{ block.settings.image_alt }}" class="absolute inset-0 max-w-none object-50%-50% object-cover pointer-events-none size-full" src="{{ block.settings.image | image_url }}" width="153" height="192" />
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Home Banner",
+  "settings": [
+    { "type": "text", "id": "heading_line1", "label": "Heading Line 1", "default": "Scale Your" },
+    { "type": "text", "id": "heading_line2", "label": "Heading Line 2", "default": "Creative Impact" },
+    { "type": "text", "id": "heading_line3", "label": "Heading Line 3", "default": "Beyond Limits" },
+    { "type": "textarea", "id": "paragraph_text", "label": "Paragraph Text", "default": "Unleash your brand's creative potential with our performance-driven design system. Bold, unapologetic creativity that drives real results and measurable growth." },
+    { "type": "text", "id": "cta_text", "label": "CTA Text", "default": "Let's Talk Growth" },
+    { "type": "url", "id": "cta_link", "label": "CTA Link", "default": "/" }
+  ],
+  "blocks": [
+    {
+      "type": "image_block",
+      "name": "Image Block",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_alt", "label": "Image Alt Text" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Default" }
+  ]
+}
+{% endschema %}
