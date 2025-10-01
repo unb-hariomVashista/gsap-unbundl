@@ -1,270 +1,843 @@
 {% comment %}
-  Unbundl — Fluid AI Section (Columns, Drag)
-  - 3 columns desktop, 2 columns mobile
-  - Assign each image to a specific column (1/2/3) in Theme Editor
-  - Card ratio 2:3, adjustable card radius & gutters
-  - Vertical “fluid drag” per column (moves while pressed, no inertia)
+  Home Banner — Creative Showcase (Unbundl DS)
+  - Background controls with image, overlay, gradient, animation (zoom-out)
+  - Hero copy block inherits UI/UX hero controls (desktop/mobile alignment, offsets, typography)
+  - Three animated media columns (desktop) & marquee rows (mobile) with adjustable speeds, ratios, spacing
+  - Seamless loop duplication handled via lightweight script (prefers-reduced-motion safe)
 {% endcomment %}
+
+{% assign column1_count = 0 %}
+{% assign column2_count = 0 %}
+{% assign column3_count = 0 %}
+{% for block in section.blocks %}
+  {% case block.settings.column %}
+    {% when 'column_1' %}
+      {% assign column1_count = column1_count | plus: 1 %}
+    {% when 'column_2' %}
+      {% assign column2_count = column2_count | plus: 1 %}
+    {% when 'column_3' %}
+      {% assign column3_count = column3_count | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+
 
 {% assign overlay_color = section.settings.overlay_color | default: '#0B0E1C' %}
 {% assign overlay_r = overlay_color | color_extract: 'red' %}
 {% assign overlay_g = overlay_color | color_extract: 'green' %}
 {% assign overlay_b = overlay_color | color_extract: 'blue' %}
-{% assign overlay_alpha = section.settings.overlay_opacity | default: 68 | divided_by: 100.0 %}
+{% assign overlay_alpha = section.settings.overlay_opacity | default: 78 | divided_by: 100.0 %}
 
 {% style %}
-#fluid-hero-{{ section.id }}{
-  --bg: {{ section.settings.bg | default: '#06121A' }};
-  --text: {{ section.settings.text | default: '#FFFFFF' }};
-  --muted: {{ section.settings.muted | default: '#D1DAE8' }};
-  --accent: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.accent | default: '#2146FF' }}{% endif %};
-
-  --pad-t: {{ section.settings.pad_t | default: 88 }}px;
-  --pad-b: {{ section.settings.pad_b | default: 88 }}px;
-  --pad-x-m: {{ section.settings.pad_x_m | default: 20 }}px;
-  --pad-x-d: {{ section.settings.pad_x_d | default: 64 }}px;
-
-  --col-gap-m: {{ section.settings.col_gap_m | default: 12 }}px;
-  --col-gap-d: {{ section.settings.col_gap_d | default: 16 }}px;
-  --row-gap-m: {{ section.settings.row_gap_m | default: 12 }}px;
-  --row-gap-d: {{ section.settings.row_gap_d | default: 16 }}px;
-
-  --card-radius: {{ section.settings.card_radius | default: 18 }}px;
-  --container-radius: {{ section.settings.container_radius | default: 18 }}px;
-  --copy-w: {{ section.settings.copy_w | default: 640 }}px;
-
-  --ratio: 2 / 3;
+#home-banner-{{ section.id }} {
+  --bg-color: {{ section.settings.bg | default: '#0B0E1C' }};
+  --gradient-angle: {{ section.settings.gradient_angle | default: 135 }}deg;
+  --gradient-start: {{ section.settings.gradient_start | default: '#10214a' }};
+  --gradient-end: {{ section.settings.gradient_end | default: '#1b2f77' }};
+  --text-color: {{ section.settings.text | default: '#FFFFFF' }};
+  --muted-color: {{ section.settings.muted | default: '#D1DAE8' }};
+  --accent-color: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.accent | default: '#2146FF' }}{% endif %};
+  --surface-color: {{ section.settings.surface | default: 'rgba(255,255,255,0.05)' }};
+  --border-color: {{ section.settings.border | default: 'rgba(255,255,255,0.18)' }};
+  --radius: {{ section.settings.radius | default: 18 }}px;
+  --pad-x-desktop: {{ section.settings.pad_x | default: 48 }}px;
+  --pad-x-mobile: {{ section.settings.pad_x_mobile | default: 24 }}px;
+  --pad-top: {{ section.settings.pad_t | default: 96 }}px;
+  --pad-bottom: {{ section.settings.pad_b | default: 96 }}px;
+  --copy-inset-desktop: {{ section.settings.left_inset_desktop | default: 120 }}px;
+  --copy-offset-x-desktop: {{ section.settings.d_offset_x | default: 0 }}px;
+  --copy-offset-y-desktop: {{ section.settings.d_offset_y | default: 0 }}px;
+  --copy-offset-x-mobile: {{ section.settings.m_offset_x | default: 0 }}px;
+  --copy-offset-y-mobile: {{ section.settings.m_offset_y | default: 0 }}px;
+  --copy-max-width: {{ section.settings.copy_max_width | default: 640 }}px;
+  --desktop-min-height: {{ section.settings.desktop_min_height | default: 90 }}vh;
+  --mobile-min-height: {{ section.settings.mobile_min_height | default: 90 }}vh;
+  --cta-bg: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg | default: section.settings.accent | default: '#2146FF' }}{% endif %};
+  --cta-text: {{ section.settings.btn_text | default: '#FFFFFF' }};
+  --cta-bg-hover: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg_hover | default: section.settings.accent | default: '#2146FF' }}{% endif %};
+  --cta-text-hover: {{ section.settings.btn_text_hover | default: '#FFFFFF' }};
+  --cta-radius: {{ section.settings.btn_radius | default: 12 }}px;
+  --card-gap: {{ section.settings.card_gap | default: 24 }}px;
+  --card-radius: {{ section.settings.card_radius | default: 16 }}px;
+  --card-shadow: 0 32px 60px rgba(6, 12, 32, {{ section.settings.card_shadow_strength | default: 28 | divided_by: 100.0 }});
+  {% capture card_ratio_desktop %}{% case section.settings.card_ratio_desktop %}{% when 'two_three' %}2 / 3{% when 'one_one' %}1 / 1{% when 'four_three' %}4 / 3{% else %}3 / 4{% endcase %}{% endcapture %}
+  {% capture card_ratio_mobile %}{% case section.settings.card_ratio_mobile %}{% when 'two_three' %}2 / 3{% when 'one_one' %}1 / 1{% when 'three_four' %}3 / 4{% else %}4 / 3{% endcase %}{% endcapture %}
+  --card-ratio-desktop: {{ card_ratio_desktop | strip }};
+  --card-ratio-mobile: {{ card_ratio_mobile | strip }};
+  --desktop-column-width: clamp(320px, {{ section.settings.desktop_media_width | default: 56 }}vw, 720px);
+  --headline-color: {{ section.settings.h_color | default: '#FFFFFF' }};
+  --headline-weight: {{ section.settings.h_weight | default: 800 }};
+  --headline-letter: {{ section.settings.h_ls | default: -2 | divided_by: 100.0 }}em;
+  --headline-line-height: {{ section.settings.h_lh | default: 112 | divided_by: 100.0 }};
+  --headline-size-desktop: {{ section.settings.h_size_d | default: 64 }}px;
+  --headline-size-mobile: {{ section.settings.h_size_m | default: 34 }}px;
+  --subtext-color: {{ section.settings.s_color | default: '#E6ECF7' }};
+  --subtext-weight: {{ section.settings.s_weight | default: 400 }};
+  --subtext-letter: {{ section.settings.s_ls | default: 0 | divided_by: 100.0 }}em;
+  --subtext-line-height: {{ section.settings.s_lh | default: 150 | divided_by: 100.0 }};
+  --subtext-size-desktop: {{ section.settings.s_size_d | default: 20 }}px;
+  --subtext-size-mobile: {{ section.settings.s_size_m | default: 16 }}px;
+  --copy-gap: {{ section.settings.copy_gap | default: 24 }}px;
+  --eyebrow-color: {{ section.settings.eyebrow_color | default: '#FCD000' }};
+  --eyebrow-transform: uppercase;
+  --headline-stagger: {{ section.settings.stagger_ms | default: 160 }}ms;
+  --background-zoom-duration: {{ section.settings.zoom_duration_ms | default: 1600 }}ms;
+  --mobile-row-height: {{ section.settings.mobile_row_height | default: 180 }}px;
+  --row-card-width: clamp(160px, 60vw, 220px);
 }
 
-#fluid-hero-{{ section.id }} .wrap{
-  position:relative; border-radius: var(--container-radius);
-  overflow:hidden; background: var(--bg); color: var(--text);
-  padding: var(--pad-t) var(--pad-x-m) var(--pad-b);
-  isolation:isolate;
-}
-@media (min-width: 992px){
-  #fluid-hero-{{ section.id }} .wrap{ padding: var(--pad-t) var(--pad-x-d) var(--pad-b); }
+#home-banner-{{ section.id }} .creative-shell {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--text-color);
+  background: linear-gradient(var(--gradient-angle), var(--gradient-start), var(--gradient-end));
+  isolation: isolate;
+  min-height: var(--mobile-min-height);
+  padding: var(--pad-top) var(--pad-x-mobile) var(--pad-bottom);
+  display: grid;
 }
 
-/* Optional background image + overlay */
-#fluid-hero-{{ section.id }} .bg{ position:absolute; inset:0; z-index:0; }
-#fluid-hero-{{ section.id }} .bg img{ width:100%; height:100%; object-fit:cover; transform:scale(1.02); }
-#fluid-hero-{{ section.id }} .wash{ position:absolute; inset:0; background: rgba({{ overlay_r }},{{ overlay_g }},{{ overlay_b }}, {{ overlay_alpha }}); z-index:0; }
-
-/* Layout grid */
-#fluid-hero-{{ section.id }} .grid{
-  position:relative; z-index:1; display:grid; gap: 28px; grid-template-columns: 1fr;
-}
-@media (min-width: 1200px){
-  #fluid-hero-{{ section.id }} .grid{
-    grid-template-columns: minmax(0,var(--copy-w)) minmax(0,1fr);
-    gap: 56px;
-    align-items: start;
+@media (min-width: 768px) {
+  #home-banner-{{ section.id }} .creative-shell {
+    min-height: var(--desktop-min-height);
+    padding: var(--pad-top) var(--pad-x-desktop) var(--pad-bottom);
   }
 }
 
-/* Copy column */
-#fluid-hero-{{ section.id }} .eyebrow{
-  color: {{ section.settings.eyebrow_color | default: '#FCD000' }};
-  text-transform: uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 6px; font-size:13px;
+#home-banner-{{ section.id }} .creative-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, {{ overlay_alpha }});
+  z-index: 1;
 }
-#fluid-hero-{{ section.id }} .headline{
-  margin:0 0 10px; line-height:1.06; letter-spacing:-.02em; font-weight:800;
-  font-size: clamp(32px, 6vw, {{ section.settings.h_size_d | default: 64 }}px);
-}
-#fluid-hero-{{ section.id }} .lead{
-  margin:0 18px 22px 0; color: var(--muted); line-height:1.5; font-size: clamp(15px, 2.1vw, 18px);
-}
-#fluid-hero-{{ section.id }} .cta{
-  display:inline-flex; align-items:center; gap:8px; padding:14px 22px; border-radius:12px;
-  background: var(--accent); color:#fff; text-decoration:none; font-weight:700; border:2px solid var(--accent);
-  transition:transform .2s ease, background .2s ease, border-color .2s ease;
-}
-#fluid-hero-{{ section.id }} .cta:hover{ transform: translateY(-2px); }
 
-/* Media: columns container */
-#fluid-hero-{{ section.id }} .columns{
-  display:grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));   /* mobile = 2 columns */
-  column-gap: var(--col-gap-m);
+#home-banner-{{ section.id }} .creative-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
-@media (min-width: 1024px){
-  #fluid-hero-{{ section.id }} .columns{
-    grid-template-columns: repeat(3, minmax(0,1fr)); /* desktop = 3 columns */
-    column-gap: var(--col-gap-d);
+
+#home-banner-{{ section.id }} .creative-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  {% if section.settings.enable_anim %}
+    animation: hb-zoom-{{ section.id }} var(--background-zoom-duration) ease-out forwards;
+  {% endif %}
+}
+
+#home-banner-{{ section.id }} .creative-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 6vw, 4rem);
+}
+
+@media (min-width: 1024px) {
+  #home-banner-{{ section.id }} .creative-content {
+    grid-template-columns: minmax(0, min(var(--copy-max-width), 620px)) minmax(0, var(--desktop-column-width));
+    align-items: stretch;
   }
 }
 
-#fluid-hero-{{ section.id }} .col{
-  position:relative; overflow:hidden; border-radius: calc(var(--card-radius) + 8px);
-  -webkit-user-select:none; user-select:none;
+#home-banner-{{ section.id }} .creative-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: {% if section.settings.d_v_align == 'start' %}flex-start{% elsif section.settings.d_v_align == 'end' %}flex-end{% else %}center{% endif %};
+  align-items: {% if section.settings.d_h_align == 'start' %}flex-start{% elsif section.settings.d_h_align == 'end' %}flex-end{% else %}center{% endif %};
+  text-align: {{ section.settings.d_text_align | default: 'left' }};
+  gap: var(--copy-gap);
+  max-width: var(--copy-max-width);
+  margin-left: clamp(0px, var(--copy-inset-desktop), 18vw);
+  transform: translate(var(--copy-offset-x-desktop), var(--copy-offset-y-desktop));
 }
 
-#fluid-hero-{{ section.id }} .stack{
-  display:flex; flex-direction:column;
-  gap: var(--row-gap-m);
+@media (max-width: 1023px) {
+  #home-banner-{{ section.id }} .creative-copy {
+    justify-content: {% if section.settings.m_v_align == 'start' %}flex-start{% elsif section.settings.m_v_align == 'end' %}flex-end{% else %}center{% endif %};
+    align-items: {% if section.settings.m_h_align == 'start' %}flex-start{% elsif section.settings.m_h_align == 'end' %}flex-end{% else %}center{% endif %};
+    text-align: {{ section.settings.m_text_align | default: 'left' }};
+    margin-left: 0;
+    transform: translate(var(--copy-offset-x-mobile), var(--copy-offset-y-mobile));
+  }
+}
+
+#home-banner-{{ section.id }} .creative-eyebrow {
+  color: var(--eyebrow-color);
+  text-transform: var(--eyebrow-transform);
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  margin: 0;
+}
+
+#home-banner-{{ section.id }} .creative-headline {
+  margin: 0;
+  color: var(--headline-color);
+  font-weight: var(--headline-weight);
+  letter-spacing: var(--headline-letter);
+  line-height: var(--headline-line-height);
+  font-size: var(--headline-size-desktop);
+}
+
+@media (max-width: 768px) {
+  #home-banner-{{ section.id }} .creative-headline {
+    font-size: var(--headline-size-mobile);
+  }
+}
+
+#home-banner-{{ section.id }} .headline-line {
+  display: block;
+  overflow: hidden;
+}
+
+#home-banner-{{ section.id }} .headline-text {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  {% if section.settings.enable_anim %}
+    animation: hb-line-{{ section.id }} 720ms cubic-bezier(0.22, 0.7, 0.26, 1) forwards;
+    animation-delay: var(--delay, 0ms);
+  {% endif %}
+}
+
+#home-banner-{{ section.id }} .creative-paragraph {
+  margin: 0;
+  color: var(--subtext-color);
+  font-weight: var(--subtext-weight);
+  letter-spacing: var(--subtext-letter);
+  line-height: var(--subtext-line-height);
+  font-size: var(--subtext-size-desktop);
+  max-width: 64ch;
+  opacity: 0;
+  transform: translateY(40px);
+  {% if section.settings.enable_anim %}
+    animation: hb-sub-{{ section.id }} 720ms ease-out forwards;
+    animation-delay: calc(var(--headline-stagger) * 1.5);
+  {% else %}
+    opacity: 1;
+    transform: none;
+  {% endif %}
+}
+
+@media (max-width: 768px) {
+  #home-banner-{{ section.id }} .creative-paragraph {
+    font-size: var(--subtext-size-mobile);
+  }
+}
+
+#home-banner-{{ section.id }} .ub-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px;
+  border-radius: var(--cta-radius);
+  border: 2px solid var(--cta-bg);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  text-decoration: none;
+  font-family: 'Mulish', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  opacity: 0;
+  transform: translateY(24px);
+  {% if section.settings.enable_anim %}
+    animation: hb-cta-{{ section.id }} 700ms ease-out forwards;
+    animation-delay: calc(var(--headline-stagger) * 2.2);
+  {% else %}
+    opacity: 1;
+    transform: none;
+  {% endif %}
+}
+
+#home-banner-{{ section.id }} .ub-cta::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  transform: translateX(-120%);
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+  transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.26, 1);
+  pointer-events: none;
+}
+
+#home-banner-{{ section.id }} .ub-cta:hover,
+#home-banner-{{ section.id }} .ub-cta:focus-visible {
+  transform: translateY(-3px);
+  background: var(--cta-bg-hover);
+  color: var(--cta-text-hover);
+  border-color: var(--cta-bg-hover);
+}
+
+#home-banner-{{ section.id }} .ub-cta:hover::before,
+#home-banner-{{ section.id }} .ub-cta:focus-visible::before {
+  transform: translateX(120%);
+}
+
+#home-banner-{{ section.id }} .cta-arrow {
+  opacity: 0.65;
+  transform: translateX(0) scaleX(0.85);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+#home-banner-{{ section.id }} .ub-cta:hover .cta-arrow,
+#home-banner-{{ section.id }} .ub-cta:focus-visible .cta-arrow {
+  opacity: 1;
+  transform: translateX(6px) scaleX(1);
+}
+
+#home-banner-{{ section.id }} .creative-media-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  #home-banner-{{ section.id }} .creative-media-desktop {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--card-gap);
+    align-items: center;
+    justify-items: stretch;
+  }
+}
+
+#home-banner-{{ section.id }} .scroll-column {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--card-radius) + 8px);
+}
+
+#home-banner-{{ section.id }} .scroll-column::before,
+#home-banner-{{ section.id }} .scroll-column::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#home-banner-{{ section.id }} .scroll-column::before {
+  top: 0;
+  background: linear-gradient(180deg, rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, 0.55), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-column::after {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, 0.55), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  animation-duration: var(--scroll-duration, 40s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
   will-change: transform;
-  padding: 2px; /* micro pad so cards don't hard-touch mask */
-}
-@media (min-width: 1024px){
-  #fluid-hero-{{ section.id }} .stack{ gap: var(--row-gap-d); }
 }
 
-/* Cards */
-#fluid-hero-{{ section.id }} .card{
-  width:100%; aspect-ratio: var(--ratio);
-  border-radius: var(--card-radius); overflow:hidden;
-  background: rgba(255,255,255,0.06);
-  box-shadow: 0 20px 48px rgba(6,12,32,0.35);
-  transition: transform .25s ease, box-shadow .25s ease;
+#home-banner-{{ section.id }} .creative-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
-#fluid-hero-{{ section.id }} .card:hover{ transform: translateY(-4px); box-shadow: 0 28px 72px rgba(6,12,32,.45); }
-#fluid-hero-{{ section.id }} .card img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
 
-/* Soft vertical fades for drag feel */
-#fluid-hero-{{ section.id }} .col::before,
-#fluid-hero-{{ section.id }} .col::after{
-  content:""; position:absolute; left:0; right:0; height:80px; z-index:2; pointer-events:none;
+#home-banner-{{ section.id }} .scroll-row .creative-list {
+  flex-direction: row;
 }
-#fluid-hero-{{ section.id }} .col::before{
-  top:0; background: linear-gradient(180deg, rgba({{ overlay_r }},{{ overlay_g }},{{ overlay_b }}, .55), transparent);
+
+#home-banner-{{ section.id }} .scroll-column[data-direction="down"] .scroll-track {
+  animation-name: hb-scroll-down-{{ section.id }};
 }
-#fluid-hero-{{ section.id }} .col::after{
-  bottom:0; background: linear-gradient(0deg, rgba({{ overlay_r }},{{ overlay_g }},{{ overlay_b }}, .55), transparent);
+
+#home-banner-{{ section.id }} .scroll-column[data-direction="up"] .scroll-track {
+  animation-name: hb-scroll-up-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .creative-media-mobile {
+  display: grid;
+  gap: clamp(1.2rem, 6vw, 1.5rem);
+  margin-top: clamp(2rem, 10vw, 3rem);
+}
+
+@media (min-width: 1024px) {
+  #home-banner-{{ section.id }} .creative-media-mobile {
+    display: none;
+  }
+}
+
+#home-banner-{{ section.id }} .scroll-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--card-radius) + 10px);
+}
+
+#home-banner-{{ section.id }} .scroll-row::before,
+#home-banner-{{ section.id }} .scroll-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 70px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#home-banner-{{ section.id }} .scroll-row::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, 0.55), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-row::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, 0.55), transparent);
+}
+
+#home-banner-{{ section.id }} .scroll-row .scroll-track {
+  flex-direction: row;
+  gap: var(--card-gap);
+  animation-duration: var(--scroll-duration, 32s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+#home-banner-{{ section.id }} .scroll-row[data-direction="left"] .scroll-track {
+  animation-name: hb-scroll-left-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .scroll-row[data-direction="right"] .scroll-track {
+  animation-name: hb-scroll-right-{{ section.id }};
+}
+
+#home-banner-{{ section.id }} .creative-card {
+  list-style: none;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  background: rgba(8, 12, 32, 0.35);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+#home-banner-{{ section.id }} .creative-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 40px 80px rgba(6, 12, 32, 0.5);
+}
+
+#home-banner-{{ section.id }} .creative-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--card-ratio-desktop);
+  overflow: hidden;
+  background: rgba(12, 18, 42, 0.4);
+}
+
+@media (max-width: 1023px) {
+  #home-banner-{{ section.id }} .creative-media {
+    aspect-ratio: var(--card-ratio-mobile);
+  }
+}
+
+#home-banner-{{ section.id }} .creative-media img,
+#home-banner-{{ section.id }} .creative-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+#home-banner-{{ section.id }} .scroll-row .creative-card {
+  flex: 0 0 var(--row-card-width);
+}
+
+#home-banner-{{ section.id }} .scroll-row .creative-media {
+  height: var(--mobile-row-height);
+}
+
+#home-banner-{{ section.id }} .creative-card--placeholder svg {
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes hb-scroll-down-{{ section.id }} {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-33.333%); }
+}
+
+@keyframes hb-scroll-up-{{ section.id }} {
+  0% { transform: translateY(-33.333%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes hb-scroll-left-{{ section.id }} {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-33.333%); }
+}
+
+@keyframes hb-scroll-right-{{ section.id }} {
+  0% { transform: translateX(-33.333%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes hb-line-{{ section.id }} {
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes hb-sub-{{ section.id }} {
+  to { opacity: 0.96; transform: translateY(0); }
+}
+
+@keyframes hb-cta-{{ section.id }} {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hb-zoom-{{ section.id }} {
+  from { transform: scale(1.05); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home-banner-{{ section.id }} .headline-text,
+  #home-banner-{{ section.id }} .creative-paragraph,
+  #home-banner-{{ section.id }} .ub-cta,
+  #home-banner-{{ section.id }} .creative-bg img,
+  #home-banner-{{ section.id }} .scroll-track {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 {% endstyle %}
 
-<section id="fluid-hero-{{ section.id }}">
-  <div class="wrap">
-    {% if section.settings.background_image %}
-      <div class="bg">
-        <img src="{{ section.settings.background_image | image_url: width: 2600 }}" alt="" loading="lazy" decoding="async">
+<section
+  id="home-banner-{{ section.id }}"
+  class="home-banner"
+  data-creative-showcase
+  data-frames="{% if section.settings.show_column_frames %}true{% else %}false{% endif %}"
+  data-animate="{{ section.settings.enable_anim }}">
+  <div class="creative-shell">
+    {% if section.settings.background_image != blank %}
+      <div class="creative-bg">
+        <img
+          src="{{ section.settings.background_image | image_url: width: 2600 }}"
+          alt=""
+          loading="lazy"
+          decoding="async">
       </div>
-      <span class="wash"></span>
     {% endif %}
 
-    <div class="grid">
-      <!-- Copy -->
-      <div>
-        {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{% endif %}
-        <h2 class="headline">{{ section.settings.heading | default: "Your creative team’s creative team™" }}</h2>
-        {% if section.settings.subtext != blank %}<p class="lead">{{ section.settings.subtext }}</p>{% endif %}
+    <div class="creative-content">
+      <div class="creative-copy">
+        {% if section.settings.eyebrow_text != blank %}
+          <p class="creative-eyebrow">{{ section.settings.eyebrow_text }}</p>
+        {% endif %}
+
+        <h2 class="creative-headline" style="--headline-stagger: {{ section.settings.stagger_ms | default: 160 }}ms;">
+          {% assign lines = section.settings.heading | default: "Scale your\nCreative Impact\nBeyond Limits™" | split: "\n" %}
+          {% for line in lines %}
+            <span class="headline-line">
+              <span class="headline-text" style="--delay: {{ forloop.index0 | times: section.settings.stagger_ms | default: 160 }}ms;">{{ line }}</span>
+            </span>
+          {% endfor %}
+        </h2>
+
+        {% if section.settings.paragraph_text != blank %}
+          <p class="creative-paragraph">{{ section.settings.paragraph_text }}</p>
+        {% endif %}
+
         {% if section.settings.cta_text != blank %}
-          <a class="cta" href="{{ section.settings.cta_link | default: '#' }}">
-            {{ section.settings.cta_text }} <span aria-hidden="true">→</span>
+          <a class="ub-cta" href="{{ section.settings.cta_link | default: '#' }}">
+            <span>{{ section.settings.cta_text }}</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
           </a>
         {% endif %}
       </div>
 
-      <!-- Media: 3 columns desktop / 2 columns mobile -->
-      <div class="columns">
-        {% for col_index in (1..3) %}
-          {% assign col_key = col_index | append: '' %}
-          <div class="col" data-col="{{ col_key }}">
-            <div class="stack" data-stack>
-              {% assign has_blocks = false %}
-              {% for block in section.blocks %}
-                {% if block.type == 'image_block' and block.settings.column == col_key %}
-                  {% assign has_blocks = true %}
-                  <div class="card" {{ block.shopify_attributes }}>
-                    {% if block.settings.image != blank %}
-                      <img src="{{ block.settings.image | image_url: width: 1200 }}" alt="{{ block.settings.alt | escape }}" loading="lazy">
-                    {% else %}
-                      {{ 'image' | placeholder_svg_tag }}
+      <div class="creative-media-desktop">
+        <div class="scroll-column" data-direction="{{ section.settings.col1_direction | default: 'down' }}" style="--scroll-duration: {{ section.settings.col1_speed | default: 42 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column1_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_1' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
                     {% endif %}
-                  </div>
-                {% endif %}
-              {% endfor %}
-
-              {% unless has_blocks %}
-                {% for i in (1..3) %}
-                  <div class="card">{{ 'image' | placeholder_svg_tag }}</div>
+                  {% endfor %}
                 {% endfor %}
-              {% endunless %}
-            </div>
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
           </div>
-        {% endfor %}
+        </div>
+
+        <div class="scroll-column" data-direction="{{ section.settings.col2_direction | default: 'up' }}" style="--scroll-duration: {{ section.settings.col2_speed | default: 46 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column2_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_2' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="scroll-column" data-direction="{{ section.settings.col3_direction | default: 'down' }}" style="--scroll-duration: {{ section.settings.col3_speed | default: 68 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column3_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_3' %}
+                      <li class="creative-card" {% if iteration == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="creative-media-mobile">
+        <div class="scroll-row" data-direction="{{ section.settings.row1_direction | default: 'left' }}" style="--scroll-duration: {{ section.settings.row1_speed | default: 28 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column1_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_1' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="scroll-row" data-direction="{{ section.settings.row2_direction | default: 'right' }}" style="--scroll-duration: {{ section.settings.row2_speed | default: 32 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column2_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_2' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="scroll-row" data-direction="{{ section.settings.row3_direction | default: 'left' }}" style="--scroll-duration: {{ section.settings.row3_speed | default: 40 }}s;">
+          <div class="scroll-track" data-scroll-track>
+            <ul class="creative-list">
+              {% if column3_count > 0 %}
+                {% for iteration in (1..3) %}
+                  {% for block in section.blocks %}
+                    {% if block.settings.column == 'column_3' %}
+                      <li class="creative-card">
+                        <figure class="creative-media">
+                          {% if block.settings.image != blank %}
+                            <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.image_alt | default: block.settings.image.alt | default: section.settings.heading | strip_html | escape }}" loading="lazy">
+                          {% else %}
+                            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {% endif %}
+                        </figure>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% for i in (1..3) %}
+                  <li class="creative-card creative-card--placeholder">{{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-
-  <script>
-  (function(){
-    const root = document.querySelector('#fluid-hero-{{ section.id }}');
-    if(!root) return;
-    const stacks = Array.from(root.querySelectorAll('[data-stack]'));
-
-    stacks.forEach((stack) => {
-      let isDown = false, startY = 0;
-
-      const getY = () => {
-        const m = /translate3d\\(0px,\\s*(-?\\d+(?:\\.\\d+)?)px/.exec(stack.style.transform);
-        return m ? parseFloat(m[1]) : 0;
-      };
-      const setY = (y) => { stack.style.transform = `translate3d(0px, ${y}px, 0)`; };
-
-      const onDown = (e) => {
-        isDown = true;
-        stack.style.transition = 'none';
-        startY = (e.touches ? e.touches[0].clientY : e.clientY) - getY();
-      };
-      const onMove = (e) => {
-        if(!isDown) return;
-        const y = (e.touches ? e.touches[0].clientY : e.clientY) - startY;
-        setY(y);
-      };
-      const onUp = () => { isDown = false; };
-
-      stack.addEventListener('mousedown', onDown);
-      stack.addEventListener('touchstart', onDown, {passive:true});
-      window.addEventListener('mousemove', onMove, {passive:false});
-      window.addEventListener('touchmove', onMove, {passive:true});
-      window.addEventListener('mouseup', onUp);
-      window.addEventListener('touchend', onUp);
-    });
-  })();
-  </script>
 </section>
 
 {% schema %}
 {
-  "name": "Fluid Ai Section",
+  "name": "Home Banner AI",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Performance Design Studio" },
+    { "type": "text", "id": "eyebrow_text", "label": "Eyebrow", "default": "Performance Design Studio" },
     { "type": "color", "id": "eyebrow_color", "label": "Eyebrow color", "default": "#FCD000" },
-    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Your creative team’s creative team™" },
-    { "type": "textarea", "id": "subtext", "label": "Supporting copy", "default": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows, delivering anything you can imagine fast and affordably." },
-    { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Book a demo" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Scale your\nCreative Impact\nBeyond Limits™" },
+    { "type": "textarea", "id": "paragraph_text", "label": "Supporting copy", "default": "Unleash your brand's creative potential with our performance-driven design system. Bold, unapologetic creativity that drives measurable growth." },
+    { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Let's Talk Growth" },
     { "type": "url", "id": "cta_link", "label": "CTA link", "default": "/" },
 
-    { "type": "header", "content": "Background & Colors" },
+    { "type": "header", "content": "Background" },
     { "type": "image_picker", "id": "background_image", "label": "Background image" },
-    { "type": "color", "id": "bg", "label": "Background base", "default": "#06121A" },
-    { "type": "color", "id": "text", "label": "Text color", "default": "#FFFFFF" },
-    { "type": "color", "id": "muted", "label": "Muted text", "default": "#D1DAE8" },
-    { "type": "color", "id": "accent", "label": "Accent / CTA", "default": "#2146FF" },
-    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#061022" },
-    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity (%)", "min": 0, "max": 95, "step": 1, "default": 68 },
+    { "type": "color", "id": "bg", "label": "Base background color", "default": "#0B0E1C" },
+    { "type": "color", "id": "gradient_start", "label": "Gradient start", "default": "#10214a" },
+    { "type": "color", "id": "gradient_end", "label": "Gradient end", "default": "#1b2f77" },
+    { "type": "range", "id": "gradient_angle", "label": "Gradient angle", "min": 0, "max": 360, "step": 5, "default": 135 },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#060B20" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity (%)", "min": 0, "max": 95, "step": 1, "default": 78 },
+    { "type": "checkbox", "id": "enable_anim", "label": "Enable animations", "default": true },
+    { "type": "range", "id": "zoom_duration_ms", "label": "Background zoom duration (ms)", "min": 300, "max": 3000, "step": 50, "default": 1600 },
 
-    { "type": "header", "content": "Layout & Spacing" },
-    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 200, "step": 2, "default": 88 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 200, "step": 2, "default": 88 },
-    { "type": "range", "id": "pad_x_m", "label": "Side padding mobile (px)", "min": 0, "max": 64, "step": 2, "default": 20 },
-    { "type": "range", "id": "pad_x_d", "label": "Side padding desktop (px)", "min": 0, "max": 160, "step": 2, "default": 64 },
-    { "type": "range", "id": "container_radius", "label": "Container radius (px)", "min": 0, "max": 40, "step": 1, "default": 18 },
-    { "type": "range", "id": "copy_w", "label": "Copy column max width (px)", "min": 420, "max": 820, "step": 10, "default": 640 },
+    { "type": "header", "content": "Layout – Desktop" },
+    { "type": "select", "id": "d_v_align", "label": "Vertical alignment", "default": "center", "options": [ {"value":"start","label":"Top"}, {"value":"center","label":"Center"}, {"value":"end","label":"Bottom"} ] },
+    { "type": "select", "id": "d_h_align", "label": "Horizontal alignment", "default": "start", "options": [ {"value":"start","label":"Left"}, {"value":"center","label":"Center"}, {"value":"end","label":"Right"} ] },
+    { "type": "select", "id": "d_text_align", "label": "Text alignment", "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"center","label":"Center"}, {"value":"right","label":"Right"} ] },
+    { "type": "range", "id": "d_offset_x", "label": "Horizontal offset (px)", "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "d_offset_y", "label": "Vertical offset (px)", "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "desktop_min_height", "label": "Min height (vh)", "min": 60, "max": 100, "step": 1, "default": 90 },
+    { "type": "range", "id": "copy_max_width", "label": "Copy max width (px)", "min": 360, "max": 900, "step": 10, "default": 640 },
+    { "type": "range", "id": "left_inset_desktop", "label": "Copy inset (desktop px)", "min": 0, "max": 240, "step": 8, "default": 120 },
+    { "type": "range", "id": "desktop_media_width", "label": "Media column width (% of viewport)", "min": 35, "max": 70, "step": 1, "default": 56 },
 
-    { "type": "header", "content": "Gutters" },
-    { "type": "range", "id": "col_gap_m", "label": "Column gap mobile (px)", "min": 6, "max": 32, "step": 1, "default": 12 },
-    { "type": "range", "id": "col_gap_d", "label": "Column gap desktop (px)", "min": 6, "max": 32, "step": 1, "default": 16 },
-    { "type": "range", "id": "row_gap_m", "label": "Row gap (vertical) mobile (px)", "min": 6, "max": 32, "step": 1, "default": 12 },
-    { "type": "range", "id": "row_gap_d", "label": "Row gap (vertical) desktop (px)", "min": 6, "max": 32, "step": 1, "default": 16 },
+    { "type": "header", "content": "Layout – Mobile" },
+    { "type": "select", "id": "m_v_align", "label": "Vertical alignment", "default": "center", "options": [ {"value":"start","label":"Top"}, {"value":"center","label":"Center"}, {"value":"end","label":"Bottom"} ] },
+    { "type": "select", "id": "m_h_align", "label": "Horizontal alignment", "default": "start", "options": [ {"value":"start","label":"Left"}, {"value":"center","label":"Center"}, {"value":"end","label":"Right"} ] },
+    { "type": "select", "id": "m_text_align", "label": "Text alignment", "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"center","label":"Center"}, {"value":"right","label":"Right"} ] },
+    { "type": "range", "id": "m_offset_x", "label": "Horizontal offset (px)", "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "m_offset_y", "label": "Vertical offset (px)", "min": -200, "max": 200, "step": 4, "default": 0 },
+    { "type": "range", "id": "mobile_min_height", "label": "Min height (vh)", "min": 60, "max": 100, "step": 1, "default": 90 },
 
-    { "type": "header", "content": "Cards" },
-    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 40, "step": 1, "default": 18 },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 200, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 200, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_x", "label": "Side padding desktop (px)", "min": 0, "max": 120, "step": 4, "default": 48 },
+    { "type": "range", "id": "pad_x_mobile", "label": "Side padding mobile (px)", "min": 0, "max": 64, "step": 2, "default": 24 },
+    { "type": "range", "id": "copy_gap", "label": "Gap between copy elements (px)", "min": 12, "max": 48, "step": 2, "default": 24 },
+    { "type": "range", "id": "radius", "label": "Container radius (px)", "min": 0, "max": 40, "step": 1, "default": 18 },
 
-    { "type": "header", "content": "CTA Color Option" },
-    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color", "default": true }
+    { "type": "header", "content": "Typography – Headline" },
+    { "type": "color", "id": "h_color", "label": "Headline color", "default": "#FFFFFF" },
+    { "type": "range", "id": "h_weight", "label": "Font weight", "min": 300, "max": 900, "step": 100, "default": 800 },
+    { "type": "range", "id": "h_ls", "label": "Letter spacing (×100 em)", "min": -20, "max": 20, "step": 1, "default": -2 },
+    { "type": "range", "id": "h_lh", "label": "Line height (×100)", "min": 90, "max": 150, "step": 2, "default": 112 },
+    { "type": "range", "id": "h_size_d", "label": "Desktop font size (px)", "min": 28, "max": 96, "step": 1, "default": 64 },
+    { "type": "range", "id": "h_size_m", "label": "Mobile font size (px)", "min": 18, "max": 54, "step": 1, "default": 34 },
+
+    { "type": "header", "content": "Typography – Body" },
+    { "type": "color", "id": "s_color", "label": "Body color", "default": "#E6ECF7" },
+    { "type": "range", "id": "s_weight", "label": "Font weight", "min": 300, "max": 700, "step": 100, "default": 400 },
+    { "type": "range", "id": "s_ls", "label": "Letter spacing (×100 em)", "min": -10, "max": 20, "step": 1, "default": 0 },
+    { "type": "range", "id": "s_lh", "label": "Line height (×100)", "min": 120, "max": 200, "step": 2, "default": 150 },
+    { "type": "range", "id": "s_size_d", "label": "Desktop font size (px)", "min": 14, "max": 32, "step": 1, "default": 20 },
+    { "type": "range", "id": "s_size_m", "label": "Mobile font size (px)", "min": 12, "max": 26, "step": 1, "default": 16 },
+    { "type": "range", "id": "stagger_ms", "label": "Headline line stagger (ms)", "min": 60, "max": 400, "step": 10, "default": 160 },
+
+    { "type": "header", "content": "CTA" },
+    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color", "default": true },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#2146FF" },
+    { "type": "color", "id": "btn_text", "label": "Button text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn_bg_hover", "label": "Button background (hover)", "default": "#1B37C9" },
+    { "type": "color", "id": "btn_text_hover", "label": "Button text (hover)", "default": "#FFFFFF" },
+    { "type": "range", "id": "btn_radius", "label": "Button radius (px)", "min": 0, "max": 32, "step": 1, "default": 12 },
+
+    { "type": "header", "content": "Columns" },
+    { "type": "range", "id": "card_gap", "label": "Card gap (px)", "min": 8, "max": 40, "step": 1, "default": 24 },
+    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 30, "step": 1, "default": 16 },
+    { "type": "range", "id": "card_shadow_strength", "label": "Shadow strength (%)", "min": 10, "max": 60, "step": 1, "default": 28 },
+    { "type": "select", "id": "card_ratio_desktop", "label": "Card aspect ratio (desktop)", "default": "three_four", "options": [ {"value":"three_four","label":"3 : 4"}, {"value":"two_three","label":"2 : 3"}, {"value":"four_three","label":"4 : 3"}, {"value":"one_one","label":"1 : 1"} ] },
+    { "type": "select", "id": "card_ratio_mobile", "label": "Card aspect ratio (mobile)", "default": "four_three", "options": [ {"value":"four_three","label":"4 : 3"}, {"value":"three_four","label":"3 : 4"}, {"value":"two_three","label":"2 : 3"}, {"value":"one_one","label":"1 : 1"} ] },
+    { "type": "range", "id": "mobile_row_height", "label": "Mobile row card height (px)", "min": 120, "max": 260, "step": 4, "default": 180 },
+    { "type": "checkbox", "id": "show_column_frames", "label": "Enable column fade frames", "default": true },
+
+    { "type": "header", "content": "Column Animation" },
+    { "type": "select", "id": "col1_direction", "label": "Column 1 direction", "default": "down", "options": [ {"value":"down","label":"Down"}, {"value":"up","label":"Up"} ] },
+    { "type": "range", "id": "col1_speed", "label": "Column 1 duration (s)", "min": 12, "max": 120, "step": 2, "default": 42 },
+    { "type": "select", "id": "col2_direction", "label": "Column 2 direction", "default": "up", "options": [ {"value":"down","label":"Down"}, {"value":"up","label":"Up"} ] },
+    { "type": "range", "id": "col2_speed", "label": "Column 2 duration (s)", "min": 12, "max": 120, "step": 2, "default": 46 },
+    { "type": "select", "id": "col3_direction", "label": "Column 3 direction", "default": "down", "options": [ {"value":"down","label":"Down"}, {"value":"up","label":"Up"} ] },
+    { "type": "range", "id": "col3_speed", "label": "Column 3 duration (s)", "min": 12, "max": 140, "step": 2, "default": 68 },
+
+    { "type": "header", "content": "Mobile Rows" },
+    { "type": "select", "id": "row1_direction", "label": "Row 1 direction", "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"right","label":"Right"} ] },
+    { "type": "range", "id": "row1_speed", "label": "Row 1 duration (s)", "min": 8, "max": 80, "step": 2, "default": 28 },
+    { "type": "select", "id": "row2_direction", "label": "Row 2 direction", "default": "right", "options": [ {"value":"left","label":"Left"}, {"value":"right","label":"Right"} ] },
+    { "type": "range", "id": "row2_speed", "label": "Row 2 duration (s)", "min": 8, "max": 80, "step": 2, "default": 32 },
+    { "type": "select", "id": "row3_direction", "label": "Row 3 direction", "default": "left", "options": [ {"value":"left","label":"Left"}, {"value":"right","label":"Right"} ] },
+    { "type": "range", "id": "row3_speed", "label": "Row 3 duration (s)", "min": 8, "max": 80, "step": 2, "default": 40 }
   ],
   "blocks": [
     {
@@ -272,23 +845,20 @@
       "name": "Creative image",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Image" },
-        { "type": "text", "id": "alt", "label": "Alt text" },
-        {
-          "type": "select",
-          "id": "column",
-          "label": "Column",
-          "default": "1",
-          "options": [
-            { "value": "1", "label": "Column 1" },
-            { "value": "2", "label": "Column 2" },
-            { "value": "3", "label": "Column 3" }
-          ]
-        }
+        { "type": "text", "id": "image_alt", "label": "Alt text" },
+        { "type": "select", "id": "column", "label": "Column", "default": "column_1", "options": [
+          { "value": "column_1", "label": "Column 1" },
+          { "value": "column_2", "label": "Column 2" },
+          { "value": "column_3", "label": "Column 3" }
+        ] }
       ]
     }
   ],
   "presets": [
-    { "name": "Fluid Ai Section", "category": "Hero" }
+    {
+      "name": "Home Banner AI",
+      "category": "Hero"
+    }
   ]
 }
 {% endschema %}
