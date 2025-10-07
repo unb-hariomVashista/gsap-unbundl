@@ -83,7 +83,11 @@
 {% endif %}
 <div class="contact-banner-content">
   <div class="banner-details">
-    <h2 class="banner-head">{{ section.settings.head }}</h2>
+    {% if template == 'page.contact-new' %}
+      <h1 class="banner-head">{{ section.settings.head }}</h1>
+    {% else %}
+      <h2 class="banner-head">{{ section.settings.head }}</h2>
+    {% endif %}
     <p class="banner-detail-para">{{ section.settings.details }}</p>
   </div>
   <div class="banner-btn">
