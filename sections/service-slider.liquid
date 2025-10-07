@@ -2,7 +2,7 @@
    .service_slider {
      position: relative;
    }
-   .service_slider h2 {
+   .service_slider h2, .service_slider h1  {
      font-size: 4rem;
      line-height: 4.8rem;
      text-align: center;
@@ -146,6 +146,14 @@
   color: #0a0a0a;
   margin-bottom: 4rem;
 }
+.service_slider > h1 {
+  font-size: 4rem;
+  line-height: 125%;
+  font-family: var(--mulish-bold);
+  font-weight: 700;
+  color: #0a0a0a;
+  margin-bottom: 4rem;
+}
 .service_slider .card {
   background-color: #edf0ff;
 }
@@ -189,7 +197,11 @@ line-height: 140%;
 </style>
 
 <div class="service_slider">
-  <h2 class="page-width mulish-regular">{{ section.settings.head }}</h2>
+  {% if template == 'page.service-page-new' or template == 'page.service-page-ggm' or template == 'page.service-page' %}
+    <h1 class="page-width mulish-regular">{{ section.settings.head }}</h1>
+  {% else %}
+    <h2 class="page-width mulish-regular">{{ section.settings.head }}</h2>
+  {% endif %}
   <p class="subtitle page-width">{{ section.settings.subtitle }}</p>
   <div class="boxes-container">
     {% for block in section.blocks %}
