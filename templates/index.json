@@ -50,6 +50,84 @@
         "zoom_duration_ms": 1600
       }
     },
+    "capability_pool_X43L3y": {
+      "type": "capability-pool",
+      "blocks": {
+        "card_RxLmNg": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_izxqt1izxqt1izxq.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
+          }
+        },
+        "card_efaMXB": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_f40ox2f40ox2f40o.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
+          }
+        },
+        "card_K34gwb": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_izxqt1izxqt1izxq.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
+          }
+        },
+        "card_jxWi7L": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_qmclixqmclixqmcl.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_RxLmNg",
+        "card_efaMXB",
+        "card_K34gwb",
+        "card_jxWi7L"
+      ],
+      "name": "Home Page Cards Scroll (Unbundl)",
+      "settings": {
+        "eyebrow": "Easy & hassle-free",
+        "title": "Every type of creative work you'll ever need, and more",
+        "background": "#F6F8FC",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "max_width": 1280,
+        "inner_padding": 24,
+        "inner_padding_mobile": 16,
+        "card_gap": 24,
+        "card_gap_mobile": 16,
+        "card_width": 320,
+        "card_height": 504,
+        "card_width_mobile": 72,
+        "card_height_mobile": 416,
+        "card_radius": 22,
+        "eyebrow_size": 14,
+        "eyebrow_color": "#3A455A",
+        "eyebrow_align": "left",
+        "title_size_desktop": 56,
+        "title_size_mobile": 36,
+        "title_color": "#0B0F1A",
+        "title_align": "left",
+        "edge_mask_width": 40,
+        "base_speed": 28,
+        "hover_slow_percent": 55,
+        "friction": 0.9,
+        "snap": true,
+        "respect_reduced": false
+      }
+    },
     "custom_partners_section_7hmANy": {
       "type": "custom_partners_section",
       "settings": {
@@ -678,6 +756,7 @@
   },
   "order": [
     "hero_uiux_6thqqV",
+    "capability_pool_X43L3y",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
