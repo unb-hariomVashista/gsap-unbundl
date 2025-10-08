@@ -131,178 +131,242 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
   var ID = {{ sid | json }};
 
   function init(root){
-    if(!root || root.dataset.ubInit === '1') return;
+    if (!root || root.dataset.ubInit === '1') return;
     var track = root.querySelector('[data-track]');
     var seqA  = track && track.querySelector('[data-seq]');
-    if(!track || !seqA || !seqA.children.length) return;
+    if (!track || !seqA || !seqA.children.length) return;
     root.dataset.ubInit = '1';
 
-    var base   = +track.dataset.base   || 28;     // px/s
-    var hoverRaw = parseFloat(track.dataset.hover);
-    if (isNaN(hoverRaw)) {
-      hoverRaw = 55;
-    }
-    var hoverK = hoverRaw > 1 ? hoverRaw / 100 : hoverRaw;
-    hoverK = Math.max(0.2, Math.min(1, hoverK));
-    var fric   = +track.dataset.fric   || 0.9;    // decay per 60fps
-    var snap   = (track.dataset.snap === 'true');
-    var respectRM = (track.dataset.respectRm === 'true' || track.dataset.respectRm === 'True');
+    var baseSpeed    = parseFloat(track.dataset.base) || 28;
+    var hoverRaw     = parseFloat(track.dataset.hover);
+    if (isNaN(hoverRaw)) hoverRaw = 55;
+    var hoverFactor  = hoverRaw > 1 ? hoverRaw / 100 : hoverRaw;
+    hoverFactor      = Math.max(0.2, Math.min(1, hoverFactor));
+    var friction     = parseFloat(track.dataset.fric) || 0.9;
+    var snapEnabled  = track.dataset.snap === 'true';
+    var respectRM    = track.dataset.respectRm === 'true' || track.dataset.respectRm === 'True';
 
-    // Clone management — we may create multiple clones if the sequence is narrower than the viewport.
     var clones = [];
-    function clearClones(){ clones.forEach(function(n){ n.remove(); }); clones = []; }
+    var sequences = [seqA];
+    var offset = 0;
+    var inertia = 0;
+    var autoVelocity = baseSpeed;
+    var targetVelocity = baseSpeed;
+    var dragging = false;
+    var hover = false;
+    var lastPointerX = 0;
+    var sequenceWidth = 0;
+    var totalWidth = 0;
+    var raf = 0;
+    var lastTimestamp = 0;
+    var autoScrollEnabled = true;
 
-    // State
-    var px=0, autoV=base, hover=false, dragging=false, lastX=0, vx=0, seqW=0, totalW=0, raf=0, lastTs=0;
-    var autoOn = true;
-
-    // Respect Reduce Motion only if requested
-    if(respectRM){
-      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-      autoOn = !mq.matches;
-      var onRM = function(e){ autoOn = !e.matches; if(!autoOn) autoV = 0; };
-      mq.addEventListener ? mq.addEventListener('change', onRM) : mq.addListener(onRM);
-      root._rmOff = function(){ mq.removeEventListener ? mq.removeEventListener('change', onRM) : mq.removeListener(onRM); };
+    function clearClones() {
+      clones.forEach(function(node){ node.remove(); });
+      clones = [];
+      sequences = [seqA];
     }
 
-    function gapPx(){ return parseFloat(getComputedStyle(seqA).gap || '24'); }
-
-    function measureSeq(el){
-      var g = gapPx(); var w = 0, kids = el.children;
-      for(var i=0;i<kids.length;i++){ w += kids[i].getBoundingClientRect().width; }
-      return w + g * Math.max(0, kids.length-1);
+    function gapPx() {
+      return parseFloat(getComputedStyle(seqA).gap || '24');
     }
 
-    function ensureClones(){
+    function measureSequenceWidth(el) {
+      var children = el.children;
+      var width = 0;
+      for (var i = 0; i < children.length; i += 1) {
+        width += children[i].getBoundingClientRect().width;
+      }
+      return width + gapPx() * Math.max(0, children.length - 1);
+    }
+
+    function ensureCoverage() {
       clearClones();
-      seqW = measureSeq(seqA);
-      var viewW = track.getBoundingClientRect().width || 0;
-      // If sequence is too short, clone until we cover at least ~2x viewport (so wrapping never shows empty space)
-      if(seqW <= 0){ totalW = 0; return; }
-      var needed = Math.max(1, Math.ceil((viewW * 2) / seqW));
-      for(var i=0;i<needed;i++){
-        var c = seqA.cloneNode(true);
-        c.setAttribute('aria-hidden','true');
-        track.appendChild(c);
-        clones.push(c);
+      sequenceWidth = measureSequenceWidth(seqA);
+      var trackWidth = track.getBoundingClientRect().width || 0;
+      if (sequenceWidth <= 0 || trackWidth <= 0) {
+        totalWidth = 0;
+        return;
       }
-      totalW = seqW * (1 + clones.length);
+      var needed = Math.max(1, Math.ceil((trackWidth * 2) / sequenceWidth));
+      for (var i = 0; i < needed; i += 1) {
+        var duplicate = seqA.cloneNode(true);
+        duplicate.setAttribute('aria-hidden', 'true');
+        track.appendChild(duplicate);
+        clones.push(duplicate);
+        sequences.push(duplicate);
+      }
+      totalWidth = sequenceWidth * sequences.length;
     }
 
-    function apply(){
-      // Position A and every clone at offsets of seqW
-      var x = px;
-      seqA.style.transform = 'translate3d('+x+'px,0,0)';
-      for(var i=0;i<clones.length;i++){
-        x = px + seqW * (i+1);
-        clones[i].style.transform = 'translate3d('+x+'px,0,0)';
+    function applyTransforms() {
+      if (!sequences.length) return;
+      for (var i = 0; i < sequences.length; i += 1) {
+        var node = sequences[i];
+        var x = offset + sequenceWidth * i;
+        node.style.transform = 'translate3d(' + x + 'px,0,0)';
       }
     }
 
-    function keepInRange(){
-      if(totalW <= 0) return;
-      while(px <= -seqW) px += seqW;
-      while(px >= 0)     px -= seqW;
+    function wrapOffset() {
+      if (sequenceWidth <= 0) return;
+      while (offset <= -sequenceWidth) offset += sequenceWidth;
+      while (offset > 0) offset -= sequenceWidth;
     }
 
-    function measure(){
-      ensureClones();
-      var h = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
-      track.style.height = h + 'px';
-      keepInRange(); apply();
+    function measure() {
+      ensureCoverage();
+      var height = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
+      track.style.height = height + 'px';
+      wrapOffset();
+      applyTransforms();
     }
 
-    // observers
-    var ro = new ResizeObserver(measure);
-    ro.observe(seqA); window.addEventListener('resize', measure);
+    var resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(seqA);
+    window.addEventListener('resize', measure);
+
     root.querySelectorAll('img').forEach(function(img){
-      img.addEventListener('load', measure); img.addEventListener('error', measure);
-      img.setAttribute('draggable','false');
+      var handle = function(){ measure(); img.removeEventListener('load', handle); img.removeEventListener('error', handle); };
+      if (img.complete) {
+        handle();
+      } else {
+        img.addEventListener('load', handle);
+        img.addEventListener('error', handle);
+      }
+      img.setAttribute('draggable', 'false');
     });
 
-    // interactions
-    function onEnter(){ hover = true; }
-    function onLeave(){ hover = false; }
-    function onDown(e){ dragging=true; lastX=e.clientX; vx=0; track.setPointerCapture?.(e.pointerId); document.documentElement.style.cursor='grabbing'; }
-    function onMove(e){
-      if(!dragging) return;
-      e.preventDefault();
-      var dx = e.clientX - lastX; lastX = e.clientX;
-      px += dx; vx = dx; apply();
+    function onEnter() { hover = true; }
+    function onLeave() { hover = false; }
+
+    function onPointerDown(event) {
+      dragging = true;
+      lastPointerX = event.clientX;
+      inertia = 0;
+      track.setPointerCapture && track.setPointerCapture(event.pointerId);
+      document.documentElement.style.cursor = 'grabbing';
     }
-    function onUp(e){ if(!dragging) return; dragging=false; track.releasePointerCapture?.(e.pointerId); document.documentElement.style.cursor=''; }
+
+    function onPointerMove(event) {
+      if (!dragging) return;
+      event.preventDefault();
+      var dx = event.clientX - lastPointerX;
+      lastPointerX = event.clientX;
+      offset += dx;
+      inertia = -dx * 0.6;
+      applyTransforms();
+    }
+
+    function onPointerUp(event) {
+      if (!dragging) return;
+      dragging = false;
+      track.releasePointerCapture && track.releasePointerCapture(event.pointerId);
+      document.documentElement.style.cursor = '';
+    }
 
     track.addEventListener('mouseenter', onEnter);
     track.addEventListener('mouseleave', onLeave);
-    track.addEventListener('pointerdown', onDown);
-    track.addEventListener('pointermove', onMove, {passive:false});
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    track.addEventListener('pointerdown', onPointerDown);
+    track.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
-    // raf
-    function loop(ts){
-      var dt = Math.min(((ts - (lastTs||ts))/1000)||0, 0.05); lastTs = ts;
-
-      if(totalW > 0){
-        if(!dragging && autoOn){
-          var target = hover ? base*hoverK : base;
-          autoV += (target - autoV) * Math.min(1, dt*4);
-          px -= autoV * dt;
+    if (respectRM) {
+      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      autoScrollEnabled = !motionQuery.matches;
+      var onMotionChange = function(event) {
+        autoScrollEnabled = !event.matches;
+        if (!autoScrollEnabled) {
+          autoVelocity = 0;
+          targetVelocity = 0;
+        } else {
+          targetVelocity = baseSpeed;
         }
-        if(!dragging && Math.abs(vx) > 0.1){
-          px += vx;
-          vx *= Math.pow(fric, dt*60);
-        }
-        keepInRange();
+      };
+      motionQuery.addEventListener ? motionQuery.addEventListener('change', onMotionChange) : motionQuery.addListener(onMotionChange);
+      root._rmOff = function() {
+        motionQuery.removeEventListener ? motionQuery.removeEventListener('change', onMotionChange) : motionQuery.removeListener(onMotionChange);
+      };
+    }
 
-        if(!dragging && Math.abs(vx) <= 0.15 && snap){
-          var first = seqA.querySelector('.ub-card');
-          if(first){
-            var step = first.getBoundingClientRect().width + gapPx();
-            if(step > 0){
-              var targetPx = Math.round(px / -step) * -step;
-              px += (targetPx - px) * Math.min(1, dt * 8);
+    function animate(timestamp) {
+      var dt = Math.min(((timestamp - (lastTimestamp || timestamp)) / 1000) || 0, 0.05);
+      lastTimestamp = timestamp;
+
+      if (totalWidth > 0) {
+        targetVelocity = hover ? baseSpeed * hoverFactor : baseSpeed;
+        if (dragging || !autoScrollEnabled) {
+          autoVelocity += (0 - autoVelocity) * Math.min(1, dt * 10);
+        } else {
+          autoVelocity += (targetVelocity - autoVelocity) * Math.min(1, dt * 6);
+        }
+
+        offset -= autoVelocity * dt;
+
+        if (!dragging) {
+          offset += inertia;
+          inertia *= Math.pow(friction, dt * 60);
+          if (Math.abs(inertia) < 0.01) inertia = 0;
+        }
+
+        wrapOffset();
+
+        if (!dragging && snapEnabled && autoVelocity < 2 && Math.abs(inertia) < 0.2) {
+          var firstCard = seqA.querySelector('.ub-card');
+          if (firstCard) {
+            var step = firstCard.getBoundingClientRect().width + gapPx();
+            if (step > 0) {
+              var target = Math.round(offset / -step) * -step;
+              offset += (target - offset) * Math.min(1, dt * 8);
+              if (Math.abs(target - offset) < 0.01) {
+                offset = target;
+              }
             }
           }
         }
-        apply();
+
+        applyTransforms();
       }
-      raf = requestAnimationFrame(loop);
+
+      raf = requestAnimationFrame(animate);
     }
 
-    // start
-    measure(); setTimeout(measure, 200); // after paint
-    raf = requestAnimationFrame(loop);
+    measure();
+    setTimeout(measure, 200);
+    raf = requestAnimationFrame(animate);
 
-    // expose cleanup for editor
-    root._ubDestroy = function(){
-      cancelAnimationFrame(raf); ro.disconnect();
+    root._ubDestroy = function() {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
       track.removeEventListener('mouseenter', onEnter);
       track.removeEventListener('mouseleave', onLeave);
-      track.removeEventListener('pointerdown', onDown);
-      track.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      track.removeEventListener('pointerdown', onPointerDown);
+      track.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', measure);
-      clearClones(); if(root._rmOff) root._rmOff();
+      clearClones();
+      if (root._rmOff) root._rmOff();
       delete root.dataset.ubInit;
     };
   }
 
-  // init immediately (script sits after markup)
-  (function boot(){
+  (function mount(){
     var root = document.getElementById(ID);
-    if(root) init(root);
+    if (root) init(root);
   })();
 
-  // optional: support theme editor hot reload
-  document.addEventListener('shopify:section:load', function(e){
-    var r = e.target && e.target.querySelector('#'+CSS.escape(ID));
-    if(r) init(r);
+  document.addEventListener('shopify:section:load', function(event){
+    var root = event.target && event.target.querySelector('#' + CSS.escape(ID));
+    if (root) init(root);
   });
-  document.addEventListener('shopify:section:unload', function(e){
-    var r = e.target && e.target.querySelector('#'+CSS.escape(ID));
-    if(r && r._ubDestroy) r._ubDestroy();
+
+  document.addEventListener('shopify:section:unload', function(event){
+    var root = event.target && event.target.querySelector('#' + CSS.escape(ID));
+    if (root && root._ubDestroy) {
+      root._ubDestroy();
+    }
   });
 })();
 </script>
@@ -346,6 +410,6 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
     }
   ],
   "max_blocks": 24,
-  "presets": [{ "name": "Home Page Cards Scroll" }]
+  "presets": [{ "name": "Home Page Cards Scroll (Unbundl)" }]
 }
 {% endschema %}
