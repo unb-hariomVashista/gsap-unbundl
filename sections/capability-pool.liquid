@@ -24,6 +24,7 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
   assign cwm  = section.settings.card_width_mobile | default: 72
   assign chm  = section.settings.card_height_mobile| default: 416
   assign cr   = section.settings.card_radius | default: 22
+  assign hover_percent = section.settings.hover_slow_percent | default: section.settings.hover_slow | default: 55
 %}
 
 <section id="{{ sid }}" class="ub-cap" style="
@@ -46,7 +47,7 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
 
     <div class="ub-track" data-track
       data-base="{{ section.settings.base_speed | default: 28 }}"
-      data-hover="{{ section.settings.hover_slow | default: 55 }}"
+      data-hover="{{ hover_percent }}"
       data-fric="{{ section.settings.friction | default: 0.9 }}"
       data-snap="{{ section.settings.snap | default: true }}"
       data-respect-rm="{{ section.settings.respect_reduced | default: false }}"
@@ -329,7 +330,7 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
     { "type":"range", "id":"card_radius", "label":"Card radius (px)", "min":12, "max":32, "step":1, "default":22 },
 
     { "type":"range", "id":"base_speed", "label":"Base scroll speed (px/s)", "min":8, "max":80, "step":1, "default":28 },
-    { "type":"range", "id":"hover_slow", "label":"Hover slow factor (%)", "min":20, "max":100, "step":5, "default":55 },
+    { "type":"range", "id":"hover_slow_percent", "label":"Hover slow factor (%)", "min":20, "max":100, "step":5, "default":55 },
     { "type":"range", "id":"friction", "label":"Drag friction (0.6–1.0)", "min":0.6, "max":1, "step":0.1, "default":0.9 },
     { "type":"checkbox", "id":"snap", "label":"Snap to card edges on release", "default": true },
     { "type":"checkbox", "id":"respect_reduced", "label":"Respect 'Reduce motion' (turn off auto scroll)", "default": false }
@@ -345,6 +346,6 @@ Unbundl · Capabilities Pool — Infinite Marquee (robust)
     }
   ],
   "max_blocks": 24,
-  "presets": [{ "name": "Home Page Cards Scroll (Unbundl)" }]
+  "presets": [{ "name": "Home Page Cards Scroll" }]
 }
 {% endschema %}
