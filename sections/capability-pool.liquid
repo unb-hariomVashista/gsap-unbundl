@@ -1,777 +1,350 @@
 {% comment %}
-  Capabilities Pool · Infinite Marquee
-  - Horizontal marquee with infinite looping, hover slowdown (0.5×), drag inertia, optional snap.
-  - Layout controls: padding, background, container width, card sizing, gap, radius, inner padding.
-  - Blocks: image, serif top line, sans bottom line, alt text.
-  - Motion respects prefers-reduced-motion while retaining drag interactions.
+Unbundl · Capabilities Pool — Infinite Marquee (robust)
+- Continuous slow auto-scroll (desktop & mobile)
+- Hover slows further
+- Drag + inertia on release
+- Optional snap to card edges
+- Auto-duplicates tiles until sequence width > viewport, so no gaps
+- Works even if images are still loading (re-measures on load/resize)
+- Does NOT depend on editor events to animate
 {% endcomment %}
 
 {% liquid
-  assign section_id = 'capabilities-pool-' | append: section.id
-  assign padding_top = section.settings.padding_top | default: 64
-  assign padding_bottom = section.settings.padding_bottom | default: 64
-  assign background = section.settings.background | default: '#F6F8FC'
-  assign max_width = section.settings.max_width | default: 1280
-  assign inner_padding = section.settings.inner_padding | default: 24
-  assign inner_padding_mobile = section.settings.inner_padding_mobile | default: 16
-  assign gap = section.settings.card_gap | default: 24
-  assign gap_mobile = section.settings.card_gap_mobile | default: 16
-  assign card_width = section.settings.card_width | default: 320
-  assign card_height = section.settings.card_height | default: 504
-  assign card_width_mobile = section.settings.card_width_mobile | default: 72
-  assign card_height_mobile = section.settings.card_height_mobile | default: 416
-  assign card_radius = section.settings.card_radius | default: 22
+  assign sid = 'ub-cap-pool-' | append: section.id
+  assign bg = section.settings.background | default: '#F6F8FC'
+  assign pt = section.settings.padding_top   | default: 64
+  assign pb = section.settings.padding_bottom| default: 64
+  assign maxw = section.settings.max_width   | default: 1280
+  assign pad = section.settings.inner_padding| default: 24
+  assign padm = section.settings.inner_padding_mobile | default: 16
+  assign gap = section.settings.card_gap     | default: 24
+  assign gapm = section.settings.card_gap_mobile | default: 16
+  assign cw   = section.settings.card_width  | default: 320
+  assign ch   = section.settings.card_height | default: 504
+  assign cwm  = section.settings.card_width_mobile | default: 72
+  assign chm  = section.settings.card_height_mobile| default: 416
+  assign cr   = section.settings.card_radius | default: 22
 %}
 
-<section
-  id="{{ section_id }}"
-  class="capabilities-pool"
-  data-section-type="capabilities-pool"
-  style="
-    --capabilities-bg: {{ background }};
-    --capabilities-padding-top: {{ padding_top }}px;
-    --capabilities-padding-bottom: {{ padding_bottom }}px;
-    --capabilities-max-width: {{ max_width }}px;
-    --capabilities-inner-padding: {{ inner_padding }}px;
-    --capabilities-inner-padding-mobile: {{ inner_padding_mobile }}px;
-    --capabilities-gap: {{ gap }}px;
-    --capabilities-gap-mobile: {{ gap_mobile }}px;
-    --capabilities-card-width: {{ card_width }}px;
-    --capabilities-card-height: {{ card_height }}px;
-    --capabilities-card-width-mobile: {{ card_width_mobile }};
-    --capabilities-card-height-mobile: {{ card_height_mobile }}px;
-    --capabilities-card-radius: {{ card_radius }}px;
-  "
->
-  <div class="capabilities-pool__inner">
+<section id="{{ sid }}" class="ub-cap" style="
+  --ub-bg: {{ bg }};
+  --ub-pt: {{ pt }}px; --ub-pb: {{ pb }}px;
+  --ub-max: {{ maxw }}px;
+  --ub-pad: {{ pad }}px; --ub-pad-sm: {{ padm }}px;
+  --ub-gap: {{ gap }}px; --ub-gap-sm: {{ gapm }}px;
+  --ub-cw: {{ cw }}px; --ub-ch: {{ ch }}px;
+  --ub-cw-sm: {{ cwm }}; --ub-ch-sm: {{ chm }}px;
+  --ub-cr: {{ cr }}px;
+">
+  <div class="ub-in">
     {% if section.settings.eyebrow != blank or section.settings.title != blank %}
-      <header class="capabilities-pool__header">
-        {% if section.settings.eyebrow != blank %}
-          <p class="capabilities-pool__eyebrow">
-            {{ section.settings.eyebrow }}
-          </p>
-        {% endif %}
-        {% if section.settings.title != blank %}
-          <h2 class="capabilities-pool__title">
-            {{ section.settings.title }}
-          </h2>
-        {% endif %}
+      <header class="ub-hd">
+        {% if section.settings.eyebrow != blank %}<p class="ub-ey">{{ section.settings.eyebrow }}</p>{% endif %}
+        {% if section.settings.title != blank %}<h2 class="ub-ttl">{{ section.settings.title }}</h2>{% endif %}
       </header>
     {% endif %}
 
-    <div
-      class="capabilities-pool__track"
-      data-cap-track
-      data-base-speed="{{ section.settings.base_speed | default: 30 }}"
-      data-hover-slow="{{ section.settings.hover_slow | default: 0.5 }}"
-      data-friction="{{ section.settings.friction | default: 0.9 }}"
+    <div class="ub-track" data-track
+      data-base="{{ section.settings.base_speed | default: 28 }}"
+      data-hover="{{ section.settings.hover_slow | default: 55 }}"
+      data-fric="{{ section.settings.friction | default: 0.9 }}"
       data-snap="{{ section.settings.snap | default: true }}"
-      role="region"
-      aria-label="{{ section.settings.title | default: 'Capabilities pool marquee' }}"
-      aria-live="polite"
-    >
-      <div class="capabilities-pool__sequence" data-seq role="list">
+      data-respect-rm="{{ section.settings.respect_reduced | default: false }}"
+      aria-label="{{ section.settings.title | default: 'Capabilities pool' }}">
+      <div class="ub-seq" data-seq role="list">
         {% for block in section.blocks %}
-          <article
-            class="capabilities-pool__card"
-            role="listitem"
-            {{ block.shopify_attributes }}
-          >
+          <article class="ub-card" role="listitem" {{ block.shopify_attributes }}>
             {% if block.settings.image != blank %}
               {{
                 block.settings.image
-                  | image_url: width: 1200
-                  | image_tag:
-                    class: 'capabilities-pool__image',
-                    alt: block.settings.alt | default: block.settings.title_bottom | default: section.settings.title,
-                    loading: 'lazy',
-                    draggable: 'false'
+                | image_url: width: 1200
+                | image_tag:
+                  class: 'ub-img',
+                  alt: block.settings.alt | default: block.settings.title_bottom | default: 'Capability',
+                  loading: 'lazy',
+                  draggable: 'false'
               }}
+            {% else %}
+              <div class="ub-img ub-fallback"></div>
             {% endif %}
-            <div class="capabilities-pool__overlay">
-              {% if block.settings.title_top != blank %}
-                <span class="capabilities-pool__overlay-top">
-                  {{ block.settings.title_top }}
-                </span>
-              {% endif %}
-              {% if block.settings.title_bottom != blank %}
-                <span class="capabilities-pool__overlay-bottom">
-                  {{ block.settings.title_bottom }}
-                </span>
-              {% endif %}
+            <div class="ub-ov">
+              {% if block.settings.title_top != blank %}<span class="ub-tt ub-tt-s">{{ block.settings.title_top }}</span>{% endif %}
+              {% if block.settings.title_bottom != blank %}<span class="ub-tt ub-tt-x">{{ block.settings.title_bottom }}</span>{% endif %}
             </div>
           </article>
         {% endfor %}
       </div>
+      <!-- JS will clone sequence 1..N times as needed -->
     </div>
   </div>
 </section>
 
 <style>
-  #{{ section_id }} {
-    background-color: var(--capabilities-bg);
-    padding: var(--capabilities-padding-top) 0 var(--capabilities-padding-bottom);
+  #{{ sid }}{ background:var(--ub-bg); padding:var(--ub-pt) 0 var(--ub-pb) }
+  #{{ sid }} .ub-in{ max-width:var(--ub-max); margin:0 auto; padding:0 var(--ub-pad) }
+  #{{ sid }} .ub-hd{ margin-bottom:48px }
+  #{{ sid }} .ub-ey{ margin:0 0 12px; font:500 14px/1.6 Mulish,system-ui; letter-spacing:.12em; text-transform:uppercase; color:#3A455A }
+  #{{ sid }} .ub-ttl{ margin:0; font:700 56px/1.1 Mulish,system-ui; color:#0B0F1A }
+
+  #{{ sid }} .ub-track{
+    position:relative; overflow:hidden; user-select:none; cursor:grab; touch-action:pan-y;
+    mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 10%, #000 90%, rgba(0,0,0,0));
+    -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 10%, #000 90%, rgba(0,0,0,0));
+    min-height:var(--ub-ch);
   }
+  #{{ sid }} .ub-track:active{ cursor:grabbing }
 
-  #{{ section_id }} .capabilities-pool__inner {
-    max-width: var(--capabilities-max-width);
-    margin: 0 auto;
-    padding: 0 var(--capabilities-inner-padding);
+  #{{ sid }} .ub-seq{ position:absolute; top:0; left:0; display:flex; gap:var(--ub-gap); will-change:transform }
+
+  #{{ sid }} .ub-card{
+    position:relative; flex:0 0 auto; width:var(--ub-cw); height:var(--ub-ch);
+    border-radius:var(--ub-cr); overflow:hidden; box-shadow:0 10px 28px rgba(0,0,0,.12);
+    transition:transform .2s cubic-bezier(.22,.61,.36,1), box-shadow .2s cubic-bezier(.22,.61,.36,1);
   }
-
-  #{{ section_id }} .capabilities-pool__header {
-    margin-bottom: 48px;
+  #{{ sid }} .ub-card:hover{ transform:scale(1.02); box-shadow:0 16px 36px rgba(0,0,0,.16) }
+  #{{ sid }} .ub-img{ width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none }
+  #{{ sid }} .ub-fallback{ background:linear-gradient(135deg,#dfe6ee,#f6f8fc); }
+  #{{ sid }} .ub-ov{
+    position:absolute; inset:0; padding:28px; pointer-events:none; color:#fff;
+    background:linear-gradient(180deg, rgba(0,0,0,.40), rgba(0,0,0,0) 45%);
+    display:flex; flex-direction:column; gap:4px;
   }
+  #{{ sid }} .ub-tt-s{ font:italic 400 28px/1.05 "Times New Roman",serif; text-shadow:0 2px 4px rgba(0,0,0,.3) }
+  #{{ sid }} .ub-tt-x{ font:600 34px/1.05 Mulish,system-ui; text-shadow:0 2px 4px rgba(0,0,0,.3) }
 
-  #{{ section_id }} .capabilities-pool__eyebrow {
-    margin: 0 0 16px;
-    font: 500 14px/1.6 'Mulish', sans-serif;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #3A455A;
+  @media (max-width:1024px){ #{{ sid }} .ub-ttl{ font-size:44px } }
+  @media (max-width:768px){
+    #{{ sid }} .ub-in{ padding:0 var(--ub-pad-sm) }
+    #{{ sid }} .ub-hd{ margin-bottom:32px }
+    #{{ sid }} .ub-ttl{ font-size:36px }
+    #{{ sid }} .ub-seq{ gap:var(--ub-gap-sm) }
+    #{{ sid }} .ub-card{ width:calc(var(--ub-cw-sm) * 1vw); height:var(--ub-ch-sm) }
+    #{{ sid }} .ub-tt-s{ font-size:22px }  #{{ sid }} .ub-tt-x{ font-size:24px }
+    #{{ sid }} .ub-track{ min-height:var(--ub-ch-sm) }
   }
-
-  #{{ section_id }} .capabilities-pool__title {
-    margin: 0;
-    font: 700 56px/1.1 'Mulish', sans-serif;
-    color: #0B0F1A;
-  }
-
-  #{{ section_id }} .capabilities-pool__track {
-    position: relative;
-    overflow: hidden;
-    user-select: none;
-    cursor: grab;
-    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 10%, #000 90%, rgba(0, 0, 0, 0));
-    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 10%, #000 90%, rgba(0, 0, 0, 0));
-    touch-action: pan-y;
-    min-height: var(--capabilities-card-height);
-  }
-
-  #{{ section_id }} .capabilities-pool__track:active {
-    cursor: grabbing;
-  }
-
-  #{{ section_id }} .capabilities-pool__sequence {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    gap: var(--capabilities-gap);
-    will-change: transform;
-  }
-
-  #{{ section_id }} .capabilities-pool__card {
-    position: relative;
-    flex: 0 0 auto;
-    width: var(--capabilities-card-width);
-    height: var(--capabilities-card-height);
-    border-radius: var(--capabilities-card-radius);
-    overflow: hidden;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-    transition: transform 200ms cubic-bezier(.22, .61, .36, 1), box-shadow 200ms cubic-bezier(.22, .61, .36, 1);
-  }
-
-  #{{ section_id }} .capabilities-pool__card:hover {
-    transform: scale(1.02);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
-  }
-
-  #{{ section_id }} .capabilities-pool__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  #{{ section_id }} .capabilities-pool__overlay {
-    position: absolute;
-    inset: 0;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    color: #FFFFFF;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 45%);
-  }
-
-  #{{ section_id }} .capabilities-pool__overlay-top {
-    font: italic 400 28px/1.05 'Times New Roman', serif;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-
-  #{{ section_id }} .capabilities-pool__overlay-bottom {
-    font: 600 34px/1.05 'Mulish', sans-serif;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-
-  @media (max-width: 1024px) {
-    #{{ section_id }} .capabilities-pool__title {
-      font-size: 44px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    #{{ section_id }} .capabilities-pool__inner {
-      padding: 0 var(--capabilities-inner-padding-mobile);
-    }
-
-    #{{ section_id }} .capabilities-pool__header {
-      margin-bottom: 32px;
-    }
-
-    #{{ section_id }} .capabilities-pool__title {
-      font-size: 36px;
-    }
-
-    #{{ section_id }} .capabilities-pool__sequence {
-      gap: var(--capabilities-gap-mobile);
-    }
-
-    #{{ section_id }} .capabilities-pool__card {
-      width: calc(var(--capabilities-card-width-mobile) * 1vw);
-      height: var(--capabilities-card-height-mobile);
-    }
-
-    #{{ section_id }} .capabilities-pool__overlay-top {
-      font-size: 22px;
-    }
-
-    #{{ section_id }} .capabilities-pool__overlay-bottom {
-      font-size: 24px;
-    }
-
-    #{{ section_id }} .capabilities-pool__track {
-      min-height: var(--capabilities-card-height-mobile);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #{{ section_id }} .capabilities-pool__card {
-      transition: none;
-    }
-  }
+  @media (prefers-reduced-motion:reduce){ #{{ sid }} .ub-card{ transition:none } }
 </style>
 
 <script>
-  (function() {
-    var SECTION_ID = {{ section_id | json }};
-    var escapeSelector = window.CSS && CSS.escape ? CSS.escape : function(value) {
-      return String(value).replace(/([^\w-])/g, '\\$1');
-    };
+(function(){
+  var ID = {{ sid | json }};
 
-    function init(root) {
-      if (!root || root.dataset.capPoolInit === 'true') {
-        return;
+  function init(root){
+    if(!root || root.dataset.ubInit === '1') return;
+    var track = root.querySelector('[data-track]');
+    var seqA  = track && track.querySelector('[data-seq]');
+    if(!track || !seqA || !seqA.children.length) return;
+    root.dataset.ubInit = '1';
+
+    var base   = +track.dataset.base   || 28;     // px/s
+    var hoverRaw = parseFloat(track.dataset.hover);
+    if (isNaN(hoverRaw)) {
+      hoverRaw = 55;
+    }
+    var hoverK = hoverRaw > 1 ? hoverRaw / 100 : hoverRaw;
+    hoverK = Math.max(0.2, Math.min(1, hoverK));
+    var fric   = +track.dataset.fric   || 0.9;    // decay per 60fps
+    var snap   = (track.dataset.snap === 'true');
+    var respectRM = (track.dataset.respectRm === 'true' || track.dataset.respectRm === 'True');
+
+    // Clone management — we may create multiple clones if the sequence is narrower than the viewport.
+    var clones = [];
+    function clearClones(){ clones.forEach(function(n){ n.remove(); }); clones = []; }
+
+    // State
+    var px=0, autoV=base, hover=false, dragging=false, lastX=0, vx=0, seqW=0, totalW=0, raf=0, lastTs=0;
+    var autoOn = true;
+
+    // Respect Reduce Motion only if requested
+    if(respectRM){
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      autoOn = !mq.matches;
+      var onRM = function(e){ autoOn = !e.matches; if(!autoOn) autoV = 0; };
+      mq.addEventListener ? mq.addEventListener('change', onRM) : mq.addListener(onRM);
+      root._rmOff = function(){ mq.removeEventListener ? mq.removeEventListener('change', onRM) : mq.removeListener(onRM); };
+    }
+
+    function gapPx(){ return parseFloat(getComputedStyle(seqA).gap || '24'); }
+
+    function measureSeq(el){
+      var g = gapPx(); var w = 0, kids = el.children;
+      for(var i=0;i<kids.length;i++){ w += kids[i].getBoundingClientRect().width; }
+      return w + g * Math.max(0, kids.length-1);
+    }
+
+    function ensureClones(){
+      clearClones();
+      seqW = measureSeq(seqA);
+      var viewW = track.getBoundingClientRect().width || 0;
+      // If sequence is too short, clone until we cover at least ~2x viewport (so wrapping never shows empty space)
+      if(seqW <= 0){ totalW = 0; return; }
+      var needed = Math.max(1, Math.ceil((viewW * 2) / seqW));
+      for(var i=0;i<needed;i++){
+        var c = seqA.cloneNode(true);
+        c.setAttribute('aria-hidden','true');
+        track.appendChild(c);
+        clones.push(c);
       }
+      totalW = seqW * (1 + clones.length);
+    }
 
-      var track = root.querySelector('[data-cap-track]');
-      var seqA = track && track.querySelector('[data-seq]');
-      if (!track || !seqA || !seqA.children.length) {
-        return;
+    function apply(){
+      // Position A and every clone at offsets of seqW
+      var x = px;
+      seqA.style.transform = 'translate3d('+x+'px,0,0)';
+      for(var i=0;i<clones.length;i++){
+        x = px + seqW * (i+1);
+        clones[i].style.transform = 'translate3d('+x+'px,0,0)';
       }
+    }
 
-      root.dataset.capPoolInit = 'true';
+    function keepInRange(){
+      if(totalW <= 0) return;
+      while(px <= -seqW) px += seqW;
+      while(px >= 0)     px -= seqW;
+    }
 
-      var baseSpeed = parseFloat(track.dataset.baseSpeed) || 30;
-      var hoverSlow = parseFloat(track.dataset.hoverSlow) || 0.5;
-      var friction = parseFloat(track.dataset.friction) || 0.9;
-      var snapTo = track.dataset.snap === 'true';
+    function measure(){
+      ensureClones();
+      var h = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
+      track.style.height = h + 'px';
+      keepInRange(); apply();
+    }
 
-      hoverSlow = Math.min(1, Math.max(0, hoverSlow));
-      friction = Math.min(1, Math.max(0, friction));
-      baseSpeed = Math.max(0, baseSpeed);
+    // observers
+    var ro = new ResizeObserver(measure);
+    ro.observe(seqA); window.addEventListener('resize', measure);
+    root.querySelectorAll('img').forEach(function(img){
+      img.addEventListener('load', measure); img.addEventListener('error', measure);
+      img.setAttribute('draggable','false');
+    });
 
-      var seqB = seqA.cloneNode(true);
-      seqB.setAttribute('aria-hidden', 'true');
-      track.appendChild(seqB);
+    // interactions
+    function onEnter(){ hover = true; }
+    function onLeave(){ hover = false; }
+    function onDown(e){ dragging=true; lastX=e.clientX; vx=0; track.setPointerCapture?.(e.pointerId); document.documentElement.style.cursor='grabbing'; }
+    function onMove(e){
+      if(!dragging) return;
+      e.preventDefault();
+      var dx = e.clientX - lastX; lastX = e.clientX;
+      px += dx; vx = dx; apply();
+    }
+    function onUp(e){ if(!dragging) return; dragging=false; track.releasePointerCapture?.(e.pointerId); document.documentElement.style.cursor=''; }
 
-      var px = 0;
-      var autoVelocity = baseSpeed;
-      var hover = false;
-      var dragging = false;
-      var lastX = 0;
-      var vx = 0;
-      var seqWidth = 0;
-      var raf = 0;
-      var lastTs = 0;
+    track.addEventListener('mouseenter', onEnter);
+    track.addEventListener('mouseleave', onLeave);
+    track.addEventListener('pointerdown', onDown);
+    track.addEventListener('pointermove', onMove, {passive:false});
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
 
-      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var autoScrollEnabled = !motionQuery.matches;
+    // raf
+    function loop(ts){
+      var dt = Math.min(((ts - (lastTs||ts))/1000)||0, 0.05); lastTs = ts;
 
-      var handleMotionChange = function(event) {
-        autoScrollEnabled = !event.matches;
-        if (!autoScrollEnabled) {
-          autoVelocity = 0;
+      if(totalW > 0){
+        if(!dragging && autoOn){
+          var target = hover ? base*hoverK : base;
+          autoV += (target - autoV) * Math.min(1, dt*4);
+          px -= autoV * dt;
         }
-      };
-
-      if (motionQuery.addEventListener) {
-        motionQuery.addEventListener('change', handleMotionChange);
-      } else if (motionQuery.addListener) {
-        motionQuery.addListener(handleMotionChange);
-      }
-
-      var applyTransforms = function() {
-        seqA.style.transform = 'translateX(' + px + 'px)';
-        seqB.style.transform = 'translateX(' + (px + seqWidth) + 'px)';
-      };
-
-      var computeSequenceWidth = function() {
-        var gap = parseFloat(getComputedStyle(seqA).gap || '24');
-        var width = 0;
-        var children = seqA.children;
-        for (var i = 0; i < children.length; i += 1) {
-          width += children[i].getBoundingClientRect().width;
-        }
-        return width + gap * Math.max(0, children.length - 1);
-      };
-
-      var measure = function() {
-        seqWidth = computeSequenceWidth();
-        var height = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
-        track.style.height = height + 'px';
-
-        if (seqWidth > 0) {
-          while (px <= -seqWidth) {
-            px += seqWidth;
-          }
-          while (px >= 0) {
-            px -= seqWidth;
-          }
-        }
-
-        applyTransforms();
-      };
-
-      var resizeObserver = new ResizeObserver(measure);
-      resizeObserver.observe(seqA);
-      window.addEventListener('resize', measure);
-
-      var images = root.querySelectorAll('img');
-      images.forEach(function(img) {
-        var remap = function() {
-          measure();
-          img.removeEventListener('load', remap);
-          img.removeEventListener('error', remap);
-        };
-
-        if (img.complete) {
-          remap();
-        } else {
-          img.addEventListener('load', remap);
-          img.addEventListener('error', remap);
-        }
-
-        img.setAttribute('draggable', 'false');
-      });
-
-      var onMouseEnter = function() {
-        hover = true;
-      };
-
-      var onMouseLeave = function() {
-        hover = false;
-      };
-
-      var onPointerDown = function(event) {
-        dragging = true;
-        lastX = event.clientX;
-        vx = 0;
-        if (track.setPointerCapture && event.pointerId !== undefined) {
-          try {
-            track.setPointerCapture(event.pointerId);
-          } catch (error) {}
-        }
-        document.documentElement.style.cursor = 'grabbing';
-      };
-
-      var onPointerMove = function(event) {
-        if (!dragging) {
-          return;
-        }
-
-        event.preventDefault();
-        var dx = event.clientX - lastX;
-        lastX = event.clientX;
-        px += dx;
-        vx = dx;
-        applyTransforms();
-      };
-
-      var onPointerUp = function(event) {
-        if (!dragging) {
-          return;
-        }
-
-        dragging = false;
-        if (track.releasePointerCapture && event.pointerId !== undefined) {
-          try {
-            track.releasePointerCapture(event.pointerId);
-          } catch (error) {}
-        }
-        document.documentElement.style.cursor = '';
-      };
-
-      track.addEventListener('mouseenter', onMouseEnter);
-      track.addEventListener('mouseleave', onMouseLeave);
-      track.addEventListener('pointerdown', onPointerDown);
-      track.addEventListener('pointermove', onPointerMove, { passive: false });
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerUp);
-
-      var tick = function(timestamp) {
-        var delta = Math.min(((timestamp - (lastTs || timestamp)) / 1000) || 0, 0.05);
-        lastTs = timestamp;
-
-        if (!seqWidth) {
-          raf = window.requestAnimationFrame(tick);
-          return;
-        }
-
-        if (!dragging && autoScrollEnabled) {
-          var target = hover ? baseSpeed * hoverSlow : baseSpeed;
-          autoVelocity += (target - autoVelocity) * Math.min(1, delta * 4);
-          px -= autoVelocity * delta;
-        }
-
-        if (!dragging && Math.abs(vx) > 0.1) {
+        if(!dragging && Math.abs(vx) > 0.1){
           px += vx;
-          vx *= Math.pow(friction, delta * 60);
+          vx *= Math.pow(fric, dt*60);
         }
+        keepInRange();
 
-        if (seqWidth > 0) {
-          while (px <= -seqWidth) {
-            px += seqWidth;
-          }
-          while (px >= 0) {
-            px -= seqWidth;
-          }
-        }
-
-        if (!dragging && Math.abs(vx) <= 0.15 && snapTo) {
-          var firstCard = seqA.querySelector('.capabilities-pool__card');
-          if (firstCard) {
-            var gapValue = parseFloat(getComputedStyle(seqA).gap || '24');
-            var step = firstCard.getBoundingClientRect().width + gapValue;
-            if (step > 0) {
+        if(!dragging && Math.abs(vx) <= 0.15 && snap){
+          var first = seqA.querySelector('.ub-card');
+          if(first){
+            var step = first.getBoundingClientRect().width + gapPx();
+            if(step > 0){
               var targetPx = Math.round(px / -step) * -step;
-              px += (targetPx - px) * Math.min(1, delta * 8);
+              px += (targetPx - px) * Math.min(1, dt * 8);
             }
           }
         }
-
-        applyTransforms();
-        raf = window.requestAnimationFrame(tick);
-      };
-
-      measure();
-      window.setTimeout(measure, 200);
-      raf = window.requestAnimationFrame(tick);
-
-      root.capPoolDestroy = function() {
-        window.cancelAnimationFrame(raf);
-        resizeObserver.disconnect();
-        track.removeEventListener('mouseenter', onMouseEnter);
-        track.removeEventListener('mouseleave', onMouseLeave);
-        track.removeEventListener('pointerdown', onPointerDown);
-        track.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
-        window.removeEventListener('resize', measure);
-        if (motionQuery.removeEventListener) {
-          motionQuery.removeEventListener('change', handleMotionChange);
-        } else if (motionQuery.removeListener) {
-          motionQuery.removeListener(handleMotionChange);
-        }
-        if (seqB && seqB.parentNode) {
-          seqB.parentNode.removeChild(seqB);
-        }
-        delete root.dataset.capPoolInit;
-      };
+        apply();
+      }
+      raf = requestAnimationFrame(loop);
     }
 
-    function getSectionRoot(target) {
-      if (!target) {
-        return null;
-      }
-      return target.querySelector('#' + escapeSelector(SECTION_ID));
-    }
+    // start
+    measure(); setTimeout(measure, 200); // after paint
+    raf = requestAnimationFrame(loop);
 
-    function ready() {
-      document.removeEventListener('DOMContentLoaded', ready);
-      var root = document.getElementById(SECTION_ID);
-      if (root) {
-        init(root);
-      }
-    }
+    // expose cleanup for editor
+    root._ubDestroy = function(){
+      cancelAnimationFrame(raf); ro.disconnect();
+      track.removeEventListener('mouseenter', onEnter);
+      track.removeEventListener('mouseleave', onLeave);
+      track.removeEventListener('pointerdown', onDown);
+      track.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('resize', measure);
+      clearClones(); if(root._rmOff) root._rmOff();
+      delete root.dataset.ubInit;
+    };
+  }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', ready);
-    } else {
-      ready();
-    }
-
-    document.addEventListener('shopify:section:load', function(event) {
-      var root = getSectionRoot(event.target);
-      if (root) {
-        init(root);
-      }
-    });
-
-    document.addEventListener('shopify:section:unload', function(event) {
-      var root = getSectionRoot(event.target);
-      if (root && typeof root.capPoolDestroy === 'function') {
-        root.capPoolDestroy();
-      }
-    });
+  // init immediately (script sits after markup)
+  (function boot(){
+    var root = document.getElementById(ID);
+    if(root) init(root);
   })();
+
+  // optional: support theme editor hot reload
+  document.addEventListener('shopify:section:load', function(e){
+    var r = e.target && e.target.querySelector('#'+CSS.escape(ID));
+    if(r) init(r);
+  });
+  document.addEventListener('shopify:section:unload', function(e){
+    var r = e.target && e.target.querySelector('#'+CSS.escape(ID));
+    if(r && r._ubDestroy) r._ubDestroy();
+  });
+})();
 </script>
 
 {% schema %}
 {
-  "name": "Home Page Cards Scroll",
+  "name": "Cap Pool Marquee",
   "settings": [
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "Easy & hassle-free"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Title",
-      "default": "Every type of creative work you'll ever need, and more"
-    },
-    {
-      "type": "color",
-      "id": "background",
-      "label": "Section background",
-      "default": "#F6F8FC"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Padding top (px)",
-      "min": 24,
-      "max": 144,
-      "step": 8,
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Padding bottom (px)",
-      "min": 24,
-      "max": 144,
-      "step": 8,
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "max_width",
-      "label": "Container max width (px)",
-      "min": 960,
-      "max": 1440,
-      "step": 20,
-      "default": 1280
-    },
-    {
-      "type": "range",
-      "id": "inner_padding",
-      "label": "Inner padding (desktop)",
-      "min": 16,
-      "max": 64,
-      "step": 4,
-      "default": 24
-    },
-    {
-      "type": "range",
-      "id": "inner_padding_mobile",
-      "label": "Inner padding (mobile)",
-      "min": 8,
-      "max": 32,
-      "step": 2,
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "card_gap",
-      "label": "Card gap (px)",
-      "min": 16,
-      "max": 48,
-      "step": 2,
-      "default": 24
-    },
-    {
-      "type": "range",
-      "id": "card_gap_mobile",
-      "label": "Card gap mobile (px)",
-      "min": 8,
-      "max": 32,
-      "step": 2,
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "card_width",
-      "label": "Card width (px)",
-      "min": 240,
-      "max": 440,
-      "step": 8,
-      "default": 320
-    },
-    {
-      "type": "range",
-      "id": "card_height",
-      "label": "Card height (px)",
-      "min": 360,
-      "max": 560,
-      "step": 8,
-      "default": 504
-    },
-    {
-      "type": "range",
-      "id": "card_width_mobile",
-      "label": "Card width mobile (vw)",
-      "min": 50,
-      "max": 90,
-      "step": 1,
-      "default": 72
-    },
-    {
-      "type": "range",
-      "id": "card_height_mobile",
-      "label": "Card height mobile (px)",
-      "min": 320,
-      "max": 480,
-      "step": 8,
-      "default": 416
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "label": "Card radius (px)",
-      "min": 12,
-      "max": 32,
-      "step": 1,
-      "default": 22
-    },
-    {
-      "type": "range",
-      "id": "base_speed",
-      "min": 10,
-      "max": 80,
-      "step": 2,
-      "label": "Base scroll speed (px/s)",
-      "default": 30
-    },
-    {
-      "type": "range",
-      "id": "hover_slow",
-      "min": 0.2,
-      "max": 0.8,
-      "step": 0.1,
-      "label": "Hover slow factor (multiplier)",
-      "default": 0.5
-    },
-    {
-      "type": "range",
-      "id": "friction",
-      "min": 0.6,
-      "max": 1,
-      "step": 0.1,
-      "label": "Drag friction (0–1)",
-      "default": 0.9
-    },
-    {
-      "type": "checkbox",
-      "id": "snap",
-      "label": "Snap to card edges on release",
-      "default": true
-    }
+    { "type":"text",  "id":"eyebrow", "label":"Eyebrow", "default":"Easy & hassle-free" },
+    { "type":"text",  "id":"title",   "label":"Title",   "default":"Every type of creative work you'll ever need, and more" },
+    { "type":"color", "id":"background", "label":"Section background", "default":"#F6F8FC" },
+
+    { "type":"range", "id":"padding_top", "label":"Padding top (px)", "min":24, "max":144, "step":8, "default":64 },
+    { "type":"range", "id":"padding_bottom", "label":"Padding bottom (px)", "min":24, "max":144, "step":8, "default":64 },
+    { "type":"range", "id":"max_width", "label":"Container max width (px)", "min":960, "max":1440, "step":20, "default":1280 },
+    { "type":"range", "id":"inner_padding", "label":"Inner padding (desktop)", "min":16, "max":64, "step":4, "default":24 },
+    { "type":"range", "id":"inner_padding_mobile", "label":"Inner padding (mobile)", "min":8, "max":32, "step":2, "default":16 },
+
+    { "type":"range", "id":"card_gap", "label":"Card gap (px)", "min":16, "max":48, "step":2, "default":24 },
+    { "type":"range", "id":"card_gap_mobile", "label":"Card gap mobile (px)", "min":8, "max":32, "step":2, "default":16 },
+    { "type":"range", "id":"card_width", "label":"Card width (px)", "min":240, "max":440, "step":8, "default":320 },
+    { "type":"range", "id":"card_height", "label":"Card height (px)", "min":360, "max":560, "step":8, "default":504 },
+    { "type":"range", "id":"card_width_mobile", "label":"Card width mobile (vw)", "min":50, "max":90, "step":1, "default":72 },
+    { "type":"range", "id":"card_height_mobile", "label":"Card height mobile (px)", "min":320, "max":480, "step":8, "default":416 },
+    { "type":"range", "id":"card_radius", "label":"Card radius (px)", "min":12, "max":32, "step":1, "default":22 },
+
+    { "type":"range", "id":"base_speed", "label":"Base scroll speed (px/s)", "min":8, "max":80, "step":1, "default":28 },
+    { "type":"range", "id":"hover_slow", "label":"Hover slow factor (%)", "min":20, "max":100, "step":5, "default":55 },
+    { "type":"range", "id":"friction", "label":"Drag friction (0.6–1.0)", "min":0.6, "max":1, "step":0.1, "default":0.9 },
+    { "type":"checkbox", "id":"snap", "label":"Snap to card edges on release", "default": true },
+    { "type":"checkbox", "id":"respect_reduced", "label":"Respect 'Reduce motion' (turn off auto scroll)", "default": false }
   ],
   "blocks": [
-    {
-      "type": "card",
-      "name": "Capability card",
+    { "type":"card", "name":"Capability card",
       "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "title_top",
-          "label": "Title (top line – serif italic)"
-        },
-        {
-          "type": "text",
-          "id": "title_bottom",
-          "label": "Title (bottom line – sans bold)"
-        },
-        {
-          "type": "text",
-          "id": "alt",
-          "label": "Alt text"
-        }
+        { "type":"image_picker", "id":"image", "label":"Image" },
+        { "type":"text", "id":"title_top", "label":"Title (top line – serif italic)" },
+        { "type":"text", "id":"title_bottom", "label":"Title (bottom line – sans bold)" },
+        { "type":"text", "id":"alt", "label":"Alt text" }
       ]
     }
   ],
   "max_blocks": 24,
-  "presets": [
-    {
-      "name": "Home Page Cards Scroll",
-      "blocks": [
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "Brand",
-            "title_bottom": "Identity"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "Packaging &",
-            "title_bottom": "Merch Design"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "AI Strategy",
-            "title_bottom": "Consulting"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "AI-Powered",
-            "title_bottom": "Creative"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "eBook & Digital",
-            "title_bottom": "Reports"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title_top": "Concept",
-            "title_bottom": "Creation"
-          }
-        }
-      ]
-    }
-  ]
+  "presets": [{ "name": "Home Page Cards Scroll (Unbundl)" }]
 }
 {% endschema %}
