@@ -163,7 +163,8 @@
 
   #{{ section_id }} .capabilities-pool__card {
     position: relative;
-    min-width: var(--capabilities-card-width);
+    flex: 0 0 auto;
+    width: var(--capabilities-card-width);
     height: var(--capabilities-card-height);
     border-radius: var(--capabilities-card-radius);
     overflow: hidden;
@@ -231,7 +232,7 @@
     }
 
     #{{ section_id }} .capabilities-pool__card {
-      min-width: calc(var(--capabilities-card-width-mobile) * 1vw);
+      width: calc(var(--capabilities-card-width-mobile) * 1vw);
       height: var(--capabilities-card-height-mobile);
     }
 
@@ -262,23 +263,18 @@
       return String(value).replace(/([^\w-])/g, '\\$1');
     };
 
-    function initCapabilitiesPool(root) {
-      if (!root || root.dataset.capabilitiesPoolInit === 'true') {
+    function init(root) {
+      if (!root || root.dataset.capPoolInit === 'true') {
         return;
       }
 
       var track = root.querySelector('[data-cap-track]');
-      if (!track) {
+      var seqA = track && track.querySelector('[data-seq]');
+      if (!track || !seqA || !seqA.children.length) {
         return;
       }
 
-      var seqA = track.querySelector('[data-seq]');
-      if (!seqA || !seqA.children.length) {
-        return;
-      }
-
-      root.dataset.capabilitiesPoolInit = 'true';
-      track.dataset.capabilitiesPoolInit = 'true';
+      root.dataset.capPoolInit = 'true';
 
       var baseSpeed = parseFloat(track.dataset.baseSpeed) || 30;
       var hoverSlow = parseFloat(track.dataset.hoverSlow) || 0.5;
@@ -291,240 +287,210 @@
 
       var seqB = seqA.cloneNode(true);
       seqB.setAttribute('aria-hidden', 'true');
-      seqB.dataset.capabilitiesClone = 'true';
       track.appendChild(seqB);
 
-      seqA.classList.add('capabilities-pool__sequence--primary');
-      seqB.classList.add('capabilities-pool__sequence--clone');
-
       var px = 0;
-      var currentSpeed = baseSpeed;
+      var autoVelocity = baseSpeed;
       var hover = false;
       var dragging = false;
       var lastX = 0;
-      var velocity = 0;
+      var vx = 0;
       var seqWidth = 0;
-      var animationFrame = null;
-      var cleanupFns = [];
+      var raf = 0;
+      var lastTs = 0;
 
       var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       var autoScrollEnabled = !motionQuery.matches;
 
-      if (motionQuery.addEventListener) {
-        motionQuery.addEventListener('change', handleMotionChange);
-        cleanupFns.push(function() {
-          motionQuery.removeEventListener('change', handleMotionChange);
-        });
-      } else if (motionQuery.addListener) {
-        motionQuery.addListener(handleMotionChange);
-        cleanupFns.push(function() {
-          motionQuery.removeListener(handleMotionChange);
-        });
-      }
-
-      function handleMotionChange(event) {
+      var handleMotionChange = function(event) {
         autoScrollEnabled = !event.matches;
         if (!autoScrollEnabled) {
-          currentSpeed = 0;
+          autoVelocity = 0;
         }
+      };
+
+      if (motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', handleMotionChange);
+      } else if (motionQuery.addListener) {
+        motionQuery.addListener(handleMotionChange);
       }
 
-      function applyTransforms() {
+      var applyTransforms = function() {
         seqA.style.transform = 'translateX(' + px + 'px)';
         seqB.style.transform = 'translateX(' + (px + seqWidth) + 'px)';
-      }
+      };
 
-      function measure() {
-        seqWidth = seqA.scrollWidth;
-
-        if (seqWidth <= 0) {
-          track.style.height = '';
-          seqA.style.width = '';
-          seqB.style.width = '';
-          return;
+      var computeSequenceWidth = function() {
+        var gap = parseFloat(getComputedStyle(seqA).gap || '24');
+        var width = 0;
+        var children = seqA.children;
+        for (var i = 0; i < children.length; i += 1) {
+          width += children[i].getBoundingClientRect().width;
         }
+        return width + gap * Math.max(0, children.length - 1);
+      };
 
-        var seqHeight = seqA.getBoundingClientRect().height || track.offsetHeight;
+      var measure = function() {
+        seqWidth = computeSequenceWidth();
+        var height = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
+        track.style.height = height + 'px';
 
-        track.style.height = seqHeight + 'px';
-        while (px <= -seqWidth) {
-          px += seqWidth;
+        if (seqWidth > 0) {
+          while (px <= -seqWidth) {
+            px += seqWidth;
+          }
+          while (px >= 0) {
+            px -= seqWidth;
+          }
         }
-        while (px >= seqWidth) {
-          px -= seqWidth;
-        }
-        seqA.style.width = seqWidth + 'px';
-        seqB.style.width = seqWidth + 'px';
 
         applyTransforms();
-      }
+      };
 
-      measure();
-      window.setTimeout(measure, 300);
+      var resizeObserver = new ResizeObserver(measure);
+      resizeObserver.observe(seqA);
+      window.addEventListener('resize', measure);
 
       var images = root.querySelectorAll('img');
-      Array.prototype.forEach.call(images, function(img) {
-        if (img.complete) {
-          return;
-        }
-        var reload = function() {
+      images.forEach(function(img) {
+        var remap = function() {
           measure();
-          img.removeEventListener('load', reload);
-          img.removeEventListener('error', reload);
+          img.removeEventListener('load', remap);
+          img.removeEventListener('error', remap);
         };
-        img.addEventListener('load', reload);
-        img.addEventListener('error', reload);
-        cleanupFns.push(function() {
-          img.removeEventListener('load', reload);
-          img.removeEventListener('error', reload);
-        });
+
+        if (img.complete) {
+          remap();
+        } else {
+          img.addEventListener('load', remap);
+          img.addEventListener('error', remap);
+        }
+
+        img.setAttribute('draggable', 'false');
       });
 
-      function onMouseEnter() {
+      var onMouseEnter = function() {
         hover = true;
-      }
+      };
 
-      function onMouseLeave() {
+      var onMouseLeave = function() {
         hover = false;
-      }
+      };
 
-      function onPointerDown(event) {
+      var onPointerDown = function(event) {
         dragging = true;
         lastX = event.clientX;
-        velocity = 0;
+        vx = 0;
         if (track.setPointerCapture && event.pointerId !== undefined) {
           try {
             track.setPointerCapture(event.pointerId);
-          } catch (e) {}
+          } catch (error) {}
         }
         document.documentElement.style.cursor = 'grabbing';
-      }
+      };
 
-      function onPointerMove(event) {
+      var onPointerMove = function(event) {
         if (!dragging) {
           return;
         }
+
         event.preventDefault();
         var dx = event.clientX - lastX;
         lastX = event.clientX;
         px += dx;
-        velocity = dx;
+        vx = dx;
         applyTransforms();
-      }
+      };
 
-      function onPointerUp(event) {
+      var onPointerUp = function(event) {
         if (!dragging) {
           return;
         }
+
         dragging = false;
         if (track.releasePointerCapture && event.pointerId !== undefined) {
           try {
             track.releasePointerCapture(event.pointerId);
-          } catch (e) {}
+          } catch (error) {}
         }
         document.documentElement.style.cursor = '';
-      }
-
-      function onPointerCancel(event) {
-        if (!dragging) {
-          return;
-        }
-        onPointerUp(event);
-      }
-
-      function onResize() {
-        window.requestAnimationFrame(measure);
-      }
+      };
 
       track.addEventListener('mouseenter', onMouseEnter);
       track.addEventListener('mouseleave', onMouseLeave);
       track.addEventListener('pointerdown', onPointerDown);
-      track.addEventListener('pointermove', onPointerMove);
+      track.addEventListener('pointermove', onPointerMove, { passive: false });
       window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerCancel);
-      window.addEventListener('resize', onResize);
+      window.addEventListener('pointercancel', onPointerUp);
 
-      cleanupFns.push(function() {
-        track.removeEventListener('mouseenter', onMouseEnter);
-        track.removeEventListener('mouseleave', onMouseLeave);
-        track.removeEventListener('pointerdown', onPointerDown);
-        track.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerCancel);
-        window.removeEventListener('resize', onResize);
-      });
-
-      function animate() {
-        var now = performance.now();
-        var deltaTime = (animate.lastTime ? now - animate.lastTime : 16) / 1000;
-        deltaTime = Math.min(deltaTime, 0.05);
-        animate.lastTime = now;
+      var tick = function(timestamp) {
+        var delta = Math.min(((timestamp - (lastTs || timestamp)) / 1000) || 0, 0.05);
+        lastTs = timestamp;
 
         if (!seqWidth) {
-          animationFrame = window.requestAnimationFrame(animate);
+          raf = window.requestAnimationFrame(tick);
           return;
         }
 
         if (!dragging && autoScrollEnabled) {
-          var targetSpeed = hover ? baseSpeed * hoverSlow : baseSpeed;
-          currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, deltaTime * 4);
-          px -= currentSpeed * deltaTime;
+          var target = hover ? baseSpeed * hoverSlow : baseSpeed;
+          autoVelocity += (target - autoVelocity) * Math.min(1, delta * 4);
+          px -= autoVelocity * delta;
         }
 
-        if (!dragging && Math.abs(velocity) > 0.1) {
-          px += velocity;
-          velocity *= Math.pow(friction, deltaTime * 60);
+        if (!dragging && Math.abs(vx) > 0.1) {
+          px += vx;
+          vx *= Math.pow(friction, delta * 60);
         }
 
         if (seqWidth > 0) {
           while (px <= -seqWidth) {
             px += seqWidth;
           }
-
-          while (px >= seqWidth) {
+          while (px >= 0) {
             px -= seqWidth;
           }
         }
 
-        if (!dragging && Math.abs(velocity) <= 0.5 && snapTo) {
+        if (!dragging && Math.abs(vx) <= 0.15 && snapTo) {
           var firstCard = seqA.querySelector('.capabilities-pool__card');
           if (firstCard) {
-            var styles = window.getComputedStyle(seqA);
-            var gapValue = parseFloat(styles.columnGap || styles.gap || '24');
-            var cardWidth = firstCard.getBoundingClientRect().width + gapValue;
-            if (cardWidth > 0) {
-              var target = Math.round(px / -cardWidth) * -cardWidth;
-              px += (target - px) * Math.min(1, deltaTime * 6);
+            var gapValue = parseFloat(getComputedStyle(seqA).gap || '24');
+            var step = firstCard.getBoundingClientRect().width + gapValue;
+            if (step > 0) {
+              var targetPx = Math.round(px / -step) * -step;
+              px += (targetPx - px) * Math.min(1, delta * 8);
             }
           }
         }
 
         applyTransforms();
-        animationFrame = window.requestAnimationFrame(animate);
-      }
+        raf = window.requestAnimationFrame(tick);
+      };
 
-      animationFrame = window.requestAnimationFrame(animate);
+      measure();
+      window.setTimeout(measure, 200);
+      raf = window.requestAnimationFrame(tick);
 
-      cleanupFns.push(function() {
-        if (animationFrame) {
-          window.cancelAnimationFrame(animationFrame);
+      root.capPoolDestroy = function() {
+        window.cancelAnimationFrame(raf);
+        resizeObserver.disconnect();
+        track.removeEventListener('mouseenter', onMouseEnter);
+        track.removeEventListener('mouseleave', onMouseLeave);
+        track.removeEventListener('pointerdown', onPointerDown);
+        track.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('resize', measure);
+        if (motionQuery.removeEventListener) {
+          motionQuery.removeEventListener('change', handleMotionChange);
+        } else if (motionQuery.removeListener) {
+          motionQuery.removeListener(handleMotionChange);
         }
-        animate.lastTime = null;
-      });
-
-      cleanupFns.push(function() {
         if (seqB && seqB.parentNode) {
           seqB.parentNode.removeChild(seqB);
         }
-      });
-
-      root.capabilitiesPoolCleanup = function() {
-        cleanupFns.forEach(function(fn) {
-          fn();
-        });
-        cleanupFns = [];
-        delete root.dataset.capabilitiesPoolInit;
-        delete track.dataset.capabilitiesPoolInit;
+        delete root.dataset.capPoolInit;
       };
     }
 
@@ -539,7 +505,7 @@
       document.removeEventListener('DOMContentLoaded', ready);
       var root = document.getElementById(SECTION_ID);
       if (root) {
-        initCapabilitiesPool(root);
+        init(root);
       }
     }
 
@@ -552,15 +518,14 @@
     document.addEventListener('shopify:section:load', function(event) {
       var root = getSectionRoot(event.target);
       if (root) {
-        initCapabilitiesPool(root);
+        init(root);
       }
     });
 
     document.addEventListener('shopify:section:unload', function(event) {
       var root = getSectionRoot(event.target);
-      if (root && typeof root.capabilitiesPoolCleanup === 'function') {
-        root.capabilitiesPoolCleanup();
-        delete root.capabilitiesPoolCleanup;
+      if (root && typeof root.capPoolDestroy === 'function') {
+        root.capPoolDestroy();
       }
     });
   })();
