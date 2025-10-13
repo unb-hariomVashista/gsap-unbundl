@@ -19,10 +19,95 @@
     },
     "service_main_banner_hAdEVD": {
       "type": "service_main_banner",
+      "disabled": true,
       "settings": {
         "banner_desk": "shopify://shop_images/Frame_427318760.png",
         "banner_mob": "shopify://shop_images/Frame_427318760_1.png",
         "link": "#service-form-container"
+      }
+    },
+    "services_main_section_AgpRfg": {
+      "type": "services-main-section",
+      "name": "Services Main Section",
+      "settings": {
+        "banner_image": "shopify://shop_images/background-image.png",
+        "banner_image_mob": "shopify://shop_images/mob_10ba36bf-a254-4d30-8098-1d91fb781e48.png",
+        "top_heading": "Leading Shopify Agency | India",
+        "main_heading": "We",
+        "highlight_1": "Design",
+        "highlight_1_color": "yellow",
+        "highlight_2": "Build",
+        "highlight_2_color": "red",
+        "highlight_3": "and Grow",
+        "highlight_3_color": "green",
+        "highlight_4": "Shopify brands",
+        "highlight_4_color": "blue",
+        "button_1_text": "Get Free Website Audit",
+        "button_1_link": "",
+        "button_2_text": "",
+        "button_2_link": ""
+      }
+    },
+    "services_trust_logo_QAPAxd": {
+      "type": "services-trust-logo",
+      "blocks": {
+        "logo_kVUdYm": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/shopify-markets.webp"
+          }
+        },
+        "logo_CbhWhD": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/shopify-API.webp"
+          }
+        },
+        "logo_zdBd76": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Shopify-POS.webp"
+          }
+        },
+        "logo_wiWzAJ": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/shopify.webp"
+          }
+        },
+        "logo_wQ7W3z": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/shopify-Plus-1.webp"
+          }
+        },
+        "logo_QVUg7h": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Headless.webp"
+          }
+        },
+        "logo_H7YgyM": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Checkout.webp"
+          }
+        }
+      },
+      "block_order": [
+        "logo_kVUdYm",
+        "logo_CbhWhD",
+        "logo_zdBd76",
+        "logo_wiWzAJ",
+        "logo_wQ7W3z",
+        "logo_QVUg7h",
+        "logo_H7YgyM"
+      ],
+      "name": "Services Trust Logo",
+      "settings": {
+        "heading": "Trusted by top innovators",
+        "clutch_logo": "shopify://shop_images/Frame_427319984.png",
+        "google_logo": "shopify://shop_images/Frame_427319985.png"
       }
     },
     "number_speak_section_NrGUzH": {
@@ -40,6 +125,113 @@
         "title3": "categories served include beauty, fashion, home, and many more.",
         "btn_txt": "View Our Shopify Development Work",
         "btn_link": "https://unbundl.com/pages/case-studies-shopify-development-india"
+      }
+    },
+    "client_logo_section_PQWzYb": {
+      "type": "client-logo-section",
+      "blocks": {
+        "logo_3fgBAV": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_QAAYxg": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_KM6FXa": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_gpFQ8b": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_XcCYxc": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_Xfmb4y": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_gfhwgT": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_keLEYU": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_rmVPTA": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_kcd8Ep": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_G6jwet": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_c8pXbR": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "logo_3fgBAV",
+        "logo_QAAYxg",
+        "logo_KM6FXa",
+        "logo_gpFQ8b",
+        "logo_XcCYxc",
+        "logo_Xfmb4y",
+        "logo_gfhwgT",
+        "logo_keLEYU",
+        "logo_rmVPTA",
+        "logo_kcd8Ep",
+        "logo_G6jwet",
+        "logo_c8pXbR"
+      ],
+      "name": "Client Logo Section",
+      "settings": {
+        "heading": ""
       }
     },
     "service_marquee_qEx9WY": {
@@ -668,7 +860,10 @@
   "order": [
     "main",
     "service_main_banner_hAdEVD",
+    "services_main_section_AgpRfg",
+    "services_trust_logo_QAPAxd",
     "number_speak_section_NrGUzH",
+    "client_logo_section_PQWzYb",
     "service_marquee_qEx9WY",
     "service_case_study_section_RXQ99y",
     "our_service_accordion_TMmB7H",

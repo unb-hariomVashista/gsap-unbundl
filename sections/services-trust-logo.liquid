@@ -4,7 +4,7 @@
     --section-gap: 2rem;
     --logo-width: 120px;
     --logo-height: 40px;
-    --scroll-speed: 60s;
+    --scroll-speed: 20s;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -57,17 +57,15 @@
     width: 100%;
     overflow: hidden;
     padding: 1rem 0;
+    display: flex;
+    gap: 2rem;
   }
 
   .logo-scroll {
     display: flex;
-    width: 200%;
+    /* width: 200%; */
     gap: 2rem;
     animation: scroll var(--scroll-speed) linear infinite;
-  }
-
-  .logo-scroll:hover {
-    animation-play-state: paused;
   }
 
   .logo-item {
@@ -81,17 +79,13 @@
     transition: transform 0.3s ease;
   }
 
-  .logo-item:hover {
-    transform: scale(1.05);
-  }
-
   /* Infinite scroll animation */
   @keyframes scroll {
     0% {
       transform: translateX(0);
     }
     100% {
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% - 2rem));
     }
   }
 
@@ -111,13 +105,13 @@
 <section class="trusted-section">
   <!-- Heading with review badges -->
   <div class="review-header">
-     <h2>{{ section.settings.heading }}</h2>
+    <h2>{{ section.settings.heading }}</h2>
     <div class="review-logos">
       <div class="review-badge">
-         <img src="{{ section.settings.clutch_logo | img_url: 'original'  }}" alt="">
+        <img src="{{ section.settings.clutch_logo | img_url: 'original'  }}" alt="">
       </div>
       <div class="review-badge">
-         <img src="{{ section.settings.google_logo | img_url: 'original' }}" alt="">
+        <img src="{{ section.settings.google_logo | img_url: 'original' }}" alt="">
       </div>
     </div>
   </div>
@@ -125,15 +119,18 @@
   <!-- Infinite logo scroller -->
   <div class="logo-container">
     <div class="logo-scroll">
-       <!-- First set of logos -->
-       {% for block in section.blocks %}
-       <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
-       {% endfor %}
+      <!-- First set of logos -->
+      {% for block in section.blocks %}
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
+      {% endfor %}
 
-       <!-- Duplicate set for seamless infinite scroll -->
-       {% for block in section.blocks %}
-       <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
-       {% endfor %}
+    <!-- Duplicate set for seamless infinite scroll -->
+    </div>
+    <div class="logo-scroll">
+
+      {% for block in section.blocks %}
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -149,13 +146,11 @@
         "id": "heading",
         "label": "Heading",
         "default": "Trusted by top innovators"
-      },
-      {
+      }, {
         "type": "image_picker",
         "id": "clutch_logo",
         "label": "Clutch Logo"
-      },
-      {
+      }, {
         "type": "image_picker",
         "id": "google_logo",
         "label": "Google Logo"
