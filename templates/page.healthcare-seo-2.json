@@ -60,6 +60,10 @@
         "slide_waKYRY",
         "slide_3CemNG"
       ],
+      "custom_css": [
+        ".scroller img {width: 200px;}",
+        "@media (max-width: 768px) {.scroller img {width: 100px; }}"
+      ],
       "name": "Static Service Marquee",
       "settings": {}
     },
