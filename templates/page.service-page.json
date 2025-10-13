@@ -106,8 +106,8 @@
       "name": "Services Trust Logo",
       "settings": {
         "heading": "Trusted by top innovators",
-        "clutch_logo": "shopify://shop_images/Frame_427319984.png",
-        "google_logo": "shopify://shop_images/Frame_427319985.png"
+        "clutch_logo": "shopify://shop_images/clu.png",
+        "google_logo": "shopify://shop_images/go.png"
       }
     },
     "number_speak_section_NrGUzH": {
@@ -334,6 +334,41 @@
       "disabled": true,
       "settings": {}
     },
+    "case_study_cards_fwPF6C": {
+      "type": "case-study-cards",
+      "blocks": {
+        "case_4zhchK": {
+          "type": "Case",
+          "settings": {
+            "title": "FaberSpa",
+            "content": "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis perspiciatis, sapiente odit doloremque explicabo quaerat delectus odio asperiores ex quam?"
+          }
+        },
+        "case_8kngq8": {
+          "type": "Case",
+          "settings": {
+            "title": "FaberSpa",
+            "content": "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis perspiciatis, sapiente odit doloremque explicabo quaerat delectus odio asperiores ex quam?"
+          }
+        },
+        "case_ndz4AY": {
+          "type": "Case",
+          "settings": {
+            "title": "FaberSpa",
+            "content": "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis perspiciatis, sapiente odit doloremque explicabo quaerat delectus odio asperiores ex quam?"
+          }
+        }
+      },
+      "block_order": [
+        "case_4zhchK",
+        "case_8kngq8",
+        "case_ndz4AY"
+      ],
+      "name": "Case study cards",
+      "settings": {
+        "title": "Case Studies"
+      }
+    },
     "service_case_study_section_RXQ99y": {
       "type": "service-case-study-section",
       "blocks": {
@@ -541,6 +576,66 @@
         "subtitle": "To Creating Exceptional E-commerce Stores",
         "btn_txt": "Let’s Connect",
         "btn_link": "#service-form-container"
+      }
+    },
+    "new_service_approach_Qdyrqe": {
+      "type": "new-service-approach",
+      "blocks": {
+        "card_BkF4BM": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        },
+        "card_X8hQfb": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        },
+        "card_kwgDFj": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        },
+        "card_9xV6Jy": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        },
+        "card_4nRhM6": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        },
+        "card_7rLCMD": {
+          "type": "card",
+          "settings": {
+            "title": "Scope",
+            "description": "<p>We begin by understanding your business objectives, target audience, and e-commerce goals. This phase helps us define clear </p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_BkF4BM",
+        "card_X8hQfb",
+        "card_kwgDFj",
+        "card_9xV6Jy",
+        "card_4nRhM6",
+        "card_7rLCMD"
+      ],
+      "name": "New service approach",
+      "settings": {
+        "heading": "Our Approach for Shopify Development",
+        "subheading": ""
       }
     },
     "clients_achievement_rRpkfC": {
@@ -958,9 +1053,11 @@
     "number_speak_section_NrGUzH",
     "client_logo_section_PQWzYb",
     "service_marquee_qEx9WY",
+    "case_study_cards_fwPF6C",
     "service_case_study_section_RXQ99y",
     "our_service_accordion_TMmB7H",
     "service_slider_4iAHdb",
+    "new_service_approach_Qdyrqe",
     "clients_achievement_rRpkfC",
     "service_partner_M8K9bh",
     "new_service_partner_CCHTbA",
