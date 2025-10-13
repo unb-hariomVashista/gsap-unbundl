@@ -1,0 +1,227 @@
+{%- comment -%}
+  Home Lead Capture Popup
+  - Appears after 5 seconds on homepage
+  - Uses Shopify contact form to submit
+  - Suppressed for 24 hours via localStorage key `unb_home_popup_dismissed_until`
+  - Desktop shows left content and right form; mobile stacks vertically
+  - Background: linear gradient + optional corner image `popup-corner.png` in assets
+{%- endcomment -%}
+
+<div id="unb-home-popup" class="unb-popup" hidden>
+  <div class="unb-popup__backdrop" data-unb-close></div>
+  <div class="unb-popup__dialog" role="dialog" aria-modal="true" aria-labelledby="unb-popup-title">
+    <button class="unb-popup__close" type="button" aria-label="Close" data-unb-close>✕</button>
+
+    <div class="unb-popup__inner">
+      <div class="unb-popup__left">
+        <h2 id="unb-popup-title" class="unb-popup__title">Accelerate Your Business with Custom Digital Solutions</h2>
+        <p class="unb-popup__desc">Tell us about your project and discover how our web development, marketing, and design services can drive growth</p>
+      </div>
+
+      <div class="unb-popup__right">
+        {%- form 'contact', id: 'unb-home-popup-form' -%}
+          {%- if form.posted_successfully? -%}
+            <script>
+              window.location.href = '/pages/thank-you';
+            </script>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <div class="unb-popup__errors" role="alert">
+              {{ form.errors | default_errors }}
+            </div>
+          {%- endif -%}
+
+          <div class="unb-grid">
+            <label class="unb-field">
+              <span>Name*</span>
+              <input type="text" name="contact[name]" required>
+            </label>
+            <label class="unb-field">
+              <span>Company Email*</span>
+              <input type="email" name="contact[email]" required>
+            </label>
+
+            <label class="unb-field">
+              <span>Phone Number*</span>
+              <input type="tel" name="contact[phone]" required>
+            </label>
+            <label class="unb-field">
+              <span>Company Name*</span>
+              <input type="text" name="contact[company]" required>
+            </label>
+
+            <label class="unb-field">
+              <span>Website URL</span>
+              <input type="url" name="contact[website]">
+            </label>
+
+            <label class="unb-field">
+              <span>Select Services</span>
+              <select name="contact[service]">
+                <option>Web Dev</option>
+                <option>UI/UX</option>
+                <option>Strategy</option>
+                <option>Social Media</option>
+                <option>SEO</option>
+                <option>QA Testing</option>
+                <option>Production</option>
+                <option>Performance Marketing</option>
+                <option>Paid Search</option>
+                <option>Packaging</option>
+                <option>Multi Market Integration</option>
+                <option>Lead Generation</option>
+                <option>Custom App Dev</option>
+                <option>Branding</option>
+              </select>
+            </label>
+
+            <label class="unb-field unb-field--full unb-field--staticlabel">
+              <span>Message</span>
+              <textarea name="contact[body]" rows="5"></textarea>
+            </label>
+          </div>
+
+          <button class="unb-popup__cta" type="submit">Connect with us</button>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .unb-popup[hidden] { display: none; }
+  .unb-popup { position: fixed; inset: 0; z-index: 9999; }
+  .unb-popup__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+  .unb-popup__dialog {
+    position: relative;
+    margin: 0 auto;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(1120px, calc(100vw - 24px));
+    background: linear-gradient(90deg, #121C26 0%, #16222E 50%, #243848 100%);
+    color: #E8EEF3;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .unb-popup__close { position: absolute; right: 14px; top: 14px; background: transparent; color: #A7B3BE; border: 0; font-size: 20px; cursor: pointer; z-index: 2; }
+  .unb-popup__inner { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px; padding: 40px 32px; position: relative; }
+  .unb-popup__left { position: relative; padding-right: 24px; }
+  .unb-popup__title { margin: 0 0 12px; font-size: 28px; line-height: 1.25; color: #F2F6FA; }
+  .unb-popup__desc { margin: 0; color: #C7D3DE; }
+  .unb-popup__left::after { content: ""; position: absolute; bottom: -40px; left: -32px; width: min(46%, 440px); height: min(46vw, 360px); background-image: url('https://cdn.shopify.com/s/files/1/0569/9570/9022/files/02ba5b7781866ac185081f2e565e98bd25122bdf.png?v=1760083481'); background-repeat: no-repeat; background-size: contain; background-position: left bottom; pointer-events: none; user-select: none; transform: scale(2); transform-origin: left bottom; }
+
+  .unb-popup__right { position: relative; z-index: 1; width: 100%; max-width: 743px; }
+  .unb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-top: 12px; }
+  .unb-field { display: flex; flex-direction: column; gap: 6px; position: relative; padding-top: 18px; }
+  .unb-field--full { grid-column: 1 / -1; }
+  .unb-field span { position: absolute; left: 0; top: 0; font-size: 13px; color: #A7B3BE; transition: transform .2s ease, color .2s ease, opacity .2s ease, font-size .2s ease; transform: translateY(14px); pointer-events: none; }
+  .unb-field:focus-within span, .unb-field.filled span { transform: translateY(-4px); color: #E8EEF3; font-size: 12px; }
+  .unb-field--staticlabel { padding-top: 0; }
+  .unb-field--staticlabel span { position: static; transform: none !important; pointer-events: auto; margin-bottom: 6px; }
+  .unb-field input, .unb-field select, .unb-field textarea {
+    background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.25);
+    color: #E8EEF3; padding: 6px 0 8px; outline: none; border-radius: 0; transition: padding .18s ease;
+  }
+  .unb-field input:focus, .unb-field select:focus, .unb-field textarea:focus { outline: none; box-shadow: none; }
+  .unb-field:focus-within input, .unb-field:focus-within select { padding: 12px 0 10px; }
+  .unb-field textarea { border: 1px solid rgba(255,255,255,1); border-radius: 8px; padding: 10px 12px; }
+  .unb-field textarea:focus { border-color: rgba(255,255,255,1); }
+  .unb-field select { appearance: none; background-image: linear-gradient(45deg,transparent 50%, #97A8B7 50%), linear-gradient(135deg, #97A8B7 50%, transparent 50%); background-position: right 8px top 55%, right 2px top 55%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 22px; }
+  .unb-field input::placeholder, .unb-field textarea::placeholder { color: #8FA1B0; }
+  .unb-popup__cta { margin-top: 16px; background: #2E5BFF; color: #fff; border: 0; border-radius: 8px; padding: 14px 18px; cursor: pointer; font-weight: 600; }
+  .unb-popup__success { color: #C9F7D4; margin: 0 0 8px; }
+  .unb-popup__errors { color: #FFD1D1; margin-bottom: 8px; }
+
+  @media (max-width: 749px) {
+    .unb-popup__dialog { width: min(92vw, 420px); }
+    .unb-popup__inner { grid-template-columns: 1fr; gap: 16px; padding: 24px 16px 20px; }
+    .unb-popup__title { font-size: 22px; }
+    .unb-grid { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    .unb-popup__left::after { display: none; }
+  }
+</style>
+
+<script>
+  (function() {
+    var POPUP_ID = 'unb-home-popup';
+    var DISMISS_KEY = 'unb_home_popup_dismissed_until';
+    var SHOW_DELAY_MS = 5000;
+    var SUPPRESS_MS = 24 * 60 * 60 * 1000; // 24h
+
+    function now(){ return Date.now(); }
+    function canShow() {
+      try {
+        var until = localStorage.getItem(DISMISS_KEY);
+        if (!until) return true;
+        return parseInt(until, 10) < now();
+      } catch(e) { return true; }
+    }
+    function suppress() {
+      try { localStorage.setItem(DISMISS_KEY, String(now() + SUPPRESS_MS)); } catch(e) {}
+    }
+    function openPopup() {
+      var el = document.getElementById(POPUP_ID);
+      if (!el) return;
+      el.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closePopup() {
+      var el = document.getElementById(POPUP_ID);
+      if (!el) return;
+      el.hidden = true;
+      document.body.style.overflow = '';
+      suppress();
+    }
+
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.hasAttribute('data-unb-close')) {
+        closePopup();
+      }
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePopup(); });
+
+    // Floating label support: add/remove 'filled' based on value
+    function syncFilledState(container){
+      var input = container.querySelector('input, select, textarea');
+      if (!input) return;
+      if ((input.value && String(input.value).trim() !== '') || document.activeElement === input) {
+        container.classList.add('filled');
+      } else {
+        container.classList.remove('filled');
+      }
+    }
+    function wireFloatingLabels(){
+      var fields = document.querySelectorAll('#' + POPUP_ID + ' .unb-field');
+      fields.forEach(function(f){
+        syncFilledState(f);
+        var el = f.querySelector('input, select, textarea');
+        if (!el) return;
+        f.addEventListener('click', function(){ el.focus(); });
+        ['input','change','blur','focus'].forEach(function(evt){
+          el.addEventListener(evt, function(){ syncFilledState(f); });
+        });
+      });
+    }
+
+    window.addEventListener('load', function() {
+      // Append source hidden input with current page URL
+      try {
+        var formEl = document.getElementById('unb-home-popup-form');
+        if (formEl) {
+          var hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = 'contact[source]';
+          hidden.value = window.location.href;
+          formEl.appendChild(hidden);
+        }
+      } catch(e) {}
+
+      wireFloatingLabels();
+      if (!canShow()) return;
+      setTimeout(openPopup, SHOW_DELAY_MS);
+    });
+  })();
+</script>
+
+

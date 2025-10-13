@@ -1,0 +1,454 @@
+{% comment %}
+Unbundl · Capabilities Pool — Infinite Marquee (robust)
+- Continuous slow auto-scroll (desktop & mobile)
+- Hover slows further
+- Drag + inertia on release
+- Optional snap to card edges
+- Auto-duplicates tiles until sequence width > viewport, so no gaps
+- Works even if images are still loading (re-measures on load/resize)
+- Does NOT depend on editor events to animate
+{% endcomment %}
+
+{% liquid
+  assign sid = 'ub-cap-pool-' | append: section.id
+  assign bg = section.settings.background | default: '#F6F8FC'
+  assign pt = section.settings.padding_top   | default: 64
+  assign pb = section.settings.padding_bottom| default: 64
+  assign maxw = section.settings.max_width   | default: 1280
+  assign pad = section.settings.inner_padding| default: 24
+  assign padm = section.settings.inner_padding_mobile | default: 16
+  assign gap = section.settings.card_gap     | default: 24
+  assign gapm = section.settings.card_gap_mobile | default: 16
+  assign cw   = section.settings.card_width  | default: 320
+  assign ch   = section.settings.card_height | default: 504
+  assign cwm  = section.settings.card_width_mobile | default: 72
+  assign chm  = section.settings.card_height_mobile| default: 416
+  assign cr   = section.settings.card_radius | default: 22
+  assign hover_percent = section.settings.hover_slow_percent | default: section.settings.hover_slow | default: 55
+  assign eyebrow_color = section.settings.eyebrow_color | default: '#3A455A'
+  assign eyebrow_size = section.settings.eyebrow_size | default: 14
+  assign eyebrow_align = section.settings.eyebrow_align | default: 'left'
+  assign title_color = section.settings.title_color | default: '#0B0F1A'
+  assign title_size_desktop = section.settings.title_size_desktop | default: 56
+  assign title_size_mobile = section.settings.title_size_mobile | default: 36
+  assign title_align = section.settings.title_align | default: 'left'
+  assign mask_width = section.settings.edge_mask_width | default: 40
+  assign mobile_gap = section.settings.card_gap_mobile | default: 16
+%}
+
+<section id="{{ sid }}" class="ub-cap" style="
+  --ub-bg: {{ bg }};
+  --ub-pt: {{ pt }}px; --ub-pb: {{ pb }}px;
+  --ub-max: {{ maxw }}px;
+  --ub-pad: {{ pad }}px; --ub-pad-sm: {{ padm }}px;
+  --ub-gap: {{ gap }}px; --ub-gap-sm: {{ gapm }}px;
+  --ub-cw: {{ cw }}px; --ub-ch: {{ ch }}px;
+  --ub-cw-sm: {{ cwm }}; --ub-ch-sm: {{ chm }}px;
+  --ub-cr: {{ cr }}px;
+  --ub-eyebrow-color: {{ eyebrow_color }};
+  --ub-eyebrow-size: {{ eyebrow_size }}px;
+  --ub-eyebrow-align: {{ eyebrow_align }};
+  --ub-title-color: {{ title_color }};
+  --ub-title-size-desktop: {{ title_size_desktop }}px;
+  --ub-title-size-mobile: {{ title_size_mobile }}px;
+  --ub-title-align: {{ title_align }};
+  --ub-mask-width: {{ mask_width }}px;
+  --ub-gap-mobile: {{ mobile_gap }}px;
+">
+  <div class="ub-in">
+    {% if section.settings.eyebrow != blank or section.settings.title != blank %}
+      <header class="ub-hd">
+        {% if section.settings.eyebrow != blank %}<p class="ub-ey">{{ section.settings.eyebrow }}</p>{% endif %}
+        {% if section.settings.title != blank %}<h2 class="ub-ttl">{{ section.settings.title }}</h2>{% endif %}
+      </header>
+    {% endif %}
+
+    <div class="ub-track" data-track
+      data-base="{{ section.settings.base_speed | default: 28 }}"
+      data-hover="{{ hover_percent }}"
+      data-fric="{{ section.settings.friction | default: 0.9 }}"
+      data-snap="{{ section.settings.snap | default: true }}"
+      data-respect-rm="{{ section.settings.respect_reduced | default: false }}"
+      aria-label="{{ section.settings.title | default: 'Capabilities pool' }}">
+      <div class="ub-seq" data-seq role="list">
+        {% for block in section.blocks %}
+          <article class="ub-card" role="listitem" {{ block.shopify_attributes }}>
+            {% if block.settings.image != blank %}
+              {{
+                block.settings.image
+                | image_url: width: 1200
+                | image_tag:
+                  class: 'ub-img',
+                  alt: block.settings.alt | default: block.settings.title_bottom | default: 'Capability',
+                  loading: 'lazy',
+                  draggable: 'false'
+              }}
+            {% else %}
+              <div class="ub-img ub-fallback"></div>
+            {% endif %}
+            <div class="ub-ov">
+              {% if block.settings.title_top != blank %}<span class="ub-tt ub-tt-s">{{ block.settings.title_top }}</span>{% endif %}
+              {% if block.settings.title_bottom != blank %}<span class="ub-tt ub-tt-x">{{ block.settings.title_bottom }}</span>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <!-- JS will clone sequence 1..N times as needed -->
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ sid }}{ background:var(--ub-bg); padding:var(--ub-pt) 0 var(--ub-pb) }
+  #{{ sid }} .ub-in{ max-width:var(--ub-max); margin:0 auto; padding:0 var(--ub-pad) }
+  #{{ sid }} .ub-hd{ margin-bottom:48px }
+  #{{ sid }} .ub-ey{
+    margin:0 0 12px;
+    font:500 var(--ub-eyebrow-size)/1.6 Mulish,system-ui;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ub-eyebrow-color);
+    text-align:var(--ub-eyebrow-align);
+  }
+  #{{ sid }} .ub-ttl{
+    margin:0;
+    font:700 var(--ub-title-size-desktop)/1.1 Mulish,system-ui;
+    color:var(--ub-title-color);
+    text-align:var(--ub-title-align);
+  }
+
+  #{{ sid }} .ub-track{
+    position:relative; overflow:hidden; user-select:none; cursor:grab; touch-action:pan-y;
+    mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 calc(var(--ub-mask-width) / 2), #000 calc(100% - var(--ub-mask-width) / 2), rgba(0,0,0,0));
+    -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 calc(var(--ub-mask-width) / 2), #000 calc(100% - var(--ub-mask-width) / 2), rgba(0,0,0,0));
+    min-height:var(--ub-ch);
+  }
+  #{{ sid }} .ub-track:active{ cursor:grabbing }
+
+  #{{ sid }} .ub-seq{ position:absolute; top:0; left:0; display:flex; gap:var(--ub-gap); will-change:transform }
+
+  #{{ sid }} .ub-card{
+    position:relative; flex:0 0 auto; width:var(--ub-cw); height:var(--ub-ch);
+    border-radius:var(--ub-cr); overflow:hidden; box-shadow:0 10px 28px rgba(0,0,0,.12);
+    transition:transform .2s cubic-bezier(.22,.61,.36,1), box-shadow .2s cubic-bezier(.22,.61,.36,1);
+  }
+  #{{ sid }} .ub-card:hover{ transform:scale(1.02); box-shadow:0 16px 36px rgba(0,0,0,.16) }
+  #{{ sid }} .ub-img{ width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none }
+  #{{ sid }} .ub-fallback{ background:linear-gradient(135deg,#dfe6ee,#f6f8fc); }
+  #{{ sid }} .ub-ov{
+    position:absolute; inset:0; padding:28px; pointer-events:none; color:#fff;
+    background:linear-gradient(180deg, rgba(0,0,0,.40), rgba(0,0,0,0) 45%);
+    display:flex; flex-direction:column; gap:4px;
+  }
+  #{{ sid }} .ub-tt-s{ font:italic 400 28px/1.05 "Times New Roman",serif; text-shadow:0 2px 4px rgba(0,0,0,.3) }
+  #{{ sid }} .ub-tt-x{ font:600 34px/1.05 Mulish,system-ui; text-shadow:0 2px 4px rgba(0,0,0,.3) }
+
+  @media (max-width:1024px){ #{{ sid }} .ub-ttl{ font-size:calc(var(--ub-title-size-desktop) * 0.78) } }
+  @media (max-width:768px){
+    #{{ sid }} .ub-in{ padding:0 var(--ub-pad-sm) }
+    #{{ sid }} .ub-hd{ margin-bottom:32px }
+    #{{ sid }} .ub-ttl{ font-size:var(--ub-title-size-mobile) }
+    #{{ sid }} .ub-seq{ gap:var(--ub-gap-mobile) }
+    #{{ sid }} .ub-card{ width:calc(var(--ub-cw-sm) * 1vw); height:var(--ub-ch-sm) }
+    #{{ sid }} .ub-tt-s{ font-size:22px }  #{{ sid }} .ub-tt-x{ font-size:24px }
+    #{{ sid }} .ub-track{ min-height:var(--ub-ch-sm) }
+  }
+  @media (prefers-reduced-motion:reduce){ #{{ sid }} .ub-card{ transition:none } }
+</style>
+
+<script>
+(function(){
+  var ID = {{ sid | json }};
+
+  function init(root){
+    if (!root || root.dataset.ubInit === '1') return;
+    var track = root.querySelector('[data-track]');
+    var seqA  = track && track.querySelector('[data-seq]');
+    if (!track || !seqA || !seqA.children.length) return;
+    root.dataset.ubInit = '1';
+
+    var baseSpeed    = parseFloat(track.dataset.base) || 28;
+    var hoverRaw     = parseFloat(track.dataset.hover);
+    if (isNaN(hoverRaw)) hoverRaw = 55;
+    var hoverFactor  = hoverRaw > 1 ? hoverRaw / 100 : hoverRaw;
+    hoverFactor      = Math.max(0.2, Math.min(1, hoverFactor));
+    var friction     = parseFloat(track.dataset.fric) || 0.9;
+    var snapEnabled  = track.dataset.snap === 'true';
+    var respectRM    = track.dataset.respectRm === 'true' || track.dataset.respectRm === 'True';
+
+    var clones = [];
+    var sequences = [seqA];
+    var offset = 0;
+    var inertia = 0;
+    var autoVelocity = baseSpeed;
+    var targetVelocity = baseSpeed;
+    var dragging = false;
+    var hover = false;
+    var lastPointerX = 0;
+    var sequenceWidth = 0;
+    var totalWidth = 0;
+    var raf = 0;
+    var lastTimestamp = 0;
+    var autoScrollEnabled = true;
+
+    function clearClones() {
+      clones.forEach(function(node){ node.remove(); });
+      clones = [];
+      sequences = [seqA];
+    }
+
+    function gapPx() {
+      return parseFloat(getComputedStyle(seqA).gap || '24');
+    }
+
+    function measureSequenceWidth(el) {
+      var children = el.children;
+      var width = 0;
+      for (var i = 0; i < children.length; i += 1) {
+        width += children[i].getBoundingClientRect().width;
+      }
+      return width + gapPx() * Math.max(0, children.length - 1);
+    }
+
+    function ensureCoverage() {
+      clearClones();
+      sequenceWidth = measureSequenceWidth(seqA);
+      var trackWidth = track.getBoundingClientRect().width || 0;
+      if (sequenceWidth <= 0 || trackWidth <= 0) {
+        totalWidth = 0;
+        return;
+      }
+      var needed = Math.max(1, Math.ceil((trackWidth * 2) / sequenceWidth));
+      for (var i = 0; i < needed; i += 1) {
+        var duplicate = seqA.cloneNode(true);
+        duplicate.setAttribute('aria-hidden', 'true');
+        track.appendChild(duplicate);
+        clones.push(duplicate);
+        sequences.push(duplicate);
+      }
+      totalWidth = sequenceWidth * sequences.length;
+    }
+
+    function applyTransforms() {
+      if (!sequences.length) return;
+      for (var i = 0; i < sequences.length; i += 1) {
+        var node = sequences[i];
+        var x = offset + sequenceWidth * i;
+        node.style.transform = 'translate3d(' + x + 'px,0,0)';
+      }
+    }
+
+    function wrapOffset() {
+      if (sequenceWidth <= 0) return;
+      while (offset <= -sequenceWidth) offset += sequenceWidth;
+      while (offset > 0) offset -= sequenceWidth;
+    }
+
+    function measure() {
+      ensureCoverage();
+      var height = Math.max(track.offsetHeight, seqA.getBoundingClientRect().height);
+      track.style.height = height + 'px';
+      wrapOffset();
+      applyTransforms();
+    }
+
+    var resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(seqA);
+    window.addEventListener('resize', measure);
+
+    root.querySelectorAll('img').forEach(function(img){
+      var handle = function(){ measure(); img.removeEventListener('load', handle); img.removeEventListener('error', handle); };
+      if (img.complete) {
+        handle();
+      } else {
+        img.addEventListener('load', handle);
+        img.addEventListener('error', handle);
+      }
+      img.setAttribute('draggable', 'false');
+    });
+
+    function onEnter() { hover = true; }
+    function onLeave() { hover = false; }
+
+    function onPointerDown(event) {
+      dragging = true;
+      lastPointerX = event.clientX;
+      inertia = 0;
+      track.setPointerCapture && track.setPointerCapture(event.pointerId);
+      document.documentElement.style.cursor = 'grabbing';
+    }
+
+    function onPointerMove(event) {
+      if (!dragging) return;
+      event.preventDefault();
+      var dx = event.clientX - lastPointerX;
+      lastPointerX = event.clientX;
+      offset += dx;
+      inertia = -dx * 0.6;
+      applyTransforms();
+    }
+
+    function onPointerUp(event) {
+      if (!dragging) return;
+      dragging = false;
+      track.releasePointerCapture && track.releasePointerCapture(event.pointerId);
+      document.documentElement.style.cursor = '';
+    }
+
+    track.addEventListener('mouseenter', onEnter);
+    track.addEventListener('mouseleave', onLeave);
+    track.addEventListener('pointerdown', onPointerDown);
+    track.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    if (respectRM) {
+      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      autoScrollEnabled = !motionQuery.matches;
+      var onMotionChange = function(event) {
+        autoScrollEnabled = !event.matches;
+        if (!autoScrollEnabled) {
+          autoVelocity = 0;
+          targetVelocity = 0;
+        } else {
+          targetVelocity = baseSpeed;
+        }
+      };
+      motionQuery.addEventListener ? motionQuery.addEventListener('change', onMotionChange) : motionQuery.addListener(onMotionChange);
+      root._rmOff = function() {
+        motionQuery.removeEventListener ? motionQuery.removeEventListener('change', onMotionChange) : motionQuery.removeListener(onMotionChange);
+      };
+    }
+
+    function animate(timestamp) {
+      var dt = Math.min(((timestamp - (lastTimestamp || timestamp)) / 1000) || 0, 0.05);
+      lastTimestamp = timestamp;
+
+      if (totalWidth > 0) {
+        targetVelocity = hover ? baseSpeed * hoverFactor : baseSpeed;
+        if (dragging || !autoScrollEnabled) {
+          autoVelocity += (0 - autoVelocity) * Math.min(1, dt * 10);
+        } else {
+          autoVelocity += (targetVelocity - autoVelocity) * Math.min(1, dt * 6);
+        }
+
+        offset -= autoVelocity * dt;
+
+        if (!dragging) {
+          offset += inertia;
+          inertia *= Math.pow(friction, dt * 60);
+          if (Math.abs(inertia) < 0.01) inertia = 0;
+        }
+
+        wrapOffset();
+
+        if (!dragging && snapEnabled && autoVelocity < 2 && Math.abs(inertia) < 0.2) {
+          var firstCard = seqA.querySelector('.ub-card');
+          if (firstCard) {
+            var step = firstCard.getBoundingClientRect().width + gapPx();
+            if (step > 0) {
+              var target = Math.round(offset / -step) * -step;
+              offset += (target - offset) * Math.min(1, dt * 8);
+              if (Math.abs(target - offset) < 0.01) {
+                offset = target;
+              }
+            }
+          }
+        }
+
+        applyTransforms();
+      }
+
+      raf = requestAnimationFrame(animate);
+    }
+
+    measure();
+    setTimeout(measure, 200);
+    raf = requestAnimationFrame(animate);
+
+    root._ubDestroy = function() {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      track.removeEventListener('mouseenter', onEnter);
+      track.removeEventListener('mouseleave', onLeave);
+      track.removeEventListener('pointerdown', onPointerDown);
+      track.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('resize', measure);
+      clearClones();
+      if (root._rmOff) root._rmOff();
+      delete root.dataset.ubInit;
+    };
+  }
+
+  (function mount(){
+    var root = document.getElementById(ID);
+    if (root) init(root);
+  })();
+
+  document.addEventListener('shopify:section:load', function(event){
+    var root = event.target && event.target.querySelector('#' + CSS.escape(ID));
+    if (root) init(root);
+  });
+
+  document.addEventListener('shopify:section:unload', function(event){
+    var root = event.target && event.target.querySelector('#' + CSS.escape(ID));
+    if (root && root._ubDestroy) {
+      root._ubDestroy();
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cap Pool Marquee",
+  "settings": [
+    { "type":"text",  "id":"eyebrow", "label":"Eyebrow", "default":"Easy & hassle-free" },
+    { "type":"text",  "id":"title",   "label":"Title",   "default":"Every type of creative work you'll ever need, and more" },
+    { "type":"color", "id":"background", "label":"Section background", "default":"#F6F8FC" },
+
+    { "type":"range", "id":"padding_top", "label":"Padding top (px)", "min":24, "max":144, "step":8, "default":64 },
+    { "type":"range", "id":"padding_bottom", "label":"Padding bottom (px)", "min":24, "max":144, "step":8, "default":64 },
+    { "type":"range", "id":"max_width", "label":"Container max width (px)", "min":960, "max":1440, "step":20, "default":1280 },
+    { "type":"range", "id":"inner_padding", "label":"Inner padding (desktop)", "min":16, "max":64, "step":4, "default":24 },
+    { "type":"range", "id":"inner_padding_mobile", "label":"Inner padding (mobile)", "min":8, "max":32, "step":2, "default":16 },
+
+    { "type":"range", "id":"card_gap", "label":"Card gap (px)", "min":16, "max":48, "step":2, "default":24 },
+    { "type":"range", "id":"card_gap_mobile", "label":"Card gap mobile (px)", "min":8, "max":32, "step":2, "default":16 },
+    { "type":"range", "id":"card_width", "label":"Card width (px)", "min":240, "max":440, "step":8, "default":320 },
+    { "type":"range", "id":"card_height", "label":"Card height (px)", "min":360, "max":560, "step":8, "default":504 },
+    { "type":"range", "id":"card_width_mobile", "label":"Card width mobile (vw)", "min":50, "max":90, "step":1, "default":72 },
+    { "type":"range", "id":"card_height_mobile", "label":"Card height mobile (px)", "min":320, "max":480, "step":8, "default":416 },
+    { "type":"range", "id":"card_radius", "label":"Card radius (px)", "min":12, "max":32, "step":1, "default":22 },
+
+    { "type":"range", "id":"eyebrow_size", "label":"Eyebrow font size (px)", "min":10, "max":24, "step":1, "default":14 },
+    { "type":"color", "id":"eyebrow_color", "label":"Eyebrow color", "default":"#3A455A" },
+    { "type":"select", "id":"eyebrow_align", "label":"Eyebrow alignment", "default":"left", "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}] },
+    { "type":"range", "id":"title_size_desktop", "label":"Title font size desktop (px)", "min":28, "max":72, "step":1, "default":56 },
+    { "type":"range", "id":"title_size_mobile", "label":"Title font size mobile (px)", "min":20, "max":48, "step":1, "default":36 },
+    { "type":"color", "id":"title_color", "label":"Title color", "default":"#0B0F1A" },
+    { "type":"select", "id":"title_align", "label":"Title alignment", "default":"left", "options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}] },
+    { "type":"range", "id":"edge_mask_width", "label":"Edge mask width (px)", "min":0, "max":120, "step":4, "default":40 },
+
+    { "type":"range", "id":"base_speed", "label":"Base scroll speed (px/s)", "min":8, "max":80, "step":1, "default":28 },
+    { "type":"range", "id":"hover_slow_percent", "label":"Hover slow factor (%)", "min":20, "max":100, "step":5, "default":55 },
+    { "type":"range", "id":"friction", "label":"Drag friction (0.6–1.0)", "min":0.6, "max":1, "step":0.1, "default":0.9 },
+    { "type":"checkbox", "id":"snap", "label":"Snap to card edges on release", "default": true },
+    { "type":"checkbox", "id":"respect_reduced", "label":"Respect 'Reduce motion' (turn off auto scroll)", "default": false }
+  ],
+  "blocks": [
+    { "type":"card", "name":"Capability card",
+      "settings": [
+        { "type":"image_picker", "id":"image", "label":"Image" },
+        { "type":"text", "id":"title_top", "label":"Title (top line – serif italic)" },
+        { "type":"text", "id":"title_bottom", "label":"Title (bottom line – sans bold)" },
+        { "type":"text", "id":"alt", "label":"Alt text" }
+      ]
+    }
+  ],
+  "max_blocks": 24,
+  "presets": [{ "name": "Home Page Cards Scroll (Unbundl)" }]
+}
+{% endschema %}

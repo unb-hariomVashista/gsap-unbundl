@@ -50,115 +50,83 @@
         "zoom_duration_ms": 1600
       }
     },
-    "home_banner_ai_rFJX66": {
-      "type": "home_banner_Ai",
+    "capability_pool_X43L3y": {
+      "type": "capability-pool",
       "blocks": {
-        "image_block_amcHYe": {
-          "type": "image_block",
+        "card_RxLmNg": {
+          "type": "card",
           "settings": {
-            "image": "shopify://shop_images/Gemini_Generated_Image_pe1nilpe1nilpe1n.png",
-            "image_alt": "",
-            "column": "column_1"
+            "image": "shopify://shop_images/Gemini_Generated_Image_izxqt1izxqt1izxq.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
           }
         },
-        "image_block_TF7pjq": {
-          "type": "image_block",
+        "card_efaMXB": {
+          "type": "card",
           "settings": {
-            "image": "shopify://shop_images/New_Project_1.png",
-            "image_alt": "",
-            "column": "column_2"
+            "image": "shopify://shop_images/Gemini_Generated_Image_f40ox2f40ox2f40o.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
           }
         },
-        "image_block_gFTXTw": {
-          "type": "image_block",
+        "card_K34gwb": {
+          "type": "card",
           "settings": {
-            "image": "shopify://shop_images/scroller-1.png",
-            "image_alt": "",
-            "column": "column_1"
+            "image": "shopify://shop_images/Gemini_Generated_Image_izxqt1izxqt1izxq.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
+          }
+        },
+        "card_jxWi7L": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_qmclixqmclixqmcl.png",
+            "title_top": "",
+            "title_bottom": "",
+            "alt": ""
           }
         }
       },
       "block_order": [
-        "image_block_amcHYe",
-        "image_block_TF7pjq",
-        "image_block_gFTXTw"
+        "card_RxLmNg",
+        "card_efaMXB",
+        "card_K34gwb",
+        "card_jxWi7L"
       ],
       "disabled": true,
-      "name": "Home Banner AI",
+      "name": "Home Page Cards Scroll (Unbundl)",
       "settings": {
-        "eyebrow_text": "Performance Design Studio",
-        "eyebrow_color": "#FCD000",
-        "heading": "Scale your\nCreative Impact\nBeyond Limits™",
-        "paragraph_text": "Unleash your brand's creative potential with our performance-driven design system. Bold, unapologetic creativity that drives measurable growth.",
-        "cta_text": "Let's Talk Growth",
-        "cta_link": "/",
-        "bg": "#0B0E1C",
-        "gradient_start": "#10214a",
-        "gradient_end": "#1b2f77",
-        "gradient_angle": 135,
-        "overlay_color": "#060B20",
-        "overlay_opacity": 78,
-        "enable_anim": true,
-        "zoom_duration_ms": 1600,
-        "d_v_align": "center",
-        "d_h_align": "start",
-        "d_text_align": "left",
-        "d_offset_x": 0,
-        "d_offset_y": 0,
-        "desktop_min_height": 90,
-        "copy_max_width": 640,
-        "left_inset_desktop": 120,
-        "desktop_media_width": 56,
-        "m_v_align": "center",
-        "m_h_align": "start",
-        "m_text_align": "left",
-        "m_offset_x": 0,
-        "m_offset_y": 0,
-        "mobile_min_height": 90,
-        "pad_t": 96,
-        "pad_b": 96,
-        "pad_x": 48,
-        "pad_x_mobile": 24,
-        "copy_gap": 24,
-        "radius": 18,
-        "h_color": "#FFFFFF",
-        "h_weight": 800,
-        "h_ls": -2,
-        "h_lh": 112,
-        "h_size_d": 64,
-        "h_size_m": 34,
-        "s_color": "#E6ECF7",
-        "s_weight": 400,
-        "s_ls": 0,
-        "s_lh": 150,
-        "s_size_d": 20,
-        "s_size_m": 16,
-        "stagger_ms": 160,
-        "use_theme_button_color": true,
-        "btn_bg": "#2146FF",
-        "btn_text": "#FFFFFF",
-        "btn_bg_hover": "#1B37C9",
-        "btn_text_hover": "#FFFFFF",
-        "btn_radius": 12,
+        "eyebrow": "Easy & hassle-free",
+        "title": "Every type of creative work you'll ever need, and more",
+        "background": "#F6F8FC",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "max_width": 1280,
+        "inner_padding": 24,
+        "inner_padding_mobile": 16,
         "card_gap": 24,
-        "card_radius": 16,
-        "card_shadow_strength": 28,
-        "card_ratio_desktop": "three_four",
-        "card_ratio_mobile": "four_three",
-        "mobile_row_height": 180,
-        "show_column_frames": true,
-        "col1_direction": "down",
-        "col1_speed": 42,
-        "col2_direction": "up",
-        "col2_speed": 46,
-        "col3_direction": "down",
-        "col3_speed": 68,
-        "row1_direction": "left",
-        "row1_speed": 28,
-        "row2_direction": "right",
-        "row2_speed": 32,
-        "row3_direction": "left",
-        "row3_speed": 40
+        "card_gap_mobile": 16,
+        "card_width": 320,
+        "card_height": 504,
+        "card_width_mobile": 72,
+        "card_height_mobile": 416,
+        "card_radius": 22,
+        "eyebrow_size": 14,
+        "eyebrow_color": "#3A455A",
+        "eyebrow_align": "left",
+        "title_size_desktop": 56,
+        "title_size_mobile": 36,
+        "title_color": "#0B0F1A",
+        "title_align": "left",
+        "edge_mask_width": 40,
+        "base_speed": 28,
+        "hover_slow_percent": 55,
+        "friction": 0.9,
+        "snap": true,
+        "respect_reduced": false
       }
     },
     "custom_partners_section_7hmANy": {
@@ -789,7 +757,7 @@
   },
   "order": [
     "hero_uiux_6thqqV",
-    "home_banner_ai_rFJX66",
+    "capability_pool_X43L3y",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
