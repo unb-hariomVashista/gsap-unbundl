@@ -49,6 +49,10 @@
     line-height: 125%;
   }
 
+  .bg-mob {
+    display: none;
+  }
+
   .hero-content .head .vertical-scroll {
     overflow: hidden;
     top: 0;
@@ -125,7 +129,7 @@
     flex-wrap: wrap;
   }
 
-  .btn {
+  .hero-section .btn {
     min-width: 150px;
     padding: 0.9rem 2.2rem;
     border-radius: 6px;
@@ -136,6 +140,7 @@
     transition: background 0.2s
     , color 0.2s
     , border 0.2s;
+    margin-top: 0;
   }
 
   .btn-outline {
@@ -150,6 +155,15 @@
     border: none;
   }
 
+  @media (max-width: 768px) {
+    .bg-desk {
+      display: none;
+    }
+    .bg-mob {
+      display: block;
+    }
+  }
+
   /* Responsive styles */
   @media (max-width: 600px) {
 
@@ -160,8 +174,12 @@
     }
 
     .hero-content {
-      margin-bottom: 31px;
+      margin-bottom: 20px;
+      margin-right: unset;
+      padding-left: 30px;
     }
+
+    
 
     .hero-content .head .vertical-scroll {
       max-height: 50px;
@@ -179,10 +197,11 @@
       gap: 0.8rem;
       align-items: center;
     }
-    .btn {
+    .hero-section .btn {
       width: 100%;
       font-size: 1.6rem;
       padding: 0.8rem 1rem;
+      justify-content: center;
     }
     .hero-content .head .vertical-scroll {
       right: 0;
@@ -204,7 +223,8 @@
   <img
     src="{{ section.settings.banner_image | image_url }}"
     alt="Background"
-    class="background-image" />
+    class="background-image bg-desk" />
+  <img src="{{ section.settings.banner_image_mob |  image_url  }}" alt="background image" class="background-image bg-mob">
   <div class="hero-content">
     <p class="top-head">{{ section.settings.top_heading }}</p>
     <div class="head">
@@ -235,6 +255,11 @@
       "type": "image_picker",
       "label": "Image",
       "id": "banner_image"
+    },
+    {
+      "type": "image_picker",
+      "label": "Image Mobile",
+      "id": "banner_image_mob"
     },
     {
       "type": "text",
