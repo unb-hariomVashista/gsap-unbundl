@@ -48,7 +48,7 @@
   }
 
   .review-badge img {
-    width: 220px;
+    width: 340px;
     height: auto;
   }
 
@@ -123,11 +123,17 @@
       {% for block in section.blocks %}
         <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
       {% endfor %}
+      {% for block in section.blocks %}
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
+      {% endfor %}
 
     <!-- Duplicate set for seamless infinite scroll -->
     </div>
     <div class="logo-scroll">
 
+      {% for block in section.blocks %}
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
+      {% endfor %}
       {% for block in section.blocks %}
         <div class="logo-item"><img src="{{ block.settings.logo | img_url: '100x40' }}" alt="Logo"></div>
       {% endfor %}
