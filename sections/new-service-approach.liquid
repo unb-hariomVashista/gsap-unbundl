@@ -115,9 +115,11 @@
 <div class="hiring-section">
   <div class="hiring-section__head-block">
     <h2 class="hiring-section__head">{{ section.settings.heading | default: "Unbundl’s Hiring, Simplified" }}</h2>
+    {% if section.settings.subheading != blank %}
     <div class="hiring-section__subhead">
-      {{ section.settings.subheading | default: "Our process is fast, transparent, and designed to respect your time." }}
+      {{ section.settings.subheading }}
     </div>
+    {% endif %}
   </div>
   <div class="hiring-section__cards">
     {% for card in section.blocks %}
