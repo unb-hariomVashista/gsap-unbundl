@@ -1,10 +1,13 @@
 <style>
   .board {
     max-width: 1660px;
-    margin: 40px auto;
+    margin: 0 auto;
     text-align: center;
-    padding: 0 40px;
-  }
+     padding: 40px 40px;
+     /* background: linear-gradient(135deg, #070707, #12141b, #020303); */
+     background-color: #000;
+     padding-top: 3rem;
+   }
 
   .board .readmore-overlay {
     /* position: absolute;
@@ -37,18 +40,21 @@
   .board .board-head {
     font-size: 40px;
     font-weight: 700;
+    margin-top: 0;
+    color: #fff;
   }
 
   .board .cards {
     display: flex;
     gap: 32px;
-    justify-content: center;
+    /* justify-content: center; */
     margin-top: 32px;
-    flex-wrap: wrap;
+    /* flex-wrap: wrap; */
+    overflow-x: scroll;
   }
 
   .board .card {
-    background: #fff;
+    /* background: #fff; */
     border-radius: 5px;
     box-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.06);
     position: relative;
@@ -58,7 +64,7 @@
   }
 
   .board .card-img {
-    background: #fff;
+    /* background: #fff; */
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
     display: flex;
@@ -116,10 +122,11 @@
     width: 34px;
     height: 34px;
     font-size: 28px;
-    color: #ff9200;
+    color: rgb(13 16 62);
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(255, 152, 0, 0.08);
     transition: background 0.18s;
+    z-index: 2;
   }
   .board .card-action:hover {
     background: #ffecd1;
@@ -170,7 +177,7 @@
     background: none;
     border: none;
     font-size: 30px;
-    color: #f59522;
+    color: rgb(172 177 250);
     position: absolute;
     top: 8px;
     right: 14px;
@@ -181,38 +188,60 @@
 
   @media (max-width: 1200px) {
       .board .card {
-        flex: 0 0 calc(33% - 32px * 2 / 3);
+        /* flex: 0 0 calc(33% - 32px * 2 / 3); */
+        flex: 0 0 36%;
       }
   }
 
   @media (max-width: 900px) {
     .board .cards {
       /* flex-direction: column; */
-      align-items: center;
+      /* align-items: center; */
+      padding: 0 20px;
     }
     .board .card {
-      flex: 0 0 calc(50% - 16px);
+      /* flex: 0 0 calc(50% - 16px); */
+      flex: 0 0 calc(48% - 16px);
     }
   }
 
   @media (max-width: 768px) {
-      .board .card {
-        flex: 0 0 100%;
-      }
+
       .board {
-        padding: 0 20px;
+        padding: 0;
       }
       .board .board-head {
         font-size: 24px;
       }
   }
 
+  @media (max-width: 640px) {
+      .board .card {
+        flex: 0 0 60%;
+      }
+  }
+
+  @media (max-width: 580px) {
+      .board .card {
+        flex: 0 0 90%;
+      }
+  }
+
+  .no-scrollbar {
+    overflow: auto; /* or scroll, depending on your need */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari, Opera */
+  }
 
 </style>
 
 <div class="board">
   <h2 class="board-head">{{ section.settings.title }}</h2>
-  <div class="cards">
+  <div class="cards no-scrollbar">
 
   {% for block in section.blocks %}
     <div class="card">
