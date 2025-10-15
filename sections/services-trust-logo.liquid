@@ -58,14 +58,18 @@
     overflow: hidden;
     padding: 1rem 0;
     display: flex;
-    gap: 2rem;
+    gap: 5rem;
   }
 
   .logo-scroll {
     display: flex;
     /* width: 200%; */
-    gap: 2rem;
+    gap: 5rem;
     animation: scroll var(--scroll-speed) linear infinite;
+  }
+  
+  .logo-item img {
+    width: 100%;
   }
 
   .logo-item {
@@ -85,7 +89,7 @@
       transform: translateX(0);
     }
     100% {
-      transform: translateX(calc(-100% - 2rem));
+      transform: translateX(calc(-100% - 5rem));
     }
   }
 
@@ -104,7 +108,8 @@
       font-size: 24px;
     }
     .trusted-section {
-      padding: 3rem 2rem;
+      padding: 0 2rem;
+      padding-top: 4rem;
     }
     .review-logos {
       gap: 1rem;
@@ -137,10 +142,10 @@
     <div class="logo-scroll">
       <!-- First set of logos -->
       {% for block in section.blocks %}
-        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" width="100" alt="Logo"></div>
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" alt="Logo"></div>
       {% endfor %}
       {% for block in section.blocks %}
-        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" width="100" alt="Logo"></div>
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" alt="Logo"></div>
       {% endfor %}
 
     <!-- Duplicate set for seamless infinite scroll -->
@@ -148,10 +153,10 @@
     <div class="logo-scroll">
 
       {% for block in section.blocks %}
-        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" width="100" alt="Logo"></div>
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" alt="Logo"></div>
       {% endfor %}
       {% for block in section.blocks %}
-        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" width="100" alt="Logo"></div>
+        <div class="logo-item"><img src="{{ block.settings.logo | img_url: 'master' }}" alt="Logo"></div>
       {% endfor %}
     </div>
   </div>
