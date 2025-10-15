@@ -107,7 +107,7 @@
   .highlight {
     font-style: italic;
     font-weight: 700;
-    /* text-align: left; */
+    text-align: left;
   }
 
   .highlight.yellow {
@@ -158,6 +158,21 @@
     color: #fff;
     background: #5d45ff;
     border: none;
+  }
+  .hero-content .left_heading {
+    margin: 0;
+    margin-bottom: -4px;
+  }
+
+  @media (min-width: 1340px) {
+     .hero-content .head {
+      font-size: 5.4rem;
+    }
+
+    .hero-content .head .vertical-scroll {
+      min-height: 65px;
+    }
+
   }
 
 
@@ -228,14 +243,14 @@
       right: 0;
     }
     .hero-content .head {
-      flex-direction: column;
+      /* flex-direction: column; */
       align-items: center;
       line-height: 125%;
       font-size: 2.8rem;
       margin-bottom: 2rem;
     }
     .highlight {
-      text-align: center;
+      /* text-align: center; */
       line-height: 125%;
     }
   }
@@ -249,8 +264,9 @@
     class="background-image bg-desk" />
   <img src="{{ section.settings.banner_image_mob |  image_url  }}" alt="background image" class="background-image bg-mob">
   <div class="hero-content">
+    <p class="head" style="margin-bottom: 0;">{{ section.settings.main_heading }}</p>
     <div class="head">
-      {{ section.settings.main_heading }}
+      <p class="left_heading">{{ section.settings.left_heading }}</p>
       <div class="vertical-scroll">
         <div class="vertical-inner">
           <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
@@ -295,6 +311,12 @@
       "label": "Main Heading",
       "id": "main_heading",
       "default": "You build"
+    },
+    {
+      "type": "text",
+      "label": "Left Heading",
+      "id": "left_heading",
+      "default": "Shopify"
     },
     {
       "type": "header",
