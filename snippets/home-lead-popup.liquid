@@ -114,8 +114,26 @@
   .unb-field--staticlabel span { position: static; transform: none !important; pointer-events: auto; margin-bottom: 6px; }
   .unb-field input, .unb-field select, .unb-field textarea {
     background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.25);
-    color: #E8EEF3; padding: 6px 0 8px; outline: none; border-radius: 0; transition: padding .18s ease;
+    padding: 6px 0 8px; outline: none; border-radius: 0; transition: padding .18s ease;
   }
+  /* 1. Set text color for INPUT and TEXTAREA to maintain the white look */
+.unb-field input, .unb-field textarea {
+    color: #E8EEF3;
+}
+
+/* 2. Set text color for SELECT to a dark color for Windows compatibility */
+.unb-field select {
+    /* This will affect both the collapsed box and the native menu */
+    color: #121C26; /* Use a dark color from your palette (e.g., the darkest background color) */
+    
+    /* Keep existing styles for appearance/background-image */
+    appearance: none;
+    background-image: linear-gradient(45deg,transparent 50%, #97A8B7 50%), linear-gradient(135deg, #97A8B7 50%, transparent 50%);
+    background-position: right 8px top 55%, right 2px top 55%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 22px;
+}
   .unb-field input:focus, .unb-field select:focus, .unb-field textarea:focus { outline: none; box-shadow: none; }
   .unb-field:focus-within input, .unb-field:focus-within select { padding: 12px 0 10px; }
   .unb-field textarea { border: 1px solid rgba(255,255,255,1); border-radius: 8px; padding: 10px 12px; }
