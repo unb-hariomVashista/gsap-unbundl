@@ -57,7 +57,7 @@
 
             <label class="unb-field">
               <span>Select Services</span>
-              <select name="contact[service]">
+              <select class="unb-select-native" name="contact[service]" aria-hidden="true" tabindex="-1">
                 <option>Web Development</option>
                 <option>Shopify Migration</option>
                 <option>Social Media</option>
@@ -66,6 +66,18 @@
                 <option>Performance Marketing</option>
                 <option>Custom App Development</option>
               </select>
+              <div class="unb-select" data-unb-select>
+                <button type="button" class="unb-select__trigger" aria-haspopup="listbox" aria-expanded="false">Web Development</button>
+                <ul class="unb-select__menu" role="listbox">
+                  <li class="unb-select__option is-selected" role="option" data-value="Web Development">Web Development</li>
+                  <li class="unb-select__option" role="option" data-value="Shopify Migration">Shopify Migration</li>
+                  <li class="unb-select__option" role="option" data-value="Social Media">Social Media</li>
+                  <li class="unb-select__option" role="option" data-value="SEO">SEO</li>
+                  <li class="unb-select__option" role="option" data-value="UI/UX">UI/UX</li>
+                  <li class="unb-select__option" role="option" data-value="Performance Marketing">Performance Marketing</li>
+                  <li class="unb-select__option" role="option" data-value="Custom App Development">Custom App Development</li>
+                </ul>
+              </div>
             </label>
 
             <label class="unb-field unb-field--full unb-field--staticlabel">
@@ -114,32 +126,24 @@
   .unb-field--staticlabel span { position: static; transform: none !important; pointer-events: auto; margin-bottom: 6px; }
   .unb-field input, .unb-field select, .unb-field textarea {
     background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.25);
-    padding: 6px 0 8px; outline: none; border-radius: 0; transition: padding .18s ease;
+    color: #E8EEF3; padding: 4px 0 6px; outline: none; border-radius: 0; transition: padding .18s ease, font-size .18s ease;
+    font-size: 14px;
   }
-  /* 1. Set text color for INPUT and TEXTAREA to maintain the white look */
-.unb-field input, .unb-field textarea {
-    color: #E8EEF3;
-}
-
-/* 2. Set text color for SELECT to a dark color for Windows compatibility */
-.unb-field select {
-    /* This will affect both the collapsed box and the native menu */
-    color: #ffffff; /* Dark color from your palette */
-    background: transparent;/* Use a dark color from your palette (e.g., the darkest background color) */
-    
-    /* Keep existing styles for appearance/background-image */
-    appearance: none;
-    background-image: linear-gradient(45deg,transparent 50%, #97A8B7 50%), linear-gradient(135deg, #97A8B7 50%, transparent 50%);
-    background-position: right 8px top 55%, right 2px top 55%;
-    background-size: 6px 6px, 6px 6px;
-    background-repeat: no-repeat;
-    padding-right: 22px;
-}
   .unb-field input:focus, .unb-field select:focus, .unb-field textarea:focus { outline: none; box-shadow: none; }
-  .unb-field:focus-within input, .unb-field:focus-within select { padding: 12px 0 10px; }
+  .unb-field:focus-within input, .unb-field:focus-within select { padding: 8px 0 8px; }
   .unb-field textarea { border: 1px solid rgba(255,255,255,1); border-radius: 8px; padding: 10px 12px; }
   .unb-field textarea:focus { border-color: rgba(255,255,255,1); }
   .unb-field select { appearance: none; background-image: linear-gradient(45deg,transparent 50%, #97A8B7 50%), linear-gradient(135deg, #97A8B7 50%, transparent 50%); background-position: right 8px top 55%, right 2px top 55%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 22px; }
+  /* Custom select */
+  .unb-select-native { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+  .unb-select { position: relative; }
+  .unb-select__trigger { width: 100%; text-align: left; background: transparent; color: #E8EEF3; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); padding: 3px 18px 5px 0; cursor: pointer; border-radius: 0; font-size: 13px; line-height: 1.2; }
+  .unb-select__trigger::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid #97A8B7; }
+  .unb-select__menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: #fff; color: #000; border-radius: 8px; border: 1px solid rgba(0,0,0,.1); max-height: 240px; overflow: auto; z-index: 10; list-style: none; margin: 0; padding: 4px; }
+  .unb-select.is-open .unb-select__menu { display: block; }
+  .unb-select__option { padding: 6px 8px; cursor: pointer; font-size: 13px; line-height: 1.2; }
+  .unb-select__option:hover { background: #F2F4F8; }
+  .unb-select__option.is-selected { background: #000; color: #fff; }
   .unb-field input::placeholder, .unb-field textarea::placeholder { color: #8FA1B0; }
   .unb-popup__cta { margin-top: 16px; background: #2E5BFF; color: #fff; border: 0; border-radius: 8px; padding: 14px 18px; cursor: pointer; font-weight: 600; }
   .unb-popup__success { color: #C9F7D4; margin: 0 0 8px; }
@@ -228,6 +232,33 @@
       });
     }
 
+    function wireCustomSelect(){
+      var container = document.querySelector('#' + POPUP_ID + ' [data-unb-select]');
+      var native = document.querySelector('#' + POPUP_ID + ' .unb-select-native');
+      if (!container || !native) return;
+      var trigger = container.querySelector('.unb-select__trigger');
+      var menu = container.querySelector('.unb-select__menu');
+      var options = Array.prototype.slice.call(container.querySelectorAll('.unb-select__option'));
+
+      function open(){ container.classList.add('is-open'); trigger.setAttribute('aria-expanded', 'true'); }
+      function close(){ container.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); }
+      function selectValue(value){
+        native.value = value;
+        trigger.textContent = value;
+        options.forEach(function(opt){ opt.classList.toggle('is-selected', opt.getAttribute('data-value') === value); });
+        native.dispatchEvent(new Event('change', { bubbles: true }));
+        close();
+      }
+
+      trigger.addEventListener('click', function(){
+        if (container.classList.contains('is-open')) close(); else open();
+      });
+      options.forEach(function(opt){
+        opt.addEventListener('click', function(){ selectValue(opt.getAttribute('data-value')); });
+      });
+      document.addEventListener('click', function(e){ if (!container.contains(e.target)) close(); });
+    }
+
     window.addEventListener('load', function() {
       // Append source hidden input with current page URL
       try {
@@ -242,6 +273,7 @@
       } catch(e) {}
 
       wireFloatingLabels();
+      wireCustomSelect();
       if (!canShow()) return;
       setTimeout(openPopup, SHOW_DELAY_MS);
     });
