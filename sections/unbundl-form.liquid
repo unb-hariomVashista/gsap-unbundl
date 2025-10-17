@@ -454,40 +454,65 @@
   });
 </script>
 
-{% if page.template_suffix == 'white-label' %}
-  <script>
-      document.addEventListener('DOMContentLoaded', function () {
-      const emailInput = document.getElementById('ContactForm-email');
-      const submitButton = document.querySelector('.submit_btn');
-      const companyEmailMessage = document.getElementById('companyEmailMessage');
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const emailInput = document.getElementById('ContactForm-email');
+    const submitButton = document.querySelector('.submit_btn');
+    const companyEmailMessage = document.getElementById('companyEmailMessage');
+    const formEl = document.getElementById('ContactForm') || emailInput?.closest('form');
 
-      const commonEmailDomains = [
-      'gmail.com', 'hotmail.com', 'yahoo.com', 'outlook.com', 'aol.com',
-      'icloud.com', 'live.com', 'msn.com', 'mail.com', 'me.com',
-      'zoho.com', 'yandex.com', 'protonmail.com', 'gmx.com', 'fastmail.com',
-      'inbox.com', 'mail.ru', 'rediffmail.com', 'earthlink.net', 'comcast.net'
-      ];
+    if (!emailInput || !submitButton || !companyEmailMessage) return;
 
-      function checkEmail() {
-        const emailValue = emailInput.value.trim().toLowerCase();
-        console.log('emailValue',emailValue)
-        const isCommonEmail = commonEmailDomains.some(domain => emailValue.endsWith(domain));
+    const blockedPublicDomains = [
+      'gmail.com', 'googlemail.com', 'hotmail.com', 'outlook.com', 'live.com', 'msn.com',
+      'yahoo.com', 'ymail.com', 'rocketmail.com', 'aol.com', 'icloud.com', 'me.com', 'mac.com',
+      'mail.com', 'gmx.com', 'fastmail.com', 'protonmail.com', 'proton.me', 'pm.me', 'yandex.com',
+      'zoho.com', 'hey.com', 'duck.com', 'mail.ru', 'inbox.ru', 'bk.ru', 'list.ru',
+      'rediffmail.com', 'earthlink.net', 'comcast.net', 'att.net', 'verizon.net',
+      'outlook.co.uk', 'hotmail.co.uk', 'live.co.uk', 'yahoo.co.uk', 'yahoo.co.in'
+    ];
 
-        if (isCommonEmail) {
-          submitButton.disabled = true;
-          companyEmailMessage.style.display = 'block';
-        } else {
-          submitButton.disabled = false;
-          companyEmailMessage.style.display = 'none';
-        }
+    function extractDomain(email) {
+      const atIndex = email.lastIndexOf('@');
+      if (atIndex === -1) return '';
+      return email.slice(atIndex + 1).toLowerCase();
+    }
+
+    function isPublicEmail(email) {
+      const domain = extractDomain(email);
+      if (!domain) return false;
+      return blockedPublicDomains.some(blocked => domain === blocked || domain.endsWith('.' + blocked));
+    }
+
+    function updateValidity() {
+      const value = emailInput.value.trim();
+      const invalid = value && isPublicEmail(value);
+      if (invalid) {
+        emailInput.setCustomValidity('Please use your company email address.');
+        companyEmailMessage.style.display = 'block';
+        submitButton.disabled = true;
+      } else {
+        emailInput.setCustomValidity('');
+        companyEmailMessage.style.display = 'none';
+        submitButton.disabled = false;
       }
+    }
 
-      emailInput.addEventListener('input', checkEmail);
+    emailInput.addEventListener('input', updateValidity);
+    emailInput.addEventListener('blur', function(){ if (!emailInput.checkValidity()) emailInput.reportValidity(); });
+    if (formEl) {
+      formEl.addEventListener('submit', function(e){
+        updateValidity();
+        if (!emailInput.checkValidity()) {
+          e.preventDefault();
+          emailInput.reportValidity();
+        }
+      });
+    }
 
-      checkEmail();
-    });
-  </script>
-{% endif %}
+    updateValidity();
+  });
+</script>
 {% schema %}
 {
   "name": "unbundl-form",
