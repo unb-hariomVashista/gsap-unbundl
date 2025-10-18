@@ -9,33 +9,35 @@
      padding-top: 3rem;
    }
 
-  .board .readmore-overlay {
-    /* position: absolute;
-    bottom: 10px;
-    right: 20px;
-    color: #ffffff;
-    background: #546ee7;
-    padding: 0 5px;
-    border-radius: 2px;
-    text-decoration: none;
-    line-height: 140%; */
-    position: absolute;
-    bottom: 16px;
-    right: 24px;
-    padding: 6px 12px;
-    background: linear-gradient(135deg, #5c6bc0, #3949ab);
-    color: #ffffff;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border: none;
-    border-radius: 6px;
-    text-decoration: none;
-    line-height: 1.4;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    transition: background 0.25s ease, transform 0.2s ease;
-
-  }
+   .board .readmore-overlay {
+     position: absolute;
+     bottom: 20px;
+     left: 20px;
+     padding: 10px 16px;
+     background: linear-gradient(135deg, #4a90e2, #357abd);
+     color: #ffffff;
+     font-family: 'Inter', sans-serif;
+     font-size: 14px;
+     font-weight: 600;
+     border: none;
+     border-radius: 8px;
+     text-decoration: none;
+     line-height: 1.4;
+     box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+     transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+     display: inline-flex;
+     align-items: center;
+     gap: 6px;
+   }
+   .board .readmore-overlay:hover {
+     background: linear-gradient(135deg, #357abd, #2968a3);
+     transform: translateY(-2px);
+     box-shadow: 0 6px 16px rgba(74, 144, 226, 0.4);
+   }
+   .board .readmore-overlay::after {
+     content: '→';
+     font-size: 16px;
+   }
 
   .board .board-head {
     font-size: 40px;
@@ -53,15 +55,17 @@
     overflow-x: scroll;
   }
 
-  .board .card {
-    /* background: #fff; */
-    border-radius: 5px;
-    box-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.06);
-    position: relative;
-    overflow: hidden;
-    transition: box-shadow 0.22s;
-    flex: 0 0 calc(25% - 32px * 3 / 4);
-  }
+   .board .card {
+     /* background: #fff; */
+     border-radius: 12px;
+     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+     position: relative;
+     overflow: hidden;
+     transition: transform 0.3s ease, box-shadow 0.3s ease;
+     flex: 0 0 calc(25% - 32px * 3 / 4);
+     cursor: pointer;
+   }
+
 
   .board .card-img {
     /* background: #fff; */
@@ -132,47 +136,48 @@
     background: #ffecd1;
   }
 
-  /* Overlay styles */
-  .board .card-overlay {
-    position: absolute;
-    left: 0;
-    top: 100%;
-    width: 100%;
-    height: 100%;
-    /* background: #fff8f0; */
-    background: #000000a6;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
-    border-radius: 12px;
-    z-index: 2;
-    padding: 40px 20px 20px;
-    opacity: 0;
-    pointer-events: none;
-    /* transition: top 0.3s cubic-bezier(0.5,1.8,0.5,0.8), opacity 0.2s; */
-    transition: top 0.3s ease, opacity 0.2s;
-    display: flex;
-    flex-direction: column;
-    /* justify-content: space-between; */
-    justify-content: center;
-  }
+   /* Overlay styles */
+   .board .card-overlay {
+     position: absolute;
+     left: 0;
+     top: 100%;
+     width: 100%;
+     height: 100%;
+     background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 40, 0.95));
+     backdrop-filter: blur(10px);
+     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+     border-radius: 12px;
+     z-index: 2;
+     padding: 40px 20px 20px;
+     opacity: 0;
+     pointer-events: none;
+     transition: top 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     border: 1px solid rgba(255, 255, 255, 0.1);
+   }
   .board .card.show-overlay .card-overlay {
     top: 0;
     opacity: 1;
     pointer-events: auto;
   }
 
-  .board .overlay-head {
-    font-weight: 700;
-    font-size: 18px;
-    margin-bottom: 10px;
-  }
-  .board .overlay-info {
-    font-size: 16px;
-    margin-bottom: 20px;
-    color: #fff;
-    font-family: var(--font-body-family);
-    text-align: left;
-    line-height: 140%;
-  }
+   .board .overlay-head {
+     font-weight: 700;
+     font-size: 20px;
+     margin-bottom: 12px;
+     color: #fff;
+     text-align: center;
+   }
+   .board .overlay-info {
+     font-size: 16px;
+     margin-bottom: 24px;
+     color: #e0e0e0;
+     font-family: var(--font-body-family);
+     text-align: left;
+     line-height: 160%;
+   }
   .board .close-overlay {
     background: none;
     border: none;
@@ -221,11 +226,20 @@
       }
   }
 
-  @media (max-width: 580px) {
-      .board .card {
-        flex: 0 0 90%;
-      }
-  }
+   @media (max-width: 580px) {
+       .board .card {
+         flex: 0 0 90%;
+       }
+       .board .readmore-overlay {
+         bottom: 16px;
+         left: 16px;
+         padding: 8px 12px;
+         font-size: 13px;
+       }
+       .board .overlay-info {
+         font-size: 14px;
+       }
+   }
 
   .no-scrollbar {
     overflow: auto; /* or scroll, depending on your need */
