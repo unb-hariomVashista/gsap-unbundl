@@ -286,6 +286,31 @@
   </div>
 </section>
 
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+
+    const heroSection = document.querySelector(".hero-section");
+    const desktopImg = document.querySelector(".hero-section .bg-desk");
+    const mobImg = document.querySelector(".hero-section .bg-mob");
+
+    if (!heroSection || !desktopImg || !mobImg) return;
+    // 88 - height of navbar
+
+    const setHeroHeight = () => {
+      if (window.innerWidth > 768) {
+        heroSection.style.minHeight = (desktopImg.clientHeight - 88) + 'px';
+      } else {
+        heroSection.style.minHeight = (mobImg.clientHeight - 88) + 'px';
+      }
+    };
+
+    setHeroHeight();
+
+    window.addEventListener('resize', setHeroHeight);
+
+  });
+</script>
+
 
 {% schema %}
 {
