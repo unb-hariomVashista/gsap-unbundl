@@ -1,0 +1,240 @@
+<style>
+  .hiring-section {
+    /* background: #0A0A0F; */
+    background: linear-gradient(193deg, #0A0A0F, #000000);
+    color: #fff;
+    padding: 40px 120px;
+    margin-top: 80px;
+    margin-bottom: 0;
+  }
+  .hiring-section__head-block {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .hiring-section__head {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 7rem;
+  }
+  .hiring-section__subhead {
+    font-size: 2rem;
+    color: #d4d4d6;
+    font-weight: 400;
+  }
+  .hiring-section__cards {
+    display: flex;
+    flex-direction: row;
+    /* gap: 24px; */
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    margin-bottom: 3.5rem;
+  }
+  .hiring-section__card {
+    background: #FFFFFF1A;
+    border-radius: 48px;
+    padding: 32px 24px 28px;
+    flex: 1 1 0;
+    /* min-width: 230px;
+    max-width: 310px; */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    border: 1px solid #ffffff30;
+    flex: 0 0 calc(33.33%)
+  }
+  .hiring-section__card-number {
+    background: #FFFFFF1A;
+    border: 1px solid #ffffff30;
+    color: #b6b7bb;
+    display: inline-block;
+    font-size: 2rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 66px;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  .hiring-section__card-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    line-height: 125%;
+  }
+  .hiring-section__card-desc {
+    color: #d4d4d6;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 140%;
+  }
+
+  @media screen and (max-width: 990px) {
+    .hiring-section {
+      padding: 40px 60px;
+    }
+    .hiring-section__card {
+        flex: 50%;
+    }
+  }
+
+  /* Mobile - stack cards vertically */
+  @media (max-width: 768px) {
+    .hiring-section__card-number {
+      font-size: 1.8rem;
+    }
+    .hiring-section {
+      padding: 32px 0;
+      margin-top: 40px;
+    }
+    .hiring-section__head {
+      font-size: 3.2rem;
+      margin-bottom: 2rem;
+    }
+    .hiring-section__subhead {
+      font-size: 1.6rem;
+    }
+    .hiring-section__cards {
+      /* flex-direction: column; */
+      /* gap: 16px; */
+      /* align-items: stretch; */
+      flex-wrap: nowrap;
+      overflow-x: scroll;
+      justify-content: unset;
+      padding: 0 20px;
+    }
+    .hiring-section__card {
+      min-width: 0;
+      max-width: 100%;
+      flex: 0 0 60%;
+    }
+    .hiring-section__card-title {
+      font-size: 2rem;
+    }
+    .hiring-section__card-desc {
+      font-size: 1.8rem;
+    }
+
+  }
+
+  @media (max-width: 480px) {
+      .hiring-section__card {
+      min-width: 0;
+      max-width: 100%;
+      flex: 0 0 90%;
+    }
+  }
+
+
+  .hide-scrollbar {
+    overflow: auto; /* or scroll, depending on your need */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari, Opera */
+  }
+</style>
+
+<div class="hiring-section">
+  <div class="hiring-section__head-block">
+    <h2 class="hiring-section__head">{{ section.settings.heading | default: "Unbundl’s Hiring, Simplified" }}</h2>
+    {% if section.settings.subheading != blank %}
+    <div class="hiring-section__subhead">
+      {{ section.settings.subheading }}
+    </div>
+    {% endif %}
+  </div>
+  <div class="hiring-section__cards hide-scrollbar">
+    {% for card in section.blocks %}
+      <div class="hiring-section__card">
+        <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
+        <div class="hiring-section__card-title">{{ card.settings.title }}</div>
+        <div class="hiring-section__card-desc">{{ card.settings.description }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "New service approach",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Unbundl’s Hiring, Simplified"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Section Subheading",
+      "default": "Our process is fast, transparent, and designed to respect your time."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Hiring Step Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title",
+          "default": "Application Stage"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Card Description",
+          "default": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New service approach",
+      "settings": {
+        "heading": "Unbundl’s Hiring, Simplified",
+        "subheading": "Our process is fast, transparent, and designed to respect your time."
+      },
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
