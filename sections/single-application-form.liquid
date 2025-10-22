@@ -347,7 +347,7 @@
 
     {% comment %} {%- form 'contact', id: 'OpenApplicationForm' -%} {% endcomment %}
 
-    <form id="singleApplicationForm" class="app-form">
+    <form id="singleApplicationForm" class="app-form no-hubspot-track">
 
       <div class="app-form">
 
@@ -700,6 +700,7 @@
   openApplicationForm.addEventListener("submit", handleFormSubmit)
 
 </script>
+
 
 
 {% schema %}

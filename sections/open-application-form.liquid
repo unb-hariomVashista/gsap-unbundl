@@ -7,8 +7,7 @@
   .contact-detail {
     background: #0A0A0F;
     color: #fff;
-    padding: 0;
-    padding-top: 80px;
+    padding: 80px 0 0;
     text-align: center;
   }
 
@@ -159,8 +158,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 80px 0;
-    margin-top: 40px;
+    margin: 40px 0 80px;
   }
 
   .open-application-form .app-form-heading {
@@ -241,7 +239,8 @@
     .contact-detail-link {
       font-size: 20px;
     }
-    .app-input, .app-select {
+    .app-input,
+    .app-select {
       padding: 14.5px 20px;
       font-size: 16px;
     }
@@ -270,8 +269,7 @@
     }
 
     .contact-detail {
-      padding: 0;
-      padding-top: 80px;
+      padding: 80px 0 0;
     }
 
     .contact-detail-phone,
@@ -298,57 +296,55 @@
       font-size: 24px;
     }
   }
-  
+
 
   @media screen and (max-width: 335px) {
-    .contact-detail-link {
+    .contact-detail-link {}
+}
 
-    }
-  }
-  
 
-  .file-label-contain {
-    padding: 10px;
-    background-color: #0A0A0F;
-    border: 1px solid #8A8A8A;
-    border-radius: 4px;
-  }
+.file-label-contain {
+  padding: 10px;
+  background-color: #0A0A0F;
+  border: 1px solid #8A8A8A;
+  border-radius: 4px;
+}
 
-  .custom-file-input {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    border: 2px dashed #575757;
-    border-radius: 4px;
-    color: #aaa;
-    background-color: #0A0A0F;
-    cursor: pointer;
-    font-size: 16px;
-    font-family: inherit;
-    padding: 5px 2px;
-    transition: border-color 0.2s;
-  }
+.custom-file-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 2px dashed #575757;
+  border-radius: 4px;
+  color: #aaa;
+  background-color: #0A0A0F;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: inherit;
+  padding: 5px 2px;
+  transition: border-color 0.2s;
+}
 
-  .custom-file-input:hover {
-    border-color: #888;
-    color: #fff;
-  }
+.custom-file-input:hover {
+  border-color: #888;
+  color: #fff;
+}
 
-  .app-form .app-none {
-    display: none;
-  }
+.app-form .app-none {
+  display: none;
+}
 
-  .app-error {
-    color: #ff8a8a;
-  }
-  .app-success {
-    color: #8bf88b;
-  }
+.app-error {
+  color: #ff8a8a;
+}
+.app-success {
+  color: #8bf88b;
+}
 
-  .app-form .app-select.position option.pos-none {
-    display: none;
-  }
+.app-form .app-select.position option.pos-none {
+  display: none;
+}
 
 
 </style>
@@ -364,7 +360,7 @@
 
     {% comment %} {%- form 'contact', id: 'OpenApplicationForm' -%} {% endcomment %}
 
-    <form id="OpenApplicationForm" class="app-form">
+    <form id="OpenApplicationForm" class="app-form no-hubspot-track">
 
       <div class="app-form">
 
@@ -420,7 +416,7 @@
             id="department"
             required>
             <option value="" selected>Department</option>
-            <option value="design"d>Design</option>
+            <option value="design" d>Design</option>
             <option value="seo">SEO</option>
             <option value="marketing">Marketing</option>
             <option value="tech">Tech</option>
@@ -435,21 +431,57 @@
             id="position"
             required>
             <option value="" selected>Position</option>
-            <option class="pos-none" value="Web Dev Intern" data-department="tech">Web Dev Intern</option>
-            <option class="pos-none" value="PHP Dev Intern" data-department="tech">PHP Dev Intern</option>
-            <option class="pos-none" value="Associate Web Developer" data-department="tech">Associate Web Developer</option>
-            <option class="pos-none" value="Project Coordinator" data-department="tech">Project Coordinator</option>
+            <option
+              class="pos-none"
+              value="Web Dev Intern"
+              data-department="tech">Web Dev Intern</option>
+            <option
+              class="pos-none"
+              value="PHP Dev Intern"
+              data-department="tech">PHP Dev Intern</option>
+            <option
+              class="pos-none"
+              value="Associate Web Developer"
+              data-department="tech">Associate Web Developer</option>
+            <option
+              class="pos-none"
+              value="Project Coordinator"
+              data-department="tech">Project Coordinator</option>
 
-            <option class="pos-none" value="" data-department="marketing">Performance Marketing Associate</option>
-            <option class="pos-none" value="E Com Marketplace Associate" data-department="marketing">E Com Marketplace Associate</option>
-            <option class="pos-none" value="PM Intern" data-department="marketing">Performance Marketing Intern</option>
-            <option class="pos-none" value="E Commerce Intern" data-department="marketing">E Commerce Intern</option>
+            <option
+              class="pos-none"
+              value=""
+              data-department="marketing">Performance Marketing Associate</option>
+            <option
+              class="pos-none"
+              value="E Com Marketplace Associate"
+              data-department="marketing">E Com Marketplace Associate</option>
+            <option
+              class="pos-none"
+              value="PM Intern"
+              data-department="marketing">Performance Marketing Intern</option>
+            <option
+              class="pos-none"
+              value="E Commerce Intern"
+              data-department="marketing">E Commerce Intern</option>
 
-            <option class="pos-none" value="Associate Graphic Designer" data-department="design">Associate Graphic Designer</option>
-            <option class="pos-none" value="Video Editor" data-department="design">Video Editor</option>
-            <option class="pos-none" value="Graphic Design Intern" data-department="design">Graphic Design Intern</option>
+            <option
+              class="pos-none"
+              value="Associate Graphic Designer"
+              data-department="design">Associate Graphic Designer</option>
+            <option
+              class="pos-none"
+              value="Video Editor"
+              data-department="design">Video Editor</option>
+            <option
+              class="pos-none"
+              value="Graphic Design Intern"
+              data-department="design">Graphic Design Intern</option>
 
-            <option class="pos-none" value="SEO Lead" data-department="seo">SEO Lead</option>
+            <option
+              class="pos-none"
+              value="SEO Lead"
+              data-department="seo">SEO Lead</option>
           </select>
         </div>
 
@@ -529,20 +561,22 @@
             id="additional-links"
             class="app-input"
             name="contact[additional-links]"
-            placeholder="....."
-            />
+            placeholder="....." />
         </div>
 
       </div>
 
-      <input type="hidden" name="contact[page]" value="{{ shop.url }}{{ request.path }}">
+      <input
+        type="hidden"
+        name="contact[page]"
+        value="{{ shop.url }}{{ request.path }}">
 
-      
+
       <div class="submit-contain">
         <div class="error-contain bottom app-none">
           <p class="app-error">Could not submit your application! Please try again later</p>
         </div>
-  
+
         <div class="success-contain app-none">
           <p class="app-success">Your application has been submitted</p>
         </div>
@@ -572,25 +606,25 @@
 
 <script>
   // Js for updating position based on department
-
+  
   const department = document.getElementById("department")
-
+  
   let prevDepartmentPositions = null;
-
+  
   department.addEventListener("change", (e) => {
-
+  
     if (prevDepartmentPositions) {
       prevDepartmentPositions.forEach((pos) => {
         pos.classList.add("pos-none")
       })
     }
-
+  
     const departmentPositions = document.querySelectorAll(`.app-form .app-select.position option[data-department=${e.target.value}]`)
-
+  
     departmentPositions.forEach((pos) => {
       pos.classList.remove("pos-none")
     })
-
+  
     prevDepartmentPositions = departmentPositions;
   })
 </script>
@@ -601,21 +635,21 @@
       const successElement = document.querySelector(".app-form .success-contain")
       successElement.classList.remove("app-none")
   }
-
+  
   const hideSuccess = () => {
       const successElement = document.querySelector(".app-form .success-contain")
       successElement.classList.add("app-none")
   }
-
+  
   const showError = (message = "Could not submit your application! Please try again later", element = null) => {
-
+  
       if (!element) {
         const errorElement = document.querySelector(".app-form .error-contain.bottom")
         errorElement.querySelector(".app-error").innerText = message;
         errorElement.classList.remove("app-none");
         return;
       }
-
+  
       if (element === 'contact[resume]') {
         const resumeError = document.querySelector(".error-resume")
         resumeError.querySelector(".app-error").innerText = message
@@ -626,10 +660,10 @@
         addError.classList.remove("app-none")
       }
   }
-
+  
   const hideError = () => {
       const errorElements = document.querySelectorAll(".app-form .error-contain")
-
+  
       errorElements.forEach((item) => {
         item.classList.add("app-none")
       })
@@ -637,14 +671,14 @@
   // On File upload - change label and file size and length validation
   const MAX_SIZE_MB = 5;
   const MAX_FILES = 5;
-
+  
   const inputFiles = document.querySelectorAll('.custom-file-input .app-input');
-
+  
   inputFiles.forEach((inputFile) => {
     const container = inputFile.closest('.custom-file-input');
     const labelText = container.querySelector('.file-label-text');
     const defaultText = labelText.dataset.text;
-
+  
     inputFile.addEventListener('change', function () {
       // validate file count
       if (this.files.length > MAX_FILES) {
@@ -654,9 +688,9 @@
       } else {
         hideError()
       }
-
+  
       let isErr = false;
-
+  
       // Validate file size
       for (const file of this.files) {
         if (file.size > MAX_SIZE_MB * 1024 * 1024) {
@@ -665,11 +699,11 @@
           return;
         }
       }
-
+  
       if (!isErr) {
         hideError()
       }
-
+  
       // Change label text
       if (this.files && this.files.length > 1) {
         labelText.textContent = `${this.files.length} files selected`;
@@ -683,16 +717,15 @@
         labelText.textContent = defaultText;
       }
     });
-
+  
   })
-
 </script>
 
 <script>
   // Form submit handler
-
+  
   // First send data to Google sheet and upload to drive, then submit the form
-
+  
   const readFileAsBase64 = (file) => {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -700,7 +733,7 @@
     reader.readAsDataURL(file);
   });
   };
-
+  
   const getFormData = async (form) => {
     const data = new FormData();
     data.append("name", form.elements["contact[name]"].value);
@@ -713,11 +746,11 @@
     data.append("experienceMonths", form.elements["contact[experience-months]"].value);
     data.append("noticePeriod", form.elements["contact[notice-period]"].value);
     data.append("additionalLinks", form.elements["contact[additional-links]"].value);
-
+  
     data.append("currentCTC", "");
     data.append("expectedCTC", "");
     data.append("page", form.elements["contact[page]"].value);
-
+  
     // Resume file
     if (form["contact[resume]"].files.length) {
       const file = form["contact[resume]"].files[0];
@@ -725,30 +758,30 @@
       data.append("resume-mimetype", file.type);
       data.append("resume-filename", file.name);
     }
-
+  
     return data;
   };
-
+  
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     hideError()
-
+  
     const submitBtn = e.target.querySelector('.app-submit-btn')
-
+  
     submitBtn.innerText = "Submitting..."
-
+  
     try {
       const data = await getFormData(e.target);
-
+  
       const res = await fetch("https://script.google.com/macros/s/AKfycbwsG0dCo3S688ye1fSuBMvzwGePqZ4smU23euXxipvM2K_v44TovfhBxp_7dK9nUdTNZQ/exec", {
         method: "POST",
         body: data,
       });
       const result = await res.json();
-
+  
       submitBtn.innerText = "Submit Application"
-
-
+  
+  
       if (result && result.status === 'success') {
         showSuccess()
         setTimeout(() => {
@@ -760,18 +793,17 @@
           hideError()
         }, 20000);
       }
-
+  
     } catch (error) {
       submitBtn.innerText = "Submit Application"
       showError()
       console.log("Could not submit application: ")
     }
   };
-
+  
    const openApplicationForm = document.getElementById("OpenApplicationForm")
-
+  
   openApplicationForm.addEventListener("submit", handleFormSubmit)
-
 </script>
 
 
