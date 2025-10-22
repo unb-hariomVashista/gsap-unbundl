@@ -94,12 +94,15 @@
   z-index:3;
 }
 /* On hover/focus: play reveal */
+  {% if page.handle != 'shopify-development-agency-india' %}
+
 .ub-logo:hover .logo--word,
 .ub-logo:focus-visible .logo--word{ --reveal:1; opacity:1; transform:translateY(-50%) translateX(0) scaleX(1); }
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 /* default: hide both, then show per header state */
 .logo--mark--light, .logo--mark--dark{ display:none; }
+{% endif %}
 
 /* white header → show blue mark */
 .ub-header--light .logo--mark--light{ display:block; }
@@ -432,6 +435,10 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
       <span style="font-weight:800;font-size:20px;">{{ shop.name }}</span>
     {% endif %}
   </a>
+
+  {% if page.handle == 'shopify-development-agency-india' %}
+    <img width="110" src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/shopify_plus_partner_logo_partner_white.webp?v=1760353181" alt="shopify plus partner image" />
+  {% endif %}
 
 
     <nav class="ub-nav" aria-label="Main">

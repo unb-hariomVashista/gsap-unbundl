@@ -1,0 +1,139 @@
+<style>
+  .service-partner-container {
+    background-color: #fff;
+    position: relative;
+  }
+  .service-partner-container .serv-partner {
+    display: flex;
+    gap: 4rem;
+  }
+  .service-partner-container .left-part {
+    flex: 0 0 50%;
+  }
+  .service-partner-container h2 {
+    font-size: 40px;
+    line-height: 40px;
+    margin-top: 0;
+    margin-bottom: 3rem;
+    letter-spacing: 0;
+  }
+  .service-partner-container .partner-head {
+    color: #16161A;
+    font-weight: 600;
+    margin-top: 0;
+  }
+  .service-partner-container .card-container {
+    display: flex;
+    gap: 5rem;
+    flex-wrap: wrap;
+    /* padding-bottom: 10rem; */
+    height: fit-content;
+  }
+  .service-partner-container .card-img {
+    /* flex: 0 0 calc(100% / 4 - 13.6rem* 3 / 4); */
+    flex: 0 0 calc(100% / 3 - 5rem * 2 / 3);
+    height: 48px;
+  }
+  .service-partner-container .card-img img {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .serv-partner .left-content {
+      font-size: 2rem;
+      color: #1A1A1A;
+      letter-spacing: 0;
+      line-height: 2.8rem;
+      font-weight: 400;
+  }
+  @media (max-width: 749px) {
+    .service-partner-container h2 {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 3rem;
+      padding-top: 1rem;
+    }
+    .service-partner-container {
+      margin-bottom: 3rem;
+    }
+    .service-partner-container .serv-partner {
+        flex-wrap: wrap-reverse;
+        gap: 0;
+    }
+    .service-partner-container .left-part {
+        flex: 0 0 100%;
+    }
+    .service-partner-container .card-container {
+      column-gap: 3.3rem;
+      row-gap: 3.9rem;
+      padding-bottom: 4rem;
+    }
+    .service-partner-container .card-img {
+      flex: 0 0 calc(100% / 3 - 3.3rem* 2 / 3);
+      height: 2.3rem;
+    }
+  }
+</style>
+<div class="service-partner-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
+  <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+  <div class="serv-partner">
+    <div class="left-part">
+    {% if section.settings.left_heading != blank %}<h3 class="partner-head">{{ section.settings.left_heading }}</h3>{% endif %}
+      <div class="left-content">{{ section.settings.left_content }}</div>
+    </div>
+    <div class="card-container">
+      {% for block in section.blocks %}
+        <div class="card-img">
+          <img
+            src="{{ block.settings.img | image_url }}"
+            height="auto"
+            width="100%"
+            alt="{{ block.settings.img.alt | escape  }}">
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% schema %}
+  {
+    "name": "New Service Partner",
+    "settings": [
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Our Partners"
+      },
+      {
+        "type": "text",
+        "id": "left_heading",
+        "label": "Left Heading"
+      },
+      {
+        "type": "textarea",
+        "id": "left_content",
+        "label": "Left Content",
+        "default": "Left Content"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "card-img",
+        "type": "card-img",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "img",
+            "label": "Image"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "New Service Partner"
+      }
+    ]
+  }
+{% endschema %}
