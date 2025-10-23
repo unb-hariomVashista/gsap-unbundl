@@ -1,0 +1,524 @@
+ <style>
+   {% if page.template_suffix == 'service-page' %}
+    body {
+       letter-spacing: 0;
+    }
+   {% endif %}
+   .num_speak_wrapper {
+     background: #000;
+     background-size: cover;
+     background-repeat: no-repeat;
+     background-position: center;
+     background-image: url({{ section.settings.img | image_url }});
+     position: relative;
+     overflow: hidden;
+     margin: 80px 0;
+   }
+   .num_speak_wrapper::before {
+     content: '';
+     position: absolute;
+     top: 0;
+     left: 0;
+     right: 0;
+     bottom: 0;
+     background: rgba(0, 0, 0, 0.5);
+     z-index: 1;
+   }
+   .num_speak_bg-one {
+     position: absolute;
+     top: 50px;
+     left: 100px;
+     width: 800px;
+     height: 800px;
+     border-radius: 50%;
+     filter: blur(120px);
+     z-index: 1;
+     background: linear-gradient(180deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.15) 100%);
+   }
+   .num_speak_bg-two {
+     position: absolute;
+     right: -300px;
+     bottom: -200px;
+     width: 700px;
+     height: 700px;
+     border-radius: 50%;
+     background: linear-gradient(180deg, rgba(255, 107, 107, 0.1) 0%, rgba(238, 90, 36, 0.15) 100%);
+     filter: blur(100px);
+     z-index: 1;
+   }
+   .num_speak_container {
+     position: relative;
+     z-index: 2;
+     padding: 60px 0 80px 0;
+     text-align: center;
+     color: #fff;
+   }
+   .num_speak_container #counter-container {
+     display: flex;
+     gap: 90px;
+     justify-content: center;
+     align-items: center;
+   }
+   .num_speak_container .counter {
+     flex: 0 0 calc(100% / 3 - 90px* 2 / 3);
+     background: rgba(255, 255, 255, 0.1);
+     backdrop-filter: blur(10px);
+     border-radius: 20px;
+     padding: 40px 20px;
+     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+     transition: transform 0.3s ease, box-shadow 0.3s ease;
+   }
+   .num_speak_container .counter:hover {
+     transform: translateY(-10px);
+     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+   }
+   .num_speak_container .second_part {
+     padding: 0 3rem;
+   }
+   .num_speak_container .first_part {
+     padding: 0 23.7rem;
+     margin-bottom: 60px;
+   }
+   /* .num_speak_container .first_part h1 {
+     font-size: 72px;
+     line-height: 88px;
+     color: #fff;
+     margin-bottom: 2rem;
+     margin-top: 0;
+     letter-spacing: -0.02em;
+     padding-inline: 12rem;
+     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+     font-weight: 700;
+   } */
+   .num_speak_container .first_part h2, .num_speak_container .first_part h1 {
+     font-size: 24px;
+     line-height: 32px;
+     color: #f0f0f0;
+     font-weight: 300;
+     letter-spacing: 0.02em;
+     opacity: 0.9;
+   }
+   .num_speak_container .count-value {
+     display: flex;
+     flex-direction: column;
+     height: 9rem;
+     position: relative;
+     transition: all 0.3s ease;
+   }
+   .num_speak_container .count-value.animate {
+     animation: moveUp 0.5s ease-in-out;
+   }
+   .num_speak_container .countdown-wrapper h3 {
+     color: #fff;
+     position: relative;
+     font-size: 64px;
+     line-height: 77px;
+     display: flex;
+     gap: 1rem;
+     overflow: hidden;
+     justify-content: center;
+     margin-bottom: 1rem;
+     align-items: center;
+     letter-spacing: 0;
+     font-weight: 800;
+     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+   }
+   .num_speak_container .counter h4 {
+     font-size: 19px;
+     line-height: 24px;
+     color: #e0e0e0;
+     letter-spacing: 0.02em;
+     font-weight: 500;
+     margin-top: 1rem;
+   }
+   .num_speak_container a.btn {
+     /* background: linear-gradient(45deg, #2557c1, #245eee); */
+     background: linear-gradient(180deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.15) 100%);
+     border-radius: 50px;
+     padding: 1.5rem 3rem;
+     text-decoration: none;
+     display: inline-flex;
+     align-items: center;
+     gap: 10px;
+     font-size: 19px;
+     line-height: 1;
+     color: #fff;
+     font-weight: 600;
+     margin-top: 4rem;
+     transition: all 0.3s ease;
+     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+     position: relative;
+     overflow: hidden;
+   }
+   .num_speak_container a.btn::before {
+     content: '';
+     position: absolute;
+     top: 0;
+     left: -100%;
+     width: 100%;
+     height: 100%;
+     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+     transition: left 0.5s;
+   }
+   .num_speak_container a.btn:hover::before {
+     left: 100%;
+   }
+   .num_speak_container a.btn:hover {
+     transform: translateY(-3px);
+     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+   }
+   .num_speak_container img.desk-content {
+     position: absolute;
+     bottom: 1%;
+     scale: 0.25;
+     rotate: -15deg;
+     opacity: 0.8;
+   }
+   @keyframes moveUp {
+     0% {
+       transform: translateY(20px);
+       opacity: 0;
+     }
+     100% {
+       transform: translateY(0);
+       opacity: 1;
+     }
+   }
+   .num_speak_container .counter-contain {
+     height: 6rem;
+     overflow-y: hidden;
+     scrollbar-width: none;
+     -ms-overflow-style: none;
+   }
+   .num_speak_container .counter-contain .counter-child {
+     display: flex;
+     flex-direction: column;
+     transition: all 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+   }
+   .num_speak_container .counter-contain::-webkit-scrollbar {
+     display: none;
+   }
+   .num_speak_container .counter-child-translate {
+     transform: translateY(-91%);
+   }
+   @media screen and (min-width: 640px) and (max-width: 1024px) {
+     .num_speak_container {
+       padding: 80px 0 60px 0;
+     }
+     .num_speak_container .first_part {
+       padding: 0 5rem;
+       margin-bottom: 40px;
+     }
+     .num_speak_container .first_part h1 {
+       font-size: 48px;
+       line-height: 58px;
+       padding-inline: 0;
+     }
+     .num_speak_container .countdown-wrapper {
+       padding: 1.6rem 0 1.4rem;
+     }
+     .num_speak_container .countdown-wrapper .count-value {
+       height: 3rem;
+     }
+     .num_speak_container .countdown-wrapper h3 {
+       gap: 0.5rem;
+       font-size: 48px;
+       line-height: 58px;
+     }
+     .num_speak_container .counter-contain {
+       height: 6rem !important;
+     }
+     .num_speak_container .counter-child-translate {
+       transform: translateY(-95%);
+     }
+     .num_speak_container .countdown-wrapper #counter-container {
+       gap: 2rem;
+       flex-direction: column;
+     }
+     .num_speak_container .counter {
+       padding: 30px 15px;
+     }
+   }
+   @media screen and (max-width: 640px) {
+     .num_speak_wrapper {
+       background-image: none;
+       background: #000;
+       margin: 40px 0;
+     }
+     .num_speak_container {
+       padding: 60px 0;
+     }
+     .num_speak_container .counter-contain {
+       height: 4rem;
+     }
+     .num_speak_container .first_part {
+       padding: 0 1.5rem;
+       text-align: center;
+       margin-bottom: 40px;
+     }
+     .num_speak_container .first_part h1 {
+       font-size: 40px;
+       line-height: 48px;
+       margin-bottom: 1.5rem;
+       padding-inline: 0;
+     }
+     .num_speak_container .first_part h2, .num_speak_container .first_part h1 {
+       font-size: 19px;
+       line-height: 26px;
+     }
+     .num_speak_container .second_part {
+       padding: 0 2rem;
+     }
+     .num_speak_container .countdown-wrapper #counter-container {
+       flex-wrap: wrap;
+       gap: 2rem;
+       flex-direction: column;
+     }
+     .num_speak_container .countdown-wrapper h3 {
+       font-size: 40px;
+       line-height: 48px;
+     }
+     .num_speak_container .counter h4 {
+       font-size: 16px;
+       line-height: 22px;
+       width: 100%;
+     }
+     .num_speak_container a.btn {
+       font-size: 16px;
+       line-height: 1.2;
+       margin-top: 3rem;
+       padding: 1.2rem 2rem;
+     }
+     .num_speak_container .counter {
+       padding: 20px 10px;
+       margin-bottom: 1rem;
+       width: 100%;
+     }
+     .num_speak_container .countdown-wrapper {
+       padding: 1rem 0;
+     }
+     .num_speak_container .countdown-wrapper h3 {
+       margin-bottom: 0.5rem;
+     }
+     .num_speak_container .countdown-wrapper .heading6 {
+       margin-top: 0.5rem;
+     }
+     .num_speak_container .countdown-wrapper .count-value {
+       height: 2rem;
+     }
+     .num_speak_container .counter-contain {
+       height: 4rem;
+     }
+     .num_speak_container .counter-child-translate {
+       transform: translateY(-96.5%);
+     }
+   }
+   .num_speak_wrapper .btn{
+     /* background: linear-gradient(45deg, #ff6b6b, #ee5a24); */
+     border-radius: 50px;
+     padding: 1.5rem 3rem;
+     text-decoration: none;
+     display: inline-flex;
+     align-items: center;
+     gap: 10px;
+     font-size: 19px;
+     line-height: 1;
+     color: #fff;
+     font-weight: 600;
+     margin-top: 4rem;
+     transition: all 0.3s ease;
+     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+   }
+ </style>
+ <div class="num_speak_wrapper">
+   <div class="num_speak_bg-one"></div>
+   <div class="num_speak_bg-two"></div>
+   <div class="num_speak_container page-width">
+    <div class="first_part">
+      <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+      <h1>{{ section.settings.subtitle }}</h1>
+    </div>
+    <img src="{{ section.settings.mob-img | image_url }}"  alt="{{ section.settings.mob-img.alt | escape }}"  class="mob-content" width="100%" height="auto">
+    <div class="second_part">
+      <div class="countdown-wrapper">
+        <div class="countdown-container">
+          <div class="countdown" id="counter-container">
+            <div class="counter" id="part1">
+              <h3 class="heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                    <span>6</span>
+                    <span>7</span>
+                    <span>8</span>
+                    <span>9</span>
+                    <span>10</span>
+                    <span class="count-value mulish-black">{{ section.settings.num1 }}</span>
+                  </div>
+                </div>
+              </h3>
+              <h4 class="heading6">{{ section.settings.title1 }}</h4>
+            </div>
+            <div class="counter" id="part2">
+              <h3 class="heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>10</span>
+                    <span>20</span>
+                    <span>30</span>
+                    <span>40</span>
+                    <span>50</span>
+                    <span>60</span>
+                    <span>70</span>
+                    <span>80</span>
+                    <span>90</span>
+                    <span class="count-value mulish-black">{{ section.settings.num2 }}</span>
+                  </div>
+                </div>
+                <span>+</span>
+              </h3>
+              <h4 class="heading6">{{ section.settings.title2 }}</h4>
+            </div>
+            <div class="counter" id="part3">
+              <h3 class="heading1 mulish-black">
+                <div class="counter-contain">
+                  <div class="counter-child">
+                    <span>0</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                    <span>6</span>
+                    <span>7</span>
+                    <span>8</span>
+                    <span>9</span>
+                    <span class="count-value mulish-black">{{ section.settings.num3 }}</span>
+                  </div>
+                </div>
+                <span>+</span>
+              </h3>
+              <h4 class="heading6">{{ section.settings.title3 }}</h>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="btn" href="{{ section.settings.btn_link }}">
+        <span>{{ section.settings.btn_txt }}</span>
+        {% comment %} <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 20C15.5228 20 20 15.5228 20 10L20 0L10 4.37114e-07C4.47715 6.78525e-07 -6.78525e-07 4.47715 -4.37114e-07 10C-1.95703e-07 15.5228 4.47715 20 10 20Z" fill="white"/>
+        </svg> {% endcomment %}
+      </a>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.counter-contain');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.querySelector(".counter-child").classList.add("counter-child-translate");
+          } else {
+          }
+        });
+      }, {
+        threshold: 0.5
+      });
+      elements.forEach(element => {
+        observer.observe(element);
+      });
+      window.addEventListener("scroll", () => {
+          elements.forEach((item) => {
+            let rect = item.getBoundingClientRect();
+            if (rect.top > window.innerHeight) {
+              item.querySelector(".counter-child").classList.remove("counter-child-translate");
+            }
+          })
+      })
+  })
+</script>
+{% schema %}
+{
+  "name": "Number Speak Section Dev",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Numbers speak louder than words"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Unbundl is a Shopify agency focused on building and growing the most exciting D2C and B2B companies."
+    },
+    {
+     "type": "image_picker",
+      "label":"Desktop Image",
+      "id":"img"
+    },
+    {
+     "type": "image_picker",
+      "label":"Mobile Image",
+      "id":"mob-img"
+    },
+    {
+      "type": "text",
+      "id": "num1",
+      "label": "First Title",
+      "default": "11"
+    },
+    {
+      "type": "text",
+      "id": "title1",
+      "label": "First Subtitle",
+      "default": "Years of experience as shopify partner"
+    },
+    {
+      "type": "text",
+      "id": "num2",
+      "label": "Second Title",
+      "default": "100"
+    }, {
+      "type": "text",
+      "id": "title2",
+      "label": "Second Subtitle",
+      "default": "websites developed by unbundl"
+    }, {
+      "type": "text",
+      "id": "num3",
+      "label": "Third Title",
+      "default": "10"
+    }, {
+      "type": "text",
+      "id": "title3",
+      "label": "Third Subtitle",
+      "default": "Categories Served from beauty, fashion & Home"
+    },
+    {
+      "type": "text",
+      "id": "btn_txt",
+      "label": "Button Text",
+      "default": "View Our Work"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+     "name": "Number Speak Section Dev"
+    }
+  ]
+}
+{% endschema %}
