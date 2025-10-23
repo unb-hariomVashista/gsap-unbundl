@@ -11,59 +11,88 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "aifooterstars_xYrDEL": {
+    "aifooterstars_MiD6F7": {
       "type": "Aifooterstars",
       "blocks": {
-        "link_list_column_g9U4Wy": {
-          "type": "link_list_column",
-          "settings": {
-            "title": "Quick Links",
-            "menu": "main-menu"
-          }
-        },
-        "social_column_MJjBN3": {
+        "social_column_3GkdyY": {
           "type": "social_column",
           "settings": {
             "title": "Social"
           }
         },
-        "contact_column_xL6zjq": {
+        "link_list_column_FKFmAe": {
+          "type": "link_list_column",
+          "settings": {
+            "title": "Legalities",
+            "menu": ""
+          }
+        },
+        "contact_column_jFRhHE": {
           "type": "contact_column",
           "settings": {
             "title": "Contact",
-            "address": "2nd Floor, 2/16, WHS Block A, Kirti Nagar Industrial Area, Kirti Nagar, New Delhi, Delhi, 110015",
-            "press_inquiries": "+91-9811466190",
-            "careers": "hr@unbundl.com",
-            "become_client": "hello@unbundl.com"
+            "address": "",
+            "phone_label": "Phone",
+            "phone_number": "",
+            "press_label": "Press Inquiries",
+            "press_inquiries": "",
+            "careers_label": "Careers",
+            "careers": "",
+            "client_label": "Become a Client",
+            "become_client": "",
+            "additional_email_label": "Email",
+            "additional_email": ""
+          }
+        },
+        "contact_column_NXfiWa": {
+          "type": "contact_column",
+          "settings": {
+            "title": "Headquarters",
+            "address": "",
+            "phone_label": "Phone",
+            "phone_number": "",
+            "press_label": "Press Inquiries",
+            "press_inquiries": "",
+            "careers_label": "Careers",
+            "careers": "",
+            "client_label": "Become a Client",
+            "become_client": "",
+            "additional_email_label": "Email",
+            "additional_email": ""
           }
         }
       },
       "block_order": [
-        "link_list_column_g9U4Wy",
-        "social_column_MJjBN3",
-        "contact_column_xL6zjq"
+        "social_column_3GkdyY",
+        "link_list_column_FKFmAe",
+        "contact_column_jFRhHE",
+        "contact_column_NXfiWa"
       ],
-      "name": "Ubundl Footer V4 Liquid",
+      "name": "Ubundl Footer V7 Particle",
       "settings": {
-        "bg": "#000620",
-        "text": "#ffffff",
-        "muted": "#ffffff",
-        "accent_color": "#007bff",
-        "border": "#ffffff33",
-        "pad_t": 120,
-        "pad_b": 48,
-        "logo": "shopify://shop_images/Logo_1bc50327-6cc7-4253-8124-c6c72eb28e5d.webp",
-        "newsletter_title": "Join the Inner Circle",
-        "newsletter_placeholder": "Enter your email",
-        "newsletter_button_text": "Subscribe",
-        "privacy_text": "<p>Learn more about how your information will be used in our <a href=\"#\">Privacy Policy</a></p>",
+        "bg": "#000000",
+        "text": "#FFFFFF",
+        "muted": "#B8C0CC",
+        "accent_color": "#007BFF",
+        "border": "rgba(255,255,255,0.2)",
+        "pad_t": 80,
+        "pad_b": 40,
+        "logo": "shopify://shop_images/Only_symbol.png",
+        "newsletter_title": "Get to know more about our work.",
+        "newsletter_placeholder": "",
+        "newsletter_button_text": "Submit",
+        "privacy_text": "<p>Learn more about how your information will be used in our <a href=\"#\">Privacy Policy.</a></p>",
+        "primary_phone_label": "Call us",
+        "primary_phone": "+91-9811466190",
+        "primary_email_label": "Email us",
+        "primary_email": "hello@unbundl.com",
         "social_newsletter_link": "",
-        "social_linkedin": "https://www.linkedin.com/company/unbundl/",
-        "social_instagram": "https://instagram.com/weunbundl",
+        "social_linkedin": "",
+        "social_instagram": "",
         "social_twitter": "",
-        "particle_color": "#ffffff",
-        "particle_count": 1000,
-        "particle_size": 8,
+        "particle_color": "#FFFFFF",
+        "particle_count": 600,
+        "particle_size": 12,
         "mouse_sensitivity": 1,
         "gravity": 1000,
         "damping": 1
@@ -164,7 +193,7 @@
     }
   },
   "order": [
-    "aifooterstars_xYrDEL",
+    "aifooterstars_MiD6F7",
     "17575775562d6c74ed",
     "aifooter_8nQNWp",
     "footer"
