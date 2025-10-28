@@ -1,0 +1,84 @@
+<style>
+    .hero-buttons-cta {
+      margin-bottom: 32px;
+      background: white;
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+      z-index: 2147483647;
+      position: relative;
+    }
+    .btn-cta {
+        display: flex;
+        justify-content: center;
+      min-width: 150px;
+      padding: 0.9rem 2.2rem;
+      border-radius: 6px;
+      font-size: 1.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s
+      , color 0.2s
+      , border 0.2s;
+      margin-top: 0;
+    }
+    .btn-cta:hover {
+        background-color: #5d45ff;
+        color: white;
+    }
+    @media (max-width: 600px) {
+        .hero-buttons-cta {
+          margin-bottom: 16px;
+          flex-direction: column-reverse;
+          gap: 0.8rem;
+          align-items: center;
+        }
+        .btn-cta {
+          font-size: 1.6rem;
+          padding: 0.8rem 1rem;
+          justify-content: center;
+        }
+    }
+    .btn-outline-cta {
+      color: #fff;
+      border: 2px solid #5d45ff;
+      background: transparent;
+      color: black;
+    }
+
+</style>
+
+
+<div class="hero-buttons-cta">
+      <a href="{{ section.settings.button_link }}" class="btn-cta btn-outline-cta">{{ section.settings.button_text }}</a>
+</div>
+
+
+
+{% schema %}
+{
+  "name": "Services Main Section",
+  "settings": [
+
+    {
+      "type": "text",
+      "label": " Button Text",
+      "id": "button_text",
+      "default": "CTA"
+    },
+    {
+      "type": "url",
+      "label": "Button Link",
+      "id": "button_link"
+    },
+  ],
+  "presets": [
+    {
+      "name": "CTA Button"
+    }
+  ]
+}
+{% endschema %}
