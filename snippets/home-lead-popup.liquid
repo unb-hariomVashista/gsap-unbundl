@@ -38,7 +38,7 @@
             </label>
             <label class="unb-field">
               <span>Company Email*</span>
-              <input type="email" id="companyEmail" name="contact[email]" required>
+              <input type="email" name="contact[email]" required>
             </label>
 
             <label class="unb-field">
@@ -157,36 +157,7 @@
     .unb-popup__left::after { display: none; }
   }
 </style>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const emailInput = document.getElementById('companyEmail');
-  const errorMsg = document.getElementById('emailError');
 
-  emailInput.addEventListener('input', function(e) {
-    const emailValue = e.target.value.trim().toLowerCase();
-
-    // Block gmail and yahoo emails
-    const invalidDomains = ['gmail.com', 'yahoo.com'];
-    const isInvalid = invalidDomains.some(domain => emailValue.endsWith('@' + domain));
-
-    if (isInvalid) {
-      errorMsg.style.display = 'block';
-      emailInput.setCustomValidity('Please use your company email address.');
-    } else {
-      errorMsg.style.display = 'none';
-      emailInput.setCustomValidity('');
-    }
-  });
-
-  // Prevent tabbing out of field if invalid
-  emailInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Tab' && !emailInput.checkValidity()) {
-      e.preventDefault();
-      emailInput.reportValidity();
-    }
-  });
-});
-</script>
 <script>
   (function() {
     var POPUP_ID = 'unb-home-popup';
