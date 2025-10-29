@@ -38,7 +38,7 @@
             </label>
             <label class="unb-field">
               <span>Company Email*</span>
-              <input type="email" name="contact[email]" required>
+              <input type="email" name="contact[email]" id="ContactForm-email" required>
             </label>
 
             <label class="unb-field">
@@ -157,7 +157,65 @@
     .unb-popup__left::after { display: none; }
   }
 </style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const emailInput = document.getElementById('ContactForm-email');
+    const submitButton = document.querySelector('.submit_btn');
+    const companyEmailMessage = document.getElementById('companyEmailMessage');
+    const formEl = document.getElementById('ContactForm') || emailInput?.closest('form');
 
+    if (!emailInput || !submitButton || !companyEmailMessage) return;
+
+    const blockedPublicDomains = [
+      'gmail.com', 'googlemail.com', 'hotmail.com', 'outlook.com', 'live.com', 'msn.com',
+      'yahoo.com', 'ymail.com', 'rocketmail.com', 'aol.com', 'icloud.com', 'me.com', 'mac.com',
+      'mail.com', 'gmx.com', 'fastmail.com', 'protonmail.com', 'proton.me', 'pm.me', 'yandex.com',
+      'zoho.com', 'hey.com', 'duck.com', 'mail.ru', 'inbox.ru', 'bk.ru', 'list.ru',
+      'rediffmail.com', 'earthlink.net', 'comcast.net', 'att.net', 'verizon.net',
+      'outlook.co.uk', 'hotmail.co.uk', 'live.co.uk', 'yahoo.co.uk', 'yahoo.co.in'
+    ];
+
+    function extractDomain(email) {
+      const atIndex = email.lastIndexOf('@');
+      if (atIndex === -1) return '';
+      return email.slice(atIndex + 1).toLowerCase();
+    }
+
+    function isPublicEmail(email) {
+      const domain = extractDomain(email);
+      if (!domain) return false;
+      return blockedPublicDomains.some(blocked => domain === blocked || domain.endsWith('.' + blocked));
+    }
+
+    function updateValidity() {
+      const value = emailInput.value.trim();
+      const invalid = value && isPublicEmail(value);
+      if (invalid) {
+        emailInput.setCustomValidity('Please use your company email address.');
+        companyEmailMessage.style.display = 'block';
+        submitButton.disabled = true;
+      } else {
+        emailInput.setCustomValidity('');
+        companyEmailMessage.style.display = 'none';
+        submitButton.disabled = false;
+      }
+    }
+
+    emailInput.addEventListener('input', updateValidity);
+    emailInput.addEventListener('blur', function(){ if (!emailInput.checkValidity()) emailInput.reportValidity(); });
+    if (formEl) {
+      formEl.addEventListener('submit', function(e){
+        updateValidity();
+        if (!emailInput.checkValidity()) {
+          e.preventDefault();
+          emailInput.reportValidity();
+        }
+      });
+    }
+
+    updateValidity();
+  });
+</script>
 <script>
   (function() {
     var POPUP_ID = 'unb-home-popup';
