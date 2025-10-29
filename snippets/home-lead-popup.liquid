@@ -38,7 +38,21 @@
             </label>
             <label class="unb-field">
               <span>Company Email*</span>
-              <input type="email" name="contact[email]" id="contact_email" required>
+               <input
+          autocomplete="email"
+          type="email"
+          id="ContactForm-email"
+          class="field__input"
+          name="contact[email]"
+          spellcheck="false"
+          autocapitalize="off"
+          value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+          aria-required="true"
+          {% if form.errors contains 'email' %}
+          aria-invalid="true"
+          aria-describedby="ContactForm-email-error"
+          {% endif %}
+          placeholder="{{ 'templates.contact.form.email' | t }}">
             </label>
 
             <label class="unb-field">
@@ -157,19 +171,7 @@
     .unb-popup__left::after { display: none; }
   }
 </style>
-<script>
-  document.querySelector('form').addEventListener('submit', function(event) {
-  var emailInput = document.getElementById('contact_email').value;
-  var forbiddenDomains = ['gmail.com', 'yahoo.com']; // Add all forbidden domains here
-  var emailDomain = emailInput.split('@')[1];
 
-  if (forbiddenDomains.includes(emailDomain)) {
-    alert('Email addresses from gmail.com or yahoo.com are not allowed.');
-    event.preventDefault();
-  }
-});
-
-</script>
 <script>
   (function() {
     var POPUP_ID = 'unb-home-popup';
