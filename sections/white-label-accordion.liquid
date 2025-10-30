@@ -3,6 +3,9 @@
   // Function to generate FAQ Schema
   function generateFaqSchema() {
     const faqItems = document.querySelectorAll('.white-label-accordion .accordion-item');
+
+    if (!faqItems.length) return null;
+
     const faqSchema = {
       "@context": "https://schema.org",
       "@type": "FAQPage",

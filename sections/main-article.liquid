@@ -354,6 +354,8 @@
     const questions = document.querySelectorAll(".faq-question");
     const answers = document.querySelectorAll(".faq-answer");
 
+    if (!questions.length) return;
+
     const faqData = [];
 
     questions.forEach((q, i) => {
