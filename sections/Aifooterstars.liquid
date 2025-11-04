@@ -74,7 +74,7 @@ Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
     gap:32px;
     min-width:0;
   }
-  .ub-footer__lead-column{ gap:24px; }
+  .ub-footer__lead-column{ gap:18px; }
 
   .ub-footer__newsletter-wrapper{
     display:flex;
@@ -84,7 +84,7 @@ Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
   .ub-footer__logo-wrapper{ margin-bottom:32px; }
   .ub-footer__logo-wrapper img{ max-width:140px; width:auto; height:auto; }
   .ub-footer__newsletter-title{
-    font-size:clamp(32px,5vw,48px);
+    font-size:clamp(32px,5vw,36px);
     font-weight:700;
     line-height:1.2;
     margin:0;
@@ -215,7 +215,7 @@ Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
 
   .ub-footer__links-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
     gap:clamp(24px, 3vw, 40px);
     width:100%;
   }
@@ -244,7 +244,7 @@ Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
   .ub-footer__contact-info a{
     color:var(--footer-muted);
     text-decoration:none;
-    font-size:15px;
+    font-size:16px;
     line-height:1.5;
     margin:0;
     transition:color .18s ease;
@@ -302,22 +302,6 @@ Section: Ubundl Footer V7 (Cross-browser, Stable Physics)
   .ub-footer__column--collapsible.active .ub-footer__collapsible-content{
     opacity:1;
     padding-top:18px;
-  }
-
-  @media (min-width: 769px){
-    .ub-footer__column--collapsible .ub-footer__collapsible-toggle{
-      cursor:default;
-      pointer-events:none;
-    }
-    .ub-footer__column--collapsible .ub-footer__collapsible-icon{
-      display:none;
-    }
-    .ub-footer__column--collapsible .ub-footer__collapsible-content{
-      max-height:none !important;
-      opacity:1;
-      padding-top:12px;
-      overflow:visible;
-    }
   }
 
   @media (max-width: 600px){
@@ -480,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const column = button.closest('.ub-footer__column--collapsible');
     if(!content || !column) return;
 
-    const setExpanded = (expanded, { skipAnimation = false } = {}) => {
+    const setExpanded = (expanded) => {
       const current = button.getAttribute('aria-expanded') === 'true';
       if(expanded === current) return;
 
@@ -488,26 +472,18 @@ document.addEventListener('DOMContentLoaded', () => {
       column.classList.toggle('active', expanded);
 
       if(expanded){
-        if(skipAnimation){
-          content.style.maxHeight = 'none';
-        }else{
-          content.style.maxHeight = content.scrollHeight + 'px';
-          const onTransition = (event) => {
-            if(event.propertyName === 'max-height'){
-              content.style.maxHeight = 'none';
-              content.removeEventListener('transitionend', onTransition);
-            }
-          };
-          content.addEventListener('transitionend', onTransition);
-        }
+        content.style.maxHeight = content.scrollHeight + 'px';
+        const onTransition = (event) => {
+          if(event.propertyName === 'max-height'){
+            content.style.maxHeight = 'none';
+            content.removeEventListener('transitionend', onTransition);
+          }
+        };
+        content.addEventListener('transitionend', onTransition);
       }else{
-        if(skipAnimation){
-          content.style.maxHeight = '0px';
-        }else{
-          const currentHeight = content.scrollHeight;
-          content.style.maxHeight = currentHeight + 'px';
-          requestAnimationFrame(() => { content.style.maxHeight = '0px'; });
-        }
+        const currentHeight = content.scrollHeight;
+        content.style.maxHeight = currentHeight + 'px';
+        requestAnimationFrame(() => { content.style.maxHeight = '0px'; });
       }
     };
 
@@ -516,29 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setExpanded(!expanded);
     });
 
-    const syncMode = () => {
-      if(mobileMQ.matches){
-        button.removeAttribute('data-expanded-desktop');
-        if(button.getAttribute('aria-expanded') !== 'true'){
-          setExpanded(false, { skipAnimation: true });
-        }
-      }else{
-        button.setAttribute('data-expanded-desktop', 'true');
-        setExpanded(true, { skipAnimation: true });
-      }
-    };
-
-    syncMode();
-    mobileMQ.addEventListener ? mobileMQ.addEventListener('change', syncMode) : mobileMQ.addListener(syncMode);
-
-    if(mobileMQ.matches){
-      content.style.maxHeight = '0px';
-    }
-
-    sectionEl.addEventListener('shopify:section:unload', () => {
-      if(mobileMQ.removeEventListener) mobileMQ.removeEventListener('change', syncMode);
-      else if(mobileMQ.removeListener) mobileMQ.removeListener(syncMode);
-    });
+    content.style.maxHeight = '0px';
   });
 
   const handleResize = () => {
