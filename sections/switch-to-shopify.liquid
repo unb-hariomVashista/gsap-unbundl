@@ -1,0 +1,152 @@
+{%- style -%}
+  .migration-split-cta-{{ section.id }}{
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media (min-width:750px){
+    .migration-split-cta-{{ section.id }}{
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .migration-split-cta-{{ section.id }} .mig-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 24px;
+  }
+  @media (min-width: 750px){
+    .migration-split-cta-{{ section.id }} .mig-grid{
+      grid-template-columns: 1fr 1fr;
+      gap: 0px;
+    }
+  }
+
+  .migration-split-cta-{{ section.id }} .mig-heading{
+    margin: 0 0 32px 0;
+    font-weight: 600;
+    color:#111;
+    line-height: 1.1;
+    font-size: 35px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Right column text */
+  .migration-split-cta-{{ section.id }} .mig-right{ 
+    max-width: 68ch; 
+    color: #666666; 
+    font-weight: 500; 
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign allowed = true
+  if section.settings.limit_to_page != blank
+    assign allowed = false
+    if request.page_type == 'page' and page.handle == section.settings.limit_to_page
+      assign allowed = true
+    endif
+  endif
+-%}
+
+{%- if allowed -%}
+<section class="migration-split-cta-{{ section.id }} {{ section.settings.section_class }}">
+  <div class="page-width">
+    <div class="mig-grid">
+      <!-- LEFT: heading + CTA -->
+      <div class="mig-left">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'heading' -%}
+              <h2 class="mig-heading {{ block.settings.heading_size }}" {{ block.shopify_attributes }}>
+                {{ block.settings.heading }}
+              </h2>
+          {%- endcase -%}
+        {%- endfor -%}
+
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'button' -%}
+              {%- if block.settings.button_label != blank -%}
+                <!-- Use global CTA styles; left-align only for this section -->
+                <div class="hero-buttons-cta"
+                     style="justify-content:flex-start;align-items:flex-start;margin-top:18px;">
+                  <a
+                    {% if block.settings.button_link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.button_link }}"{% endif %}
+                    class="btn-cta btn-outline-cta"
+                    {{ block.shopify_attributes }}
+                  >
+                    {{ block.settings.button_label | escape }}
+                  </a>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+
+      <!-- RIGHT: paragraph text -->
+      <div class="mig-right">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'text' -%}
+              <div class="mig-text rte" {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Custom Migrate Section",
+  "class": "section",
+  "settings": [
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Top padding", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom padding", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        { "type": "inline_richtext", "id": "heading", "label": "Text" },
+        { "type": "select", "id": "heading_size", "label": "Size", "default": "h1", "options": [
+          { "value": "h2", "label": "H2" },
+          { "value": "h1", "label": "H1" },
+          { "value": "h0", "label": "Display" }
+        ]}
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Body text",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Content" }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "CTA button",
+      "settings": [
+        { "type": "text", "id": "button_label", "label": "Label" },
+        { "type": "url", "id": "button_link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Migrate Section",
+      "blocks": [
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

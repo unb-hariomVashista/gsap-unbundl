@@ -11,9 +11,9 @@
   .why-white-label-services h2 {
     margin-top: 6rem;
     text-align: center;
-    font-size: 3rem;
-    font-weight: 700;
-    margin-bottom: 6rem;
+    font-size: 4rem;
+    font-weight: 800;
+    {% comment %} margin-bottom: 6rem; {% endcomment %}
   }
   .why-white-label-services .content-block strong {
     font-size: 2rem;
@@ -73,9 +73,9 @@
   margin-left: -29%;
   margin-right: -19%;
   }
-  .why-white-label-services  .content-block p {
+  .why-white-label-services  .content-block .migration-section-paragraph p {
     margin: 0;
-    color: #000;
+    color: #666666;
     font-size: 1.6rem;
     line-height: 2.4rem;
   }
@@ -151,56 +151,76 @@
 <div class="why-white-label-services">
   <div class="container page-width">
     <h2>{{ section.settings.section_heading }}</h2>
+    {%- if section.settings.paragraph_text != blank -%}
+      <p class="migration-section-paragraph">
+        {{ section.settings.paragraph_text }}
+      </p>
+    {%- endif -%}
+
     <div class="row">
       <div class="col1">
         <div class="inner-block">
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col1_title1 }}</strong> <br>
-              {{ section.settings.col1_content1 }}
-            </p>
-          </div>
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col1_title2 }}</strong> <br>
-              {{ section.settings.col1_content2 }}
-            </p>
-          </div>
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col1_title3 }}</strong> <br>
-              {{ section.settings.col1_content3 }}
-            </p>
-          </div>
+          {%- if section.settings.col1_title1 != blank or section.settings.col1_content1 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col1_title1 }}</strong> <br>
+                {{ section.settings.col1_content1 }}
+              </p>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.col1_title2 != blank or section.settings.col1_content2 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col1_title2 }}</strong> <br>
+                {{ section.settings.col1_content2 }}
+              </p>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.col1_title3 != blank or section.settings.col1_content3 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col1_title3 }}</strong> <br>
+                {{ section.settings.col1_content3 }}
+              </p>
+            </div>
+          {%- endif -%}
         </div>
       </div>
-      <div class="col2">
-        <div class="img-block">
-          <figure>
-            <img alt="why_white_label" src="{{ section.settings.col2_image | img_url:'master' }}">
-          </figure>
+      {%- if section.settings.col2_image != blank -%}
+        <div class="col2">
+          <div class="img-block">
+            <figure>
+              <img alt="{{ section.settings.col2_image.alt | default: 'why_white_label' }}" src="{{ section.settings.col2_image | img_url:'master' }}">
+            </figure>
+          </div>
         </div>
-      </div>
+      {%- endif -%}
       <div class="col3">
         <div class="inner-block">
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col3_title1 }}</strong> <br>
-              {{ section.settings.col3_content1 }}
-            </p>
-          </div>
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col3_title2 }}</strong> <br>
-              {{ section.settings.col3_content2 }}
-            </p>
-          </div>
-          <div class="content-block">
-            <p>
-              <strong>{{ section.settings.col3_title3 }}</strong> <br>
-              {{ section.settings.col3_content3 }}
-            </p>
-          </div>
+          {%- if section.settings.col3_title1 != blank or section.settings.col3_content1 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col3_title1 }}</strong> <br>
+                {{ section.settings.col3_content1 }}
+              </p>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.col3_title2 != blank or section.settings.col3_content2 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col3_title2 }}</strong> <br>
+                {{ section.settings.col3_content2 }}
+              </p>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.col3_title3 != blank or section.settings.col3_content3 != blank -%}
+            <div class="content-block">
+              <p>
+                <strong>{{ section.settings.col3_title3 }}</strong> <br>
+                {{ section.settings.col3_content3 }}
+              </p>
+            </div>
+          {%- endif -%}
         </div>
       </div>
     </div>
@@ -216,6 +236,11 @@
       "id": "section_heading",
       "label": "Section Heading",
       "default": "Why Choose Our White Label Website Design Services"
+    },
+    {
+      "type": "textarea",
+      "id": "paragraph_text",
+      "label": "Paragraph Text"
     },
     {
       "type": "text",
