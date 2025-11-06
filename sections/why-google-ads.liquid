@@ -83,11 +83,31 @@
   }
   }
 
+  .why-google-ads .smp-body{
+    max-width: 900px;
+    margin: 0 auto 32px;
+    font-size: 20px;
+    line-height: 140%;
+    letter-spacing: 0;
+    color: #666666;
+  }
+  @media (max-width: 749px){
+    .why-google-ads .smp-body{
+      padding: 0 20px;
+      font-size: 18px;
+    }
+  }
 
 </style>
 
 <div class="why-google-ads">
   <h1 class="mulish-regular">{{ section.settings.heading }}</h1>
+  {% if section.settings.body != blank %}
+    <div class="smp-body">
+      {{ section.settings.body }}
+    </div>
+  {% endif %}
+
   <div class="benefits-grid">
     {% for block in section.blocks %}
       <div class="benefit-card">
@@ -108,6 +128,11 @@
       "id": "heading",
       "label": "Section Heading",
       "default": "Why Google Ads Is Essential for Growing Brands"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body content (optional)"
     }
   ],
   "blocks": [

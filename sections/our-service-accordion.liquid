@@ -129,6 +129,9 @@
     padding: 1.4rem 1rem;
   }
   }
+   .our-service-acc-wrapper .hero-buttons-cta{
+    justify-content: left;
+  }
 </style>
 <div class="our-service-acc-container {% if page.template_suffix == "seo" %}custom-page-width{% else %}page-width{% endif %}">
   <div class="our-service-acc-div">
@@ -139,7 +142,16 @@
   <div class="our-service-acc-wrapper">
     <div class="txt">
       <div>{{ section.settings.subtitle }}</div>
+      {%- if section.settings.button_text != blank -%}
+        <div class="hero-buttons-cta">
+          <a href="{{ section.settings.button_link }}"
+             class="btn-cta btn-outline-cta">
+            {{ section.settings.button_text }}
+          </a>
+        </div>
+      {%- endif -%}
     </div>
+
     <div class="our-service-acc">
       {% for block in section.blocks %}
         <div class="accordion-item {% if forloop.first %}active{% endif %}">
@@ -202,6 +214,16 @@
      "type": "richtext",
       "id": "subtitle",
       "label": "Subtitle"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "CTA Button Text"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "CTA Button Link"
     }
   ],
   "blocks": [

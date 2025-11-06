@@ -137,7 +137,7 @@
     }
    }
 
-{% if page.template_suffix == 'ads-service-page' or page.template_suffix == 'quick-commerce-page' or page.template_suffix == 'zepto-ads-page' or page.template_suffix == 'blinkit-ad-page' %}
+{% if page.template_suffix == 'ads-service-page' or page.template_suffix == 'quick-commerce-page' or page.template_suffix == 'zepto-ads-page' or page.template_suffix == 'blinkit-ad-page' or page.handle == 'shopify-migration-new' %}
 .service_slider > h2 {
   font-size: 4rem;
   line-height: 125%;
@@ -238,7 +238,6 @@ line-height: 140%;
     const boxesContainer = document.querySelector('.boxes-container');
     const leftArrow = document.querySelector('.left-arrow');
     const rightArrow = document.querySelector('.right-arrow');
-
 
     const boxWidth = document.querySelector('.service_slider .card').offsetWidth + 40;
 

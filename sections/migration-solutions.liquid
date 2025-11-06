@@ -1,0 +1,214 @@
+<section id="migration-solutions-{{ section.id }}" class="migration-solutions">
+  {% liquid
+    assign container_style = ''
+    if section.settings.section_bg != blank
+      assign container_style = container_style | append: 'background:' | append: section.settings.section_bg | append: ';'
+    endif
+  %}
+
+  <div class="migration-solutions-container" style="{{ container_style }}">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="ms-title" style="{% if section.settings.heading_color != blank %}color: {{ section.settings.heading_color }};{% endif %}">
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+
+    {%- if section.settings.description != blank -%}
+      <p class="ms-description" style="{% if section.settings.description_color != blank %}color: {{ section.settings.description_color }};{% endif %}">
+        {{ section.settings.description }}
+      </p>
+    {%- endif -%}
+
+    {%- if section.settings.cta_button_text != blank -%}
+      <div class="cta-button-container">
+        <a href="{{ section.settings.cta_button_url }}" class="cta-button" style="{% if section.settings.cta_button_color != blank %}background: {{ section.settings.cta_button_color }};{% endif %}">
+          {{ section.settings.cta_button_text }}
+        </a>
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="ms-cards">
+        {%- for block in section.blocks -%}
+          {% liquid
+            assign card_title = block.settings.card_title
+            assign card_text = block.settings.card_text
+            assign card_bg = block.settings.card_bg
+          %}
+          <div class="ms-card" style="{% if card_bg != blank %}background: {{ card_bg }};{% endif %}">
+            <h3 class="ms-card-title" style="{% if section.settings.card_title_color != blank %}color: {{ section.settings.card_title_color }};{% endif %}">
+              {{ card_title }}
+            </h3>
+            <p class="ms-card-text" style="{% if section.settings.card_text_color != blank %}color: {{ section.settings.card_text_color }};{% endif %}">
+              {{ card_text }}
+            </p>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <style>
+    #migration-solutions-{{ section.id }} {
+      padding: 60px 16px;
+      background: {{ section.settings.section_bg }};
+    }
+
+    .migration-solutions-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px;
+      border-radius: 10px;
+    }
+
+    .ms-title {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .ms-description {
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .cta-button-container {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .cta-button {
+      padding: 15px 30px;
+      font-size: 18px;
+      text-decoration: none;
+      color: #fff;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .ms-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 600px) {
+      .ms-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .ms-cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ms-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .ms-card-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .ms-card-text {
+      font-size: 16px;
+      color: #555;
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Migration Solutions",
+  "settings": [
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Text Color"
+    },
+    {
+      "type": "text",
+      "id": "cta_button_text",
+      "label": "CTA Button Text"
+    },
+    {
+      "type": "url",
+      "id": "cta_button_url",
+      "label": "CTA Button URL"
+    },
+    {
+      "type": "color",
+      "id": "cta_button_color",
+      "label": "CTA Button Background Color"
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Card Title Color"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Card Text Color"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "card_title",
+          "label": "Card Title"
+        },
+        {
+          "type": "textarea",
+          "id": "card_text",
+          "label": "Card Content"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Migration Solutions"
+    }
+  ]
+}
+{% endschema %}
