@@ -6,14 +6,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 6rem;
+  margin-bottom: 5rem;
   }
   .why-white-label-services h2 {
     margin-top: 6rem;
     text-align: center;
     font-size: 4rem;
     font-weight: 800;
-    {% comment %} margin-bottom: 6rem; {% endcomment %}
+    margin-bottom: 6rem;
   }
   .why-white-label-services .content-block strong {
     font-size: 2rem;
@@ -73,7 +73,7 @@
   margin-left: -29%;
   margin-right: -19%;
   }
-  .why-white-label-services  .content-block .migration-section-paragraph p {
+  .why-white-label-services  .content-block .migration-section-paragraph{
     margin: 0;
     color: #666666;
     font-size: 1.6rem;
@@ -147,12 +147,23 @@
     border-radius: 20px;
   }
   }
+  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+    .why-white-label-services h2 {
+      text-align: center;
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      line-height: 40px;
+      margin: 0 0;
+      font-family: var(--mulish-extrabold, var(--mulish-extraBold));
+    }
+  {% endif %}
 </style>
 <div class="why-white-label-services">
   <div class="container page-width">
     <h2>{{ section.settings.section_heading }}</h2>
     {%- if section.settings.paragraph_text != blank -%}
-      <p class="migration-section-paragraph">
+      <p class="migration-section-paragraph"style="text-align: center;">
         {{ section.settings.paragraph_text }}
       </p>
     {%- endif -%}
@@ -224,6 +235,14 @@
         </div>
       </div>
     </div>
+
+    {% if template.name == 'page' and page.handle == 'shopify-migration-new' and section.settings.cta_text != blank %}
+      <div class="hero-buttons-cta">
+        <a href="{{ section.settings.cta_link }}" class="btn-cta btn-outline-cta">
+          {{ section.settings.cta_text }}
+        </a>
+      </div>
+    {% endif %}
   </div>
 </div>
 
@@ -318,6 +337,16 @@
       "id": "col3_content3",
       "label": "Column 3 Content 3",
       "default": "We offer a wide range of curated pricing packages along with providing custom quotes."
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA Button Text"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
     }
   ],
   "presets": [

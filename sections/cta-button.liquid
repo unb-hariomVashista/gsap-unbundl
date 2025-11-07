@@ -49,6 +49,13 @@
       color: black;
     }
 
+  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+    .hero-buttons-cta {
+      z-index: auto;  
+      position: relative;        
+    }
+    .hero-buttons-cta .btn-cta { z-index: inherit !important; }
+  {% endif %}
 </style>
 
 

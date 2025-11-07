@@ -4,9 +4,9 @@
   text-align: center;
   }
   
-  .why-google-ads h1 {
+  .why-google-ads h2 {
   font-size: 40px;
-  line-height: 125%;
+  line-height: 40px;
   letter-spacing: 0;
   margin-bottom: 40px;
   }
@@ -51,7 +51,7 @@
   .mob-none {
     display: none;
   }
-  .why-google-ads h1 {
+  .why-google-ads h2 {
   font-size: 32px;
   margin-bottom: 24px;
   padding: 0 20px;
@@ -98,10 +98,26 @@
     }
   }
 
+  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+    .why-google-ads { 
+      padding: 48px 0 40px; 
+      margin: 24px 0 24px 0;
+    }            
+    .why-google-ads h2 { 
+      margin: 0;
+      font-weight: 800; 
+      {% comment %} margin-bottom: 24px;  {% endcomment %}
+    }
+  
+    @media (max-width: 768px) {
+      .why-google-ads { padding: 36px 0 36px; }
+      .why-google-ads h2 { font-weight: 800; margin-bottom: 16px; }
+    }
+  {% endif %}
 </style>
 
 <div class="why-google-ads">
-  <h1 class="mulish-regular">{{ section.settings.heading }}</h1>
+  <h2 class="mulish-Extrabold">{{ section.settings.heading }}</h2>
   {% if section.settings.body != blank %}
     <div class="smp-body">
       {{ section.settings.body }}
@@ -111,7 +127,7 @@
   <div class="benefits-grid">
     {% for block in section.blocks %}
       <div class="benefit-card">
-        <h2 class="mulish-bold">{{ block.settings.title }}</h2>
+        <h2 class="mulish-Extrabold">{{ block.settings.title }}</h2>
         <p>{{ block.settings.description }}</p>
       </div>
     {% endfor %}
