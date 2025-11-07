@@ -1,0 +1,40 @@
+<style data-cta-styles>
+  .hero-buttons-cta {
+    margin-bottom: 32px;
+    background: white;
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+    z-index: 2147483647;
+    position: relative;
+  }
+  .btn-cta {
+    display: flex;
+    justify-content: center;
+    min-width: 150px;
+    padding: 0.9rem 2.2rem;
+    border-radius: 6px;
+    font-size: 1.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .2s, color .2s, border .2s;
+    margin-top: 0;
+  }
+  .btn-cta:hover { background-color: #5d45ff; color: #fff; }
+  .btn-cta, .btn-cta:visited { text-decoration: none; } 
+  @media (max-width: 600px) {
+    .hero-buttons-cta {
+      margin-bottom: 16px; flex-direction: column-reverse; gap: .8rem; align-items: center;
+    }
+    .btn-cta { font-size: 1.6rem; padding: .8rem 1rem; justify-content: center; }
+  }
+  .btn-outline-cta { border: 2px solid #5d45ff; background: transparent; color: #000; }
+
+  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+    .hero-buttons-cta { z-index: auto; position: relative; }
+    .hero-buttons-cta .btn-cta { z-index: inherit !important; }
+  {% endif %}
+</style>
