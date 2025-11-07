@@ -1,0 +1,21 @@
+{% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+<style>
+    .shopify-section{
+        margin:0!important;
+        padding-top:0!important;
+        padding-bottom:0!important;
+    }
+    .shopify-section + .shopify-section{
+        margin-top:64px!important;
+    }
+    @media (max-width:749px){
+        .shopify-section + .shopify-section{
+            margin-top:32px!important;
+        }
+    }
+    .section,.page-width{
+        padding-top:0!important;
+        padding-bottom:0!important;
+    }
+</style>
+{% endif %}
