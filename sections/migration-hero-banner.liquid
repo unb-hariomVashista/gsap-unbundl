@@ -21,7 +21,7 @@
     .migration-gradient .image-with-text__text p{
       color: #111;
     }
-    
+
     .migration-hero .image-with-text__heading,
     .migration-gradient .image-with-text__heading{
       font-size: 38px;
@@ -38,6 +38,11 @@
       object-fit: contain;
       object-position: center center;
       display: block;
+    }
+
+    @media (max-width: 749px){
+      .migration-hero .image-with-text__content--mobile-center { text-align: center; }
+      .migration-hero .hero-buttons-cta { justify-content: center !important; }
     }
 {%- endstyle -%}
 
