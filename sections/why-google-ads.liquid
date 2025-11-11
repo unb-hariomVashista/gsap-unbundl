@@ -97,6 +97,10 @@
       font-size: 18px;
     }
   }
+  @media (max-width: 749px){
+    .migration-hero .image-with-text__content--mobile-center { text-align: center; }
+    .migration-hero .hero-buttons-cta { justify-content: center !important; }
+  }
 
   {% if template.name == 'page' and page.handle == 'shopify-migration' %}
     .why-google-ads { 
