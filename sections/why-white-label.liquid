@@ -8,7 +8,7 @@
   align-items: center;
   margin-bottom: 5rem;
   }
-  .why-white-label-services h1 {
+  .why-white-label-services h2 {
     margin-top: 6rem;
     text-align: center;
     font-size: 4rem;
@@ -135,7 +135,7 @@
   }
   }
   @media (max-width: 749px) {
-  .why-white-label-services h1 {
+  .why-white-label-services h2 {
     font-size: 2.4rem;
     margin: 4rem 0;
   }
@@ -148,7 +148,7 @@
   }
   }
   {% if template.name == 'page' and page.handle == 'shopify-migration' %}
-    .why-white-label-services h1 {
+    .why-white-label-services h2 {
       text-align: center;
       font-size: 4rem;
       font-weight: 800;
@@ -161,7 +161,7 @@
 </style>
 <div class="why-white-label-services">
   <div class="container page-width">
-    <h1>{{ section.settings.section_heading }}</h1>
+    <h2>{{ section.settings.section_heading }}</h2>
     {%- if section.settings.paragraph_text != blank -%}
       <p class="migration-section-paragraph"style="text-align: center;">
         {{ section.settings.paragraph_text }}
