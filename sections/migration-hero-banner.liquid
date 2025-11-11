@@ -41,9 +41,16 @@
     }
 
     @media (max-width: 749px){
-      .migration-hero .image-with-text__content--mobile-center { text-align: center; }
-      .migration-hero .hero-buttons-cta { justify-content: center !important; }
+    .migration-hero #ImageWithText--{{ section.id }}{
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
     }
+  
+    .migration-hero .hero-buttons-cta{
+      justify-content: center !important;
+    }
+  }
 {%- endstyle -%}
 
 {%- liquid
