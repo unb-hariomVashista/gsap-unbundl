@@ -137,7 +137,7 @@
     }
    }
 
-{% if page.template_suffix == 'ads-service-page' or page.template_suffix == 'quick-commerce-page' or page.template_suffix == 'zepto-ads-page' or page.template_suffix == 'blinkit-ad-page' or page.handle == 'shopify-migration-new' %}
+{% if page.template_suffix == 'ads-service-page' or page.template_suffix == 'quick-commerce-page' or page.template_suffix == 'zepto-ads-page' or page.template_suffix == 'blinkit-ad-page' or page.handle == 'shopify-migration' %}
 .service_slider > h2 {
   font-size: 4rem;
   line-height: 125%;
@@ -194,7 +194,7 @@
   }
 }
 {% endif %}
-{% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+{% if template.name == 'page' and page.handle == 'shopify-migration' %}
   .service_slider { 
     padding-top: 48px; 
     padding-bottom: 24px; 
@@ -211,7 +211,7 @@
 <div class="service_slider">
   {% if template == 'page.service-page-new' or template == 'page.service-page-ggm' or template == 'page.service-page' %}
     <h1 class="page-width mulish-regular">{{ section.settings.head }}</h1>
-  {% elsif template == 'shopify-migration-new' %}
+  {% elsif template == 'shopify-migration' %}
     <h2 class="page-width mulish-extraBold">{{ section.settings.head }}</h2>
   {% else %}
     <h2 class="page-width mulish-regular">{{ section.settings.head }}</h2>
