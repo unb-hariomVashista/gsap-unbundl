@@ -36,29 +36,23 @@
     display: block;
   }
   @media (max-width: 749px){
-  /* Scope strictly to THIS section instance via its unique section.id */
   .section-{{ section.id }}-padding #ImageWithText--{{ section.id }}{
-    /* kill the default mobile padding coming from the global file */
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-
-    /* center children vertically/horizontally */
-    align-items: center !important;
-    text-align: center !important;
+    padding-left: 0;
+    padding-right: 0;
+    align-items: center;
+    text-align: center;
   }
 
-  /* ensure every direct child (heading, text, etc.) centers */
   .section-{{ section.id }}-padding #ImageWithText--{{ section.id }} > *{
-    align-self: center !important;
-    text-align: center !important;
+    align-self: center;
+    text-align: center;
   }
 
-  /* CTA row: override inline flex-start, expand full width, center */
   .section-{{ section.id }}-padding .hero-buttons-cta{
     display: flex;
     width: 100%;
-    justify-content: center !important;
-    align-items: center !important;
+    justify-content: center;
+    align-items: center;
   }
 }
 
