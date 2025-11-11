@@ -147,7 +147,7 @@
     border-radius: 20px;
   }
   }
-  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+  {% if template.name == 'page' and page.handle == 'shopify-migration' %}
     .why-white-label-services h2 {
       text-align: center;
       font-size: 4rem;
@@ -236,7 +236,7 @@
       </div>
     </div>
 
-    {% if template.name == 'page' and page.handle == 'shopify-migration-new' and section.settings.cta_text != blank %}
+    {% if template.name == 'page' and page.handle == 'shopify-migration' and section.settings.cta_text != blank %}
       <div class="hero-buttons-cta">
         <a href="{{ section.settings.cta_link }}" class="btn-cta btn-outline-cta">
           {{ section.settings.cta_text }}

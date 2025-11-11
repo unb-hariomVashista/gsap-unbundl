@@ -54,7 +54,7 @@
   .why-google-ads h2 {
   font-size: 32px;
   margin-bottom: 24px;
-  padding: 0 20px;
+  {% comment %} padding: 0 20px; {% endcomment %}
   }
   .why-google-ads .benefits-grid {
   flex-wrap: nowrap;
@@ -94,11 +94,11 @@
   @media (max-width: 749px){
     .why-google-ads .smp-body{
       padding: 0 20px;
-      font-size: 18px;
+      font-size: 16px;
     }
   }
 
-  {% if template.name == 'page' and page.handle == 'shopify-migration-new' %}
+  {% if template.name == 'page' and page.handle == 'shopify-migration' %}
     .why-google-ads { 
       padding: 48px 0 40px; 
       margin: 24px 0 24px 0;
