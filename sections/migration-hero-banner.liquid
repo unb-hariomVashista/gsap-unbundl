@@ -36,16 +36,32 @@
     display: block;
   }
   @media (max-width: 749px){
-    .migration-hero #ImageWithText--{{ section.id }}{
-      text-align: center;
-      margin-left: auto;
-      margin-right: auto;
-    }
-  
-    .migration-hero .hero-buttons-cta{
-      justify-content: center;
-    }
+  /* Scope strictly to THIS section instance via its unique section.id */
+  .section-{{ section.id }}-padding #ImageWithText--{{ section.id }}{
+    /* kill the default mobile padding coming from the global file */
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+
+    /* center children vertically/horizontally */
+    align-items: center !important;
+    text-align: center !important;
   }
+
+  /* ensure every direct child (heading, text, etc.) centers */
+  .section-{{ section.id }}-padding #ImageWithText--{{ section.id }} > *{
+    align-self: center !important;
+    text-align: center !important;
+  }
+
+  /* CTA row: override inline flex-start, expand full width, center */
+  .section-{{ section.id }}-padding .hero-buttons-cta{
+    display: flex;
+    width: 100%;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+}
+
 {%- endstyle -%}
 
 {%- liquid
