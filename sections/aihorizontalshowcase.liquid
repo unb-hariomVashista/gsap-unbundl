@@ -1,544 +1,390 @@
 {% comment %}
-  Section: Horz Scroll Responsive (Refined)
-  • Desktop: horizontal scroll via GSAP
-  • Mobile: natural height (no extra whitespace)
-  • Per-slide background color, headings, subheadings, padding per Unbundl DS v2.0
+  Unbundl — Split Carousel (image left, text right)
+  - Native horizontal scroll; buttons step by card width
+  - Arrows clustered with a progress bar between (center-to-center distance editable)
+  - Image size/ratio, typography, alignments, arrow colors, radii — all controllable
 {% endcomment %}
 
 <style>
-  :root {
-    /* Base tokens */
-    --gutter-d: 120px;
-    --gutter-t: 56px;
-    --gutter-m: 20px;
-    --container-max: 1200px;
-    --radius-desktop: 12px;
-    --hs-break-desktop: 900px;
-  }
+  #ai-hs-{{ section.id }}{
+    --bg-start: {{ section.settings.bg_start }};
+    --bg-end:   {{ section.settings.bg_end }};
+    --container-w: {{ section.settings.container_w }}px;
 
-  html, body { overflow-x: hidden; margin:0; padding:0; }
-
-  /* 1) wrapper: mobile/tablet auto-height, desktop pin-height */
-  #hs-{{ section.id }} {
-    position: relative;
-    height: auto;
-    /* mobile bottom padding control */
-    padding-bottom: {{ section.settings.bottom_pad_mobile }}px;
-    /* dynamic controls */
-    --card-gap: {{ section.settings.card_gap }}px;
-    --card-width-mobile: {{ section.settings.card_width_mobile }}vw;
-    --card-width-desktop: {{ section.settings.card_width_desktop }}px;
-    --card-padding: {{ section.settings.card_padding }}px;
     --card-radius: {{ section.settings.card_radius }}px;
-    --visual-radius: {{ section.settings.image_radius }}px;
-    --visual-height-mobile: {{ section.settings.image_height_mobile }}vh;
-    --visual-height-desktop: {{ section.settings.image_height_desktop }}vh;
-    --image-aspect: {{ section.settings.image_ratio }};
-    --headline-size: clamp({{ section.settings.heading_size_mobile }}px, calc({{ section.settings.heading_size_mobile }}px + 1.6vw), {{ section.settings.heading_size_desktop }}px);
-    --body-size: clamp({{ section.settings.subheading_size_mobile }}px, calc({{ section.settings.subheading_size_mobile }}px + 1vw), {{ section.settings.subheading_size_desktop }}px);
-    --nav-size: 54px;
+    --img-radius: {{ section.settings.image_radius }}px;
+
+    --img-col: {{ section.settings.img_col_percent }}%;
+    --title-d: {{ section.settings.title_size_d }}px;
+    --title-m: {{ section.settings.title_size_m }}px;
+    --title-weight: {{ section.settings.title_weight }};
+    --body-d: {{ section.settings.body_size_d }}px;
+    --body-m: {{ section.settings.body_size_m }}px;
+    --body-weight: {{ section.settings.body_weight }};
+    --title-color: {{ section.settings.title_color }};
+    --body-color: {{ section.settings.body_color }};
+    --bullet-color: {{ section.settings.bullet_color }};
+
+    --text-align: {{ section.settings.text_align }};
+    --v-align: {{ section.settings.v_align }};
+
+    --ctrl-size-d: 56px;
+    --ctrl-size-m: 48px;
+    --arrow-cc: {{ section.settings.arrow_cc }}px; /* center-to-center distance */
+    --prev-bg: {{ section.settings.prev_bg }};
+    --prev-ico: {{ section.settings.prev_ico }};
+    --next-bg: {{ section.settings.next_bg }};
+    --next-ico: {{ section.settings.next_ico }};
+    --bar-fill: {{ section.settings.bar_fill }};
+    --bar-track: {{ section.settings.bar_track }};
+    --bar-h: {{ section.settings.bar_h }}px;
+
+    background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+    padding: clamp(36px, 6vw, 72px) 0;
+    color:#fff;
   }
-  @media (min-width: var(--hs-break-desktop)) {
-    #hs-{{ section.id }} {
-      /* pin duration = #slides × 120vh */
-      height: calc({{ section.blocks.size }} * 120vh);
-    }
+  #ai-hs-{{ section.id }} .inner{
+    max-width: var(--container-w);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 32px);
   }
 
-  .track { position: relative; height: 100%; }
-  .sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
+  /* viewport/track */
+  #ai-hs-{{ section.id }} .viewport{ overflow:hidden; }
+  #ai-hs-{{ section.id }} .track{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: clamp(16px, 3vw, 28px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  #ai-hs-{{ section.id }} .track::-webkit-scrollbar{ display:none; }
 
-  .slider {
-    display: flex;
-    width: max-content;
-    min-width: 100%;
-    height: 100%;
-    will-change: transform;
-    gap: var(--card-gap);
-    padding: 0 calc(var(--card-gap) * 1.2);
-    align-items: center;
-  }
-
-  .slide {
-    flex: 0 0 auto;
-    height: 100vh;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .slide-content {
-    display: flex;
-    flex-direction: column;
-    width: clamp(280px, var(--card-width-mobile), var(--card-width-desktop));
-    min-width: clamp(280px, var(--card-width-mobile), var(--card-width-desktop));
+  /* card layout */
+  #ai-hs-{{ section.id }} .card{
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
     border-radius: var(--card-radius);
-    background: #ffffff;
-    padding: var(--card-padding);
-    gap: var(--card-padding);
-    box-shadow: 0 35px 80px rgba(7, 8, 29, 0.3);
-    position: relative;
-  }
-  .visual {
-    width: 100%;
-    flex: 0 0 auto;
-    aspect-ratio: var(--image-aspect);
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: 1fr;
     overflow: hidden;
-    border-radius: var(--visual-radius);
-    max-height: var(--visual-height-mobile);
   }
-  .visual img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1);
-    transition: transform 0.5s ease;
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .track{ grid-auto-columns: 100%; }
+    #ai-hs-{{ section.id }} .card{
+      grid-template-columns: var(--img-col) 1fr;
+      min-height: {{ section.settings.card_min_h }}px;
+    }
+  }
+
+  /* media (left) */
+  #ai-hs-{{ section.id }} .media{
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--img-radius);
+    margin: clamp(12px, 2.6vw, 20px);
+  }
+  #ai-hs-{{ section.id }} .media img{
+    width: 100%; height: 100%; object-fit: {{ section.settings.object_fit }};
     display: block;
+    border-radius: inherit;
   }
-  .slide-content:hover .visual img { transform: scale(1.04); }
-  .text {
-    width: 100%;
-    padding: calc(var(--card-padding) * 0.85);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    text-align: left;
-    border-radius: calc(var(--card-radius) * 0.8);
-    background: var(--slide-accent, #0d0f26);
-    color: inherit;
-    min-height: 180px;
-  }
-  .headline {
-    margin: 0;
-    line-height: 1.2;
-    font-size: var(--headline-size);
-  }
-  .subcopy {
-    margin: 0;
-    line-height: 1.5;
-    font-size: var(--body-size);
+  /* aspect ratios via CSS aspect-ratio */
+  #ai-hs-{{ section.id }} .media{ aspect-ratio: {{ section.settings.ratio_m | replace:':',' / ' }}; }
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .media{
+      margin: clamp(16px, 2.6vw, 24px);
+      aspect-ratio: {{ section.settings.ratio_d | replace:':',' / ' }};
+    }
   }
 
-  @media (min-width: var(--hs-break-desktop)) {
-    .visual { max-height: var(--visual-height-desktop); }
-    .text { min-height: 220px; }
+  /* copy (right) */
+  #ai-hs-{{ section.id }} .copy{
+    padding: clamp(18px, 3vw, 28px) clamp(18px, 3vw, 32px);
+    display: grid;
+    align-content: var(--v-align);
+    gap: clamp(10px, 2vw, 14px);
+    text-align: var(--text-align);
   }
+  #ai-hs-{{ section.id }} .title{
+    margin: 0;
+    color: var(--title-color);
+    font-weight: var(--title-weight);
+    line-height: 1.1;
+    font-size: var(--title-m);
+  }
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .title{ font-size: var(--title-d); }
+  }
+  #ai-hs-{{ section.id }} .body{
+    margin: 0;
+    color: var(--body-color);
+    font-weight: var(--body-weight);
+    line-height: 1.6;
+    font-size: var(--body-m);
+  }
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .body{ font-size: var(--body-d); }
+  }
+  #ai-hs-{{ section.id }} .bullets{
+    margin: 6px 0 0; padding: 0; list-style: none;
+    display: grid; gap: 6px; color: var(--bullet-color);
+  }
+  #ai-hs-{{ section.id }} .bullets li{
+    display:grid; grid-template-columns: 10px 1fr; gap: 8px;
+  }
+  #ai-hs-{{ section.id }} .dot{ width:6px; height:6px; border-radius:50%; background: var(--bullet-color); margin-top:.6em; }
 
-  .hs-nav {
-    position: absolute;
-    bottom: clamp(16px, 5vh, 72px);
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 20px;
-    background: rgba(7, 8, 29, 0.7);
-    border-radius: 999px;
-    backdrop-filter: blur(10px);
-    color: #fff;
-    font-family: inherit;
-    box-shadow: 0 20px 50px rgba(7, 8, 29, 0.4);
-  }
-  .hs-nav__status {
-    font-size: 15px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .hs-nav__btn {
-    width: var(--nav-size);
-    height: var(--nav-size);
-    border-radius: 50%;
-    border: none;
-    background: #cfc8ff;
-    color: #0b0c24;
-    font-size: 20px;
-    display: inline-flex;
+  /* controls cluster (centered, fixed arrow spacing) */
+  #ai-hs-{{ section.id }} .cluster{
+    display: grid;
+    grid-template-columns: var(--ctrl-size-m) calc(var(--arrow-cc) - var(--ctrl-size-m)) var(--ctrl-size-m);
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    gap: 0;
+    margin: clamp(14px, 4vw, 24px) auto 0;
+    width: max-content;
   }
-  .hs-nav__btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.2); }
-  .hs-nav__btn.is-disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    box-shadow: none;
+  #ai-hs-{{ section.id }} .btn{
+    width: var(--ctrl-size-m); height: var(--ctrl-size-m);
+    border-radius: 999px; display:grid; place-items:center;
+    border: none; cursor: pointer; transition: transform .15s ease, opacity .15s ease;
   }
-  @media (max-width: 600px) {
-    .hs-nav {
-      width: calc(100% - 32px);
-      justify-content: space-between;
-      padding: 10px 14px;
+  #ai-hs-{{ section.id }} .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  #ai-hs-{{ section.id }} .btn:active{ transform: translateY(1px) scale(.98); }
+  #ai-hs-{{ section.id }} .btn--prev{ background: var(--prev-bg); color: var(--prev-ico); }
+  #ai-hs-{{ section.id }} .btn--next{ background: var(--next-bg); color: var(--next-ico); }
+  #ai-hs-{{ section.id }} .btn svg{ width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.25; fill: none; }
+
+  #ai-hs-{{ section.id }} .bar{
+    height: var(--bar-h);
+    background: var(--bar-track);
+    border-radius: 99px;
+    position: relative; overflow: hidden;
+    width: calc(var(--arrow-cc) - var(--ctrl-size-m));
+  }
+  #ai-hs-{{ section.id }} .bar span{
+    position:absolute; inset:0 100% 0 0; background: var(--bar-fill); width:0%;
+  }
+
+  @media (min-width: 900px){
+    #ai-hs-{{ section.id }} .cluster{
+      grid-template-columns: var(--ctrl-size-d) calc(var(--arrow-cc) - var(--ctrl-size-d)) var(--ctrl-size-d);
     }
-    .hs-nav__btn { --nav-size: 46px; font-size: 18px; }
+    #ai-hs-{{ section.id }} .btn{ width: var(--ctrl-size-d); height: var(--ctrl-size-d); }
+    #ai-hs-{{ section.id }} .btn svg{ width: 26px; height: 26px; }
+    #ai-hs-{{ section.id }} .bar{ width: calc(var(--arrow-cc) - var(--ctrl-size-d)); }
   }
+
+  /* theme editor custom css passthrough */
+  {% if section.settings.custom_css != blank %}
+  #ai-hs-{{ section.id }} { {{ section.settings.custom_css }} }
+  {% endif %}
 </style>
 
-<section id="hs-{{ section.id }}">
-  <div class="track">
-    <div class="sticky">
-      <div class="slider">
-        {% for block in section.blocks %}
-          {% assign legacy_heading = 'clamp(24px,5vw,48px)' %}
-          {% assign legacy_subheading = 'clamp(14px,3vw,20px)' %}
-          {% assign computed_heading_size = block.settings.heading_size %}
-          {% assign computed_subheading_size = block.settings.subheading_size %}
-          {% if computed_heading_size == blank or computed_heading_size == legacy_heading %}
-            {% assign computed_heading_size = 'var(--headline-size)' %}
-          {% endif %}
-          {% if computed_subheading_size == blank or computed_subheading_size == legacy_subheading %}
-            {% assign computed_subheading_size = 'var(--body-size)' %}
-          {% endif %}
-          <div
-            class="slide"
-            style="--slide-accent: {{ block.settings.bg_color }};"
-          >
-            <div class="slide-content">
-              <div class="visual">
-                {% if block.settings.image %}
-                  <img
-                    src="{{ block.settings.image | image_url: width:800 }}"
-                    srcset="
-                      {{ block.settings.image | image_url: width:400 }} 400w,
-                      {{ block.settings.image | image_url: width:800 }} 800w,
-                      {{ block.settings.image | image_url: width:1400 }} 1400w"
-                    sizes="(max-width:899px) 100vw, 50vw"
-                    alt="{{ block.settings.image.alt | escape }}"
-                    loading="lazy">
-                {% endif %}
-              </div>
-              <div class="text">
-                <h2
-                  class="headline"
-                  style="
-                    color: {{ block.settings.heading_color }};
-                    font-size: {{ computed_heading_size }};
-                    font-weight: {{ block.settings.heading_weight }};
-                    text-align: {{ block.settings.heading_align }};
-                    font-family: {{ block.settings.heading_font }};
-                  "
-                >
-                  {{ block.settings.heading_text }}
-                </h2>
-                <div
-                  class="subcopy"
-                  style="
-                    color: {{ block.settings.subheading_color }};
-                    font-size: {{ computed_subheading_size }};
-                    font-weight: {{ block.settings.subheading_weight }};
-                    text-align: {{ block.settings.subheading_align }};
-                    font-family: {{ block.settings.subheading_font }};
-                  "
-                >
-                  {{ block.settings.subheading_text }}
-                </div>
-              </div>
+<section id="ai-hs-{{ section.id }}">
+  <div class="inner">
+    <div class="viewport">
+      <div class="track" id="aiTrack-{{ section.id }}" role="region" aria-label="Unbundl carousel">
+        {%- for block in section.blocks -%}
+          {%- assign items = block.settings.bullets | split: '\n' -%}
+          <article class="card" {{ block.shopify_attributes }}>
+            <figure class="media">
+              {%- if block.settings.image != blank -%}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1600 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 700 }} 700w,
+                    {{ block.settings.image | image_url: width: 1100 }} 1100w,
+                    {{ block.settings.image | image_url: width: 1600 }} 1600w"
+                  sizes="(max-width: 899px) 92vw, {{ section.settings.img_col_percent }}vw"
+                  alt="{{ block.settings.image.alt | escape }}">
+              {%- else -%}
+                <img
+                  src="https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?q=80&w=1600&auto=format&fit=crop"
+                  alt="Placeholder image">
+              {%- endif -%}
+            </figure>
+
+            <div class="copy">
+              <h3 class="title">{{ block.settings.title }}</h3>
+              <p class="body">{{ block.settings.subcopy }}</p>
+              <ul class="bullets">
+                {%- for li in items -%}
+                  {% assign l = li | strip %}
+                  {% if l != blank %}
+                    <li><span class="dot"></span><span>{{ l }}</span></li>
+                  {% endif %}
+                {%- endfor -%}
+              </ul>
             </div>
-          </div>
-        {% endfor %}
+          </article>
+        {%- endfor -%}
       </div>
-      {% if section.blocks.size > 1 %}
-        <div class="hs-nav" data-hs-nav>
-          <button class="hs-nav__btn" type="button" aria-label="Previous card" data-hs-prev>
-            &#8592;
-          </button>
-          <div class="hs-nav__status">
-            <span data-hs-current>01</span>
-            <span>/</span>
-            <span data-hs-total>{{ section.blocks.size }}</span>
-          </div>
-          <button class="hs-nav__btn" type="button" aria-label="Next card" data-hs-next>
-            &#8594;
-          </button>
-        </div>
-      {% endif %}
+    </div>
+
+    <!-- Controls cluster -->
+    <div class="cluster" id="aiCluster-{{ section.id }}">
+      <button class="btn btn--prev" id="aiPrev-{{ section.id }}" aria-label="Previous">
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H10"/><path d="M18 4 10 12l8 8"/></svg>
+      </button>
+
+      <div class="bar" aria-hidden="true"><span id="aiBar-{{ section.id }}"></span></div>
+
+      <button class="btn btn--next" id="aiNext-{{ section.id }}" aria-label="Next">
+        <svg viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h44"/><path d="M38 4l8 8-8 8"/></svg>
+      </button>
     </div>
   </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
+(() => {
+  const id = "{{ section.id }}";
+  const track = document.getElementById(`aiTrack-${id}`);
+  if (!track) return;
 
-    const sectionEl = document.getElementById('hs-{{ section.id }}');
-    if (!sectionEl) return;
+  const prev = document.getElementById(`aiPrev-${id}`);
+  const next = document.getElementById(`aiNext-${id}`);
+  const bar  = document.getElementById(`aiBar-${id}`);
 
-    const slider = sectionEl.querySelector('.slider');
-    if (!slider) return;
+  let step = 0;
 
-    const slides = gsap.utils.toArray('.slide', slider);
-    const nav = sectionEl.querySelector('[data-hs-nav]');
-    const prevBtn = nav?.querySelector('[data-hs-prev]');
-    const nextBtn = nav?.querySelector('[data-hs-next]');
-    const currentEl = nav?.querySelector('[data-hs-current]');
-    const totalEl = nav?.querySelector('[data-hs-total]');
-    const pad = (value) => String(value).padStart(2, '0');
+  function computeStep(){
+    const first = track.querySelector('.card');
+    if (!first) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap || 0);
+    step = first.getBoundingClientRect().width + gap;
+  }
 
-    if (totalEl) totalEl.textContent = pad(slides.length);
+  function updateButtons(){
+    const max = track.scrollWidth - track.clientWidth - 1;
+    prev.disabled = track.scrollLeft <= 0;
+    next.disabled = track.scrollLeft >= max;
+  }
 
-    const updateNav = (progress = 0) => {
-      if (!nav || slides.length <= 1) return;
-      const maxIndex = slides.length - 1;
-      const activeIndex = maxIndex > 0 ? Math.round(progress * maxIndex) : 0;
-      if (currentEl) currentEl.textContent = pad(activeIndex + 1);
-      prevBtn?.classList.toggle('is-disabled', activeIndex === 0);
-      nextBtn?.classList.toggle('is-disabled', activeIndex === maxIndex);
-    };
+  function updateBar(){
+    const denom = Math.max(1, track.scrollWidth - track.clientWidth);
+    const pct = Math.min(100, Math.max(0, (track.scrollLeft / denom) * 100));
+    bar.style.width = pct + '%';
+  }
 
-    const sliderAnimation = gsap.to(slider, {
-      xPercent: -99 * (slides.length - 1),
-      ease: 'none'
-    });
+  function go(dir){
+    computeStep();
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
 
-    const hsTrigger = ScrollTrigger.create({
-      trigger: sectionEl.querySelector('.track'),
-      start: 'top top',
-      end: () => '+=' + (slider.scrollWidth - window.innerWidth),
-      pin: sectionEl.querySelector('.sticky'),
-      scrub: 10,
-      invalidateOnRefresh: true,
-      animation: sliderAnimation,
-      onUpdate: (self) => updateNav(self.progress)
-    });
+  // events
+  track.addEventListener('scroll', () => { updateButtons(); updateBar(); }, { passive:true });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
 
-    const scrollToSlide = (direction) => {
-      if (slides.length <= 1) return;
-      const maxIndex = slides.length - 1;
-      const currentIndex = maxIndex > 0 ? Math.round(hsTrigger.progress * maxIndex) : 0;
-      let targetIndex = currentIndex + direction;
-      targetIndex = Math.max(0, Math.min(maxIndex, targetIndex));
-      if (targetIndex === currentIndex) return;
-      const targetProgress = maxIndex > 0 ? (targetIndex / maxIndex) : 0;
-      const distance = hsTrigger.end - hsTrigger.start;
-      const targetScroll = hsTrigger.start + targetProgress * distance;
-      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-    };
-
-    prevBtn?.addEventListener('click', () => scrollToSlide(-1));
-    nextBtn?.addEventListener('click', () => scrollToSlide(1));
-
-    updateNav(0);
-
-    window.addEventListener('resize', () => {
-      ScrollTrigger.refresh();
-      updateNav(hsTrigger?.progress || 0);
-    });
+  track.tabIndex = 0;
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
   });
+
+  // init after layout & images
+  const init = () => { computeStep(); updateButtons(); updateBar(); };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+  window.addEventListener('load', init);
+  window.addEventListener('resize', init);
+
+  // Shopify editor hot reload hooks
+  document.addEventListener('shopify:section:load', (e) => { if (e.detail.sectionId === id) init(); });
+  document.addEventListener('shopify:section:reorder', init);
+})();
 </script>
 
 {% schema %}
 {
-  "name": "Horz Scroll Responsive",
-  "max_blocks": 6,
+  "name": "ai horizontal section",
+  "class": "section",
+  "max_blocks": 8,
   "settings": [
-    {
-      "type": "range",
-      "id": "bottom_pad_mobile",
-      "label": "Extra bottom padding (mobile)",
-      "min": 0,
-      "max": 200,
-      "step": 10,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "Card layout"
-    },
-    {
-      "type": "range",
-      "id": "card_gap",
-      "label": "Card gap",
-      "min": 8,
-      "max": 80,
-      "step": 4,
-      "unit": "px",
-      "default": 32
-    },
-    {
-      "type": "range",
-      "id": "card_width_desktop",
-      "label": "Card max width (desktop)",
-      "min": 320,
-      "max": 540,
-      "step": 10,
-      "unit": "px",
-      "default": 420
-    },
-    {
-      "type": "range",
-      "id": "card_width_mobile",
-      "label": "Card width on mobile",
-      "min": 60,
-      "max": 95,
-      "step": 1,
-      "unit": "vw",
-      "default": 82
-    },
-    {
-      "type": "range",
-      "id": "card_padding",
-      "label": "Card padding",
-      "min": 12,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 28
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "label": "Card corner radius",
-      "min": 8,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 28
-    },
-    {
-      "type": "header",
-      "content": "Image"
-    },
-    {
-      "type": "select",
-      "id": "image_ratio",
-      "label": "Image ratio",
-      "options": [
-        { "value": "4 / 3", "label": "4 : 3" },
-        { "value": "16 / 9", "label": "16 : 9" },
-        { "value": "3 / 4", "label": "3 : 4" },
-        { "value": "1 / 1", "label": "Square" }
-      ],
-      "default": "4 / 3"
-    },
-    {
-      "type": "range",
-      "id": "image_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 24
-    },
-    {
-      "type": "range",
-      "id": "image_height_mobile",
-      "label": "Max image height (mobile)",
-      "min": 30,
-      "max": 90,
-      "step": 2,
-      "unit": "vh",
-      "default": 60
-    },
-    {
-      "type": "range",
-      "id": "image_height_desktop",
-      "label": "Max image height (desktop)",
-      "min": 30,
-      "max": 80,
-      "step": 2,
-      "unit": "vh",
-      "default": 54
-    },
-    {
-      "type": "header",
-      "content": "Typography"
-    },
-    {
-      "type": "range",
-      "id": "heading_size_mobile",
-      "label": "Heading size (mobile)",
-      "min": 18,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 28
-    },
-    {
-      "type": "range",
-      "id": "heading_size_desktop",
-      "label": "Heading size (desktop)",
-      "min": 28,
-      "max": 64,
-      "step": 1,
-      "unit": "px",
-      "default": 40
-    },
-    {
-      "type": "range",
-      "id": "subheading_size_mobile",
-      "label": "Body size (mobile)",
-      "min": 12,
-      "max": 28,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "subheading_size_desktop",
-      "label": "Body size (desktop)",
-      "min": 16,
-      "max": 36,
-      "step": 1,
-      "unit": "px",
-      "default": 20
-    }
+    { "type": "header", "content": "Background & container" },
+    { "type": "color", "id": "bg_start", "label": "Background start", "default": "#07081D" },
+    { "type": "color", "id": "bg_end",   "label": "Background end",   "default": "#241A6B" },
+    { "type": "range", "id": "container_w", "label": "Container max width (px)", "min": 960, "max": 1600, "step": 10, "default": 1200 },
+
+    { "type": "header", "content": "Layout & media" },
+    { "type": "range", "id": "img_col_percent", "label": "Image column width (desktop %)", "min": 40, "max": 70, "step": 1, "default": 58 },
+    { "type": "range", "id": "card_min_h", "label": "Card min-height (desktop)", "min": 360, "max": 820, "step": 10, "default": 460 },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 44, "step": 1, "default": 0 },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 36, "step": 1, "default": 0 },
+    { "type": "select", "id": "ratio_m", "label": "Image ratio (mobile)", "default": "16:10", "options": [
+      { "value": "16:10", "label": "16:10" }, { "value": "4:3", "label": "4:3" },
+      { "value": "3:2",  "label": "3:2"  }, { "value": "1:1", "label": "1:1" }
+    ]},
+    { "type": "select", "id": "ratio_d", "label": "Image ratio (desktop)", "default": "3:2", "options": [
+      { "value": "4:3", "label": "4:3" }, { "value": "3:2", "label": "3:2" }, { "value": "16:9", "label": "16:9" }
+    ]},
+    { "type": "select", "id": "object_fit", "label": "Image fit", "default": "cover", "options": [
+      { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" }
+    ]},
+
+    { "type": "header", "content": "Typography & alignment (section defaults)" },
+    { "type": "range", "id": "title_size_d", "label": "Title size desktop", "min": 32, "max": 80, "step": 1, "default": 56 },
+    { "type": "range", "id": "title_size_m", "label": "Title size mobile",  "min": 20, "max": 40, "step": 1, "default": 28 },
+    { "type": "select", "id": "title_weight", "label": "Title weight", "default": "800", "options": [
+      { "value": "700", "label": "Bold" }, { "value": "800", "label": "Extra Bold" }
+    ]},
+    { "type": "range", "id": "body_size_d", "label": "Body size desktop", "min": 14, "max": 22, "step": 1, "default": 18 },
+    { "type": "range", "id": "body_size_m", "label": "Body size mobile",  "min": 14, "max": 20, "step": 1, "default": 16 },
+    { "type": "select", "id": "body_weight", "label": "Body weight", "default": "400", "options": [
+      { "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }
+    ]},
+    { "type": "color", "id": "title_color",  "label": "Title color",  "default": "#FFFFFF" },
+    { "type": "color", "id": "body_color",   "label": "Body color",   "default": "#E6E9FF" },
+    { "type": "color", "id": "bullet_color", "label": "Bullet color", "default": "#FFFFFF" },
+    { "type": "select", "id": "text_align", "label": "Text align", "default": "left", "options": [
+      { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }
+    ]},
+    { "type": "select", "id": "v_align", "label": "Vertical align", "default": "center", "options": [
+      { "value": "start", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "end", "label": "Bottom" }
+    ]},
+
+    { "type": "header", "content": "Controls (arrows & progress)" },
+    { "type": "range", "id": "arrow_cc", "label": "Arrow center-to-center (px)", "min": 140, "max": 320, "step": 2, "default": 200 },
+    { "type": "color", "id": "prev_bg",  "label": "Prev button background", "default": "#3C51D1" },
+    { "type": "color", "id": "prev_ico", "label": "Prev icon color",        "default": "#FFFFFF" },
+    { "type": "color", "id": "next_bg",  "label": "Next button background", "default": "#EC1C24" },
+    { "type": "color", "id": "next_ico", "label": "Next icon color",        "default": "#FFFFFF" },
+    { "type": "color", "id": "bar_fill",  "label": "Progress fill",  "default": "#EC1C24" },
+    { "type": "color", "id": "bar_track", "label": "Progress track", "default": "rgba(255,255,255,0.25)" },
+    { "type": "range", "id": "bar_h", "label": "Progress height", "min": 4, "max": 10, "step": 1, "default": 6 },
+
+    { "type": "header", "content": "Custom CSS" },
+    { "type": "textarea", "id": "custom_css", "label": "Inline CSS", "default": "/* custom css */" }
   ],
   "blocks": [
     {
-      "type": "slide",
-      "name": "Slide",
+      "type": "service",
+      "name": "Service",
       "settings": [
-        { "type": "color",        "id": "bg_color",           "label": "Background Color",       "default": "#07081D" },
-        { "type": "image_picker", "id": "image",              "label": "Image" },
-        { "type": "text",         "id": "heading_text",       "label": "Heading Text",           "default": "Your Heading" },
-        { "type": "text",         "id": "heading_size",       "label": "Heading Size",           "default": "var(--headline-size)" },
-        { "type": "text",         "id": "heading_weight",     "label": "Heading Weight",         "default": "800" },
-        {
-          "type": "select",       "id": "heading_align",
-          "label": "Heading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "heading_color",      "label": "Heading Color",          "default": "#FFFFFF" },
-        { "type": "text",         "id": "heading_font",       "label": "Heading Font Family",    "default": "Mulish, sans-serif" },
-        { "type": "text",         "id": "subheading_text",    "label": "Subheading Text",        "default": "Your Subheading" },
-        { "type": "text",         "id": "subheading_size",    "label": "Subheading Size",        "default": "var(--body-size)" },
-        { "type": "text",         "id": "subheading_weight",  "label": "Subheading Weight",      "default": "600" },
-        {
-          "type": "select",       "id": "subheading_align",
-          "label": "Subheading Alignment",
-          "options":[
-            { "value":"left","label":"Left" },
-            { "value":"center","label":"Center" },
-            { "value":"right","label":"Right" }
-          ],
-          "default":"center"
-        },
-        { "type": "text",         "id": "subheading_color",   "label": "Subheading Color",       "default": "#CCCCCC" },
-        { "type": "text",         "id": "subheading_font",    "label": "Subheading Font Family", "default": "Nunito Sans, sans-serif" }
+        { "type": "image_picker", "id": "image", "label": "Image (left)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Digital Marketing" },
+        { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Every vision gets both AI efficiency and human finesse. Your brand stays recognizable, even supercharged." },
+        { "type": "textarea", "id": "bullets", "label": "Bullet items (one per line)", "default": "First item\nSecond item\nThird item" }
       ]
     }
   ],
   "presets": [
-    { "name": "Horz Scroll Responsive" }
+    {
+      "name": "ai horizontal section",
+      "blocks": [
+        { "type": "service", "settings": { "title": "SEO", "subcopy": "Massive Output. Measurable Impact.", "bullets": "Competitor Landscape Analysis\nContent Strategy\nKeyword & Audience Research\nSEO Migration\nTechnical Audits" } },
+        { "type": "service", "settings": { "title": "Digital Marketing" } },
+        { "type": "service", "settings": { "title": "Development", "subcopy": "Systems, products and platforms that scale." } }
+      ]
+    }
   ]
 }
 {% endschema %}
