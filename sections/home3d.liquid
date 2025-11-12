@@ -62,55 +62,81 @@
 
   #home3d-{{ section.id }} .home3d-rows {
     display: grid;
-    gap: clamp(18px, 3vw, 32px);
+    gap: clamp(22px, 4vw, 36px);
   }
   #home3d-{{ section.id }} .home3d-row {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(220px, 1fr);
-    gap: clamp(12px, 2vw, 24px);
     overflow: hidden;
+    padding: clamp(6px, 1vw, 12px) 0;
+    position: relative;
   }
   #home3d-{{ section.id }} .home3d-row[data-marquee="true"] {
     mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
+  #home3d-{{ section.id }} .home3d-marquee-track {
+    display: flex;
+    gap: clamp(12px, 2vw, 28px);
+    animation: home3d-marquee-left linear infinite;
+    min-width: 200%;
+  }
+  #home3d-{{ section.id }} .home3d-row[data-direction="right"] .home3d-marquee-track {
+    animation-name: home3d-marquee-right;
+  }
   #home3d-{{ section.id }} .home3d-tile {
+    flex: 0 0 clamp(220px, 24vw, 360px);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    padding: clamp(18px, 3vw, 26px);
-    border-radius: 24px;
-    background: rgba(12, 16, 40, 0.8);
+    gap: 16px;
+    padding: clamp(16px, 2.4vw, 26px);
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(9, 12, 28, 0.95), rgba(9, 12, 28, 0.65));
     border: 1px solid rgba(255,255,255,0.08);
     text-decoration: none;
     color: inherit;
-    min-height: 140px;
+    min-height: 230px;
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    transition: transform 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 20px 50px rgba(5, 6, 20, 0.55);
+    transition: transform 0.35s ease, border-color 0.35s ease;
   }
   #home3d-{{ section.id }} .home3d-tile::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--tile-accent, rgba(255,255,255,0.12));
+    background: radial-gradient(circle at 20% 20%, var(--tile-accent, rgba(255,255,255,0.25)), transparent 70%);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.35s ease;
     z-index: -1;
   }
   #home3d-{{ section.id }} .home3d-tile:hover {
-    transform: translateY(-6px);
-    border-color: var(--tile-accent, #5d74ff);
+    transform: translateY(-10px);
+    border-color: var(--tile-accent, rgba(255,255,255,0.45));
   }
-  #home3d-{{ section.id }} .home3d-tile:hover::after { opacity: 0.35; }
-  #home3d-{{ section.id }} .home3d-tile span {
-    display: block;
+  #home3d-{{ section.id }} .home3d-tile:hover::after { opacity: 0.5; }
+  #home3d-{{ section.id }} .tile-media {
+    width: 100%;
+    aspect-ratio: {{ section.settings.tile_ratio | default: '4 / 3' }};
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    background: rgba(255,255,255,0.06);
+  }
+  #home3d-{{ section.id }} .tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  #home3d-{{ section.id }} .home3d-tile:hover .tile-media img { transform: scale(1.05); }
+  #home3d-{{ section.id }} .tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   #home3d-{{ section.id }} .tile-title {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 700;
+    line-height: 1.25;
   }
   #home3d-{{ section.id }} .tile-desc {
     font-size: 0.95rem;
@@ -126,30 +152,20 @@
     0% { transform: translateX(-50%); }
     100% { transform: translateX(0); }
   }
-  #home3d-{{ section.id }} .home3d-marquee-track {
-    display: flex;
-    gap: clamp(12px, 2vw, 24px);
-    animation: home3d-marquee-left linear infinite;
-    min-width: 200%;
-  }
-  #home3d-{{ section.id }} .home3d-row[data-direction="right"] .home3d-marquee-track {
-    animation-name: home3d-marquee-right;
-  }
-
   @media (max-width: 768px) {
-    #home3d-{{ section.id }} .home3d-row {
-      grid-auto-columns: minmax(180px, 70%);
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-    }
-    #home3d-{{ section.id }} .home3d-row::-webkit-scrollbar { display: none; }
-    #home3d-{{ section.id }} .home3d-tile { scroll-snap-align: start; }
     #home3d-{{ section.id }} .home3d-row[data-marquee="true"] {
       mask-image: none;
     }
     #home3d-{{ section.id }} .home3d-marquee-track {
       animation: none;
       min-width: auto;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    #home3d-{{ section.id }} .home3d-marquee-track::-webkit-scrollbar { display: none; }
+    #home3d-{{ section.id }} .home3d-tile {
+      flex: 0 0 78vw;
+      scroll-snap-align: start;
     }
   }
 </style>
@@ -167,99 +183,233 @@
       {% endif %}
     </div>
 
-    <div class="home3d-rows">
-      <div class="home3d-row" data-marquee="true" data-direction="left">
-        <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_top }}s;">
-          {% for block in section.blocks %}
-            {% if block.type == 'tile' and block.settings.row_position == 'top' %}
-              {% render 'home3d-tile', block: block %}
-            {% endif %}
-          {% endfor %}
-          {% for block in section.blocks %}
-            {% if block.type == 'tile' and block.settings.row_position == 'top' %}
-              {% render 'home3d-tile', block: block %}
-            {% endif %}
-          {% endfor %}
-        </div>
-      </div>
+    {% assign top_row_markup = '' %}
+    {% capture top_row_markup %}
+      {% for block in section.blocks %}
+        {% if block.type == 'tile' and block.settings.row_position == 'top' %}
+          {% render 'home3d-tile', block: block %}
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign top_row_markup = top_row_markup | strip %}
 
-      <div class="home3d-row" data-marquee="true" data-direction="right">
-        <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_bottom }}s;">
-          {% for block in section.blocks %}
-            {% if block.type == 'tile' and block.settings.row_position == 'bottom' %}
-              {% render 'home3d-tile', block: block %}
-            {% endif %}
-          {% endfor %}
-          {% for block in section.blocks %}
-            {% if block.type == 'tile' and block.settings.row_position == 'bottom' %}
-              {% render 'home3d-tile', block: block %}
-            {% endif %}
-          {% endfor %}
+    {% assign bottom_row_markup = '' %}
+    {% capture bottom_row_markup %}
+      {% for block in section.blocks %}
+        {% if block.type == 'tile' and block.settings.row_position == 'bottom' %}
+          {% render 'home3d-tile', block: block %}
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign bottom_row_markup = bottom_row_markup | strip %}
+
+    <div class="home3d-rows">
+      {% if top_row_markup != blank %}
+        <div class="home3d-row" data-marquee="true" data-direction="left">
+          <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_top }}s;">
+            {{ top_row_markup }}
+            {{ top_row_markup }}
+          </div>
         </div>
-      </div>
+      {% endif %}
+
+      {% if bottom_row_markup != blank %}
+        <div class="home3d-row" data-marquee="true" data-direction="right">
+          <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_bottom }}s;">
+            {{ bottom_row_markup }}
+            {{ bottom_row_markup }}
+          </div>
+        </div>
+      {% endif %}
     </div>
   </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const canvas = document.querySelector('#home3d-{{ section.id }} [data-home3d-bg]');
-    if (!canvas) return;
+(() => {
+  const sectionId = "{{ section.id }}";
+  const init = () => {
+    const section = document.getElementById(`home3d-${sectionId}`);
+    const canvas = section?.querySelector('[data-home3d-bg]');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!section || !canvas || prefersReducedMotion) return;
+    if (section.dataset.home3dInit === 'true') return;
+    section.dataset.home3dInit = 'true';
+
     const ctx = canvas.getContext('2d');
-    let width, height, dpr;
+    if (!ctx) return;
 
-    const stars = [];
-    const STAR_COUNT = 180;
+    const BOID_COUNT = 140;
+    const boids = [];
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let animationFrame;
 
-    function resize() {
+    const resetTransform = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+
+    const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
+      resetTransform();
       ctx.scale(dpr, dpr);
-    }
+    };
 
-    function initStars() {
-      stars.length = 0;
-      for (let i = 0; i < STAR_COUNT; i++) {
-        stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: Math.random() * 2 + 0.4,
-          speed: Math.random() * 0.4 + 0.1,
-          hue: Math.random() * 60 + 210
-        });
-      }
-    }
-
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(3,3,8,0.4)';
-      ctx.fillRect(0, 0, width, height);
-      stars.forEach(star => {
-        ctx.beginPath();
-        ctx.fillStyle = `hsla(${star.hue}, 80%, 70%, 0.8)`;
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fill();
-        star.y += star.speed;
-        if (star.y > height) {
-          star.y = -star.size;
-          star.x = Math.random() * width;
-        }
-      });
-      requestAnimationFrame(animate);
-    }
-
-    resize();
-    initStars();
-    animate();
-    window.addEventListener('resize', () => {
-      ctx.setTransform(1,0,0,1,0,0);
-      resize();
-      initStars();
+    const spawnBoid = () => ({
+      x: Math.random() * width,
+      y: Math.random() * (height * 0.55),
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: (Math.random() - 0.5) * 1.2,
+      size: Math.random() * 1.8 + 0.5,
+      hue: 260 + Math.random() * 60,
+      history: []
     });
+
+    const initBoids = () => {
+      boids.length = 0;
+      for (let i = 0; i < BOID_COUNT; i++) {
+        boids.push(spawnBoid());
+      }
+    };
+
+    const limitVector = (vec, limit) => {
+      const mag = Math.hypot(vec.x, vec.y);
+      if (mag > limit && mag > 0) {
+        vec.x = (vec.x / mag) * limit;
+        vec.y = (vec.y / mag) * limit;
+      }
+      return vec;
+    };
+
+    const draw = () => {
+      ctx.fillStyle = 'rgba(2, 2, 8, 0.22)';
+      ctx.fillRect(0, 0, width, height);
+      const time = performance.now() * 0.0004;
+      const bandHeight = height * 0.55;
+      const waveAmplitude = Math.max(40, width * 0.04);
+      const fadeGradient = ctx.createLinearGradient(0, bandHeight, 0, height);
+      fadeGradient.addColorStop(0, 'rgba(3,3,10,0)');
+      fadeGradient.addColorStop(1, 'rgba(3,3,10,0.95)');
+      ctx.fillStyle = fadeGradient;
+      ctx.fillRect(0, bandHeight, width, height - bandHeight);
+
+      boids.forEach((boid, index) => {
+        let alignment = { x: 0, y: 0 };
+        let cohesion = { x: 0, y: 0 };
+        let separation = { x: 0, y: 0 };
+        let countAlign = 0;
+        let countCohesion = 0;
+
+        for (let i = 0; i < boids.length; i++) {
+          if (i === index) continue;
+          const other = boids[i];
+          const dx = other.x - boid.x;
+          const dy = other.y - boid.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 110) {
+            alignment.x += other.vx;
+            alignment.y += other.vy;
+            countAlign++;
+          }
+          if (distance < 150) {
+            cohesion.x += other.x;
+            cohesion.y += other.y;
+            countCohesion++;
+          }
+          if (distance < 40 && distance > 0) {
+            separation.x -= dx / distance;
+            separation.y -= dy / distance;
+          }
+        }
+
+        if (countAlign > 0) {
+          alignment.x /= countAlign;
+          alignment.y /= countAlign;
+          alignment = limitVector(alignment, 1.6);
+        }
+
+        if (countCohesion > 0) {
+          cohesion.x = cohesion.x / countCohesion - boid.x;
+          cohesion.y = cohesion.y / countCohesion - boid.y;
+          cohesion = limitVector(cohesion, 1.2);
+        }
+
+        separation = limitVector(separation, 1.4);
+
+        boid.vx += alignment.x * 0.05 + cohesion.x * 0.01 + separation.x * 0.15;
+        boid.vy += alignment.y * 0.05 + cohesion.y * 0.01 + separation.y * 0.15;
+
+        const waveTarget = bandHeight * 0.5 + Math.sin((boid.x / width) * Math.PI * 2 + time * 6) * waveAmplitude;
+        boid.vy += (waveTarget - boid.y) * 0.0008;
+
+        boid.vx += Math.sin(time * 4 + boid.y * 0.01) * 0.02;
+        boid.vy += Math.cos(time * 4 + boid.x * 0.01) * 0.02;
+
+        const velocity = limitVector({ x: boid.vx, y: boid.vy }, 2.3);
+        boid.vx = velocity.x;
+        boid.vy = velocity.y;
+
+        boid.x += boid.vx;
+        boid.y += boid.vy;
+
+        if (boid.x < -20) boid.x = width + 20;
+        if (boid.x > width + 20) boid.x = -20;
+        if (boid.y < 0) boid.y = bandHeight * 0.1;
+        if (boid.y > bandHeight) boid.y = bandHeight - 10;
+
+        boid.history.unshift({ x: boid.x, y: boid.y });
+        if (boid.history.length > 6) boid.history.pop();
+
+        ctx.beginPath();
+        ctx.moveTo(boid.x, boid.y);
+        boid.history.forEach((point) => ctx.lineTo(point.x, point.y));
+        ctx.strokeStyle = `hsla(${boid.hue}, 80%, 70%, 0.2)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${boid.hue}, 85%, 75%, 0.9)`;
+        ctx.arc(boid.x, boid.y, boid.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      animationFrame = requestAnimationFrame(draw);
+    };
+
+    const handleResize = () => {
+      resize();
+      initBoids();
+    };
+
+    handleResize();
+    draw();
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('shopify:section:unload', (event) => {
+      if (event.detail.sectionId === sectionId) {
+        cancelAnimationFrame(animationFrame);
+        window.removeEventListener('resize', handleResize);
+        const target = document.getElementById(`home3d-${sectionId}`);
+        target?.removeAttribute('data-home3d-init');
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  document.addEventListener('shopify:section:load', (event) => {
+    if (event.detail.sectionId === "{{ section.id }}") {
+      init();
+    }
   });
+})();
 </script>
 
 {% schema %}
@@ -273,13 +423,19 @@
     { "type": "color", "id": "bg_color", "label": "Background base", "default": "#030303" },
     { "type": "color", "id": "bg_glow", "label": "Background glow", "default": "#112066" },
     { "type": "range", "id": "row_speed_top", "label": "Top row marquee speed (s)", "min": 10, "max": 80, "step": 2, "default": 36 },
-    { "type": "range", "id": "row_speed_bottom", "label": "Bottom row marquee speed (s)", "min": 10, "max": 80, "step": 2, "default": 44 }
+    { "type": "range", "id": "row_speed_bottom", "label": "Bottom row marquee speed (s)", "min": 10, "max": 80, "step": 2, "default": 44 },
+    { "type": "select", "id": "tile_ratio", "label": "Tile image ratio", "default": "16 / 9", "options": [
+      { "value": "16 / 9", "label": "16 : 9" },
+      { "value": "4 / 3", "label": "4 : 3" },
+      { "value": "1 / 1", "label": "1 : 1" }
+    ]}
   ],
   "blocks": [
     {
       "type": "tile",
       "name": "Tile",
       "settings": [
+        { "type": "image_picker", "id": "image", "label": "Tile image" },
         { "type": "select", "id": "row_position", "label": "Row", "default": "top", "options": [
           { "value": "top", "label": "Top row" },
           { "value": "bottom", "label": "Bottom row" }
