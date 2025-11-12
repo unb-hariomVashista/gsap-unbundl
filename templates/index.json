@@ -50,29 +50,32 @@
         "zoom_duration_ms": 1600
       }
     },
-    "hero3d_drHNaR": {
-      "type": "Hero3d",
-      "name": "Unbundl Celestial Flow",
+    "home3d_Uj76VX": {
+      "type": "home3d",
+      "blocks": {
+        "tile_F7kbxP": {
+          "type": "tile",
+          "settings": {
+            "row_position": "top",
+            "title": "Performance Max Ads",
+            "description": "lkjsfafja",
+            "link": "",
+            "accent": "#635bff"
+          }
+        }
+      },
+      "block_order": [
+        "tile_F7kbxP"
+      ],
+      "name": "Home 3D Banner",
       "settings": {
-        "headline": "AI Excellence Redefined",
-        "subtitle": "Where cutting-edge technology meets creative vision.",
-        "xl": 104,
-        "l": 22,
-        "m": 38,
-        "s": 14,
-        "gutter_d": 120,
-        "gutter_m": 20,
-        "content_pad": 32,
-        "vertical_align": "center",
-        "bg_from": "#111145",
-        "bg_to": "#07081D",
-        "enable_canvas_bg": true,
-        "canvas_line_alpha_x100": 8,
-        "canvas_accum_fade_x100": 5,
-        "canvas_bg_fade_x100": 10,
-        "canvas_bloom_blur": 12,
-        "canvas_bloom_alpha_x100": 90,
-        "canvas_density": 3
+        "pretitle": "UNBUNDL LABS",
+        "heading": "We are an AI Digital Transformation Company",
+        "subcopy": "Empowering businesses with intelligent solutions that drive innovation, efficiency, and growth in the digital age.",
+        "bg_color": "#030303",
+        "bg_glow": "#112066",
+        "row_speed_top": 26,
+        "row_speed_bottom": 44
       }
     },
     "capability_pool_X43L3y": {
@@ -782,7 +785,7 @@
   },
   "order": [
     "hero_uiux_6thqqV",
-    "hero3d_drHNaR",
+    "home3d_Uj76VX",
     "capability_pool_X43L3y",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
