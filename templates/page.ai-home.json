@@ -161,7 +161,27 @@
         "logo9": "shopify://shop_images/image_410.png",
         "logo10": "shopify://shop_images/Musclemind_-logo_cf446848-5e4a-43e4-8afa-3736ab32634d.png",
         "logo11": "shopify://shop_images/image_409.png",
-        "logo12": "shopify://shop_images/Frame_2147224351.png"
+        "logo12": "shopify://shop_images/Frame_2147224351.png",
+        "background_color": "#0b0e1c",
+        "text_color": "#ffffff",
+        "accent_color": "#6a83ff",
+        "padding_y": 100,
+        "padding_x": 20,
+        "content_max_width": 1200,
+        "logo_gap": 80,
+        "logo_height_desktop": 60,
+        "logo_height_mobile": 40,
+        "animation_mode": "continuous",
+        "row1_duration": 120,
+        "row2_duration": 140,
+        "reverse_second_row": true,
+        "pause_on_hover": true,
+        "enable_inertia": true,
+        "inertia_multiplier": 2,
+        "enable_edge_blur": true,
+        "blur_color": "#0b0e1c",
+        "blur_width": 120,
+        "blur_strength": 24
       }
     },
     "ai_features_spotlight_yN4pwd": {
@@ -857,66 +877,6 @@
         "pad_t": 96,
         "pad_b": 96
       }
-    },
-    "aihorizontalshowcase_d6yHp6": {
-      "type": "aihorizontalshowcase",
-      "blocks": {
-        "service_mXag7P": {
-          "type": "service",
-          "settings": {
-            "image": "shopify://shop_images/Gen4_Sneaker_worn_by_an_athletic_figure_with_long_socks_stands_on_the_vibrant_background_o_35696759.png",
-            "title": "AI is your new creative standard.",
-            "subcopy": "We compress three days into three hours and keep the craft. Designed a sample shot for Onitsuka Tiger",
-            "bullets": ""
-          }
-        },
-        "service_MhYH4g": {
-          "type": "service",
-          "settings": {
-            "image": "shopify://shop_images/New_Project_cdc04709-4c60-4e43-ab5e-bf40ba92d1aa.png",
-            "title": "Custom Models: Your brand. Your AI.",
-            "subcopy": "We don’t prompt our way to luck—we train. Unbundl fine-tunes image + text models on your product shots, guidelines, and past winners to spin out on-brand visuals at scale. New lines launch with assets day-one, not day-thirty.",
-            "bullets": ""
-          }
-        }
-      },
-      "block_order": [
-        "service_mXag7P",
-        "service_MhYH4g"
-      ],
-      "name": "ai horizontal section",
-      "settings": {
-        "bg_start": "#07081d",
-        "bg_end": "#07081d",
-        "container_w": 1600,
-        "img_col_percent": 66,
-        "card_min_h": 690,
-        "card_radius": 0,
-        "image_radius": 0,
-        "ratio_m": "3:2",
-        "ratio_d": "3:2",
-        "object_fit": "cover",
-        "title_size_d": 56,
-        "title_size_m": 28,
-        "title_weight": "800",
-        "body_size_d": 18,
-        "body_size_m": 16,
-        "body_weight": "400",
-        "title_color": "#ffffff",
-        "body_color": "#e6e9ff",
-        "bullet_color": "#ffffff",
-        "text_align": "left",
-        "v_align": "center",
-        "arrow_cc": 200,
-        "prev_bg": "#2146ff",
-        "prev_ico": "#ffffff",
-        "next_bg": "#2146ff",
-        "next_ico": "#ffffff",
-        "bar_fill": "#87f9ac",
-        "bar_track": "#ffffff40",
-        "bar_h": 6,
-        "custom_css": "/* custom css */"
-      }
     }
   },
   "order": [
@@ -929,7 +889,6 @@
     "aimediacallout_9jbz6f",
     "scroller",
     "lead_capture_cM4jqn",
-    "aifa_qs_GF47YC",
-    "aihorizontalshowcase_d6yHp6"
+    "aifa_qs_GF47YC"
   ]
 }
