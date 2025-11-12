@@ -74,6 +74,94 @@
         "blur_strength": 24
       }
     },
+    "scroller": {
+      "type": "scrolling-statics",
+      "blocks": {
+        "image_iyRgtF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Ai_Consulting.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_AUYQtr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/packaging.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_6BLL6N": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/ad_creatives.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_rAeywH": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/web.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_7yXaVr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/video.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_P4bHAB": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/marketing_strategy.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_an8Wm3": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/PPT.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_J34pdg": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/brand_identity.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_TiNtzF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/motion_c816079c-5114-478e-bb14-e491be9aafd2.jpg",
+            "alt": "Scrolling image"
+          }
+        }
+      },
+      "block_order": [
+        "image_iyRgtF",
+        "image_AUYQtr",
+        "image_6BLL6N",
+        "image_rAeywH",
+        "image_7yXaVr",
+        "image_P4bHAB",
+        "image_an8Wm3",
+        "image_J34pdg",
+        "image_TiNtzF"
+      ],
+      "settings": {
+        "bg_color": "#07081d",
+        "pad_top": 80,
+        "pad_bottom": 80,
+        "gap": 24,
+        "img_height": 320,
+        "radius": 4,
+        "speed": 30
+      }
+    },
     "ai_features_spotlight_yN4pwd": {
       "type": "AIFeaturesSpotlight",
       "blocks": {
@@ -544,94 +632,6 @@
         "btn_hover_text": "#ffffff"
       }
     },
-    "scroller": {
-      "type": "scrolling-statics",
-      "blocks": {
-        "image_iyRgtF": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Ai_Consulting.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_AUYQtr": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/packaging.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_6BLL6N": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/ad_creatives.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_rAeywH": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/web.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_7yXaVr": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/video.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_P4bHAB": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/marketing_strategy.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_an8Wm3": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/PPT.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_J34pdg": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/brand_identity.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_TiNtzF": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/motion_c816079c-5114-478e-bb14-e491be9aafd2.jpg",
-            "alt": "Scrolling image"
-          }
-        }
-      },
-      "block_order": [
-        "image_iyRgtF",
-        "image_AUYQtr",
-        "image_6BLL6N",
-        "image_rAeywH",
-        "image_7yXaVr",
-        "image_P4bHAB",
-        "image_an8Wm3",
-        "image_J34pdg",
-        "image_TiNtzF"
-      ],
-      "settings": {
-        "bg_color": "#07081d",
-        "pad_top": 80,
-        "pad_bottom": 80,
-        "gap": 24,
-        "img_height": 320,
-        "radius": 4,
-        "speed": 30
-      }
-    },
     "lead_capture_cM4jqn": {
       "type": "lead-capture",
       "name": "Lead Capture",
@@ -772,11 +772,11 @@
   "order": [
     "hero3d_4Hx66A",
     "client_logo_marquee_TkcCFk",
+    "scroller",
     "ai_features_spotlight_yN4pwd",
     "aipoweredproduction_4jfrnN",
     "aiprocess_U3CKYx",
     "aimediacallout_9jbz6f",
-    "scroller",
     "lead_capture_cM4jqn",
     "aifa_qs_GF47YC"
   ]
