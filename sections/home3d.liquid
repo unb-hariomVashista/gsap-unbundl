@@ -129,7 +129,10 @@
     predatorRadius: {{ section.settings.predator_radius }},
     cursorHalo: {{ section.settings.cursor_halo }},
     minAgents: 400,
-    gridCell: 48
+    gridCell: 48,
+    maxAgents: {{ section.settings.max_agents }},
+    targetFPS: {{ section.settings.target_fps }},
+    performanceProfile: '{{ section.settings.performance_profile }}'
   };
 
   const state = {
@@ -152,15 +155,31 @@
   };
 
   const ctx = canvas.getContext('2d');
-  const neighborIdx = new Int16Array(7);
-  const neighborDist = new Float32Array(7);
+  const neighborCap = config.performanceProfile === 'lite' ? 5 : 7;
+  const neighborIdx = new Int16Array(neighborCap);
+  const neighborDist = new Float32Array(neighborCap);
+  const frameInterval = 1000 / config.targetFPS;
+  let lastFrameTime = 0;
+  const radiusScale = config.performanceProfile === 'lite' ? 0.88 : 1;
+  const swirlScale = config.performanceProfile === 'lite' ? 0.85 : 1;
+  const noiseScale = config.performanceProfile === 'lite' ? 0.75 : 1;
+  const pointerScale = config.performanceProfile === 'lite' ? 0.85 : 1;
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const limitVec = (x, y, max) => {
+    const mag = Math.hypot(x, y);
+    if (mag > max && mag > 0) {
+      const s = max / mag;
+      return [x * s, y * s];
+    }
+    return [x, y];
+  };
 
   const targetCount = () => {
     const base = Math.max(config.minAgents, config.densityBase);
-    const areaScale = (state.width * state.height) / (1440 * 800);
-    return Math.max(config.minAgents, Math.round(base * areaScale));
+    const areaScale = Math.min(1.4, (state.width * state.height) / (1440 * 800));
+    const desired = Math.round(base * areaScale);
+    return Math.min(config.maxAgents, Math.max(config.minAgents, desired));
   };
 
   const buildGrid = () => {
@@ -234,14 +253,14 @@
   };
 
   const gatherNeighbors = (index, radius) => {
-    const maxCount = 7;
+    const maxCount = neighborCap;
     const radSq = radius * radius;
     const cx = state.x[index];
     const cy = state.y[index];
     let farthest = -1;
     let farIdx = -1;
     let count = 0;
-    const searchCells = Math.ceil(radius / config.gridCell) + 1;
+    const searchCells = Math.ceil(radius / config.gridCell) + (config.performanceProfile === 'lite' ? 0 : 1);
     const baseCol = Math.floor(cx / config.gridCell);
     const baseRow = Math.floor(cy / config.gridCell);
 
@@ -297,6 +316,11 @@
   };
 
   const step = (time) => {
+    if (time - lastFrameTime < frameInterval) {
+      state.rafId = requestAnimationFrame(step);
+      return;
+    }
+    lastFrameTime = time;
     state.frame++;
     state.rafId = requestAnimationFrame(step);
     ctx.fillStyle = `rgba(0,0,0,${config.trails})`;
@@ -312,11 +336,14 @@
 
     const centerX = state.width * 0.5;
     const centerY = state.height * 0.35;
+    const alignRadius = config.alignRadius * radiusScale;
+    const cohereRadius = config.cohereRadius * radiusScale;
+    const neighborRadius = Math.max(alignRadius, cohereRadius);
 
     for (let i = 0; i < state.count; i++) {
       let axTotal = 0;
       let ayTotal = 0;
-      const neighborCount = gatherNeighbors(i, Math.max(config.alignRadius, config.cohereRadius));
+      const neighborCount = gatherNeighbors(i, neighborRadius);
 
       if (neighborCount) {
         let alignX = 0, alignY = 0;
@@ -358,20 +385,20 @@
       const dx = state.x[i] - centerX;
       const dy = state.y[i] - centerY;
       const dist = Math.max(60, Math.hypot(dx, dy));
-      const swirl = config.swirlStrength * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
+      const swirl = (config.swirlStrength * swirlScale) * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
       axTotal += (-dy / dist) * swirl;
       ayTotal += (dx / dist) * swirl;
 
       const noisePhase = i * 0.37 + state.frame * 0.005;
-      axTotal += Math.sin(noisePhase * 2.1) * config.noiseStrength;
-      ayTotal += Math.cos(noisePhase * 1.7) * config.noiseStrength;
+      axTotal += Math.sin(noisePhase * 2.1) * config.noiseStrength * noiseScale;
+      ayTotal += Math.cos(noisePhase * 1.7) * config.noiseStrength * noiseScale;
 
       if (state.mouse.active) {
         const mdx = state.mouse.x - state.x[i];
         const mdy = state.mouse.y - state.y[i];
         const d = Math.hypot(mdx, mdy) + 1e-4;
         if (d < config.predatorRadius) {
-          const strength = (1 - d / config.predatorRadius) * config.mouseInfluence;
+          const strength = (1 - d / config.predatorRadius) * config.mouseInfluence * pointerScale;
           if (state.mouse.grab) {
             axTotal += (mdx / d) * strength;
             ayTotal += (mdy / d) * strength;
@@ -479,6 +506,12 @@
     { "type": "range", "id": "density_base", "label": "Density base", "min": 600, "max": 3000, "step": 100, "default": 1600 },
     { "type": "range", "id": "dot_size", "label": "Dot base size", "min": 1.0, "max": 4.0, "step": 0.1, "default": 2.0 },
     { "type": "range", "id": "trail_opacity", "label": "Trail opacity (percent)", "min": 5, "max": 40, "step": 1, "default": 12 },
+    { "type": "range", "id": "max_agents", "label": "Agent cap", "min": 400, "max": 2000, "step": 100, "default": 1400 },
+    { "type": "range", "id": "target_fps", "label": "Target FPS", "min": 24, "max": 60, "step": 6, "default": 48 },
+    { "type": "select", "id": "performance_profile", "label": "Performance profile", "default": "balanced", "options": [
+      { "value": "balanced", "label": "Balanced" },
+      { "value": "lite", "label": "Battery saver" }
+    ]},
 
     { "type": "header", "content": "Motion" },
     { "type": "range", "id": "max_speed", "label": "Max speed", "min": 1.0, "max": 3.5, "step": 0.1, "default": 2.4 },
