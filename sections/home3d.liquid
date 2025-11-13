@@ -143,6 +143,8 @@
     gridCell: 48
   };
 
+  const pointerIsCoarse = window.matchMedia('(pointer: coarse)').matches;
+
   const state = {
     width: 0,
     height: 0,
@@ -163,13 +165,15 @@
   };
 
   const ctx = canvas.getContext('2d');
-  const pickCtx = document.createElement('canvas').getContext('2d');
+  const pickCanvas = document.createElement('canvas');
+  const pickCtx = pickCanvas.getContext('2d');
   const baseLogoPath = new Path2D('M15.0586 0.00390625C17.9405 0.0711522 20.3118 2.19687 20.7588 4.96875C20.8077 5.11227 20.8359 5.2657 20.8359 5.42578V5.91797L20.8281 6.22266C20.743 7.9015 19.9565 9.39413 18.7578 10.418C20.0286 11.5033 20.8359 13.1158 20.8359 14.918C20.8359 18.1862 18.1862 20.8359 14.918 20.8359H5.91797C2.64978 20.8359 1.54611e-06 18.1862 0 14.918V14.707C0 14.6396 0.00750586 14.5737 0.0166016 14.5088C0.128372 12.8728 0.903725 11.4205 2.07715 10.418C0.806716 9.3326 0 7.71989 0 5.91797C2.03085e-06 2.69845 2.57152 0.0821765 5.77246 0.00488281C5.7974 0.00357698 5.82239 7.66317e-09 5.84766 0H14.9883C15.0119 7.77032e-08 15.0353 0.00276551 15.0586 0.00390625ZM5.91797 11.8359C4.26866 11.8359 2.9222 13.1309 2.83984 14.7598L2.83594 14.918L2.83984 15.0762C2.9222 16.705 4.26866 18 5.91797 18C7.62034 18 9 16.6203 9 14.918V11.8359H5.91797ZM11.8359 14.918C11.8359 16.0472 11.5186 17.1023 10.9697 18H14.918C16.6203 18 18 16.6203 18 14.918C18 13.2156 16.6203 11.8359 14.918 11.8359H11.8359V14.918ZM5.75684 2.83984C4.12938 2.92365 2.83594 4.26965 2.83594 5.91797C2.83594 7.62034 4.2156 9 5.91797 9H9V5.91797C9 4.78887 9.31652 3.73358 9.86523 2.83594H5.91504L5.75684 2.83984ZM14.7549 2.83984C13.1284 2.92462 11.8359 4.2703 11.8359 5.91797V9H14.918L15.0762 8.99609C16.705 8.91374 18 7.56727 18 5.91797C18 4.2703 16.7076 2.92461 15.0811 2.83984L14.9229 2.83594H14.9131L14.7549 2.83984Z');
   let scaledLogoPath = null;
   let logoScale = 1;
   let logoOffsetX = 0;
   let logoOffsetY = 0;
   const logoCenter = { x: 0, y: 0 };
+  let logoRadius = 0;
 
   const neighborCap = 7;
   const neighborIdx = new Int16Array(neighborCap);
@@ -239,6 +243,7 @@
     logoOffsetY = state.height * 0.5 - heightPx / 2;
     logoCenter.x = logoOffsetX + widthPx / 2;
     logoCenter.y = logoOffsetY + heightPx / 2;
+    logoRadius = Math.max(widthPx, heightPx) * 0.55;
 
     const matrix = new DOMMatrix();
     matrix.a = logoScale;
@@ -247,6 +252,23 @@
     matrix.f = logoOffsetY;
     scaledLogoPath = new Path2D();
     scaledLogoPath.addPath(baseLogoPath, matrix);
+
+    pickCanvas.width = state.width;
+    pickCanvas.height = state.height;
+    pickCtx.setTransform(1, 0, 0, 1, 0, 0);
+    pickCtx.clearRect(0, 0, pickCanvas.width, pickCanvas.height);
+    pickCtx.fill(scaledLogoPath);
+  };
+
+  const respawnAtLogo = (i) => {
+    const r = logoRadius * 0.5 * Math.sqrt(Math.random());
+    const theta = Math.random() * Math.PI * 2;
+    state.x[i] = logoCenter.x + Math.cos(theta) * r;
+    state.y[i] = logoCenter.y + Math.sin(theta) * r;
+    const tangent = { x: -Math.sin(theta), y: Math.cos(theta) };
+    const speed = config.maxSpeed * 0.6;
+    state.vx[i] = tangent.x * speed;
+    state.vy[i] = tangent.y * speed;
   };
 
   const seed = () => {
@@ -260,17 +282,8 @@
     state.hue = new Float32Array(state.count);
     state.size = new Float32Array(state.count);
 
-    const cx = state.width * 0.5;
-    const cy = state.height * 0.55;
-    const radius = Math.min(state.width, state.height) * 0.38;
-
     for (let i = 0; i < state.count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const dist = radius * Math.pow(Math.random(), 0.5);
-      state.x[i] = cx + Math.cos(angle) * dist;
-      state.y[i] = cy + Math.sin(angle) * dist;
-      state.vx[i] = -Math.sin(angle) * rand(0.4, 1.2);
-      state.vy[i] = Math.cos(angle) * rand(0.4, 1.2);
+      respawnAtLogo(i);
       state.hue[i] = config.hueBase + rand(-config.hueRange, config.hueRange);
       state.size[i] = Math.max(0.35, config.dotSize + rand(-0.6, 0.6));
     }
@@ -457,6 +470,8 @@
       ctx.fill();
     }
 
+    const limitBox = logoRadius * 1.8;
+
     for (let i = 0; i < state.count; i++) {
       const [ax, ay] = applyBehaviours(i);
       let vx = state.vx[i] + ax;
@@ -467,18 +482,11 @@
       state.x[i] += vx;
       state.y[i] += vy;
 
-      const margin = config.edgeMargin;
-      if (state.x[i] < -margin || state.x[i] > state.width + margin || state.y[i] < -margin || state.y[i] > state.height + margin) {
-        state.x[i] = logoCenter.x + rand(-50, 50);
-        state.y[i] = logoCenter.y + rand(-50, 50);
-      }
-
-      if (scaledLogoPath && !pickCtx.isPointInPath(scaledLogoPath, state.x[i], state.y[i])) {
-        const dx = state.x[i] - logoCenter.x;
-        const dy = state.y[i] - logoCenter.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        state.x[i] -= (dx / dist) * config.logoDrag * 10;
-        state.y[i] -= (dy / dist) * config.logoDrag * 10;
+      const dxCenter = state.x[i] - logoCenter.x;
+      const dyCenter = state.y[i] - logoCenter.y;
+      if (Math.abs(dxCenter) > limitBox || Math.abs(dyCenter) > limitBox) {
+        respawnAtLogo(i);
+        continue;
       }
 
       const density = gatherNeighbors(i, config.alignRadius) / neighborCap;
@@ -499,6 +507,7 @@
   };
 
   const handlePointer = (event) => {
+    if (pointerIsCoarse) return;
     const rect = canvas.getBoundingClientRect();
     const point = event.touches ? event.touches[0] : event;
     state.mouse.x = point.clientX - rect.left;
@@ -506,10 +515,11 @@
     state.mouse.active = true;
   };
   const handleLeave = () => {
+    if (pointerIsCoarse) return;
     state.mouse.active = false;
     state.mouse.grab = false;
   };
-  const handleDown = () => { state.mouse.grab = true; };
+  const handleDown = () => { if (!pointerIsCoarse) state.mouse.grab = true; };
   const handleUp = () => { state.mouse.grab = false; };
 
   const resize = () => {
@@ -530,10 +540,12 @@
   state.resizeObserver = new ResizeObserver(resize);
   state.resizeObserver.observe(section);
   window.addEventListener('resize', resize);
-  canvas.addEventListener('pointermove', handlePointer, { passive: true });
-  canvas.addEventListener('pointerleave', handleLeave, { passive: true });
-  canvas.addEventListener('pointerdown', handleDown, { passive: true });
-  window.addEventListener('pointerup', handleUp, { passive: true });
+  if (!pointerIsCoarse) {
+    canvas.addEventListener('pointermove', handlePointer, { passive: true });
+    canvas.addEventListener('pointerleave', handleLeave, { passive: true });
+    canvas.addEventListener('pointerdown', handleDown, { passive: true });
+    window.addEventListener('pointerup', handleUp, { passive: true });
+  }
 
   resize();
   ctx.fillStyle = '{{ section.settings.bg_from }}';
@@ -544,10 +556,12 @@
     cancelAnimationFrame(state.rafId);
     state.resizeObserver.disconnect();
     window.removeEventListener('resize', resize);
-    canvas.removeEventListener('pointermove', handlePointer);
-    canvas.removeEventListener('pointerleave', handleLeave);
-    canvas.removeEventListener('pointerdown', handleDown);
-    window.removeEventListener('pointerup', handleUp);
+    if (!pointerIsCoarse) {
+      canvas.removeEventListener('pointermove', handlePointer);
+      canvas.removeEventListener('pointerleave', handleLeave);
+      canvas.removeEventListener('pointerdown', handleDown);
+      window.removeEventListener('pointerup', handleUp);
+    }
   };
 
   document.addEventListener('shopify:section:unload', (event) => {
