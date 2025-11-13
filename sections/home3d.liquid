@@ -1,8 +1,8 @@
 {% comment %}
-  Murmuration Hero — Shopify liquid version of the React prototype.
-  • Canvas-based 7-neighbor flock (typed arrays + spatial hash) with swirl + noise
-  • Pointer interacts (repel by default, click/press to attract)
-  • Fully themeable copy, CTA, gradient, physics controls
+  Murmuration Hero — liquid port of the React demo.
+  • Thousands of agents follow 7-neighbour rules + curl-noise flow
+  • Pointer repels, press/touch to attract; scripted events (flash, vacuole, sweep)
+  • Theme settings expose every physics knob so the flock can be tuned live
 {% endcomment %}
 
 <style>
@@ -19,8 +19,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 55%),
-                radial-gradient(circle at 80% 10%, rgba(255,255,255,0.04), transparent 60%);
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 60%),
+      radial-gradient(circle at 60% 0%, rgba(255,255,255,0.05), transparent 70%);
     mix-blend-mode: screen;
     z-index: 0;
   }
@@ -35,12 +36,13 @@
   #murmur-{{ section.id }} .murmur__inner {
     position: relative;
     z-index: 2;
-    max-width: min(1180px, 90vw);
+    max-width: min(1180px, 92vw);
     margin: 0 auto;
     padding: clamp(64px, 10vw, 120px) clamp(20px, 4vw, 60px) clamp(72px, 12vw, 160px);
     display: flex;
     flex-direction: column;
     gap: clamp(16px, 2vw, 32px);
+    text-align: left;
   }
   #murmur-{{ section.id }} .murmur__pretitle {
     text-transform: uppercase;
@@ -50,36 +52,35 @@
   }
   #murmur-{{ section.id }} .murmur__heading {
     margin: 0;
-    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-size: clamp(2.8rem, 6vw, 5.6rem);
     line-height: 1.05;
     font-weight: 900;
   }
   #murmur-{{ section.id }} .murmur__subcopy {
     margin: 0;
-    max-width: 720px;
+    max-width: 740px;
     font-size: clamp(1rem, 2vw, 1.4rem);
-    color: rgba(255,255,255,0.82);
     line-height: 1.65;
+    color: rgba(255,255,255,0.82);
   }
   #murmur-{{ section.id }} .murmur__cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: fit-content;
-    min-width: 150px;
+    min-width: 160px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.08);
-    padding: 14px 32px;
-    color: #fff;
-    font-weight: 600;
+    padding: 14px 38px;
     text-decoration: none;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.25);
     backdrop-filter: blur(8px);
     transition: transform 0.2s ease, background 0.2s ease;
   }
   #murmur-{{ section.id }} .murmur__cta:hover {
     transform: translateY(-2px);
-    background: rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.18);
   }
 </style>
 
@@ -107,21 +108,23 @@
   const section = document.getElementById(`murmur-${sectionId}`);
   if (!section) return;
   const canvas = section.querySelector('canvas');
-  const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduce) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
 
   const config = {
     densityBase: {{ section.settings.density_base }},
     dotSize: {{ section.settings.dot_size | times: 1 }},
-    trails: {{ section.settings.trail_opacity | divided_by: 100.0 }},
+    trailAlpha: {{ section.settings.trail_opacity | divided_by: 100.0 }},
     maxSpeed: {{ section.settings.max_speed | times: 1 }},
-    maxForce: {{ section.settings.max_force | divided_by: 100.0 }},
+    maxForce: {{ section.settings.max_force_percent | divided_by: 100.0 }},
     alignRadius: {{ section.settings.align_radius }},
     cohereRadius: {{ section.settings.cohere_radius }},
     separateRadius: {{ section.settings.separate_radius }},
     edgeMargin: {{ section.settings.edge_margin }},
-    swirlStrength: {{ section.settings.vortex_strength | divided_by: 100.0 }},
-    noiseStrength: {{ section.settings.noise_strength | divided_by: 100.0 }},
+    vortex: {{ section.settings.vortex_percent | divided_by: 100.0 }},
+    flowScale: {{ section.settings.flow_scale_milli | times: 0.001 }},
+    flowSpeed: {{ section.settings.flow_speed | times: 1 }},
+    danceIntensity: {{ section.settings.dance_percent | divided_by: 100.0 }},
     hueBase: {{ section.settings.hue_base }},
     hueRange: {{ section.settings.hue_range }},
     colorMode: '{{ section.settings.color_mode }}',
@@ -129,10 +132,9 @@
     predatorRadius: {{ section.settings.predator_radius }},
     cursorHalo: {{ section.settings.cursor_halo }},
     minAgents: 400,
-    gridCell: 48,
     maxAgents: {{ section.settings.max_agents }},
-    targetFPS: {{ section.settings.target_fps }},
-    performanceProfile: '{{ section.settings.performance_profile }}'
+    fps: {{ section.settings.target_fps }},
+    gridCell: 48
   };
 
   const state = {
@@ -150,20 +152,14 @@
     size: null,
     grid: { cols: 0, rows: 0, buckets: [] },
     mouse: { x: 0, y: 0, active: false, grab: false },
+    event: { type: null, until: 0, center: [0, 0] },
     rafId: null,
-    ro: null
+    resizeObserver: null
   };
 
   const ctx = canvas.getContext('2d');
-  const neighborCap = config.performanceProfile === 'lite' ? 5 : 7;
-  const neighborIdx = new Int16Array(neighborCap);
-  const neighborDist = new Float32Array(neighborCap);
-  const frameInterval = 1000 / config.targetFPS;
-  let lastFrameTime = 0;
-  const radiusScale = config.performanceProfile === 'lite' ? 0.88 : 1;
-  const swirlScale = config.performanceProfile === 'lite' ? 0.85 : 1;
-  const noiseScale = config.performanceProfile === 'lite' ? 0.75 : 1;
-  const pointerScale = config.performanceProfile === 'lite' ? 0.85 : 1;
+  const neighborCount = 7;
+  const neighborIdx = new Int16Array(neighborCount);
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const limitVec = (x, y, max) => {
@@ -174,12 +170,24 @@
     }
     return [x, y];
   };
+  const rand = (a, b) => Math.random() * (b - a) + a;
+
+  const curlNoise = (x, y, t) => {
+    const nx = x * config.flowScale;
+    const ny = y * config.flowScale;
+    const nt = t * config.flowSpeed * 0.0015;
+    const f1 = Math.sin(nx * 0.9 + nt * 1.3) + Math.cos(ny * 1.1 - nt * 0.8);
+    const f2 = Math.cos(nx * 0.6 - nt * 1.7) - Math.sin(ny * 1.3 + nt * 1.1);
+    const e = 0.0001;
+    const df1dy = (Math.sin(nx * 0.9 + nt * 1.3) + Math.cos((ny + e) * 1.1 - nt * 0.8) - f1) / e;
+    const df2dx = (Math.cos((nx + e) * 0.6 - nt * 1.7) - Math.sin(ny * 1.3 + nt * 1.1) - f2) / e;
+    return [df2dx, -df1dy];
+  };
 
   const targetCount = () => {
-    const base = Math.max(config.minAgents, config.densityBase);
-    const areaScale = Math.min(1.4, (state.width * state.height) / (1440 * 800));
-    const desired = Math.round(base * areaScale);
-    return Math.min(config.maxAgents, Math.max(config.minAgents, desired));
+    const area = (state.width * state.height) / (1440 * 800);
+    const desired = Math.max(config.minAgents, Math.round(config.densityBase * area));
+    return Math.min(config.maxAgents, desired);
   };
 
   const buildGrid = () => {
@@ -208,20 +216,6 @@
     }
   };
 
-  const resize = () => {
-    const rect = section.getBoundingClientRect();
-    state.width = Math.max(320, rect.width);
-    state.height = Math.max(400, rect.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = state.width * dpr;
-    canvas.height = state.height * dpr;
-    canvas.style.width = `${state.width}px`;
-    canvas.style.height = `${state.height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildGrid();
-    seed();
-  };
-
   const seed = () => {
     state.count = targetCount();
     state.x = new Float32Array(state.count);
@@ -234,39 +228,37 @@
     state.size = new Float32Array(state.count);
 
     const cx = state.width * 0.5;
-    const cy = state.height * 0.4;
-    const radius = Math.min(state.width, state.height) * 0.4;
+    const cy = state.height * 0.55;
+    const radius = Math.min(state.width, state.height) * 0.38;
 
     for (let i = 0; i < state.count; i++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = radius * Math.pow(Math.random(), 0.5);
       state.x[i] = cx + Math.cos(angle) * dist;
       state.y[i] = cy + Math.sin(angle) * dist;
-      state.vx[i] = -Math.sin(angle) * (0.6 + Math.random());
-      state.vy[i] = Math.cos(angle) * (0.6 + Math.random());
-      state.ax[i] = 0;
-      state.ay[i] = 0;
-      state.hue[i] = config.hueBase + (Math.random() - 0.5) * config.hueRange;
-      state.size[i] = Math.max(0.4, config.dotSize + (Math.random() - 0.5));
+      state.vx[i] = -Math.sin(angle) * rand(0.4, 1.2);
+      state.vy[i] = Math.cos(angle) * rand(0.4, 1.2);
+      state.hue[i] = config.hueBase + rand(-config.hueRange, config.hueRange);
+      state.size[i] = Math.max(0.35, config.dotSize + rand(-0.6, 0.6));
     }
     rebuildBuckets();
   };
 
   const gatherNeighbors = (index, radius) => {
-    const maxCount = neighborCap;
-    const radSq = radius * radius;
     const cx = state.x[index];
     const cy = state.y[index];
-    let farthest = -1;
-    let farIdx = -1;
+    const radiusSq = radius * radius;
     let count = 0;
-    const searchCells = Math.ceil(radius / config.gridCell) + (config.performanceProfile === 'lite' ? 0 : 1);
+    let farthestIdx = -1;
+    let farthestDist = -1;
+
+    const search = Math.ceil(radius / config.gridCell) + 1;
     const baseCol = Math.floor(cx / config.gridCell);
     const baseRow = Math.floor(cy / config.gridCell);
 
-    for (let row = baseRow - searchCells; row <= baseRow + searchCells; row++) {
+    for (let row = baseRow - search; row <= baseRow + search; row++) {
       if (row < 0 || row >= state.grid.rows) continue;
-      for (let col = baseCol - searchCells; col <= baseCol + searchCells; col++) {
+      for (let col = baseCol - search; col <= baseCol + search; col++) {
         if (col < 0 || col >= state.grid.cols) continue;
         const bucket = state.grid.buckets[row * state.grid.cols + col];
         for (let k = 0; k < bucket.length; k++) {
@@ -275,24 +267,24 @@
           const dx = state.x[other] - cx;
           const dy = state.y[other] - cy;
           const distSq = dx * dx + dy * dy;
-          if (distSq <= 0 || distSq > radSq) continue;
+          if (distSq <= 0 || distSq > radiusSq) continue;
 
-          if (count < maxCount) {
+          if (count < neighborCount) {
             neighborIdx[count] = other;
-            neighborDist[count] = distSq;
-            if (distSq > farthest) {
-              farthest = distSq;
-              farIdx = count;
+            if (distSq > farthestDist) {
+              farthestDist = distSq;
+              farthestIdx = count;
             }
             count++;
-          } else if (distSq < farthest) {
-            neighborIdx[farIdx] = other;
-            neighborDist[farIdx] = distSq;
-            farthest = -1;
-            for (let m = 0; m < maxCount; m++) {
-              if (neighborDist[m] > farthest) {
-                farthest = neighborDist[m];
-                farIdx = m;
+          } else if (distSq < farthestDist) {
+            neighborIdx[farthestIdx] = other;
+            farthestDist = -1;
+            for (let m = 0; m < neighborCount; m++) {
+              const target = neighborIdx[m];
+              const d = (state.x[target] - cx) ** 2 + (state.y[target] - cy) ** 2;
+              if (d > farthestDist) {
+                farthestDist = d;
+                farthestIdx = m;
               }
             }
           }
@@ -302,124 +294,177 @@
     return count;
   };
 
-  const colorFor = (i) => {
-    if (config.colorMode === 'spectral') {
-      const hue = (state.hue[i] + state.frame * 0.08 + (state.vx[i] + state.vy[i]) * 32) % 360;
-      return `hsl(${hue}, 82%, 60%)`;
+  const paintBackground = (opaque = false) => {
+    if (opaque || config.trailAlpha <= 0.01) {
+      ctx.clearRect(0, 0, state.width, state.height);
+    } else {
+      ctx.fillStyle = `rgba(0,0,0,${clamp(config.trailAlpha, 0.04, 0.6)})`;
+      ctx.fillRect(0, 0, state.width, state.height);
     }
-    if (config.colorMode === 'mono') {
-      const lum = 52 + Math.min(18, Math.hypot(state.vx[i], state.vy[i]) * 6);
-      return `hsl(${config.hueBase}, 58%, ${lum}%)`;
-    }
-    const hue = config.hueBase + Math.sin((i * 0.07) + state.frame * 0.015) * config.hueRange;
-    return `hsl(${hue}, 80%, 62%)`;
   };
 
-  const step = (time) => {
-    if (time - lastFrameTime < frameInterval) {
+  const colorFor = (index, alpha) => {
+    if (config.colorMode === 'smoke') {
+      return `rgba(255,255,255,${clamp(alpha, 0.15, 0.9)})`;
+    }
+    if (config.colorMode === 'spectral') {
+      const hue = (state.hue[index] + state.frame * 0.06 + (state.vx[index] + state.vy[index]) * 24) % 360;
+      return `hsla(${hue},80%,60%,${alpha})`;
+    }
+    if (config.colorMode === 'mono') {
+      const lum = 55 + Math.min(15, Math.hypot(state.vx[index], state.vy[index]) * 6);
+      return `hsla(${config.hueBase},65%,${lum}%,${alpha})`;
+    }
+    const hue = config.hueBase + Math.sin(index * 0.07 + state.frame * 0.015) * config.hueRange;
+    return `hsla(${hue},80%,62%,${alpha})`;
+  };
+
+  const maybeStartEvent = () => {
+    const ev = state.event;
+    if (state.frame < ev.until) return;
+    const roll = Math.random();
+    if (roll < 0.33) {
+      ev.type = 'flash';
+      ev.until = state.frame + 110;
+    } else if (roll < 0.66) {
+      ev.type = 'vacuole';
+      ev.until = state.frame + 210;
+      ev.center = [rand(state.width * 0.2, state.width * 0.8), rand(state.height * 0.25, state.height * 0.75)];
+    } else {
+      ev.type = 'sweep';
+      ev.until = state.frame + 160;
+      ev.center = [-120, rand(state.height * 0.2, state.height * 0.8)];
+    }
+  };
+
+  const applyBehaviours = (index) => {
+    let ax = 0;
+    let ay = 0;
+    const neighbourRadius = Math.max(config.alignRadius, config.cohereRadius);
+    const neighbours = gatherNeighbors(index, neighbourRadius);
+
+    if (neighbours) {
+      let alignX = 0, alignY = 0;
+      let cohX = 0, cohY = 0;
+      let sepX = 0, sepY = 0;
+      for (let i = 0; i < Math.min(neighbours, neighborCount); i++) {
+        const other = neighborIdx[i];
+        alignX += state.vx[other];
+        alignY += state.vy[other];
+        cohX += state.x[other];
+        cohY += state.y[other];
+        const dx = state.x[index] - state.x[other];
+        const dy = state.y[index] - state.y[other];
+        const distSq = dx * dx + dy * dy + 0.001;
+        const inv = 1 / distSq;
+        sepX += dx * inv;
+        sepY += dy * inv;
+      }
+      const align = limitVec(alignX / neighbours - state.vx[index], alignY / neighbours - state.vy[index], config.maxForce);
+      const coh = limitVec(cohX / neighbours - state.x[index], cohY / neighbours - state.y[index], config.maxForce * 0.9);
+      const sep = limitVec(sepX, sepY, config.maxForce * 1.6);
+      ax += align[0] + coh[0] + sep[0];
+      ay += align[1] + coh[1] + sep[1];
+    }
+
+    const flow = curlNoise(state.x[index], state.y[index], state.frame);
+    ax += flow[0] * config.danceIntensity;
+    ay += flow[1] * config.danceIntensity;
+
+    const t = state.frame * 0.0025;
+    const centerA = [state.width * 0.5 + Math.cos(t + 2.1) * state.width * 0.18, state.height * 0.42 + Math.sin(t * 1.2 + 0.9) * state.height * 0.14];
+    const centerB = [state.width * 0.45 + Math.cos(-t * 1.4 + 1.7) * state.width * 0.2, state.height * 0.55 + Math.sin(-t * 0.8 + 2.4) * state.height * 0.16];
+
+    const swirlInfluence = (cx, cy, strength = 1) => {
+      const dx = state.x[index] - cx;
+      const dy = state.y[index] - cy;
+      const dist = Math.max(40, Math.hypot(dx, dy));
+      const s = config.vortex * strength * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
+      ax += (-dy / dist) * s;
+      ay += (dx / dist) * s;
+    };
+
+    swirlInfluence(centerA[0], centerA[1], 1);
+    swirlInfluence(centerB[0], centerB[1], 0.8);
+
+    if (state.mouse.active) {
+      const mdx = state.mouse.x - state.x[index];
+      const mdy = state.mouse.y - state.y[index];
+      const dist = Math.max(0.001, Math.hypot(mdx, mdy));
+      if (dist < config.predatorRadius) {
+        const str = (1 - dist / config.predatorRadius) * config.mouseInfluence * 1.2;
+        if (state.mouse.grab) {
+          ax += (mdx / dist) * str;
+          ay += (mdy / dist) * str;
+        } else {
+          ax -= (mdx / dist) * str;
+          ay -= (mdy / dist) * str;
+        }
+      }
+    }
+
+    const ev = state.event;
+    if (ev.type === 'flash') {
+      const dx = state.x[index] - state.width * 0.5;
+      const dy = state.y[index] - state.height * 0.5;
+      const dist = Math.hypot(dx, dy) + 0.001;
+      ax += (dx / dist) * 0.45;
+      ay += (dy / dist) * 0.45;
+    } else if (ev.type === 'vacuole') {
+      const dx = state.x[index] - ev.center[0];
+      const dy = state.y[index] - ev.center[1];
+      const dist = Math.hypot(dx, dy) + 0.001;
+      if (dist < 180) {
+        ax += (dx / dist) * 0.75;
+        ay += (dy / dist) * 0.75;
+      }
+    } else if (ev.type === 'sweep') {
+      const px = (state.frame % (state.width + 400)) - 200;
+      const py = ev.center[1];
+      const dx = state.x[index] - px;
+      const dy = state.y[index] - py;
+      const dist = Math.hypot(dx, dy) + 0.001;
+      if (dist < 220) {
+        ax += (dx / dist) * 0.6;
+        ay += (dy / dist) * 0.6;
+      }
+    }
+
+    return [ax, ay];
+  };
+
+  let lastTime = 0;
+  const frameInterval = 1000 / config.fps;
+
+  const step = (timestamp) => {
+    if (timestamp - lastTime < frameInterval) {
       state.rafId = requestAnimationFrame(step);
       return;
     }
-    lastFrameTime = time;
+    lastTime = timestamp;
     state.frame++;
-    state.rafId = requestAnimationFrame(step);
-    ctx.fillStyle = `rgba(0,0,0,${config.trails})`;
-    ctx.fillRect(0, 0, state.width, state.height);
+    maybeStartEvent();
+    paintBackground(config.frame === 1);
     rebuildBuckets();
 
     if (state.mouse.active) {
       ctx.beginPath();
       ctx.arc(state.mouse.x, state.mouse.y, config.cursorHalo, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
       ctx.fill();
     }
 
-    const centerX = state.width * 0.5;
-    const centerY = state.height * 0.35;
-    const alignRadius = config.alignRadius * radiusScale;
-    const cohereRadius = config.cohereRadius * radiusScale;
-    const neighborRadius = Math.max(alignRadius, cohereRadius);
-
     for (let i = 0; i < state.count; i++) {
-      let axTotal = 0;
-      let ayTotal = 0;
-      const neighborCount = gatherNeighbors(i, neighborRadius);
-
-      if (neighborCount) {
-        let alignX = 0, alignY = 0;
-        let cohX = 0, cohY = 0;
-        let sepX = 0, sepY = 0;
-        for (let n = 0; n < neighborCount; n++) {
-          const idx = neighborIdx[n];
-          alignX += state.vx[idx];
-          alignY += state.vy[idx];
-          cohX += state.x[idx];
-          cohY += state.y[idx];
-          const dx = state.x[i] - state.x[idx];
-          const dy = state.y[i] - state.y[idx];
-          const distSq = dx * dx + dy * dy + 1e-4;
-          const inv = 1 / distSq;
-          if (distSq < config.separateRadius * config.separateRadius) {
-            sepX += dx * inv;
-            sepY += dy * inv;
-          }
-        }
-        const alignCount = neighborCount;
-        alignX /= alignCount;
-        alignY /= alignCount;
-        let limited = limitVec(alignX - state.vx[i], alignY - state.vy[i], config.maxForce);
-        axTotal += limited[0];
-        ayTotal += limited[1];
-
-        cohX = cohX / neighborCount - state.x[i];
-        cohY = cohY / neighborCount - state.y[i];
-        limited = limitVec(cohX, cohY, config.maxForce * 0.9);
-        axTotal += limited[0];
-        ayTotal += limited[1];
-
-        limited = limitVec(sepX, sepY, config.maxForce * 1.6);
-        axTotal += limited[0];
-        ayTotal += limited[1];
-      }
-
-      const dx = state.x[i] - centerX;
-      const dy = state.y[i] - centerY;
-      const dist = Math.max(60, Math.hypot(dx, dy));
-      const swirl = (config.swirlStrength * swirlScale) * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
-      axTotal += (-dy / dist) * swirl;
-      ayTotal += (dx / dist) * swirl;
-
-      const noisePhase = i * 0.37 + state.frame * 0.005;
-      axTotal += Math.sin(noisePhase * 2.1) * config.noiseStrength * noiseScale;
-      ayTotal += Math.cos(noisePhase * 1.7) * config.noiseStrength * noiseScale;
-
-      if (state.mouse.active) {
-        const mdx = state.mouse.x - state.x[i];
-        const mdy = state.mouse.y - state.y[i];
-        const d = Math.hypot(mdx, mdy) + 1e-4;
-        if (d < config.predatorRadius) {
-          const strength = (1 - d / config.predatorRadius) * config.mouseInfluence * pointerScale;
-          if (state.mouse.grab) {
-            axTotal += (mdx / d) * strength;
-            ayTotal += (mdy / d) * strength;
-          } else {
-            axTotal -= (mdx / d) * strength;
-            ayTotal -= (mdy / d) * strength;
-          }
-        }
-      }
-
-      state.ax[i] = axTotal;
-      state.ay[i] = ayTotal;
-      let nextVx = state.vx[i] + state.ax[i];
-      let nextVy = state.vy[i] + state.ay[i];
-      const limited = limitVec(nextVx, nextVy, config.maxSpeed);
-      nextVx = limited[0];
-      nextVy = limited[1];
-      state.vx[i] = nextVx;
-      state.vy[i] = nextVy;
-      state.x[i] += nextVx;
-      state.y[i] += nextVy;
+      const [ax, ay] = applyBehaviours(i);
+      state.ax = ax;
+      state.ay = ay;
+      let vx = state.vx[i] + ax;
+      let vy = state.vy[i] + ay;
+      [vx, vy] = limitVec(vx, vy, config.maxSpeed);
+      state.vx[i] = vx;
+      state.vy[i] = vy;
+      state.x[i] += vx;
+      state.y[i] += vy;
 
       const margin = config.edgeMargin;
       if (state.x[i] < -margin) state.x[i] = state.width + margin;
@@ -427,42 +472,60 @@
       if (state.y[i] < -margin) state.y[i] = state.height + margin;
       else if (state.y[i] > state.height + margin) state.y[i] = -margin;
 
+      const density = gatherNeighbors(i, config.alignRadius) / neighborCount;
       let size = state.size[i];
       if (state.mouse.active) {
         const mdx = state.mouse.x - state.x[i];
         const mdy = state.mouse.y - state.y[i];
-        if (Math.hypot(mdx, mdy) < config.cursorHalo) size *= 1.6;
+        if (Math.hypot(mdx, mdy) < config.cursorHalo) size *= 1.7;
       }
-
-      ctx.fillStyle = colorFor(i);
+      const alpha = clamp(0.2 + density * 0.6, 0.2, 0.95);
+      ctx.fillStyle = colorFor(i, alpha);
       ctx.beginPath();
       ctx.arc(state.x[i], state.y[i], size, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    state.rafId = requestAnimationFrame(step);
   };
 
-  const handlePointerMove = (event) => {
+  const handlePointer = (event) => {
     const rect = canvas.getBoundingClientRect();
-    const touch = event.touches ? event.touches[0] : event;
-    state.mouse.x = touch.clientX - rect.left;
-    state.mouse.y = touch.clientY - rect.top;
+    const point = event.touches ? event.touches[0] : event;
+    state.mouse.x = point.clientX - rect.left;
+    state.mouse.y = point.clientY - rect.top;
     state.mouse.active = true;
   };
-  const handlePointerLeave = () => {
+  const handleLeave = () => {
     state.mouse.active = false;
     state.mouse.grab = false;
   };
 
-  const handlePointerDown = () => { state.mouse.grab = true; };
-  const handlePointerUp = () => { state.mouse.grab = false; };
+  const handleDown = () => { state.mouse.grab = true; };
+  const handleUp = () => { state.mouse.grab = false; };
 
-  state.ro = new ResizeObserver(resize);
-  state.ro.observe(section);
+  const resize = () => {
+    const rect = section.getBoundingClientRect();
+    state.width = Math.max(320, rect.width);
+    state.height = Math.max(400, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = state.width * dpr;
+    canvas.height = state.height * dpr;
+    canvas.style.width = `${state.width}px`;
+    canvas.style.height = `${state.height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGrid();
+    seed();
+    paintBackground(true);
+  };
+
+  state.resizeObserver = new ResizeObserver(resize);
+  state.resizeObserver.observe(section);
   window.addEventListener('resize', resize);
-  canvas.addEventListener('pointermove', handlePointerMove, { passive: true });
-  canvas.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-  canvas.addEventListener('pointerdown', handlePointerDown, { passive: true });
-  window.addEventListener('pointerup', handlePointerUp, { passive: true });
+  canvas.addEventListener('pointermove', handlePointer, { passive: true });
+  canvas.addEventListener('pointerleave', handleLeave, { passive: true });
+  canvas.addEventListener('pointerdown', handleDown, { passive: true });
+  window.addEventListener('pointerup', handleUp, { passive: true });
 
   resize();
   ctx.fillStyle = '{{ section.settings.bg_from }}';
@@ -471,12 +534,12 @@
 
   const teardown = () => {
     cancelAnimationFrame(state.rafId);
-    state.ro.disconnect();
+    state.resizeObserver.disconnect();
     window.removeEventListener('resize', resize);
-    canvas.removeEventListener('pointermove', handlePointerMove);
-    canvas.removeEventListener('pointerleave', handlePointerLeave);
-    canvas.removeEventListener('pointerdown', handlePointerDown);
-    window.removeEventListener('pointerup', handlePointerUp);
+    canvas.removeEventListener('pointermove', handlePointer);
+    canvas.removeEventListener('pointerleave', handleLeave);
+    canvas.removeEventListener('pointerdown', handleDown);
+    window.removeEventListener('pointerup', handleUp);
   };
 
   document.addEventListener('shopify:section:unload', (event) => {
@@ -494,7 +557,7 @@
   "settings": [
     { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "UNBUNDL LABS" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Flight of the Starlings" },
-    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Seven-neighbor physics. Scale-free flow. Tangible AI motion graphics on the modern web." },
+    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Seven-neighbour physics. Scale-free flow. Tangible AI motion graphics." },
     { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See the work" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
     { "type": "checkbox", "id": "cta_target", "label": "Open CTA in new tab" },
@@ -503,39 +566,38 @@
     { "type": "range", "id": "min_height", "label": "Min height (vh)", "min": 60, "max": 100, "step": 1, "default": 80 },
 
     { "type": "header", "content": "Flock density" },
-    { "type": "range", "id": "density_base", "label": "Density base", "min": 600, "max": 3000, "step": 100, "default": 1600 },
-    { "type": "range", "id": "dot_size", "label": "Dot base size", "min": 1.0, "max": 4.0, "step": 0.1, "default": 2.0 },
-    { "type": "range", "id": "trail_opacity", "label": "Trail opacity (percent)", "min": 5, "max": 40, "step": 1, "default": 12 },
-    { "type": "range", "id": "max_agents", "label": "Agent cap", "min": 400, "max": 2000, "step": 100, "default": 1400 },
+    { "type": "range", "id": "density_base", "label": "Density base", "min": 800, "max": 4000, "step": 100, "default": 2200 },
+    { "type": "range", "id": "max_agents", "label": "Maximum agents", "min": 600, "max": 2600, "step": 100, "default": 1600 },
+    { "type": "range", "id": "dot_size", "label": "Dot size", "min": 1.0, "max": 4.0, "step": 0.1, "default": 1.6 },
+    { "type": "range", "id": "trail_opacity", "label": "Trail opacity (%)", "min": 0, "max": 40, "step": 1, "default": 8 },
     { "type": "range", "id": "target_fps", "label": "Target FPS", "min": 24, "max": 60, "step": 6, "default": 48 },
-    { "type": "select", "id": "performance_profile", "label": "Performance profile", "default": "balanced", "options": [
-      { "value": "balanced", "label": "Balanced" },
-      { "value": "lite", "label": "Battery saver" }
-    ]},
 
     { "type": "header", "content": "Motion" },
-    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 1.0, "max": 3.5, "step": 0.1, "default": 2.4 },
-    { "type": "range", "id": "max_force", "label": "Max steering force (percent)", "min": 5, "max": 30, "step": 1, "default": 12 },
-    { "type": "range", "id": "align_radius", "label": "Alignment radius", "min": 40, "max": 160, "step": 5, "default": 90 },
-    { "type": "range", "id": "cohere_radius", "label": "Cohesion radius", "min": 40, "max": 160, "step": 5, "default": 100 },
-    { "type": "range", "id": "separate_radius", "label": "Separation radius", "min": 10, "max": 80, "step": 2, "default": 32 },
-    { "type": "range", "id": "edge_margin", "label": "Edge wrap margin", "min": 20, "max": 160, "step": 10, "default": 80 },
-    { "type": "range", "id": "vortex_strength", "label": "Swirl strength (percent)", "min": 0, "max": 60, "step": 5, "default": 25 },
-    { "type": "range", "id": "noise_strength", "label": "Organic noise (percent)", "min": 0, "max": 50, "step": 5, "default": 15 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 1.0, "max": 4.0, "step": 0.1, "default": 2.4 },
+    { "type": "range", "id": "max_force_percent", "label": "Max force (%)", "min": 5, "max": 30, "step": 1, "default": 12 },
+    { "type": "range", "id": "align_radius", "label": "Alignment radius", "min": 30, "max": 140, "step": 5, "default": 80 },
+    { "type": "range", "id": "cohere_radius", "label": "Cohesion radius", "min": 30, "max": 160, "step": 5, "default": 90 },
+    { "type": "range", "id": "separate_radius", "label": "Separation radius", "min": 10, "max": 80, "step": 2, "default": 28 },
+    { "type": "range", "id": "edge_margin", "label": "Edge wrap margin", "min": 20, "max": 180, "step": 10, "default": 70 },
+    { "type": "range", "id": "vortex_percent", "label": "Swirl strength (%)", "min": 0, "max": 80, "step": 5, "default": 35 },
+    { "type": "range", "id": "dance_percent", "label": "Dance intensity (%)", "min": 0, "max": 100, "step": 5, "default": 55 },
+    { "type": "range", "id": "flow_scale_milli", "label": "Flow scale (x10⁻³)", "min": 1, "max": 10, "step": 1, "default": 3 },
+    { "type": "range", "id": "flow_speed", "label": "Flow speed", "min": 0.2, "max": 1.4, "step": 0.1, "default": 0.8 },
 
     { "type": "header", "content": "Cursor influence" },
-    { "type": "range", "id": "mouse_influence", "label": "Mouse influence (percent)", "min": 10, "max": 100, "step": 5, "default": 60 },
-    { "type": "range", "id": "predator_radius", "label": "Interaction radius", "min": 60, "max": 240, "step": 10, "default": 140 },
-    { "type": "range", "id": "cursor_halo", "label": "Halo radius", "min": 20, "max": 140, "step": 5, "default": 50 },
+    { "type": "range", "id": "mouse_influence", "label": "Mouse influence (%)", "min": 10, "max": 120, "step": 5, "default": 60 },
+    { "type": "range", "id": "predator_radius", "label": "Interaction radius", "min": 60, "max": 260, "step": 10, "default": 200 },
+    { "type": "range", "id": "cursor_halo", "label": "Cursor halo", "min": 20, "max": 140, "step": 5, "default": 60 },
 
     { "type": "header", "content": "Color" },
-    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "gradient", "options": [
-      { "value": "gradient", "label": "Gradient drift" },
+    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "smoke", "options": [
+      { "value": "smoke", "label": "Paper smoke" },
+      { "value": "gradient", "label": "Gradient" },
       { "value": "mono", "label": "Mono glow" },
       { "value": "spectral", "label": "Spectral" }
     ]},
-    { "type": "range", "id": "hue_base", "label": "Base hue", "min": 180, "max": 320, "step": 2, "default": 230 },
-    { "type": "range", "id": "hue_range", "label": "Hue variation", "min": 5, "max": 80, "step": 5, "default": 30 }
+    { "type": "range", "id": "hue_base", "label": "Base hue", "min": 180, "max": 320, "step": 2, "default": 220 },
+    { "type": "range", "id": "hue_range", "label": "Hue range", "min": 0, "max": 80, "step": 5, "default": 30 }
   ],
   "presets": [
     { "name": "Murmuration hero" }
