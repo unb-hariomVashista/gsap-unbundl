@@ -1,535 +1,460 @@
 {% comment %}
-  Section: Home 3D Banner
-  - Inspired by Interactive Hero reference (floating starfield, stacked marquee rows)
-  - Copy + subcopy centered on top
-  - Two rows of clickable tiles on bottom with gentle marquee drift
+  Murmuration Hero — Shopify liquid version of the React prototype.
+  • Canvas-based 7-neighbor flock (typed arrays + spatial hash) with swirl + noise
+  • Pointer interacts (repel by default, click/press to attract)
+  • Fully themeable copy, CTA, gradient, physics controls
 {% endcomment %}
 
 <style>
-  #home3d-{{ section.id }} {
+  #murmur-{{ section.id }} {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, {{ section.settings.bg_glow }}, {{ section.settings.bg_color }});
-    min-height: clamp(720px, 90vh, 1024px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     color: #fff;
+    background: linear-gradient(180deg, {{ section.settings.bg_from }}, {{ section.settings.bg_to }});
+    min-height: {{ section.settings.min_height }}vh;
+    isolation: isolate;
   }
-  #home3d-{{ section.id }}::before {
-    content: "";
-    position: absolute;
-    inset: -20% -10% auto;
-    height: 60%;
-    background: radial-gradient(circle at 50% 0%, rgba(130, 115, 255, 0.35), transparent 55%);
-    opacity: 0.8;
-    filter: blur(40px);
-    pointer-events: none;
-    z-index: 0;
-  }
-  #home3d-{{ section.id }}::after {
+  #murmur-{{ section.id }}::after {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='1' height='1' fill='rgba(255,255,255,0.02)'/%3E%3C/svg%3E");
-    opacity: 0.6;
-    mix-blend-mode: screen;
     pointer-events: none;
+    background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 55%),
+                radial-gradient(circle at 80% 10%, rgba(255,255,255,0.04), transparent 60%);
+    mix-blend-mode: screen;
     z-index: 0;
   }
-  #home3d-{{ section.id }} .home3d-bg {
+  #murmur-{{ section.id }} canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none;
+    display: block;
     z-index: 1;
-    filter: blur(0.3px);
   }
-  #home3d-{{ section.id }} .home3d-inner {
+  #murmur-{{ section.id }} .murmur__inner {
     position: relative;
     z-index: 2;
-    width: min(1200px, 92vw);
+    max-width: min(1180px, 90vw);
     margin: 0 auto;
-    padding: clamp(40px, 7vw, 80px) 0;
+    padding: clamp(64px, 10vw, 120px) clamp(20px, 4vw, 60px) clamp(72px, 12vw, 160px);
     display: flex;
     flex-direction: column;
-    gap: clamp(32px, 4vw, 56px);
+    gap: clamp(16px, 2vw, 32px);
   }
-  #home3d-{{ section.id }} .home3d-copy {
-    text-align: center;
-    display: grid;
-    gap: 20px;
-  }
-  #home3d-{{ section.id }} .home3d-pretitle {
+  #murmur-{{ section.id }} .murmur__pretitle {
     text-transform: uppercase;
     letter-spacing: 0.4em;
     font-size: 0.85rem;
     color: rgba(255,255,255,0.7);
   }
-  #home3d-{{ section.id }} .home3d-heading {
+  #murmur-{{ section.id }} .murmur__heading {
     margin: 0;
-    font-size: clamp(36px, 5vw, 72px);
-    font-weight: 800;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
     line-height: 1.05;
+    font-weight: 900;
   }
-  #home3d-{{ section.id }} .home3d-subcopy {
-    margin: 0 auto;
+  #murmur-{{ section.id }} .murmur__subcopy {
+    margin: 0;
     max-width: 720px;
-    color: rgba(255,255,255,0.8);
-    font-size: clamp(16px, 2vw, 20px);
-    line-height: 1.6;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: rgba(255,255,255,0.82);
+    line-height: 1.65;
   }
-
-  #home3d-{{ section.id }} .home3d-rows {
-    display: grid;
-    gap: clamp(22px, 4vw, 36px);
-  }
-  #home3d-{{ section.id }} .home3d-row {
-    overflow: hidden;
-    padding: clamp(6px, 1vw, 12px) 0;
-    position: relative;
-  }
-  #home3d-{{ section.id }} .home3d-row[data-marquee="true"] {
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  }
-  #home3d-{{ section.id }} .home3d-marquee-track {
-    display: flex;
-    gap: clamp(12px, 2vw, 28px);
-    animation: home3d-marquee-left linear infinite;
-    min-width: 200%;
-  }
-  #home3d-{{ section.id }} .home3d-row[data-direction="right"] .home3d-marquee-track {
-    animation-name: home3d-marquee-right;
-  }
-  #home3d-{{ section.id }} .home3d-tile {
-    flex: 0 0 clamp(220px, 24vw, 360px);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: clamp(16px, 2.4vw, 26px);
-    border-radius: 28px;
-    background: linear-gradient(160deg, rgba(9, 12, 28, 0.95), rgba(9, 12, 28, 0.65));
-    border: 1px solid rgba(255,255,255,0.08);
+  #murmur-{{ section.id }} .murmur__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 150px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.08);
+    padding: 14px 32px;
+    color: #fff;
+    font-weight: 600;
     text-decoration: none;
-    color: inherit;
-    min-height: 230px;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow: 0 20px 50px rgba(5, 6, 20, 0.55);
-    transition: transform 0.35s ease, border-color 0.35s ease;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, background 0.2s ease;
   }
-  #home3d-{{ section.id }} .home3d-tile::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 20%, var(--tile-accent, rgba(255,255,255,0.25)), transparent 70%);
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    z-index: -1;
-  }
-  #home3d-{{ section.id }} .home3d-tile:hover {
-    transform: translateY(-10px);
-    border-color: var(--tile-accent, rgba(255,255,255,0.45));
-  }
-  #home3d-{{ section.id }} .home3d-tile:hover::after { opacity: 0.5; }
-  #home3d-{{ section.id }} .tile-media {
-    width: 100%;
-    aspect-ratio: {{ section.settings.tile_ratio | default: '4 / 3' }};
-    border-radius: 20px;
-    overflow: hidden;
-    position: relative;
-    background: rgba(255,255,255,0.06);
-  }
-  #home3d-{{ section.id }} .tile-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s ease;
-  }
-  #home3d-{{ section.id }} .home3d-tile:hover .tile-media img { transform: scale(1.05); }
-  #home3d-{{ section.id }} .tile-body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  #home3d-{{ section.id }} .tile-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  #home3d-{{ section.id }} .tile-desc {
-    font-size: 0.95rem;
-    color: rgba(255,255,255,0.7);
-    line-height: 1.5;
-  }
-
-  @keyframes home3d-marquee-left {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  @keyframes home3d-marquee-right {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
-  }
-  @media (max-width: 768px) {
-    #home3d-{{ section.id }} .home3d-row[data-marquee="true"] {
-      mask-image: none;
-    }
-    #home3d-{{ section.id }} .home3d-marquee-track {
-      animation: none;
-      min-width: auto;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-    }
-    #home3d-{{ section.id }} .home3d-marquee-track::-webkit-scrollbar { display: none; }
-    #home3d-{{ section.id }} .home3d-tile {
-      flex: 0 0 78vw;
-      scroll-snap-align: start;
-    }
+  #murmur-{{ section.id }} .murmur__cta:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.16);
   }
 </style>
 
-<section id="home3d-{{ section.id }}">
-  <canvas class="home3d-bg" data-home3d-bg></canvas>
-  <div class="home3d-inner">
-    <div class="home3d-copy">
-      {% if section.settings.pretitle != blank %}
-        <span class="home3d-pretitle">{{ section.settings.pretitle }}</span>
-      {% endif %}
-      <h2 class="home3d-heading">{{ section.settings.heading | escape }}</h2>
-      {% if section.settings.subcopy != blank %}
-        <p class="home3d-subcopy">{{ section.settings.subcopy }}</p>
-      {% endif %}
-    </div>
-
-    {% assign top_row_markup = '' %}
-    {% capture top_row_markup %}
-      {% for block in section.blocks %}
-        {% if block.type == 'tile' and block.settings.row_position == 'top' %}
-          {% render 'home3d-tile', block: block %}
-        {% endif %}
-      {% endfor %}
-    {% endcapture %}
-    {% assign top_row_markup = top_row_markup | strip %}
-
-    {% assign bottom_row_markup = '' %}
-    {% capture bottom_row_markup %}
-      {% for block in section.blocks %}
-        {% if block.type == 'tile' and block.settings.row_position == 'bottom' %}
-          {% render 'home3d-tile', block: block %}
-        {% endif %}
-      {% endfor %}
-    {% endcapture %}
-    {% assign bottom_row_markup = bottom_row_markup | strip %}
-
-    <div class="home3d-rows">
-      {% if top_row_markup != blank %}
-        <div class="home3d-row" data-marquee="true" data-direction="left">
-          <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_top }}s;">
-            {{ top_row_markup }}
-            {{ top_row_markup }}
-          </div>
-        </div>
-      {% endif %}
-
-      {% if bottom_row_markup != blank %}
-        <div class="home3d-row" data-marquee="true" data-direction="right">
-          <div class="home3d-marquee-track" style="animation-duration: {{ section.settings.row_speed_bottom }}s;">
-            {{ bottom_row_markup }}
-            {{ bottom_row_markup }}
-          </div>
-        </div>
-      {% endif %}
-    </div>
+<section id="murmur-{{ section.id }}">
+  <canvas aria-hidden="true"></canvas>
+  <div class="murmur__inner">
+    {% if section.settings.pretitle != blank %}
+      <p class="murmur__pretitle">{{ section.settings.pretitle }}</p>
+    {% endif %}
+    {% if section.settings.heading != blank %}
+      <h2 class="murmur__heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.settings.subcopy != blank %}
+      <p class="murmur__subcopy">{{ section.settings.subcopy }}</p>
+    {% endif %}
+    {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
+      <a class="murmur__cta" href="{{ section.settings.cta_link }}" {% if section.settings.cta_target %}target="_blank" rel="noopener"{% endif %}>{{ section.settings.cta_label }}</a>
+    {% endif %}
   </div>
 </section>
 
 <script>
 (() => {
-  const SECTION_ID = "{{ section.id }}";
-  const CONFIG = {
-    COUNT: 1200,
-    GRID: 70,
-    NEIGHBOR_COUNT: 7,
-    MAX_SPEED: 2.65,
-    MAX_FORCE: 0.045,
-    ALIGN_RADIUS: 140,
-    COHESION_RADIUS: 165,
-    SEPARATION_RADIUS: 42,
-    SEPARATION_WEIGHT: 1.55,
-    ALIGN_WEIGHT: 0.85,
-    COHESION_WEIGHT: 0.55,
-    SWIRL_FIELD: 0.028,
-    TRAIL_LENGTH: 9
+  const sectionId = "{{ section.id }}";
+  const section = document.getElementById(`murmur-${sectionId}`);
+  if (!section) return;
+  const canvas = section.querySelector('canvas');
+  const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduce) return;
+
+  const config = {
+    densityBase: {{ section.settings.density_base }},
+    dotSize: {{ section.settings.dot_size | times: 1 }},
+    trails: {{ section.settings.trail_opacity | divided_by: 100.0 }},
+    maxSpeed: {{ section.settings.max_speed | times: 1 }},
+    maxForce: {{ section.settings.max_force | divided_by: 100.0 }},
+    alignRadius: {{ section.settings.align_radius }},
+    cohereRadius: {{ section.settings.cohere_radius }},
+    separateRadius: {{ section.settings.separate_radius }},
+    edgeMargin: {{ section.settings.edge_margin }},
+    swirlStrength: {{ section.settings.vortex_strength | divided_by: 100.0 }},
+    noiseStrength: {{ section.settings.noise_strength | divided_by: 100.0 }},
+    hueBase: {{ section.settings.hue_base }},
+    hueRange: {{ section.settings.hue_range }},
+    colorMode: '{{ section.settings.color_mode }}',
+    mouseInfluence: {{ section.settings.mouse_influence | divided_by: 100.0 }},
+    predatorRadius: {{ section.settings.predator_radius }},
+    cursorHalo: {{ section.settings.cursor_halo }},
+    minAgents: 400,
+    gridCell: 48
   };
-  CONFIG.ALIGN_RADIUS_SQ = CONFIG.ALIGN_RADIUS * CONFIG.ALIGN_RADIUS;
-  CONFIG.COHESION_RADIUS_SQ = CONFIG.COHESION_RADIUS * CONFIG.COHESION_RADIUS;
-  CONFIG.SEPARATION_RADIUS_SQ = CONFIG.SEPARATION_RADIUS * CONFIG.SEPARATION_RADIUS;
 
-  const init = () => {
-    const section = document.getElementById(`home3d-${SECTION_ID}`);
-    const canvas = section?.querySelector('[data-home3d-bg]');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!section || !canvas || reduceMotion) return;
-    if (section.dataset.home3dInit === 'true') return;
-    section.dataset.home3dInit = 'true';
+  const state = {
+    width: 0,
+    height: 0,
+    count: 0,
+    frame: 0,
+    x: null,
+    y: null,
+    vx: null,
+    vy: null,
+    ax: null,
+    ay: null,
+    hue: null,
+    size: null,
+    grid: { cols: 0, rows: 0, buckets: [] },
+    mouse: { x: 0, y: 0, active: false, grab: false },
+    rafId: null,
+    ro: null
+  };
 
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
+  const ctx = canvas.getContext('2d');
+  const neighborIdx = new Int16Array(7);
+  const neighborDist = new Float32Array(7);
 
-    const boids = [];
-    const grid = new Map();
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let animationFrame;
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-    const resetTransform = () => ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const targetCount = () => {
+    const base = Math.max(config.minAgents, config.densityBase);
+    const areaScale = (state.width * state.height) / (1440 * 800);
+    return Math.max(config.minAgents, Math.round(base * areaScale));
+  };
 
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      resetTransform();
-      ctx.scale(dpr, dpr);
-    };
+  const buildGrid = () => {
+    const cols = Math.max(1, Math.ceil(state.width / config.gridCell));
+    const rows = Math.max(1, Math.ceil(state.height / config.gridCell));
+    state.grid.cols = cols;
+    state.grid.rows = rows;
+    state.grid.buckets = new Array(cols * rows);
+    for (let i = 0; i < state.grid.buckets.length; i++) {
+      state.grid.buckets[i] = [];
+    }
+  };
 
-    const createBoid = () => {
+  const bucketIndex = (x, y) => {
+    const col = clamp(Math.floor(x / config.gridCell), 0, state.grid.cols - 1);
+    const row = clamp(Math.floor(y / config.gridCell), 0, state.grid.rows - 1);
+    return row * state.grid.cols + col;
+  };
+
+  const rebuildBuckets = () => {
+    for (let i = 0; i < state.grid.buckets.length; i++) {
+      state.grid.buckets[i].length = 0;
+    }
+    for (let i = 0; i < state.count; i++) {
+      state.grid.buckets[bucketIndex(state.x[i], state.y[i])].push(i);
+    }
+  };
+
+  const resize = () => {
+    const rect = section.getBoundingClientRect();
+    state.width = Math.max(320, rect.width);
+    state.height = Math.max(400, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = state.width * dpr;
+    canvas.height = state.height * dpr;
+    canvas.style.width = `${state.width}px`;
+    canvas.style.height = `${state.height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGrid();
+    seed();
+  };
+
+  const seed = () => {
+    state.count = targetCount();
+    state.x = new Float32Array(state.count);
+    state.y = new Float32Array(state.count);
+    state.vx = new Float32Array(state.count);
+    state.vy = new Float32Array(state.count);
+    state.ax = new Float32Array(state.count);
+    state.ay = new Float32Array(state.count);
+    state.hue = new Float32Array(state.count);
+    state.size = new Float32Array(state.count);
+
+    const cx = state.width * 0.5;
+    const cy = state.height * 0.4;
+    const radius = Math.min(state.width, state.height) * 0.4;
+
+    for (let i = 0; i < state.count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const radius = (Math.random() ** 0.55) * Math.min(width, height) * 0.48;
-      const cx = width * 0.5;
-      const cy = height * 0.4;
-      const x = cx + Math.cos(angle) * radius;
-      const y = cy + Math.sin(angle) * radius;
-      const speed = 0.8 + Math.random() * 0.8;
-      return {
-        x,
-        y,
-        vx: Math.cos(angle + Math.PI / 2) * speed,
-        vy: Math.sin(angle + Math.PI / 2) * speed,
-        ax: 0,
-        ay: 0,
-        history: []
-      };
-    };
-
-    const seedBoids = () => {
-      boids.length = 0;
-      for (let i = 0; i < CONFIG.COUNT; i++) boids.push(createBoid());
-    };
-
-    const gridKey = (x, y) => {
-      const gx = Math.floor(x / CONFIG.GRID);
-      const gy = Math.floor(y / CONFIG.GRID);
-      return `${gx}:${gy}`;
-    };
-
-    const rebuildGrid = () => {
-      grid.clear();
-      boids.forEach((boid, index) => {
-        const key = gridKey(boid.x, boid.y);
-        let bucket = grid.get(key);
-        if (!bucket) {
-          bucket = [];
-          grid.set(key, bucket);
-        }
-        bucket.push(index);
-      });
-    };
-
-    const getNeighbors = (boid) => {
-      const cx = Math.floor(boid.x / CONFIG.GRID);
-      const cy = Math.floor(boid.y / CONFIG.GRID);
-      const candidates = [];
-      for (let ix = -1; ix <= 1; ix++) {
-        for (let iy = -1; iy <= 1; iy++) {
-          const bucket = grid.get(`${cx + ix}:${cy + iy}`);
-          if (!bucket) continue;
-          for (const idx of bucket) {
-            const other = boids[idx];
-            if (other === boid) continue;
-            const dx = other.x - boid.x;
-            const dy = other.y - boid.y;
-            const distSq = dx * dx + dy * dy;
-            candidates.push({ other, distSq });
-          }
-        }
-      }
-      candidates.sort((a, b) => a.distSq - b.distSq);
-      return candidates.slice(0, CONFIG.NEIGHBOR_COUNT);
-    };
-
-    const limitVec = (x, y, max) => {
-      const mag = Math.hypot(x, y);
-      if (mag > max && mag > 0) {
-        return { x: (x / mag) * max, y: (y / mag) * max };
-      }
-      return { x, y };
-    };
-
-    const update = (time) => {
-      animationFrame = requestAnimationFrame(update);
-      rebuildGrid();
-
-      ctx.fillStyle = 'rgba(2, 2, 8, 0.2)';
-      ctx.fillRect(0, 0, width, height);
-
-      const gradient = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.32,
-        width * 0.05,
-        width * 0.5,
-        height * 0.32,
-        Math.max(width, height) * 0.7
-      );
-      gradient.addColorStop(0, 'rgba(92,84,255,0.15)');
-      gradient.addColorStop(1, 'rgba(5,5,10,0)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
-
-      const normalizedTime = time * 0.001;
-      const swirlCx = width * 0.5 + Math.sin(normalizedTime * 0.35) * width * 0.18;
-      const swirlCy = height * 0.33 + Math.cos(normalizedTime * 0.22) * height * 0.07;
-
-      boids.forEach((boid, index) => {
-        const neighbors = getNeighbors(boid);
-        let alignX = 0, alignY = 0, alignCount = 0;
-        let cohX = 0, cohY = 0, cohCount = 0;
-        let sepX = 0, sepY = 0;
-
-        neighbors.forEach(({ other, distSq }) => {
-          if (distSq < CONFIG.ALIGN_RADIUS_SQ) {
-            alignX += other.vx;
-            alignY += other.vy;
-            alignCount++;
-          }
-          if (distSq < CONFIG.COHESION_RADIUS_SQ) {
-            cohX += other.x;
-            cohY += other.y;
-            cohCount++;
-          }
-          if (distSq < CONFIG.SEPARATION_RADIUS_SQ && distSq > 0) {
-            const dist = Math.sqrt(distSq);
-            sepX -= (other.x - boid.x) / dist;
-            sepY -= (other.y - boid.y) / dist;
-          }
-        });
-
-        if (alignCount) {
-          alignX = alignX / alignCount - boid.vx;
-          alignY = alignY / alignCount - boid.vy;
-          const lim = limitVec(alignX, alignY, CONFIG.MAX_FORCE);
-          boid.ax += lim.x * CONFIG.ALIGN_WEIGHT;
-          boid.ay += lim.y * CONFIG.ALIGN_WEIGHT;
-        }
-
-        if (cohCount) {
-          const targetX = cohX / cohCount - boid.x;
-          const targetY = cohY / cohCount - boid.y;
-          const lim = limitVec(targetX, targetY, CONFIG.MAX_FORCE);
-          boid.ax += lim.x * CONFIG.COHESION_WEIGHT;
-          boid.ay += lim.y * CONFIG.COHESION_WEIGHT;
-        }
-
-        if (sepX !== 0 || sepY !== 0) {
-          const lim = limitVec(sepX, sepY, CONFIG.MAX_FORCE);
-          boid.ax += lim.x * CONFIG.SEPARATION_WEIGHT;
-          boid.ay += lim.y * CONFIG.SEPARATION_WEIGHT;
-        }
-
-        const dx = boid.x - swirlCx;
-        const dy = boid.y - swirlCy;
-        const dist = Math.max(60, Math.hypot(dx, dy));
-        const tangentAngle = Math.atan2(dy, dx) + Math.PI / 2;
-        boid.ax += (-dx / dist) * CONFIG.SWIRL_FIELD * 0.6;
-        boid.ay += (-dy / dist) * CONFIG.SWIRL_FIELD * 0.6;
-        boid.ax += Math.cos(tangentAngle) * CONFIG.SWIRL_FIELD * 24 / dist;
-        boid.ay += Math.sin(tangentAngle) * CONFIG.SWIRL_FIELD * 24 / dist;
-
-        const pulse = Math.sin(normalizedTime * 1.4 + index * 0.015) * 0.006;
-        boid.ax += pulse;
-        boid.ay -= pulse * 0.3;
-      });
-
-      boids.forEach((boid, index) => {
-        boid.vx += boid.ax;
-        boid.vy += boid.ay;
-        boid.ax = 0;
-        boid.ay = 0;
-        const vel = limitVec(boid.vx, boid.vy, CONFIG.MAX_SPEED);
-        boid.vx = vel.x;
-        boid.vy = vel.y;
-        boid.x += boid.vx;
-        boid.y += boid.vy;
-
-        if (boid.x < -40) boid.x = width + 20;
-        if (boid.x > width + 40) boid.x = -20;
-        if (boid.y < 0) boid.y = 0;
-        if (boid.y > height * 0.7) boid.y = height * 0.7;
-
-        boid.history.unshift({ x: boid.x, y: boid.y });
-        if (boid.history.length > CONFIG.TRAIL_LENGTH) boid.history.pop();
-      });
-
-      ctx.lineWidth = 0.9;
-      boids.forEach((boid, index) => {
-        const hue = 255 + Math.sin(index * 0.01 + normalizedTime * 0.4) * 20;
-        ctx.beginPath();
-        ctx.moveTo(boid.x, boid.y);
-        boid.history.forEach((point) => ctx.lineTo(point.x, point.y));
-        ctx.strokeStyle = `hsla(${hue}, 90%, 70%, 0.23)`;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.fillStyle = `hsla(${hue}, 90%, 78%, 0.85)`;
-        ctx.arc(boid.x, boid.y, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    };
-
-    const handleResize = () => {
-      resize();
-      seedBoids();
-      rebuildGrid();
-    };
-
-    handleResize();
-    rebuildGrid();
-    animationFrame = requestAnimationFrame(update);
-    window.addEventListener('resize', handleResize);
-
-    const teardown = () => {
-      cancelAnimationFrame(animationFrame);
-      window.removeEventListener('resize', handleResize);
-      const target = document.getElementById(`home3d-${SECTION_ID}`);
-      grid.clear();
-      boids.length = 0;
-      target?.removeAttribute('data-home3d-init');
-    };
-
-    const unloadHandler = (event) => {
-      if (event.detail.sectionId === SECTION_ID) {
-        teardown();
-        document.removeEventListener('shopify:section:unload', unloadHandler);
-      }
-    };
-
-    document.addEventListener('shopify:section:unload', unloadHandler);
+      const dist = radius * Math.pow(Math.random(), 0.5);
+      state.x[i] = cx + Math.cos(angle) * dist;
+      state.y[i] = cy + Math.sin(angle) * dist;
+      state.vx[i] = -Math.sin(angle) * (0.6 + Math.random());
+      state.vy[i] = Math.cos(angle) * (0.6 + Math.random());
+      state.ax[i] = 0;
+      state.ay[i] = 0;
+      state.hue[i] = config.hueBase + (Math.random() - 0.5) * config.hueRange;
+      state.size[i] = Math.max(0.4, config.dotSize + (Math.random() - 0.5));
+    }
+    rebuildBuckets();
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  const gatherNeighbors = (index, radius) => {
+    const maxCount = 7;
+    const radSq = radius * radius;
+    const cx = state.x[index];
+    const cy = state.y[index];
+    let farthest = -1;
+    let farIdx = -1;
+    let count = 0;
+    const searchCells = Math.ceil(radius / config.gridCell) + 1;
+    const baseCol = Math.floor(cx / config.gridCell);
+    const baseRow = Math.floor(cy / config.gridCell);
 
-  document.addEventListener('shopify:section:load', (event) => {
-    if (event.detail.sectionId === "{{ section.id }}") {
-      init();
+    for (let row = baseRow - searchCells; row <= baseRow + searchCells; row++) {
+      if (row < 0 || row >= state.grid.rows) continue;
+      for (let col = baseCol - searchCells; col <= baseCol + searchCells; col++) {
+        if (col < 0 || col >= state.grid.cols) continue;
+        const bucket = state.grid.buckets[row * state.grid.cols + col];
+        for (let k = 0; k < bucket.length; k++) {
+          const other = bucket[k];
+          if (other === index) continue;
+          const dx = state.x[other] - cx;
+          const dy = state.y[other] - cy;
+          const distSq = dx * dx + dy * dy;
+          if (distSq <= 0 || distSq > radSq) continue;
+
+          if (count < maxCount) {
+            neighborIdx[count] = other;
+            neighborDist[count] = distSq;
+            if (distSq > farthest) {
+              farthest = distSq;
+              farIdx = count;
+            }
+            count++;
+          } else if (distSq < farthest) {
+            neighborIdx[farIdx] = other;
+            neighborDist[farIdx] = distSq;
+            farthest = -1;
+            for (let m = 0; m < maxCount; m++) {
+              if (neighborDist[m] > farthest) {
+                farthest = neighborDist[m];
+                farIdx = m;
+              }
+            }
+          }
+        }
+      }
+    }
+    return count;
+  };
+
+  const colorFor = (i) => {
+    if (config.colorMode === 'spectral') {
+      const hue = (state.hue[i] + state.frame * 0.08 + (state.vx[i] + state.vy[i]) * 32) % 360;
+      return `hsl(${hue}, 82%, 60%)`;
+    }
+    if (config.colorMode === 'mono') {
+      const lum = 52 + Math.min(18, Math.hypot(state.vx[i], state.vy[i]) * 6);
+      return `hsl(${config.hueBase}, 58%, ${lum}%)`;
+    }
+    const hue = config.hueBase + Math.sin((i * 0.07) + state.frame * 0.015) * config.hueRange;
+    return `hsl(${hue}, 80%, 62%)`;
+  };
+
+  const step = (time) => {
+    state.frame++;
+    state.rafId = requestAnimationFrame(step);
+    ctx.fillStyle = `rgba(0,0,0,${config.trails})`;
+    ctx.fillRect(0, 0, state.width, state.height);
+    rebuildBuckets();
+
+    if (state.mouse.active) {
+      ctx.beginPath();
+      ctx.arc(state.mouse.x, state.mouse.y, config.cursorHalo, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fill();
+    }
+
+    const centerX = state.width * 0.5;
+    const centerY = state.height * 0.35;
+
+    for (let i = 0; i < state.count; i++) {
+      let axTotal = 0;
+      let ayTotal = 0;
+      const neighborCount = gatherNeighbors(i, Math.max(config.alignRadius, config.cohereRadius));
+
+      if (neighborCount) {
+        let alignX = 0, alignY = 0;
+        let cohX = 0, cohY = 0;
+        let sepX = 0, sepY = 0;
+        for (let n = 0; n < neighborCount; n++) {
+          const idx = neighborIdx[n];
+          alignX += state.vx[idx];
+          alignY += state.vy[idx];
+          cohX += state.x[idx];
+          cohY += state.y[idx];
+          const dx = state.x[i] - state.x[idx];
+          const dy = state.y[i] - state.y[idx];
+          const distSq = dx * dx + dy * dy + 1e-4;
+          const inv = 1 / distSq;
+          if (distSq < config.separateRadius * config.separateRadius) {
+            sepX += dx * inv;
+            sepY += dy * inv;
+          }
+        }
+        const alignCount = neighborCount;
+        alignX /= alignCount;
+        alignY /= alignCount;
+        let limited = limitVec(alignX - state.vx[i], alignY - state.vy[i], config.maxForce);
+        axTotal += limited[0];
+        ayTotal += limited[1];
+
+        cohX = cohX / neighborCount - state.x[i];
+        cohY = cohY / neighborCount - state.y[i];
+        limited = limitVec(cohX, cohY, config.maxForce * 0.9);
+        axTotal += limited[0];
+        ayTotal += limited[1];
+
+        limited = limitVec(sepX, sepY, config.maxForce * 1.6);
+        axTotal += limited[0];
+        ayTotal += limited[1];
+      }
+
+      const dx = state.x[i] - centerX;
+      const dy = state.y[i] - centerY;
+      const dist = Math.max(60, Math.hypot(dx, dy));
+      const swirl = config.swirlStrength * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
+      axTotal += (-dy / dist) * swirl;
+      ayTotal += (dx / dist) * swirl;
+
+      const noisePhase = i * 0.37 + state.frame * 0.005;
+      axTotal += Math.sin(noisePhase * 2.1) * config.noiseStrength;
+      ayTotal += Math.cos(noisePhase * 1.7) * config.noiseStrength;
+
+      if (state.mouse.active) {
+        const mdx = state.mouse.x - state.x[i];
+        const mdy = state.mouse.y - state.y[i];
+        const d = Math.hypot(mdx, mdy) + 1e-4;
+        if (d < config.predatorRadius) {
+          const strength = (1 - d / config.predatorRadius) * config.mouseInfluence;
+          if (state.mouse.grab) {
+            axTotal += (mdx / d) * strength;
+            ayTotal += (mdy / d) * strength;
+          } else {
+            axTotal -= (mdx / d) * strength;
+            ayTotal -= (mdy / d) * strength;
+          }
+        }
+      }
+
+      state.ax[i] = axTotal;
+      state.ay[i] = ayTotal;
+      let nextVx = state.vx[i] + state.ax[i];
+      let nextVy = state.vy[i] + state.ay[i];
+      const limited = limitVec(nextVx, nextVy, config.maxSpeed);
+      nextVx = limited[0];
+      nextVy = limited[1];
+      state.vx[i] = nextVx;
+      state.vy[i] = nextVy;
+      state.x[i] += nextVx;
+      state.y[i] += nextVy;
+
+      const margin = config.edgeMargin;
+      if (state.x[i] < -margin) state.x[i] = state.width + margin;
+      else if (state.x[i] > state.width + margin) state.x[i] = -margin;
+      if (state.y[i] < -margin) state.y[i] = state.height + margin;
+      else if (state.y[i] > state.height + margin) state.y[i] = -margin;
+
+      let size = state.size[i];
+      if (state.mouse.active) {
+        const mdx = state.mouse.x - state.x[i];
+        const mdy = state.mouse.y - state.y[i];
+        if (Math.hypot(mdx, mdy) < config.cursorHalo) size *= 1.6;
+      }
+
+      ctx.fillStyle = colorFor(i);
+      ctx.beginPath();
+      ctx.arc(state.x[i], state.y[i], size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  const handlePointerMove = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const touch = event.touches ? event.touches[0] : event;
+    state.mouse.x = touch.clientX - rect.left;
+    state.mouse.y = touch.clientY - rect.top;
+    state.mouse.active = true;
+  };
+  const handlePointerLeave = () => {
+    state.mouse.active = false;
+    state.mouse.grab = false;
+  };
+
+  const handlePointerDown = () => { state.mouse.grab = true; };
+  const handlePointerUp = () => { state.mouse.grab = false; };
+
+  state.ro = new ResizeObserver(resize);
+  state.ro.observe(section);
+  window.addEventListener('resize', resize);
+  canvas.addEventListener('pointermove', handlePointerMove, { passive: true });
+  canvas.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+  canvas.addEventListener('pointerdown', handlePointerDown, { passive: true });
+  window.addEventListener('pointerup', handlePointerUp, { passive: true });
+
+  resize();
+  ctx.fillStyle = '{{ section.settings.bg_from }}';
+  ctx.fillRect(0, 0, state.width, state.height);
+  state.rafId = requestAnimationFrame(step);
+
+  const teardown = () => {
+    cancelAnimationFrame(state.rafId);
+    state.ro.disconnect();
+    window.removeEventListener('resize', resize);
+    canvas.removeEventListener('pointermove', handlePointerMove);
+    canvas.removeEventListener('pointerleave', handlePointerLeave);
+    canvas.removeEventListener('pointerdown', handlePointerDown);
+    window.removeEventListener('pointerup', handlePointerUp);
+  };
+
+  document.addEventListener('shopify:section:unload', (event) => {
+    if (event.detail.sectionId === sectionId) {
+      teardown();
     }
   });
 })();
@@ -537,49 +462,50 @@
 
 {% schema %}
 {
-  "name": "Home 3D Banner",
+  "name": "Murmuration hero",
   "class": "section",
   "settings": [
     { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "UNBUNDL LABS" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "We are an AI Digital Transformation Company" },
-    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Empowering businesses with intelligent solutions that drive innovation, efficiency, and growth in the digital age." },
-    { "type": "color", "id": "bg_color", "label": "Background base", "default": "#030303" },
-    { "type": "color", "id": "bg_glow", "label": "Background glow", "default": "#112066" },
-    { "type": "range", "id": "row_speed_top", "label": "Top row marquee speed (s)", "min": 10, "max": 80, "step": 2, "default": 36 },
-    { "type": "range", "id": "row_speed_bottom", "label": "Bottom row marquee speed (s)", "min": 10, "max": 80, "step": 2, "default": 44 },
-    { "type": "select", "id": "tile_ratio", "label": "Tile image ratio", "default": "16 / 9", "options": [
-      { "value": "16 / 9", "label": "16 : 9" },
-      { "value": "4 / 3", "label": "4 : 3" },
-      { "value": "1 / 1", "label": "1 : 1" }
-    ]}
-  ],
-  "blocks": [
-    {
-      "type": "tile",
-      "name": "Tile",
-      "settings": [
-        { "type": "image_picker", "id": "image", "label": "Tile image" },
-        { "type": "select", "id": "row_position", "label": "Row", "default": "top", "options": [
-          { "value": "top", "label": "Top row" },
-          { "value": "bottom", "label": "Bottom row" }
-        ]},
-        { "type": "text", "id": "title", "label": "Title", "default": "Performance Max Ads" },
-        { "type": "textarea", "id": "description", "label": "Description", "default": "Guide the user journey and reach customers across multiple networks." },
-        { "type": "url", "id": "link", "label": "Link" },
-        { "type": "color", "id": "accent", "label": "Accent color", "default": "#635bff" }
-      ]
-    }
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Flight of the Starlings" },
+    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Seven-neighbor physics. Scale-free flow. Tangible AI motion graphics on the modern web." },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See the work" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" },
+    { "type": "checkbox", "id": "cta_target", "label": "Open CTA in new tab" },
+    { "type": "color", "id": "bg_from", "label": "Background gradient (top)", "default": "#070b1c" },
+    { "type": "color", "id": "bg_to", "label": "Background gradient (bottom)", "default": "#101c3d" },
+    { "type": "range", "id": "min_height", "label": "Min height (vh)", "min": 60, "max": 100, "step": 1, "default": 80 },
+
+    { "type": "header", "content": "Flock density" },
+    { "type": "range", "id": "density_base", "label": "Density base", "min": 600, "max": 3000, "step": 100, "default": 1600 },
+    { "type": "range", "id": "dot_size", "label": "Dot base size", "min": 1.0, "max": 4.0, "step": 0.1, "default": 2.0 },
+    { "type": "range", "id": "trail_opacity", "label": "Trail opacity (percent)", "min": 5, "max": 40, "step": 1, "default": 12 },
+
+    { "type": "header", "content": "Motion" },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 1.0, "max": 3.5, "step": 0.1, "default": 2.4 },
+    { "type": "range", "id": "max_force", "label": "Max steering force (percent)", "min": 5, "max": 30, "step": 1, "default": 12 },
+    { "type": "range", "id": "align_radius", "label": "Alignment radius", "min": 40, "max": 160, "step": 5, "default": 90 },
+    { "type": "range", "id": "cohere_radius", "label": "Cohesion radius", "min": 40, "max": 160, "step": 5, "default": 100 },
+    { "type": "range", "id": "separate_radius", "label": "Separation radius", "min": 10, "max": 80, "step": 2, "default": 32 },
+    { "type": "range", "id": "edge_margin", "label": "Edge wrap margin", "min": 20, "max": 160, "step": 10, "default": 80 },
+    { "type": "range", "id": "vortex_strength", "label": "Swirl strength (percent)", "min": 0, "max": 60, "step": 5, "default": 25 },
+    { "type": "range", "id": "noise_strength", "label": "Organic noise (percent)", "min": 0, "max": 50, "step": 5, "default": 15 },
+
+    { "type": "header", "content": "Cursor influence" },
+    { "type": "range", "id": "mouse_influence", "label": "Mouse influence (percent)", "min": 10, "max": 100, "step": 5, "default": 60 },
+    { "type": "range", "id": "predator_radius", "label": "Interaction radius", "min": 60, "max": 240, "step": 10, "default": 140 },
+    { "type": "range", "id": "cursor_halo", "label": "Halo radius", "min": 20, "max": 140, "step": 5, "default": 50 },
+
+    { "type": "header", "content": "Color" },
+    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "gradient", "options": [
+      { "value": "gradient", "label": "Gradient drift" },
+      { "value": "mono", "label": "Mono glow" },
+      { "value": "spectral", "label": "Spectral" }
+    ]},
+    { "type": "range", "id": "hue_base", "label": "Base hue", "min": 180, "max": 320, "step": 2, "default": 230 },
+    { "type": "range", "id": "hue_range", "label": "Hue variation", "min": 5, "max": 80, "step": 5, "default": 30 }
   ],
   "presets": [
-    {
-      "name": "Home 3D Banner",
-      "blocks": [
-        { "type": "tile", "settings": { "title": "Performance Max Ads", "description": "Guide the user journey across multiple networks.", "accent": "#6b5bff", "row_position": "top" } },
-        { "type": "tile", "settings": { "title": "Local Service Ads", "description": "Get in front of high-intent customers looking for your services.", "accent": "#ff58c4", "row_position": "top" } },
-        { "type": "tile", "settings": { "title": "Shopping Campaigns", "description": "Boost discovery by aligning placements with active intent.", "accent": "#2fd4ff", "row_position": "bottom" } },
-        { "type": "tile", "settings": { "title": "AI Merchandising", "description": "Blend AI recommendations with brand voice.", "accent": "#ffb347", "row_position": "bottom" } }
-      ]
-    }
+    { "name": "Murmuration hero" }
   ]
 }
 {% endschema %}
