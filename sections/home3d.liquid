@@ -1,7 +1,7 @@
 {% comment %}
   Murmuration Hero — liquid port of the React demo.
   • Thousands of agents follow 7-neighbour rules + curl-noise flow
-  • Pointer repels, press/touch to attract; scripted events (flash, vacuole, sweep)
+  • Pointer repels, press/touch to attract; flock orbits the Unbundl mark
   • Theme settings expose every physics knob so the flock can be tuned live
 {% endcomment %}
 
@@ -131,6 +131,12 @@
     mouseInfluence: {{ section.settings.mouse_influence | divided_by: 100.0 }},
     predatorRadius: {{ section.settings.predator_radius }},
     cursorHalo: {{ section.settings.cursor_halo }},
+    logoSize: {{ section.settings.logo_size_percent | divided_by: 100.0 }},
+    logoInner: {{ section.settings.logo_inner_strength | divided_by: 100.0 }},
+    logoOuter: {{ section.settings.logo_outer_strength | divided_by: 100.0 }},
+    logoTangent: {{ section.settings.logo_tangent_strength | divided_by: 100.0 }},
+    logoDrag: {{ section.settings.logo_drag | divided_by: 100.0 }},
+    logoPulse: {{ section.settings.logo_pulse | divided_by: 100.0 }},
     minAgents: 400,
     maxAgents: {{ section.settings.max_agents }},
     fps: {{ section.settings.target_fps }},
@@ -152,21 +158,28 @@
     size: null,
     grid: { cols: 0, rows: 0, buckets: [] },
     mouse: { x: 0, y: 0, active: false, grab: false },
-    event: { type: null, until: 0, center: [0, 0] },
     rafId: null,
     resizeObserver: null
   };
 
   const ctx = canvas.getContext('2d');
-  const neighborCount = 7;
-  const neighborIdx = new Int16Array(neighborCount);
+  const pickCtx = document.createElement('canvas').getContext('2d');
+  const baseLogoPath = new Path2D('M15.0586 0.00390625C17.9405 0.0711522 20.3118 2.19687 20.7588 4.96875C20.8077 5.11227 20.8359 5.2657 20.8359 5.42578V5.91797L20.8281 6.22266C20.743 7.9015 19.9565 9.39413 18.7578 10.418C20.0286 11.5033 20.8359 13.1158 20.8359 14.918C20.8359 18.1862 18.1862 20.8359 14.918 20.8359H5.91797C2.64978 20.8359 1.54611e-06 18.1862 0 14.918V14.707C0 14.6396 0.00750586 14.5737 0.0166016 14.5088C0.128372 12.8728 0.903725 11.4205 2.07715 10.418C0.806716 9.3326 0 7.71989 0 5.91797C2.03085e-06 2.69845 2.57152 0.0821765 5.77246 0.00488281C5.7974 0.00357698 5.82239 7.66317e-09 5.84766 0H14.9883C15.0119 7.77032e-08 15.0353 0.00276551 15.0586 0.00390625ZM5.91797 11.8359C4.26866 11.8359 2.9222 13.1309 2.83984 14.7598L2.83594 14.918L2.83984 15.0762C2.9222 16.705 4.26866 18 5.91797 18C7.62034 18 9 16.6203 9 14.918V11.8359H5.91797ZM11.8359 14.918C11.8359 16.0472 11.5186 17.1023 10.9697 18H14.918C16.6203 18 18 16.6203 18 14.918C18 13.2156 16.6203 11.8359 14.918 11.8359H11.8359V14.918ZM5.75684 2.83984C4.12938 2.92365 2.83594 4.26965 2.83594 5.91797C2.83594 7.62034 4.2156 9 5.91797 9H9V5.91797C9 4.78887 9.31652 3.73358 9.86523 2.83594H5.91504L5.75684 2.83984ZM14.7549 2.83984C13.1284 2.92462 11.8359 4.2703 11.8359 5.91797V9H14.918L15.0762 8.99609C16.705 8.91374 18 7.56727 18 5.91797C18 4.2703 16.7076 2.92461 15.0811 2.83984L14.9229 2.83594H14.9131L14.7549 2.83984Z');
+  let scaledLogoPath = null;
+  let logoScale = 1;
+  let logoOffsetX = 0;
+  let logoOffsetY = 0;
+  const logoCenter = { x: 0, y: 0 };
+
+  const neighborCap = 7;
+  const neighborIdx = new Int16Array(neighborCap);
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const limitVec = (x, y, max) => {
     const mag = Math.hypot(x, y);
-    if (mag > max && mag > 0) {
-      const s = max / mag;
-      return [x * s, y * s];
+    if (mag > max && max > 0) {
+      const scale = max / mag;
+      return [x * scale, y * scale];
     }
     return [x, y];
   };
@@ -216,6 +229,26 @@
     }
   };
 
+  const updateLogoPath = () => {
+    const viewBox = 21;
+    const targetSize = Math.min(state.width, state.height) * config.logoSize;
+    logoScale = Math.max(targetSize / viewBox, 0.001);
+    const widthPx = viewBox * logoScale;
+    const heightPx = viewBox * logoScale;
+    logoOffsetX = state.width * 0.5 - widthPx / 2;
+    logoOffsetY = state.height * 0.5 - heightPx / 2;
+    logoCenter.x = logoOffsetX + widthPx / 2;
+    logoCenter.y = logoOffsetY + heightPx / 2;
+
+    const matrix = new DOMMatrix();
+    matrix.a = logoScale;
+    matrix.d = logoScale;
+    matrix.e = logoOffsetX;
+    matrix.f = logoOffsetY;
+    scaledLogoPath = new Path2D();
+    scaledLogoPath.addPath(baseLogoPath, matrix);
+  };
+
   const seed = () => {
     state.count = targetCount();
     state.x = new Float32Array(state.count);
@@ -242,6 +275,7 @@
       state.size[i] = Math.max(0.35, config.dotSize + rand(-0.6, 0.6));
     }
     rebuildBuckets();
+    updateLogoPath();
   };
 
   const gatherNeighbors = (index, radius) => {
@@ -269,7 +303,7 @@
           const distSq = dx * dx + dy * dy;
           if (distSq <= 0 || distSq > radiusSq) continue;
 
-          if (count < neighborCount) {
+          if (count < neighborCap) {
             neighborIdx[count] = other;
             if (distSq > farthestDist) {
               farthestDist = distSq;
@@ -279,9 +313,8 @@
           } else if (distSq < farthestDist) {
             neighborIdx[farthestIdx] = other;
             farthestDist = -1;
-            for (let m = 0; m < neighborCount; m++) {
-              const target = neighborIdx[m];
-              const d = (state.x[target] - cx) ** 2 + (state.y[target] - cy) ** 2;
+            for (let m = 0; m < neighborCap; m++) {
+              const d = (state.x[neighborIdx[m]] - cx) ** 2 + (state.y[neighborIdx[m]] - cy) ** 2;
               if (d > farthestDist) {
                 farthestDist = d;
                 farthestIdx = m;
@@ -319,22 +352,24 @@
     return `hsla(${hue},80%,62%,${alpha})`;
   };
 
-  const maybeStartEvent = () => {
-    const ev = state.event;
-    if (state.frame < ev.until) return;
-    const roll = Math.random();
-    if (roll < 0.33) {
-      ev.type = 'flash';
-      ev.until = state.frame + 110;
-    } else if (roll < 0.66) {
-      ev.type = 'vacuole';
-      ev.until = state.frame + 210;
-      ev.center = [rand(state.width * 0.2, state.width * 0.8), rand(state.height * 0.25, state.height * 0.75)];
-    } else {
-      ev.type = 'sweep';
-      ev.until = state.frame + 160;
-      ev.center = [-120, rand(state.height * 0.2, state.height * 0.8)];
+  const logoForce = (x, y) => {
+    if (!scaledLogoPath) return { inside: false, nx: 0, ny: 0, tx: 0, ty: 0 };
+    const inside = pickCtx.isPointInPath(scaledLogoPath, x, y);
+    const delta = 5;
+    const sample = (sx, sy) => pickCtx.isPointInPath(scaledLogoPath, x + sx, y + sy) ? 1 : -1;
+    let nx = sample(delta, 0) - sample(-delta, 0);
+    let ny = sample(0, delta) - sample(0, -delta);
+    let len = Math.hypot(nx, ny);
+    if (len < 0.001) {
+      nx = x - logoCenter.x;
+      ny = y - logoCenter.y;
+      len = Math.hypot(nx, ny) || 1;
     }
+    nx /= len;
+    ny /= len;
+    const tx = -ny;
+    const ty = nx;
+    return { inside, nx, ny, tx, ty };
   };
 
   const applyBehaviours = (index) => {
@@ -347,7 +382,7 @@
       let alignX = 0, alignY = 0;
       let cohX = 0, cohY = 0;
       let sepX = 0, sepY = 0;
-      for (let i = 0; i < Math.min(neighbours, neighborCount); i++) {
+      for (let i = 0; i < Math.min(neighbours, neighborCap); i++) {
         const other = neighborIdx[i];
         alignX += state.vx[other];
         alignY += state.vy[other];
@@ -371,21 +406,17 @@
     ax += flow[0] * config.danceIntensity;
     ay += flow[1] * config.danceIntensity;
 
-    const t = state.frame * 0.0025;
-    const centerA = [state.width * 0.5 + Math.cos(t + 2.1) * state.width * 0.18, state.height * 0.42 + Math.sin(t * 1.2 + 0.9) * state.height * 0.14];
-    const centerB = [state.width * 0.45 + Math.cos(-t * 1.4 + 1.7) * state.width * 0.2, state.height * 0.55 + Math.sin(-t * 0.8 + 2.4) * state.height * 0.16];
-
-    const swirlInfluence = (cx, cy, strength = 1) => {
-      const dx = state.x[index] - cx;
-      const dy = state.y[index] - cy;
-      const dist = Math.max(40, Math.hypot(dx, dy));
-      const s = config.vortex * strength * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
-      ax += (-dy / dist) * s;
-      ay += (dx / dist) * s;
-    };
-
-    swirlInfluence(centerA[0], centerA[1], 1);
-    swirlInfluence(centerB[0], centerB[1], 0.8);
+    const swirl = logoForce(state.x[index], state.y[index]);
+    if (swirl.inside) {
+      ax -= swirl.nx * config.logoInner;
+      ay -= swirl.ny * config.logoInner;
+      const wave = Math.sin((state.frame + index * 13) * 0.01) * config.logoPulse;
+      ax += swirl.tx * (config.logoTangent + wave);
+      ay += swirl.ty * (config.logoTangent + wave);
+    } else {
+      ax -= swirl.nx * config.logoOuter;
+      ay -= swirl.ny * config.logoOuter;
+    }
 
     if (state.mouse.active) {
       const mdx = state.mouse.x - state.x[index];
@@ -403,33 +434,6 @@
       }
     }
 
-    const ev = state.event;
-    if (ev.type === 'flash') {
-      const dx = state.x[index] - state.width * 0.5;
-      const dy = state.y[index] - state.height * 0.5;
-      const dist = Math.hypot(dx, dy) + 0.001;
-      ax += (dx / dist) * 0.45;
-      ay += (dy / dist) * 0.45;
-    } else if (ev.type === 'vacuole') {
-      const dx = state.x[index] - ev.center[0];
-      const dy = state.y[index] - ev.center[1];
-      const dist = Math.hypot(dx, dy) + 0.001;
-      if (dist < 180) {
-        ax += (dx / dist) * 0.75;
-        ay += (dy / dist) * 0.75;
-      }
-    } else if (ev.type === 'sweep') {
-      const px = (state.frame % (state.width + 400)) - 200;
-      const py = ev.center[1];
-      const dx = state.x[index] - px;
-      const dy = state.y[index] - py;
-      const dist = Math.hypot(dx, dy) + 0.001;
-      if (dist < 220) {
-        ax += (dx / dist) * 0.6;
-        ay += (dy / dist) * 0.6;
-      }
-    }
-
     return [ax, ay];
   };
 
@@ -443,8 +447,7 @@
     }
     lastTime = timestamp;
     state.frame++;
-    maybeStartEvent();
-    paintBackground(config.frame === 1);
+    paintBackground(state.frame === 1);
     rebuildBuckets();
 
     if (state.mouse.active) {
@@ -456,8 +459,6 @@
 
     for (let i = 0; i < state.count; i++) {
       const [ax, ay] = applyBehaviours(i);
-      state.ax = ax;
-      state.ay = ay;
       let vx = state.vx[i] + ax;
       let vy = state.vy[i] + ay;
       [vx, vy] = limitVec(vx, vy, config.maxSpeed);
@@ -467,12 +468,20 @@
       state.y[i] += vy;
 
       const margin = config.edgeMargin;
-      if (state.x[i] < -margin) state.x[i] = state.width + margin;
-      else if (state.x[i] > state.width + margin) state.x[i] = -margin;
-      if (state.y[i] < -margin) state.y[i] = state.height + margin;
-      else if (state.y[i] > state.height + margin) state.y[i] = -margin;
+      if (state.x[i] < -margin || state.x[i] > state.width + margin || state.y[i] < -margin || state.y[i] > state.height + margin) {
+        state.x[i] = logoCenter.x + rand(-50, 50);
+        state.y[i] = logoCenter.y + rand(-50, 50);
+      }
 
-      const density = gatherNeighbors(i, config.alignRadius) / neighborCount;
+      if (scaledLogoPath && !pickCtx.isPointInPath(scaledLogoPath, state.x[i], state.y[i])) {
+        const dx = state.x[i] - logoCenter.x;
+        const dy = state.y[i] - logoCenter.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        state.x[i] -= (dx / dist) * config.logoDrag * 10;
+        state.y[i] -= (dy / dist) * config.logoDrag * 10;
+      }
+
+      const density = gatherNeighbors(i, config.alignRadius) / neighborCap;
       let size = state.size[i];
       if (state.mouse.active) {
         const mdx = state.mouse.x - state.x[i];
@@ -500,7 +509,6 @@
     state.mouse.active = false;
     state.mouse.grab = false;
   };
-
   const handleDown = () => { state.mouse.grab = true; };
   const handleUp = () => { state.mouse.grab = false; };
 
@@ -579,10 +587,18 @@
     { "type": "range", "id": "cohere_radius", "label": "Cohesion radius", "min": 30, "max": 160, "step": 5, "default": 90 },
     { "type": "range", "id": "separate_radius", "label": "Separation radius", "min": 10, "max": 80, "step": 2, "default": 28 },
     { "type": "range", "id": "edge_margin", "label": "Edge wrap margin", "min": 20, "max": 180, "step": 10, "default": 70 },
-    { "type": "range", "id": "vortex_percent", "label": "Swirl strength (%)", "min": 0, "max": 80, "step": 5, "default": 35 },
+    { "type": "range", "id": "vortex_percent", "label": "Swirl strength (%)", "min": 0, "max": 80, "step": 5, "default": 25 },
     { "type": "range", "id": "dance_percent", "label": "Dance intensity (%)", "min": 0, "max": 100, "step": 5, "default": 55 },
     { "type": "range", "id": "flow_scale_milli", "label": "Flow scale (x10⁻³)", "min": 1, "max": 10, "step": 1, "default": 3 },
     { "type": "range", "id": "flow_speed", "label": "Flow speed", "min": 0.2, "max": 1.4, "step": 0.1, "default": 0.8 },
+
+    { "type": "header", "content": "Logo orbit" },
+    { "type": "range", "id": "logo_size_percent", "label": "Logo size (relative)", "min": 30, "max": 90, "step": 1, "default": 65 },
+    { "type": "range", "id": "logo_inner_strength", "label": "Interior push (%)", "min": 5, "max": 80, "step": 1, "default": 25 },
+    { "type": "range", "id": "logo_outer_strength", "label": "Pull toward logo (%)", "min": 20, "max": 150, "step": 5, "default": 90 },
+    { "type": "range", "id": "logo_tangent_strength", "label": "Tangent swirl (%)", "min": 10, "max": 120, "step": 5, "default": 55 },
+    { "type": "range", "id": "logo_drag", "label": "Orbit drag (%)", "min": 1, "max": 60, "step": 1, "default": 20 },
+    { "type": "range", "id": "logo_pulse", "label": "Tangent pulse (%)", "min": 0, "max": 40, "step": 1, "default": 10 },
 
     { "type": "header", "content": "Cursor influence" },
     { "type": "range", "id": "mouse_influence", "label": "Mouse influence (%)", "min": 10, "max": 120, "step": 5, "default": 60 },
