@@ -2,8 +2,13 @@
   /* margin-top: 5rem; */
 }
 
+.article-template{
+  overflow: hidden;
+}
+
 .article-banner {
     width: 100%;
+    adding-top: 7.5rem;
   }
 
   .article-banner img {
@@ -11,7 +16,6 @@
     height: auto;
     display: block;
   }
-
 
 @media screen and (min-width: 750px) {
   .article-template > *:first-child:not(.article-template__hero-container) {
