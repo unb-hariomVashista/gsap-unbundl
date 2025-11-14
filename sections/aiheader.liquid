@@ -394,7 +394,11 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 
 <div class="header-spacer"></div>
 
-<header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
+<header id="ubHeader"
+  class="ub-header {% if template contains 'article' %}ub-header--dark{% else %}ub-header--transparent{% endif %}"
+  data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}"
+  data-top-threshold="50"
+  data-transparent="{% if template contains 'article' %}false{% else %}{{ section.settings.allow_transparent_top | default: true }}{% endif %}">
   <div class="ub-header__inner">
 
   <a href="{{ routes.root_url }}"
