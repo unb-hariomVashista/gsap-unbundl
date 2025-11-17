@@ -297,17 +297,23 @@
   };
 
   const CONFIG = {
-    PARTICLES: 32000,
-    RANGE_X: 2800,
-    RANGE_Y: 900,
-    RANGE_Z: 1800,
-    MAX_SPEED: 0.9,
-    FLOW_STRENGTH: 0.014,
-    WIND: 0.01,
-    DAMPING: 0.985,
-    CAMERA_DISTANCE: 2400,
-    POINT_SIZE: 4,
-    TRAIL_ALPHA: 0.12
+    PARTICLES: {{ section.settings.particle_count_thousands | times: 1000 }},
+    RANGE_X: {{ section.settings.range_x }},
+    RANGE_Y: {{ section.settings.range_y }},
+    RANGE_Z: {{ section.settings.range_z }},
+    MAX_SPEED: {{ section.settings.max_speed }},
+    FLOW_STRENGTH: {{ section.settings.flow_strength | divided_by: 1000.0 }},
+    WIND: {{ section.settings.wind_strength | divided_by: 1000.0 }},
+    DAMPING: {{ section.settings.damping_percent | divided_by: 100.0 }},
+    CAMERA_DISTANCE: {{ section.settings.camera_distance }},
+    POINT_SIZE: {{ section.settings.point_size }},
+    POINT_OPACITY: {{ section.settings.point_opacity | divided_by: 100.0 }},
+    HUE_BASE: {{ section.settings.hue_base }},
+    HUE_SPREAD: {{ section.settings.hue_spread }},
+    SATURATION: {{ section.settings.saturation_percent | divided_by: 100.0 }},
+    LIGHTNESS_MIN: {{ section.settings.lightness_min | divided_by: 100.0 }},
+    LIGHTNESS_MAX: {{ section.settings.lightness_max | divided_by: 100.0 }},
+    COLOR_MODE: '{{ section.settings.color_mode }}'
   };
 
   const hash = (n) => {
@@ -370,6 +376,11 @@
     const velocities = new Float32Array(CONFIG.PARTICLES * 3);
     const color = new THREE.Color();
 
+    const colorMode = CONFIG.COLOR_MODE;
+    const sat = THREE.MathUtils.clamp(CONFIG.SATURATION, 0, 1);
+    const lightMin = THREE.MathUtils.clamp(CONFIG.LIGHTNESS_MIN, 0, 1);
+    const lightMax = THREE.MathUtils.clamp(CONFIG.LIGHTNESS_MAX, lightMin, 1);
+
     for (let i = 0; i < CONFIG.PARTICLES; i++) {
       const i3 = i * 3;
       positions[i3 + 0] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_X);
@@ -380,9 +391,13 @@
       velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
       velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
 
-      const hue = 0.58 + Math.random() * 0.05;
-      const light = 0.65 + Math.random() * 0.2;
-      color.setHSL(hue, 0.6, light);
+      if (colorMode === 'smoke') {
+        color.setRGB(1, 1, 1);
+      } else {
+        const hue = THREE.MathUtils.euclideanModulo((CONFIG.HUE_BASE + (Math.random() - 0.5) * CONFIG.HUE_SPREAD) / 360, 1);
+        const light = lightMin + Math.random() * (lightMax - lightMin || 0.001);
+        color.setHSL(hue, sat, light);
+      }
       colors[i3 + 0] = color.r;
       colors[i3 + 1] = color.g;
       colors[i3 + 2] = color.b;
@@ -395,7 +410,7 @@
       size: CONFIG.POINT_SIZE,
       vertexColors: true,
       transparent: true,
-      opacity: 0.65,
+      opacity: CONFIG.POINT_OPACITY,
       blending: THREE.AdditiveBlending,
       depthTest: false
     });
@@ -559,7 +574,31 @@
     { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band." },
     { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See how we build this" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
-    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false }
+    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
+
+    { "type": "header", "content": "Flock styling" },
+    { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 10, "max": 60, "step": 2, "default": 32 },
+    { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
+    { "type": "range", "id": "range_y", "label": "Vertical span", "min": 600, "max": 1400, "step": 50, "default": 900 },
+    { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
+    { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
+    { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 65 },
+    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 14 },
+    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 10 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.5, "step": 0.1, "default": 0.9 },
+    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.5 },
+    { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2400 },
+
+    { "type": "header", "content": "Flock colour" },
+    { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
+      { "value": "gradient", "label": "Gradient glow" },
+      { "value": "smoke", "label": "White smoke" }
+    ]},
+    { "type": "range", "id": "hue_base", "label": "Base hue (°)", "min": 0, "max": 360, "step": 5, "default": 210 },
+    { "type": "range", "id": "hue_spread", "label": "Hue spread (°)", "min": 0, "max": 120, "step": 2, "default": 18 },
+    { "type": "range", "id": "saturation_percent", "label": "Saturation (%)", "min": 10, "max": 100, "step": 5, "default": 60 },
+    { "type": "range", "id": "lightness_min", "label": "Lightness min (%)", "min": 30, "max": 80, "step": 1, "default": 65 },
+    { "type": "range", "id": "lightness_max", "label": "Lightness max (%)", "min": 40, "max": 95, "step": 1, "default": 85 }
   ],
   "blocks": [
     {
