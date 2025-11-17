@@ -50,6 +50,61 @@
         "zoom_duration_ms": 1600
       }
     },
+    "home3d_dWYEen": {
+      "type": "home3d",
+      "blocks": {
+        "card_DKqjFQ": {
+          "type": "card",
+          "settings": {
+            "title": "AI Campaigns",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "card_z3Jp6Q": {
+          "type": "card",
+          "settings": {
+            "title": "Data Activations",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "card_6yxPA3": {
+          "type": "card",
+          "settings": {
+            "title": "Commerce Pods",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "card_PbNQNL": {
+          "type": "card",
+          "settings": {
+            "title": "Trusted Partners",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "card_DKqjFQ",
+        "card_z3Jp6Q",
+        "card_6yxPA3",
+        "card_PbNQNL"
+      ],
+      "name": "Murmuration hero",
+      "settings": {
+        "pretitle": "UNBUNDL LABS",
+        "heading": "Flight of the Starlings",
+        "subcopy": "Seven-neighbour physics. Scale-free flow. Tangible AI motion graphics.",
+        "cta_label": "See the work",
+        "cta_link": ""
+      }
+    },
     "custom_partners_section_7hmANy": {
       "type": "custom_partners_section",
       "settings": {
@@ -678,6 +733,7 @@
   },
   "order": [
     "hero_uiux_6thqqV",
+    "home3d_dWYEen",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
