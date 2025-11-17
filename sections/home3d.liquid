@@ -275,366 +275,278 @@
 
   const sky = section.querySelector('.murmur-sky');
   const canvas = sky.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) return;
 
-  const CONFIG = {
-    birds: 2400,
-    maxSpeed: 1.55,
-    maxForce: 0.05,
-    alignDist: 42,
-    cohereDist: 74,
-    separateDist: 18,
-    bandTopPercent: 0.08,
-    bandHeightPercent: 0.32,
-    depth: 520,
-    trailAlpha: 0.08,
-    fps: 48,
-    gridCell: 48,
-    anchorCount: 5,
-    fov: 520
-  };
-
-  const state = {
-    width: 0,
-    height: 0,
-    x: new Float32Array(),
-    y: new Float32Array(),
-    z: new Float32Array(),
-    vx: new Float32Array(),
-    vy: new Float32Array(),
-    vz: new Float32Array(),
-    groups: new Uint8Array(),
-    grid: { cols: 0, rows: 0, buckets: [] },
-    frame: 0,
-    raf: null
-  };
-
-  const anchors = Array.from({ length: CONFIG.anchorCount }, (_, idx) => ({
-    phase: Math.random() * Math.PI * 2,
-    speed: 0.4 + Math.random() * 0.4,
-    baseX: 0,
-    baseY: 0,
-    baseZ: 0
-  }));
-
-  const NEIGH_CAP = 9;
-  const neighIdx = new Int16Array(NEIGH_CAP);
-
-  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-  const limitVec = (x, y, z, max) => {
-    const mag = Math.hypot(x, y, z || 0);
-    if (mag > max && max > 0) {
-      const s = max / mag;
-      return [x * s, y * s, z * s];
-    }
-    return [x, y, z];
-  };
-
-  const curlNoise3D = (x, y, t) => {
-    const scale = 0.002;
-    const nx = x * scale;
-    const ny = y * scale;
-    const nt = t * 0.0008;
-    const f1 = Math.sin(nx * 0.8 + nt * 1.2) + Math.cos(ny * 1.2 - nt * 0.9);
-    const f2 = Math.cos(nx * 0.6 - nt * 1.4) - Math.sin(ny * 1.0 + nt * 1.1);
-    const eps = 0.0001;
-    const df1dy = (Math.sin(nx * 0.8 + nt * 1.2) + Math.cos((ny + eps) * 1.2 - nt * 0.9) - f1) / eps;
-    const df2dx = (Math.cos((nx + eps) * 0.6 - nt * 1.4) - Math.sin(ny * 1.0 + nt * 1.1) - f2) / eps;
-    return [df2dx, -df1dy];
-  };
-
-  const buildGrid = () => {
-    const cols = Math.max(1, Math.ceil(state.width / CONFIG.gridCell));
-    const rows = Math.max(1, Math.ceil(state.height / CONFIG.gridCell));
-    state.grid.cols = cols;
-    state.grid.rows = rows;
-    state.grid.buckets = new Array(cols * rows);
-    for (let i = 0; i < state.grid.buckets.length; i++) state.grid.buckets[i] = [];
-  };
-
-  const bucketIndex = (x, y) => {
-    const col = clamp(Math.floor(x / CONFIG.gridCell), 0, state.grid.cols - 1);
-    const row = clamp(Math.floor(y / CONFIG.gridCell), 0, state.grid.rows - 1);
-    return row * state.grid.cols + col;
-  };
-
-  const rebuildBuckets = () => {
-    const buckets = state.grid.buckets;
-    for (let i = 0; i < buckets.length; i++) buckets[i].length = 0;
-    for (let i = 0; i < CONFIG.birds; i++) {
-      buckets[bucketIndex(state.x[i], state.y[i])].push(i);
-    }
-  };
-
-  const updateAnchors = () => {
-    const w = state.width;
-    const h = state.height;
-    const bandTop = h * CONFIG.bandTopPercent;
-    const bandHeight = h * CONFIG.bandHeightPercent;
-    anchors.forEach((anchor, idx) => {
-      anchor.phase += 0.004 * anchor.speed;
-      const t = anchor.phase;
-      anchor.baseX = w * (0.1 + 0.8 * (idx / (CONFIG.anchorCount - 1))) + Math.sin(t * 0.7 + idx) * w * 0.08;
-      anchor.baseY = bandTop + bandHeight * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 1.2 + idx)));
-      anchor.baseZ = Math.sin(t * 0.9 + idx * 1.2) * CONFIG.depth * 0.35;
+  const scriptSrc = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js';
+  const ensureThree = () => {
+    if (window.THREE) return Promise.resolve(window.THREE);
+    if (window.__murmurThreePromise) return window.__murmurThreePromise;
+    window.__murmurThreePromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${scriptSrc}"]`);
+      const script = existing || document.createElement('script');
+      if (!existing) {
+        script.src = scriptSrc;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', () => resolve(window.THREE));
+      script.addEventListener('error', reject);
     });
+    return window.__murmurThreePromise;
   };
 
-  const seedFlock = () => {
-    state.x = new Float32Array(CONFIG.birds);
-    state.y = new Float32Array(CONFIG.birds);
-    state.z = new Float32Array(CONFIG.birds);
-    state.vx = new Float32Array(CONFIG.birds);
-    state.vy = new Float32Array(CONFIG.birds);
-    state.vz = new Float32Array(CONFIG.birds);
-    state.groups = new Uint8Array(CONFIG.birds);
-    const bandTop = state.height * CONFIG.bandTopPercent;
-    const bandHeight = state.height * CONFIG.bandHeightPercent;
-    for (let i = 0; i < CONFIG.birds; i++) {
-      const group = i % CONFIG.anchorCount;
-      const anchor = anchors[group];
-      const theta = Math.random() * Math.PI * 2;
-      const r = Math.random();
-      const spread = (0.2 + Math.random() * 0.8) * (bandHeight * 0.5);
-      state.x[i] = anchor.baseX + Math.cos(theta) * spread;
-      state.y[i] = bandTop + bandHeight * 0.2 + Math.sin(theta) * spread * 0.6;
-      state.z[i] = anchor.baseZ + (Math.random() - 0.5) * CONFIG.depth * 0.5;
-      const dir = theta + Math.PI / 2;
-      const speed = CONFIG.maxSpeed * (0.4 + Math.random() * 0.4);
-      state.vx[i] = Math.cos(dir) * speed;
-      state.vy[i] = Math.sin(dir) * speed * 0.6;
-      state.vz[i] = (Math.random() - 0.5) * 0.04;
-      state.groups[i] = group;
-    }
+  const CONFIG = {
+    PARTICLES: 32000,
+    RANGE_X: 2800,
+    RANGE_Y: 900,
+    RANGE_Z: 1800,
+    MAX_SPEED: 0.9,
+    FLOW_STRENGTH: 0.014,
+    WIND: 0.01,
+    DAMPING: 0.985,
+    CAMERA_DISTANCE: 2400,
+    POINT_SIZE: 4,
+    TRAIL_ALPHA: 0.12
   };
 
-  const keepInBand = (i) => {
-    const bandTop = state.height * CONFIG.bandTopPercent;
-    const bandBottom = bandTop + state.height * CONFIG.bandHeightPercent;
-    if (state.y[i] < bandTop) {
-      state.y[i] = bandTop + Math.random() * 4;
-      state.vy[i] *= -0.2;
-    } else if (state.y[i] > bandBottom) {
-      state.y[i] = bandBottom - Math.random() * 4;
-      state.vy[i] *= -0.2;
-    }
-    const margin = 60;
-    if (state.x[i] < -margin) state.x[i] = state.width + margin;
-    else if (state.x[i] > state.width + margin) state.x[i] = -margin;
-    if (state.z[i] < -CONFIG.depth) {
-      state.z[i] = -CONFIG.depth;
-      state.vz[i] *= -0.3;
-    } else if (state.z[i] > CONFIG.depth) {
-      state.z[i] = CONFIG.depth;
-      state.vz[i] *= -0.3;
-    }
+  const hash = (n) => {
+    n = (n << 13) ^ n;
+    return 1.0 - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824;
   };
 
-  const gatherNeighbors = (index, radius) => {
-    const cx = state.x[index];
-    const cy = state.y[index];
-    const r2 = radius * radius;
-    const search = Math.ceil(radius / CONFIG.gridCell) + 1;
-    const baseCol = Math.floor(cx / CONFIG.gridCell);
-    const baseRow = Math.floor(cy / CONFIG.gridCell);
-    let count = 0;
-    let farthestDist = -1;
-    let farthestIdx = -1;
+  const noise3D = (x, y, z, t) => {
+    const P_SCALE = 0.0026;
+    const T_SCALE = 0.000015;
+    return (
+      Math.sin(x * P_SCALE + t * T_SCALE) +
+      Math.cos(y * P_SCALE * 1.4 - t * T_SCALE * 0.8) +
+      Math.sin(z * P_SCALE * 0.7 + t * T_SCALE * 0.5) +
+      hash(Math.floor(x * 0.05) + Math.floor(y * 0.05))
+    ) * 0.18;
+  };
 
-    for (let row = baseRow - search; row <= baseRow + search; row++) {
-      if (row < 0 || row >= state.grid.rows) continue;
-      for (let col = baseCol - search; col <= baseCol + search; col++) {
-        if (col < 0 || col >= state.grid.cols) continue;
-        const bucket = state.grid.buckets[row * state.grid.cols + col];
-        for (let b = 0; b < bucket.length; b++) {
-          const other = bucket[b];
-          if (other === index) continue;
-          const dx = state.x[other] - cx;
-          const dy = state.y[other] - cy;
-          const d2 = dx * dx + dy * dy;
-          if (d2 <= 0 || d2 > r2) continue;
-          if (count < NEIGH_CAP) {
-            neighIdx[count] = other;
-            if (d2 > farthestDist) {
-              farthestDist = d2;
-              farthestIdx = count;
-            }
-            count++;
-          } else if (d2 < farthestDist) {
-            neighIdx[farthestIdx] = other;
-            farthestDist = -1;
-            for (let k = 0; k < NEIGH_CAP; k++) {
-              const ox = state.x[neighIdx[k]] - cx;
-              const oy = state.y[neighIdx[k]] - cy;
-              const od2 = ox * ox + oy * oy;
-              if (od2 > farthestDist) {
-                farthestDist = od2;
-                farthestIdx = k;
-              }
-            }
-          }
+  ensureThree()
+    .then((THREE) => init(THREE))
+    .catch(() => { canvas.remove(); });
+
+  function init(THREE) {
+    const state = {
+      renderer: null,
+      scene: null,
+      camera: null,
+      geometry: null,
+      material: null,
+      positions: null,
+      velocities: null,
+      colors: null,
+      raf: null,
+      rotationX: -0.05,
+      rotationY: 0.35,
+      dragging: false,
+      prevX: 0,
+      prevY: 0
+    };
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x050712, 0);
+    state.renderer = renderer;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050712, 0.00035);
+    state.scene = scene;
+
+    const camera = new THREE.PerspectiveCamera(55, 1, 1, 8000);
+    state.camera = camera;
+
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(CONFIG.PARTICLES * 3);
+    const colors = new Float32Array(CONFIG.PARTICLES * 3);
+    const velocities = new Float32Array(CONFIG.PARTICLES * 3);
+    const color = new THREE.Color();
+
+    for (let i = 0; i < CONFIG.PARTICLES; i++) {
+      const i3 = i * 3;
+      positions[i3 + 0] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_X);
+      positions[i3 + 1] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Y);
+      positions[i3 + 2] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Z);
+
+      velocities[i3 + 0] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+      velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+      velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+
+      const hue = 0.58 + Math.random() * 0.05;
+      const light = 0.65 + Math.random() * 0.2;
+      color.setHSL(hue, 0.6, light);
+      colors[i3 + 0] = color.r;
+      colors[i3 + 1] = color.g;
+      colors[i3 + 2] = color.b;
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: CONFIG.POINT_SIZE,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthTest: false
+    });
+
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    state.geometry = geometry;
+    state.positions = positions;
+    state.velocities = velocities;
+    state.colors = colors;
+
+    const resize = () => {
+      const rect = sky.getBoundingClientRect();
+      const width = Math.max(320, rect.width);
+      const height = Math.max(220, rect.height);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.position.set(
+        Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE,
+        Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.4,
+        Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE
+      );
+      camera.lookAt(scene.position);
+      camera.updateProjectionMatrix();
+    };
+
+    const projectCamera = () => {
+      camera.position.x = Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
+      camera.position.y = Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.6;
+      camera.position.z = Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
+      camera.lookAt(scene.position);
+    };
+
+    const wrap = (value, limit) => {
+      if (value > limit) return -limit;
+      if (value < -limit) return limit;
+      return value;
+    };
+
+    const step = (time) => {
+      const pos = state.positions;
+      const vel = state.velocities;
+      const rangeX = CONFIG.RANGE_X / 2;
+      const rangeY = CONFIG.RANGE_Y / 2;
+      const rangeZ = CONFIG.RANGE_Z / 2;
+
+      for (let i = 0; i < CONFIG.PARTICLES; i++) {
+        const i3 = i * 3;
+        let x = pos[i3 + 0];
+        let y = pos[i3 + 1];
+        let z = pos[i3 + 2];
+        let vx = vel[i3 + 0];
+        let vy = vel[i3 + 1];
+        let vz = vel[i3 + 2];
+
+        vx += CONFIG.WIND;
+        const fx = noise3D(x, y, z, time) * CONFIG.FLOW_STRENGTH;
+        const fy = noise3D(x + 50, y + 120, z + 220, time) * CONFIG.FLOW_STRENGTH;
+        const fz = noise3D(x - 80, y + 40, z + 120, time) * CONFIG.FLOW_STRENGTH;
+        vx += fx;
+        vy += fy;
+        vz += fz;
+
+        const speed = Math.hypot(vx, vy, vz);
+        if (speed > CONFIG.MAX_SPEED) {
+          const s = CONFIG.MAX_SPEED / speed;
+          vx *= s;
+          vy *= s;
+          vz *= s;
         }
+        vx *= CONFIG.DAMPING;
+        vy *= CONFIG.DAMPING;
+        vz *= CONFIG.DAMPING;
+
+        x += vx;
+        y += vy;
+        z += vz;
+
+        x = wrap(x, rangeX);
+        y = wrap(y, rangeY);
+        z = wrap(z, rangeZ);
+
+        pos[i3 + 0] = x;
+        pos[i3 + 1] = y;
+        pos[i3 + 2] = z;
+        vel[i3 + 0] = vx;
+        vel[i3 + 1] = vy;
+        vel[i3 + 2] = vz;
       }
-    }
-    return count;
-  };
 
-  const applyForces = (i) => {
-    let ax = 0;
-    let ay = 0;
-    let az = 0;
+      geometry.attributes.position.needsUpdate = true;
+      renderer.render(scene, camera);
+      state.raf = requestAnimationFrame(step);
+    };
 
-    const alignCount = gatherNeighbors(i, CONFIG.alignDist);
-    if (alignCount) {
-      let axSum = 0, aySum = 0;
-      for (let n = 0; n < alignCount; n++) {
-        const o = neighIdx[n];
-        axSum += state.vx[o];
-        aySum += state.vy[o];
-      }
-      axSum /= alignCount;
-      aySum /= alignCount;
-      const [axA, ayA] = limitVec(axSum - state.vx[i], aySum - state.vy[i], 0, CONFIG.maxForce * 1.1);
-      ax += axA;
-      ay += ayA;
-    }
+    const onPointerDown = (event) => {
+      state.dragging = true;
+      state.prevX = event.clientX || event.touches[0].clientX;
+      state.prevY = event.clientY || event.touches[0].clientY;
+    };
 
-    const cohCount = gatherNeighbors(i, CONFIG.cohereDist);
-    if (cohCount) {
-      let cx = 0, cy = 0;
-      for (let n = 0; n < cohCount; n++) {
-        const o = neighIdx[n];
-        cx += state.x[o];
-        cy += state.y[o];
-      }
-      cx /= cohCount;
-      cy /= cohCount;
-      const [axC, ayC] = limitVec(cx - state.x[i], cy - state.y[i], 0, CONFIG.maxForce * 0.9);
-      ax += axC;
-      ay += ayC;
-    }
+    const onPointerMove = (event) => {
+      if (!state.dragging) return;
+      const clientX = event.clientX || (event.touches && event.touches[0].clientX);
+      const clientY = event.clientY || (event.touches && event.touches[0].clientY);
+      const deltaX = clientX - state.prevX;
+      const deltaY = clientY - state.prevY;
+      state.rotationY -= deltaX * 0.002;
+      state.rotationX += deltaY * 0.002;
+      state.rotationX = Math.max(-Math.PI / 4, Math.min(Math.PI / 4, state.rotationX));
+      state.prevX = clientX;
+      state.prevY = clientY;
+      projectCamera();
+    };
 
-    const sepCount = gatherNeighbors(i, CONFIG.separateDist);
-    if (sepCount) {
-      let sx = 0, sy = 0;
-      for (let n = 0; n < sepCount; n++) {
-        const o = neighIdx[n];
-        const dx = state.x[i] - state.x[o];
-        const dy = state.y[i] - state.y[o];
-        const d2 = dx * dx + dy * dy + 0.001;
-        const scale = 1 / d2;
-        sx += dx * scale;
-        sy += dy * scale;
-      }
-      const [axS, ayS] = limitVec(sx, sy, 0, CONFIG.maxForce * 1.8);
-      ax += axS;
-      ay += ayS;
-    }
+    const onPointerUp = () => { state.dragging = false; };
 
-    const anchor = anchors[state.groups[i]];
-    const dxA = anchor.baseX - state.x[i];
-    const dyA = anchor.baseY - state.y[i];
-    const dzA = anchor.baseZ - state.z[i];
-    const [axAnchor, ayAnchor, azAnchor] = limitVec(dxA, dyA, dzA, CONFIG.maxForce * 2.4);
-    ax += axAnchor;
-    ay += ayAnchor;
-    az += azAnchor * 0.6;
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(sky);
+    window.addEventListener('resize', resize);
+    sky.addEventListener('mousedown', onPointerDown);
+    sky.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    sky.addEventListener('touchstart', onPointerDown, { passive: true });
+    sky.addEventListener('touchmove', onPointerMove, { passive: true });
+    sky.addEventListener('touchend', onPointerUp);
 
-    const [nx, ny] = curlNoise3D(state.x[i], state.y[i], state.frame);
-    ax += nx * 0.22;
-    ay += ny * 0.22;
-    az += Math.sin(state.frame * 0.002 + state.z[i] * 0.01) * 0.015;
+    resize();
+    projectCamera();
+    state.raf = requestAnimationFrame(step);
 
-    return [ax, ay, az];
-  };
-
-  const fadeBackground = () => {
-    ctx.fillStyle = `rgba(5, 6, 18, ${CONFIG.trailAlpha})`;
-    ctx.fillRect(0, 0, state.width, state.height);
-  };
-
-  const drawBird = (i) => {
-    const relX = state.x[i] - state.width / 2;
-    const relY = state.y[i] - state.height / 2;
-    const scale = CONFIG.fov / (CONFIG.fov + state.z[i]);
-    const screenX = state.width / 2 + relX * scale;
-    const screenY = state.height / 2 + relY * scale;
-    const size = (0.8 + Math.random() * 0.4) * scale * 1.8;
-    const speed = Math.hypot(state.vx[i], state.vy[i], state.vz[i]);
-    const alpha = clamp(0.18 + speed * 0.15, 0.2, 0.95);
-    const lightness = clamp(78 - speed * 10, 40, 80);
-    ctx.fillStyle = `hsla(210, 25%, ${lightness}%, ${alpha})`;
-    ctx.beginPath();
-    ctx.arc(screenX, screenY, size, 0, Math.PI * 2);
-    ctx.fill();
-  };
-
-  let lastTime = 0;
-  const frameStep = 1000 / CONFIG.fps;
-
-  const loop = (time) => {
-    if (time - lastTime < frameStep) {
-      state.raf = requestAnimationFrame(loop);
-      return;
-    }
-    lastTime = time;
-    state.frame++;
-    fadeBackground();
-    rebuildBuckets();
-    updateAnchors();
-
-    for (let i = 0; i < CONFIG.birds; i++) {
-      const [ax, ay, az] = applyForces(i);
-      state.vx[i] += ax;
-      state.vy[i] += ay;
-      state.vz[i] += az;
-      const [vx, vy, vz] = limitVec(state.vx[i], state.vy[i], state.vz[i], CONFIG.maxSpeed);
-      state.vx[i] = vx;
-      state.vy[i] = vy;
-      state.vz[i] = vz;
-      state.x[i] += vx;
-      state.y[i] += vy;
-      state.z[i] += vz;
-      keepInBand(i);
-      drawBird(i);
-    }
-
-    state.raf = requestAnimationFrame(loop);
-  };
-
-  const resize = () => {
-    const rect = sky.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    state.width = Math.max(320, rect.width);
-    state.height = Math.max(200, rect.height);
-    canvas.width = state.width * dpr;
-    canvas.height = state.height * dpr;
-    canvas.style.width = `${state.width}px`;
-    canvas.style.height = `${state.height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#050713';
-    ctx.fillRect(0, 0, state.width, state.height);
-    buildGrid();
-    updateAnchors();
-    seedFlock();
-  };
-
-  const ro = new ResizeObserver(resize);
-  ro.observe(sky);
-  window.addEventListener('resize', resize);
-  resize();
-  state.raf = requestAnimationFrame(loop);
-
-  document.addEventListener('shopify:section:unload', (event) => {
-    if (event.detail.sectionId === sectionId) {
+    const teardown = () => {
       cancelAnimationFrame(state.raf);
-      ro.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
-    }
-  });
+      sky.removeEventListener('mousedown', onPointerDown);
+      sky.removeEventListener('mousemove', onPointerMove);
+      window.removeEventListener('mouseup', onPointerUp);
+      sky.removeEventListener('touchstart', onPointerDown);
+      sky.removeEventListener('touchmove', onPointerMove);
+      sky.removeEventListener('touchend', onPointerUp);
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+    };
+
+    document.addEventListener('shopify:section:unload', (event) => {
+      if (event.detail.sectionId === sectionId) teardown();
+    });
+  }
 })();
 </script>
 
