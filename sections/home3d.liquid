@@ -6,6 +6,8 @@
   style="
     --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
     --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
+    --murmur-copy-offset: {{ section.settings.copy_offset_desktop | default: 0 }}px;
+    --murmur-copy-offset-mobile: {{ section.settings.copy_offset_mobile | default: 0 }}px;
   ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
@@ -139,6 +141,8 @@
   .murmur-copy {
     max-width: 720px;
     color: var(--murmur-copy-color, #fff);
+    transform: translateY(var(--murmur-copy-offset, 0px));
+    transition: transform 0.3s ease;
   }
 
   .murmur-pretitle {
@@ -314,6 +318,10 @@
     .murmur-inner {
       padding-inline: 18px;
       padding-bottom: 80px;
+    }
+
+    .murmur-copy {
+      transform: translateY(var(--murmur-copy-offset-mobile, var(--murmur-copy-offset, 0px)));
     }
 
     .murmur-card {
@@ -680,6 +688,8 @@
     { "type": "header", "content": "Copy styling" },
     { "type": "color", "id": "copy_color", "label": "Heading & CTA colour", "default": "#ffffff" },
     { "type": "color", "id": "subcopy_color", "label": "Subcopy colour", "default": "#e8eeff" },
+    { "type": "range", "id": "copy_offset_desktop", "label": "Copy vertical offset (desktop px)", "min": -200, "max": 200, "step": 5, "default": 0 },
+    { "type": "range", "id": "copy_offset_mobile", "label": "Copy vertical offset (mobile px)", "min": -200, "max": 200, "step": 5, "default": 0 },
 
     { "type": "header", "content": "Flock styling" },
     { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 10, "max": 60, "step": 2, "default": 32 },

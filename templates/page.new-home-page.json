@@ -9,29 +9,33 @@
  */
 {
   "sections": {
-    "hero3d_4Hx66A": {
-      "type": "Hero3d",
-      "name": "Unbundl Celestial Flow",
+    "home3d_JCqcNk": {
+      "type": "home3d",
+      "name": "Murmuration hero",
       "settings": {
-        "headline": "Make AI your unfair advantage.",
-        "subtitle": "Studio-quality visuals, no studio costs.\nCreative that adapts in real time to what your audience does.",
-        "xl": 124,
-        "l": 29,
-        "m": 48,
-        "s": 14,
-        "gutter_d": 120,
-        "gutter_m": 20,
-        "content_pad": 32,
-        "vertical_align": "center",
-        "bg_from": "#000000",
-        "bg_to": "#000516",
-        "enable_canvas_bg": true,
-        "canvas_line_alpha_x100": 20,
-        "canvas_accum_fade_x100": 19,
-        "canvas_bg_fade_x100": 20,
-        "canvas_bloom_blur": 4,
-        "canvas_bloom_alpha_x100": 100,
-        "canvas_density": 5
+        "pretitle": "UNBUNDL LABS",
+        "heading": "Flight of the Starlings",
+        "subcopy": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band.",
+        "cta_label": "See how we build this",
+        "cta_link": "",
+        "cta_new_tab": false,
+        "particle_count_thousands": 60,
+        "range_x": 3600,
+        "range_y": 1400,
+        "range_z": 2800,
+        "point_size": 2,
+        "point_opacity": 100,
+        "flow_strength": 26,
+        "wind_strength": 14,
+        "max_speed": 0.9,
+        "damping_percent": 96,
+        "camera_distance": 1600,
+        "color_mode": "smoke",
+        "hue_base": 360,
+        "hue_spread": 76,
+        "saturation_percent": 80,
+        "lightness_min": 30,
+        "lightness_max": 41
       }
     },
     "client_logo_marquee_TkcCFk": {
@@ -770,7 +774,7 @@
     }
   },
   "order": [
-    "hero3d_4Hx66A",
+    "home3d_JCqcNk",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
