@@ -407,9 +407,8 @@
       velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
       velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
 
-      const hue = (CONFIG.HUE_BASE + (Math.random() - 0.5) * CONFIG.HUE_SPREAD) / 360;
-      const light = 0.58 + Math.random() * 0.25;
-      color.setHSL(hue, 0.6, light);
+      const tint = (CONFIG.HUE_BASE + (Math.random() - 0.5) * CONFIG.HUE_SPREAD) / 360;
+      color.setHSL(tint, 0.12, 0.92);
       colors[i3 + 0] = color.r;
       colors[i3 + 1] = color.g;
       colors[i3 + 2] = color.b;
