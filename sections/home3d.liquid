@@ -281,17 +281,20 @@
   if (prefersReduced) return;
 
   const CONFIG = {
-    birds: 1100,
-    maxSpeed: 1.5,
-    maxForce: 0.045,
+    birds: 2400,
+    maxSpeed: 1.55,
+    maxForce: 0.05,
     alignDist: 42,
-    cohereDist: 70,
+    cohereDist: 74,
     separateDist: 18,
-    bandPadding: 18,
-    cloudCount: 4,
-    trailAlpha: 0.09,
+    bandTopPercent: 0.08,
+    bandHeightPercent: 0.32,
+    depth: 520,
+    trailAlpha: 0.08,
     fps: 48,
-    gridCell: 42
+    gridCell: 48,
+    anchorCount: 5,
+    fov: 520
   };
 
   const state = {
@@ -299,47 +302,47 @@
     height: 0,
     x: new Float32Array(),
     y: new Float32Array(),
+    z: new Float32Array(),
     vx: new Float32Array(),
     vy: new Float32Array(),
-    ax: new Float32Array(),
-    ay: new Float32Array(),
-    cloud: new Uint8Array(),
+    vz: new Float32Array(),
+    groups: new Uint8Array(),
     grid: { cols: 0, rows: 0, buckets: [] },
     frame: 0,
     raf: null
   };
 
-  const clouds = Array.from({ length: CONFIG.cloudCount }, () => ({
-    x: 0,
-    y: 0,
-    radius: 0,
+  const anchors = Array.from({ length: CONFIG.anchorCount }, (_, idx) => ({
     phase: Math.random() * Math.PI * 2,
-    speed: 0.4 + Math.random() * 0.4
+    speed: 0.4 + Math.random() * 0.4,
+    baseX: 0,
+    baseY: 0,
+    baseZ: 0
   }));
 
   const NEIGH_CAP = 9;
   const neighIdx = new Int16Array(NEIGH_CAP);
 
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-  const limitVec = (x, y, max) => {
-    const mag = Math.hypot(x, y);
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  const limitVec = (x, y, z, max) => {
+    const mag = Math.hypot(x, y, z || 0);
     if (mag > max && max > 0) {
       const s = max / mag;
-      return [x * s, y * s];
+      return [x * s, y * s, z * s];
     }
-    return [x, y];
+    return [x, y, z];
   };
 
-  const curlNoise = (x, y, t) => {
-    const scale = 0.0026;
+  const curlNoise3D = (x, y, t) => {
+    const scale = 0.002;
     const nx = x * scale;
     const ny = y * scale;
-    const nt = t * 0.0009;
-    const f1 = Math.sin(nx * 0.7 + nt * 1.2) + Math.cos(ny * 1.3 - nt * 0.8);
-    const f2 = Math.cos(nx * 0.5 - nt * 1.6) - Math.sin(ny * 1.1 + nt * 1.0);
+    const nt = t * 0.0008;
+    const f1 = Math.sin(nx * 0.8 + nt * 1.2) + Math.cos(ny * 1.2 - nt * 0.9);
+    const f2 = Math.cos(nx * 0.6 - nt * 1.4) - Math.sin(ny * 1.0 + nt * 1.1);
     const eps = 0.0001;
-    const df1dy = (Math.sin(nx * 0.7 + nt * 1.2) + Math.cos((ny + eps) * 1.3 - nt * 0.8) - f1) / eps;
-    const df2dx = (Math.cos((nx + eps) * 0.5 - nt * 1.6) - Math.sin(ny * 1.1 + nt * 1.0) - f2) / eps;
+    const df1dy = (Math.sin(nx * 0.8 + nt * 1.2) + Math.cos((ny + eps) * 1.2 - nt * 0.9) - f1) / eps;
+    const df2dx = (Math.cos((nx + eps) * 0.6 - nt * 1.4) - Math.sin(ny * 1.0 + nt * 1.1) - f2) / eps;
     return [df2dx, -df1dy];
   };
 
@@ -366,66 +369,68 @@
     }
   };
 
-  const updateClouds = () => {
+  const updateAnchors = () => {
     const w = state.width;
     const h = state.height;
-    const bandHeight = h - CONFIG.bandPadding * 2;
-    clouds.forEach((c, idx) => {
-      c.phase += 0.0045 * c.speed;
-      const t = c.phase;
-      const cx = w * (0.15 + 0.65 * (idx / (CONFIG.cloudCount - 1)));
-      const cyBase = CONFIG.bandPadding + bandHeight * 0.45;
-      const yAmp = bandHeight * 0.18;
-      c.x = cx + Math.sin(t * 0.8 + idx) * (w * 0.1);
-      c.y = cyBase + Math.sin(t * 1.2 + idx * 0.7) * yAmp;
-      c.radius = bandHeight * (0.18 + idx * 0.05);
+    const bandTop = h * CONFIG.bandTopPercent;
+    const bandHeight = h * CONFIG.bandHeightPercent;
+    anchors.forEach((anchor, idx) => {
+      anchor.phase += 0.004 * anchor.speed;
+      const t = anchor.phase;
+      anchor.baseX = w * (0.1 + 0.8 * (idx / (CONFIG.anchorCount - 1))) + Math.sin(t * 0.7 + idx) * w * 0.08;
+      anchor.baseY = bandTop + bandHeight * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 1.2 + idx)));
+      anchor.baseZ = Math.sin(t * 0.9 + idx * 1.2) * CONFIG.depth * 0.35;
     });
   };
 
   const seedFlock = () => {
     state.x = new Float32Array(CONFIG.birds);
     state.y = new Float32Array(CONFIG.birds);
+    state.z = new Float32Array(CONFIG.birds);
     state.vx = new Float32Array(CONFIG.birds);
     state.vy = new Float32Array(CONFIG.birds);
-    state.ax = new Float32Array(CONFIG.birds);
-    state.ay = new Float32Array(CONFIG.birds);
-    state.cloud = new Uint8Array(CONFIG.birds);
-    const w = state.width;
-    const h = state.height;
-    const bandHeight = h - CONFIG.bandPadding * 2;
-    const cx = w * 0.5;
-    const cy = CONFIG.bandPadding + bandHeight * 0.5;
-    const radius = Math.min(w, bandHeight) * 0.45;
+    state.vz = new Float32Array(CONFIG.birds);
+    state.groups = new Uint8Array(CONFIG.birds);
+    const bandTop = state.height * CONFIG.bandTopPercent;
+    const bandHeight = state.height * CONFIG.bandHeightPercent;
     for (let i = 0; i < CONFIG.birds; i++) {
-      const cl = i % CONFIG.cloudCount;
-      const angle = Math.random() * Math.PI * 2;
-      const r = radius * Math.sqrt(Math.random());
-      state.x[i] = cx + Math.cos(angle) * r * 0.8;
-      state.y[i] = cy + Math.sin(angle) * r * 0.4;
-      const dir = angle + Math.PI / 2;
+      const group = i % CONFIG.anchorCount;
+      const anchor = anchors[group];
+      const theta = Math.random() * Math.PI * 2;
+      const r = Math.random();
+      const spread = (0.2 + Math.random() * 0.8) * (bandHeight * 0.5);
+      state.x[i] = anchor.baseX + Math.cos(theta) * spread;
+      state.y[i] = bandTop + bandHeight * 0.2 + Math.sin(theta) * spread * 0.6;
+      state.z[i] = anchor.baseZ + (Math.random() - 0.5) * CONFIG.depth * 0.5;
+      const dir = theta + Math.PI / 2;
       const speed = CONFIG.maxSpeed * (0.4 + Math.random() * 0.4);
       state.vx[i] = Math.cos(dir) * speed;
-      state.vy[i] = Math.sin(dir) * speed;
-      state.cloud[i] = cl;
+      state.vy[i] = Math.sin(dir) * speed * 0.6;
+      state.vz[i] = (Math.random() - 0.5) * 0.04;
+      state.groups[i] = group;
     }
   };
 
   const keepInBand = (i) => {
-    const pad = CONFIG.bandPadding;
-    const top = pad;
-    const bottom = state.height - pad;
-    const left = pad;
-    const right = state.width - pad;
-    if (state.y[i] < top) {
-      state.y[i] = top;
-      state.vy[i] *= -0.1;
-    } else if (state.y[i] > bottom) {
-      state.y[i] = bottom;
-      state.vy[i] *= -0.1;
+    const bandTop = state.height * CONFIG.bandTopPercent;
+    const bandBottom = bandTop + state.height * CONFIG.bandHeightPercent;
+    if (state.y[i] < bandTop) {
+      state.y[i] = bandTop + Math.random() * 4;
+      state.vy[i] *= -0.2;
+    } else if (state.y[i] > bandBottom) {
+      state.y[i] = bandBottom - Math.random() * 4;
+      state.vy[i] *= -0.2;
     }
-    const margin = 40;
-    if (state.x[i] < left - margin) state.x[i] = right + margin;
-    else if (state.x[i] > right + margin) state.x[i] = left - margin;
+    const margin = 60;
+    if (state.x[i] < -margin) state.x[i] = state.width + margin;
+    else if (state.x[i] > state.width + margin) state.x[i] = -margin;
+    if (state.z[i] < -CONFIG.depth) {
+      state.z[i] = -CONFIG.depth;
+      state.vz[i] *= -0.3;
+    } else if (state.z[i] > CONFIG.depth) {
+      state.z[i] = CONFIG.depth;
+      state.vz[i] *= -0.3;
+    }
   };
 
   const gatherNeighbors = (index, radius) => {
@@ -438,6 +443,7 @@
     let count = 0;
     let farthestDist = -1;
     let farthestIdx = -1;
+
     for (let row = baseRow - search; row <= baseRow + search; row++) {
       if (row < 0 || row >= state.grid.rows) continue;
       for (let col = baseCol - search; col <= baseCol + search; col++) {
@@ -479,8 +485,10 @@
   const applyForces = (i) => {
     let ax = 0;
     let ay = 0;
+    let az = 0;
+
     const alignCount = gatherNeighbors(i, CONFIG.alignDist);
-    if (alignCount > 0) {
+    if (alignCount) {
       let axSum = 0, aySum = 0;
       for (let n = 0; n < alignCount; n++) {
         const o = neighIdx[n];
@@ -489,12 +497,13 @@
       }
       axSum /= alignCount;
       aySum /= alignCount;
-      const [axA, ayA] = limitVec(axSum - state.vx[i], aySum - state.vy[i], CONFIG.maxForce * 1.1);
+      const [axA, ayA] = limitVec(axSum - state.vx[i], aySum - state.vy[i], 0, CONFIG.maxForce * 1.1);
       ax += axA;
       ay += ayA;
     }
+
     const cohCount = gatherNeighbors(i, CONFIG.cohereDist);
-    if (cohCount > 0) {
+    if (cohCount) {
       let cx = 0, cy = 0;
       for (let n = 0; n < cohCount; n++) {
         const o = neighIdx[n];
@@ -503,12 +512,13 @@
       }
       cx /= cohCount;
       cy /= cohCount;
-      const [axC, ayC] = limitVec(cx - state.x[i], cy - state.y[i], CONFIG.maxForce * 0.9);
+      const [axC, ayC] = limitVec(cx - state.x[i], cy - state.y[i], 0, CONFIG.maxForce * 0.9);
       ax += axC;
       ay += ayC;
     }
+
     const sepCount = gatherNeighbors(i, CONFIG.separateDist);
-    if (sepCount > 0) {
+    if (sepCount) {
       let sx = 0, sy = 0;
       for (let n = 0; n < sepCount; n++) {
         const o = neighIdx[n];
@@ -519,39 +529,46 @@
         sx += dx * scale;
         sy += dy * scale;
       }
-      const [axS, ayS] = limitVec(sx, sy, CONFIG.maxForce * 1.9);
+      const [axS, ayS] = limitVec(sx, sy, 0, CONFIG.maxForce * 1.8);
       ax += axS;
       ay += ayS;
     }
-    const cloud = clouds[state.cloud[i]];
-    const dxC = cloud.x - state.x[i];
-    const dyC = cloud.y - state.y[i];
-    const distCloud = Math.max(40, Math.hypot(dxC, dyC));
-    const pull = clamp(1 - distCloud / (cloud.radius * 1.8), 0, 1);
-    const [axCluster, ayCluster] = limitVec(dxC / distCloud, dyC / distCloud, CONFIG.maxForce * 2.0 * pull);
-    ax += axCluster;
-    ay += ayCluster;
-    const [nx, ny] = curlNoise(state.x[i], state.y[i], state.frame);
-    ax += nx * 0.18;
-    ay += ny * 0.18;
-    const midY = state.height * 0.45;
-    const bandPull = clamp((midY - state.y[i]) * 0.0007, -0.05, 0.05);
-    ay += bandPull;
-    return [ax, ay];
+
+    const anchor = anchors[state.groups[i]];
+    const dxA = anchor.baseX - state.x[i];
+    const dyA = anchor.baseY - state.y[i];
+    const dzA = anchor.baseZ - state.z[i];
+    const [axAnchor, ayAnchor, azAnchor] = limitVec(dxA, dyA, dzA, CONFIG.maxForce * 2.4);
+    ax += axAnchor;
+    ay += ayAnchor;
+    az += azAnchor * 0.6;
+
+    const [nx, ny] = curlNoise3D(state.x[i], state.y[i], state.frame);
+    ax += nx * 0.22;
+    ay += ny * 0.22;
+    az += Math.sin(state.frame * 0.002 + state.z[i] * 0.01) * 0.015;
+
+    return [ax, ay, az];
   };
 
   const fadeBackground = () => {
-    ctx.fillStyle = `rgba(7, 9, 22, ${CONFIG.trailAlpha})`;
+    ctx.fillStyle = `rgba(5, 6, 18, ${CONFIG.trailAlpha})`;
     ctx.fillRect(0, 0, state.width, state.height);
   };
 
   const drawBird = (i) => {
-    const speed = Math.hypot(state.vx[i], state.vy[i]);
-    const alpha = clamp(0.25 + speed * 0.18, 0.25, 0.9);
-    const lightness = clamp(70 - speed * 6, 40, 78);
-    ctx.fillStyle = `hsla(210, 18%, ${lightness}%, ${alpha})`;
+    const relX = state.x[i] - state.width / 2;
+    const relY = state.y[i] - state.height / 2;
+    const scale = CONFIG.fov / (CONFIG.fov + state.z[i]);
+    const screenX = state.width / 2 + relX * scale;
+    const screenY = state.height / 2 + relY * scale;
+    const size = (0.8 + Math.random() * 0.4) * scale * 1.8;
+    const speed = Math.hypot(state.vx[i], state.vy[i], state.vz[i]);
+    const alpha = clamp(0.18 + speed * 0.15, 0.2, 0.95);
+    const lightness = clamp(78 - speed * 10, 40, 80);
+    ctx.fillStyle = `hsla(210, 25%, ${lightness}%, ${alpha})`;
     ctx.beginPath();
-    ctx.arc(state.x[i], state.y[i], 0.9 + speed * 0.6, 0, Math.PI * 2);
+    ctx.arc(screenX, screenY, size, 0, Math.PI * 2);
     ctx.fill();
   };
 
@@ -567,17 +584,24 @@
     state.frame++;
     fadeBackground();
     rebuildBuckets();
-    updateClouds();
+    updateAnchors();
+
     for (let i = 0; i < CONFIG.birds; i++) {
-      const [ax, ay] = applyForces(i);
+      const [ax, ay, az] = applyForces(i);
       state.vx[i] += ax;
       state.vy[i] += ay;
-      [state.vx[i], state.vy[i]] = limitVec(state.vx[i], state.vy[i], CONFIG.maxSpeed);
-      state.x[i] += state.vx[i];
-      state.y[i] += state.vy[i];
+      state.vz[i] += az;
+      const [vx, vy, vz] = limitVec(state.vx[i], state.vy[i], state.vz[i], CONFIG.maxSpeed);
+      state.vx[i] = vx;
+      state.vy[i] = vy;
+      state.vz[i] = vz;
+      state.x[i] += vx;
+      state.y[i] += vy;
+      state.z[i] += vz;
       keepInBand(i);
       drawBird(i);
     }
+
     state.raf = requestAnimationFrame(loop);
   };
 
@@ -594,8 +618,8 @@
     ctx.fillStyle = '#050713';
     ctx.fillRect(0, 0, state.width, state.height);
     buildGrid();
+    updateAnchors();
     seedFlock();
-    updateClouds();
   };
 
   const ro = new ResizeObserver(resize);
