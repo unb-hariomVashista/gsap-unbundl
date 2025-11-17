@@ -2,7 +2,11 @@
   Murmuration hero — flock constrained to top sky band with dual marquee rows.
 {% endcomment %}
 
-<section id="murmur-{{ section.id }}" class="murmur-section">
+<section id="murmur-{{ section.id }}" class="murmur-section"
+  style="
+    --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
+    --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
+  ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
     <div class="murmur-sky-gradient"></div>
@@ -43,13 +47,15 @@
                   {% if block.settings.image != blank %}
                     <img
                       src="{{ block.settings.image | image_url: width: 800 }}"
-                      alt="{{ block.settings.title | escape }}"
+                      alt="{{ block.settings.caption | default: '' | escape }}"
                       loading="lazy">
+                  {% else %}
+                    <span class="murmur-card-placeholder">Add media</span>
                   {% endif %}
-                  <span class="murmur-card-title">{{ block.settings.title }}</span>
                   {% if block.settings.caption != blank %}
-                    <span class="murmur-card-caption">{{ block.settings.caption }}</span>
+                    <span class="murmur-card-tag">{{ block.settings.caption }}</span>
                   {% endif %}
+                  <span class="murmur-card-ring" aria-hidden="true"></span>
                 </a>
               {% endfor %}
             {% endfor %}
@@ -65,13 +71,15 @@
                   {% if block.settings.image != blank %}
                     <img
                       src="{{ block.settings.image | image_url: width: 800 }}"
-                      alt="{{ block.settings.title | escape }}"
+                      alt="{{ block.settings.caption | default: '' | escape }}"
                       loading="lazy">
+                  {% else %}
+                    <span class="murmur-card-placeholder">Add media</span>
                   {% endif %}
-                  <span class="murmur-card-title">{{ block.settings.title }}</span>
                   {% if block.settings.caption != blank %}
-                    <span class="murmur-card-caption">{{ block.settings.caption }}</span>
+                    <span class="murmur-card-tag">{{ block.settings.caption }}</span>
                   {% endif %}
+                  <span class="murmur-card-ring" aria-hidden="true"></span>
                 </a>
               {% endfor %}
             {% endfor %}
@@ -130,6 +138,7 @@
 
   .murmur-copy {
     max-width: 720px;
+    color: var(--murmur-copy-color, #fff);
   }
 
   .murmur-pretitle {
@@ -137,7 +146,8 @@
     text-transform: uppercase;
     letter-spacing: 0.22em;
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.65);
+    color: color-mix(in srgb, var(--murmur-copy-color, #fff) 65%, transparent);
   }
 
   .murmur-heading {
@@ -145,13 +155,14 @@
     font-size: clamp(2.6rem, 5vw, 4.3rem);
     line-height: 1.05;
     font-weight: 800;
+    color: var(--murmur-copy-color, #fff);
   }
 
   .murmur-subcopy {
     margin: 0 0 22px;
     font-size: clamp(1rem, 1.8vw, 1.2rem);
     line-height: 1.7;
-    color: rgba(232, 238, 255, 0.9);
+    color: var(--murmur-subcopy-color, rgba(232, 238, 255, 0.9));
   }
 
   .murmur-cta {
@@ -198,41 +209,95 @@
   }
 
   .murmur-card {
-    flex: 0 0 clamp(180px, 26vw, 280px);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 18px 18px;
-    border-radius: 20px;
+    position: relative;
+    display: block;
+    flex: 0 0 clamp(200px, 28vw, 320px);
+    height: clamp(160px, 20vw, 220px);
+    border-radius: 22px;
+    overflow: hidden;
     text-decoration: none;
     color: inherit;
-    background: rgba(6, 9, 24, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 12px 30px rgba(3, 5, 12, 0.7);
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    isolation: isolate;
+    box-shadow: 0 18px 35px rgba(5, 7, 20, 0.55);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .murmur-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(140deg, rgba(7, 8, 20, 0.8), rgba(5, 7, 19, 0.1));
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 1;
   }
 
   .murmur-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(255, 255, 255, 0.34);
-    box-shadow: 0 16px 40px rgba(3, 5, 12, 0.9);
+    transform: translateY(-8px);
+    box-shadow: 0 26px 50px rgba(3, 5, 15, 0.65);
+  }
+
+  .murmur-card:hover::after {
+    opacity: 1;
   }
 
   .murmur-card img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: clamp(110px, 16vw, 170px);
+    height: 100%;
     object-fit: cover;
-    border-radius: 14px;
+    display: block;
+    transition: transform 0.45s ease;
+    z-index: 0;
   }
 
-  .murmur-card-title {
-    font-size: 0.95rem;
+  .murmur-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .murmur-card-placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.08), rgba(7, 8, 20, 0.95));
+    z-index: 0;
+  }
+
+  .murmur-card-tag {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    z-index: 2;
+    font-size: 0.82rem;
     font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(4, 7, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
   }
 
-  .murmur-card-caption {
-    font-size: 0.85rem;
-    color: rgba(223, 230, 255, 0.75);
+  .murmur-card-ring {
+    position: absolute;
+    inset: 16px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    z-index: 1;
+    pointer-events: none;
+    transition: border-color 0.35s ease;
+  }
+
+  .murmur-card:hover .murmur-card-ring {
+    border-color: rgba(255, 255, 255, 0.4);
   }
 
   @keyframes murmur-marquee-right {
@@ -313,7 +378,11 @@
     SATURATION: {{ section.settings.saturation_percent | divided_by: 100.0 }},
     LIGHTNESS_MIN: {{ section.settings.lightness_min | divided_by: 100.0 }},
     LIGHTNESS_MAX: {{ section.settings.lightness_max | divided_by: 100.0 }},
-    COLOR_MODE: '{{ section.settings.color_mode }}'
+    COLOR_MODE: '{{ section.settings.color_mode }}',
+    BAND_HEIGHT: {{ section.settings.band_height_percent | divided_by: 100.0 }},
+    BAND_OFFSET: {{ section.settings.band_offset_percent | divided_by: 100.0 }},
+    BAND_PULL: {{ section.settings.band_pull_percent | divided_by: 100.0 }},
+    SHAPE_STRENGTH: {{ section.settings.shape_strength | divided_by: 100.0 }}
   };
 
   const hash = (n) => {
@@ -351,7 +420,9 @@
       rotationY: 0.35,
       dragging: false,
       prevX: 0,
-      prevY: 0
+      prevY: 0,
+      bandCenter: 0,
+      bandHeight: 0
     };
 
     const renderer = new THREE.WebGLRenderer({
@@ -381,10 +452,18 @@
     const lightMin = THREE.MathUtils.clamp(CONFIG.LIGHTNESS_MIN, 0, 1);
     const lightMax = THREE.MathUtils.clamp(CONFIG.LIGHTNESS_MAX, lightMin, 1);
 
+    const clampedBandHeight = THREE.MathUtils.clamp(CONFIG.BAND_HEIGHT || 0.4, 0.15, 0.9);
+    const clampedBandOffset = THREE.MathUtils.clamp(CONFIG.BAND_OFFSET || 0.1, 0, 0.9);
+    const bandHeight = CONFIG.RANGE_Y * clampedBandHeight;
+    const topEdge = CONFIG.RANGE_Y / 2;
+    const bandCenter = topEdge - clampedBandOffset * CONFIG.RANGE_Y - bandHeight * 0.5;
+    state.bandCenter = bandCenter;
+    state.bandHeight = bandHeight;
+
     for (let i = 0; i < CONFIG.PARTICLES; i++) {
       const i3 = i * 3;
       positions[i3 + 0] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_X);
-      positions[i3 + 1] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Y);
+      positions[i3 + 1] = THREE.MathUtils.randFloatSpread(bandHeight) + bandCenter;
       positions[i3 + 2] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Z);
 
       velocities[i3 + 0] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
@@ -451,12 +530,22 @@
       return value;
     };
 
+    const shapeDefs = [
+      { freqX: 0.16, freqY: 0.32, freqZ: 0.22, ampX: 0.65, ampY: 0.45, ampZ: 0.4, weight: 1.0 },
+      { freqX: 0.22, freqY: 0.48, freqZ: 0.36, ampX: 0.55, ampY: 0.35, ampZ: 0.32, weight: 0.9 },
+      { freqX: 0.28, freqY: 0.38, freqZ: 0.28, ampX: 0.7, ampY: 0.4, ampZ: 0.25, weight: 1.1 },
+      { freqX: 0.18, freqY: 0.52, freqZ: 0.31, ampX: 0.6, ampY: 0.5, ampZ: 0.3, weight: 0.85 }
+    ];
+
     const step = (time) => {
       const pos = state.positions;
       const vel = state.velocities;
       const rangeX = CONFIG.RANGE_X / 2;
       const rangeY = CONFIG.RANGE_Y / 2;
       const rangeZ = CONFIG.RANGE_Z / 2;
+      const shapeStrength = Math.max(0, CONFIG.SHAPE_STRENGTH || 0) * 0.12;
+      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.5;
+      const timeFactor = time * 0.0002;
 
       for (let i = 0; i < CONFIG.PARTICLES; i++) {
         const i3 = i * 3;
@@ -474,6 +563,18 @@
         vx += fx;
         vy += fy;
         vz += fz;
+
+        if (shapeStrength > 0) {
+          const guide = shapeDefs[i % shapeDefs.length];
+          const targetX = Math.sin(timeFactor * guide.freqX + i * 0.002) * rangeX * guide.ampX;
+          const targetY = state.bandCenter + Math.sin(timeFactor * guide.freqY + i * 0.003) * state.bandHeight * guide.ampY;
+          const targetZ = Math.cos(timeFactor * guide.freqZ + i * 0.0015) * rangeZ * guide.ampZ;
+          vx += ((targetX - x) / rangeX) * shapeStrength * guide.weight;
+          vy += ((targetY - y) / state.bandHeight) * shapeStrength * guide.weight * 1.15;
+          vz += ((targetZ - z) / rangeZ) * shapeStrength * guide.weight * 0.8;
+        }
+
+        vy += ((state.bandCenter - y) / rangeY) * bandPull;
 
         const speed = Math.hypot(vx, vy, vz);
         if (speed > CONFIG.MAX_SPEED) {
@@ -576,6 +677,10 @@
     { "type": "url", "id": "cta_link", "label": "CTA link" },
     { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
 
+    { "type": "header", "content": "Copy styling" },
+    { "type": "color", "id": "copy_color", "label": "Heading & CTA colour", "default": "#ffffff" },
+    { "type": "color", "id": "subcopy_color", "label": "Subcopy colour", "default": "#e8eeff" },
+
     { "type": "header", "content": "Flock styling" },
     { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 10, "max": 60, "step": 2, "default": 32 },
     { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
@@ -588,6 +693,10 @@
     { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.5, "step": 0.1, "default": 0.9 },
     { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.5 },
     { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2400 },
+    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 40 },
+    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 12 },
+    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 35 },
+    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 60 },
 
     { "type": "header", "content": "Flock colour" },
     { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
