@@ -308,8 +308,6 @@
     flowScale: {{ section.settings.flow_scale_milli | times: 0.001 }},
     flowSpeed: {{ section.settings.flow_speed | times: 1 }},
     danceIntensity: {{ section.settings.dance_percent | divided_by: 100.0 }},
-    bandTop: {{ section.settings.band_top_percent | divided_by: 100.0 }},
-    bandHeight: {{ section.settings.band_height_percent | divided_by: 100.0 }},
     minAgents: 400,
     maxAgents: {{ section.settings.max_agents }},
     fps: {{ section.settings.target_fps }},
@@ -336,7 +334,14 @@
     rafId: null,
     resizeObserver: null
   };
-  const band = { top: 0, bottom: 0, left: 0, right: 0, centerY: 0 };
+  const band = { top: 0, bottom: 0, left: 0, right: 0, height: 0 };
+  const nodes = Array.from({ length: 4 }, (_, idx) => ({
+    seed: Math.random() * 1000 + idx * 200,
+    x: 0,
+    y: 0,
+    radius: 0,
+    speed: 0.3 + Math.random() * 0.4
+  }));
   const neighborCap = 7;
   const neighborIdx = new Int16Array(neighborCap);
 
@@ -407,38 +412,41 @@
   };
 
   const updateBand = () => {
-    const heightRatio = clamp(config.bandHeight, 0.15, 0.7);
-    const topRatio = clamp(config.bandTop, 0, 0.6);
-    band.top = state.height * topRatio;
-    const desiredBottom = band.top + state.height * heightRatio;
-    band.bottom = Math.min(state.height * 0.85, Math.max(band.top + 80, desiredBottom));
-    band.left = state.width * 0.08;
-    band.right = state.width * 0.92;
-    band.centerY = band.top + (band.bottom - band.top) * 0.5;
+    band.top = state.height * 0.05;
+    band.bottom = state.height * 0.42;
+    band.height = band.bottom - band.top;
+    band.left = state.width * 0.04;
+    band.right = state.width * 0.96;
+  };
+
+  const updateNodes = () => {
+    nodes.forEach((node, idx) => {
+      const t = state.frame * 0.0015 * node.speed + node.seed;
+      const radius = band.height * (0.6 + idx * 0.12);
+      node.radius = radius;
+      node.x = band.left + (band.right - band.left) * (0.15 + idx * 0.2 + 0.15 * Math.sin(t * 0.6));
+      node.y = band.top + band.height * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t)));
+    });
+  };
+
+  const wrapParticleX = (i) => {
+    const margin = 30;
+    if (state.x[i] < -margin) state.x[i] = state.width + margin;
+    else if (state.x[i] > state.width + margin) state.x[i] = -margin;
   };
 
   const respawn = (i) => {
-    const radius = Math.min(state.width, band.bottom - band.top) * 0.45;
+    const radius = band.height * 0.8;
     const theta = Math.random() * Math.PI * 2;
     const dist = radius * Math.sqrt(Math.random());
-    state.x[i] = state.width * 0.5 + Math.cos(theta) * dist * 0.85;
-    state.y[i] = band.centerY + Math.sin(theta) * dist * 0.45;
+    const centerX = (band.left + band.right) * 0.5;
+    const centerY = band.top + band.height * 0.4;
+    state.x[i] = centerX + Math.cos(theta) * dist * 0.85;
+    state.y[i] = centerY + Math.sin(theta) * dist * 0.55;
     const tangent = [-Math.sin(theta), Math.cos(theta)];
     const speed = config.maxSpeed * 0.6;
     state.vx[i] = tangent[0] * speed;
     state.vy[i] = tangent[1] * speed;
-  };
-
-  const applyBandConstraint = (index) => {
-    const outsideX = state.x[index] < band.left || state.x[index] > band.right;
-    const outsideY = state.y[index] < band.top || state.y[index] > band.bottom;
-    if (outsideX || outsideY) {
-      const targetX = clamp(state.x[index], band.left + 15, band.right - 15);
-      const targetY = clamp(state.y[index], band.top + 25, band.bottom - 25);
-      const [sx, sy] = limitVec(targetX - state.x[index], targetY - state.y[index], config.maxForce * 2.2);
-      state.vx[index] += sx;
-      state.vy[index] += sy;
-    }
   };
 
   const seed = () => {
@@ -457,6 +465,23 @@
       state.size[i] = Math.max(0.35, config.dotSize + (Math.random() - 0.5));
     }
     rebuildBuckets();
+  };
+
+  const keepInBand = (index) => {
+    if (state.y[index] < band.top) {
+      state.y[index] = band.top + Math.random() * 4;
+      state.vy[index] *= -0.2;
+    } else if (state.y[index] > band.bottom) {
+      state.y[index] = band.bottom - Math.random() * 4;
+      state.vy[index] *= -0.2;
+    }
+    if (state.x[index] < band.left) {
+      state.x[index] = band.left + Math.random() * 6;
+      state.vx[index] *= -0.3;
+    } else if (state.x[index] > band.right) {
+      state.x[index] = band.right - Math.random() * 6;
+      state.vx[index] *= -0.3;
+    }
   };
 
   const gatherNeighbors = (index, radius) => {
@@ -572,15 +597,21 @@
     ax += noise[0] * config.danceIntensity;
     ay += noise[1] * config.danceIntensity;
 
-    const swirlAnchorX = state.width * 0.5 + Math.cos(state.frame * 0.002) * state.width * 0.04;
-    const swirlAnchorY = band.centerY + Math.sin(state.frame * 0.0035) * (band.bottom - band.top) * 0.2;
+    const swirlAnchorX = (band.left + band.right) * 0.5 + Math.cos(state.frame * 0.0018) * band.height * 0.8;
+    const swirlAnchorY = band.top + band.height * (0.2 + 0.25 * Math.sin(state.frame * 0.0011));
     const dx = state.x[index] - swirlAnchorX;
     const dy = state.y[index] - swirlAnchorY;
     const dist = Math.max(60, Math.hypot(dx, dy));
     const swirl = config.swirlStrength * (0.85 - Math.min(0.85, dist / Math.max(state.width, state.height)));
     ax += (-dy / dist) * swirl;
     ay += (dx / dist) * swirl;
-    const ribbonPull = clamp((band.centerY - state.y[index]) * 0.0006, -0.05, 0.05);
+
+    const node = nodes[index % nodes.length];
+    const towardNode = limitVec(node.x - state.x[index], node.y - state.y[index], config.maxForce * 1.6);
+    ax += towardNode[0];
+    ay += towardNode[1];
+
+    const ribbonPull = clamp((band.top + band.height * 0.35 - state.y[index]) * 0.0015, -0.06, 0.06);
     ay += ribbonPull;
 
     if (!pointerIsCoarse && state.mouse.active) {
@@ -613,6 +644,7 @@
     state.frame++;
     paintBackground(state.frame === 1);
     rebuildBuckets();
+    updateNodes();
 
     if (!pointerIsCoarse && state.mouse.active) {
       ctx.beginPath();
@@ -630,17 +662,8 @@
       state.vy[i] = vy;
       state.x[i] += vx;
       state.y[i] += vy;
-
-      applyBandConstraint(i);
-      const hardOut =
-        state.x[i] < band.left - state.width * 0.15 ||
-        state.x[i] > band.right + state.width * 0.15 ||
-        state.y[i] < band.top - state.height * 0.2 ||
-        state.y[i] > band.bottom + state.height * 0.2;
-      if (hardOut) {
-        respawn(i);
-        continue;
-      }
+      keepInBand(i);
+      wrapParticleX(i);
 
       const density = gatherNeighbors(i, config.alignRadius) / neighborCap;
       let size = state.size[i];
@@ -688,6 +711,7 @@
     updateBand();
     buildGrid();
     seed();
+    updateNodes();
     paintBackground(true);
   };
 
@@ -761,10 +785,6 @@
     { "type": "range", "id": "flow_scale_milli", "label": "Flow scale (x10⁻³)", "min": 1, "max": 10, "step": 1, "default": 3 },
     { "type": "range", "id": "flow_speed", "label": "Flow speed", "min": 0.2, "max": 1.4, "step": 0.1, "default": 0.8 },
     { "type": "range", "id": "dance_percent", "label": "Noise intensity (%)", "min": 0, "max": 100, "step": 5, "default": 45 },
-    { "type": "header", "content": "Ribbon bounds" },
-    { "type": "range", "id": "band_top_percent", "label": "Band offset (%)", "min": 0, "max": 40, "step": 1, "default": 8 },
-    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 70, "step": 1, "default": 45 },
-
     { "type": "header", "content": "Colour" },
     { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
       { "value": "gradient", "label": "Gradient" },
