@@ -2,14 +2,23 @@
   Murmuration hero — flock constrained to top sky band with dual marquee rows.
 {% endcomment %}
 
-<section id="murmur-{{ section.id }}" class="murmur-section">
+<section id="murmur-{{ section.id }}"
+  class="murmur-section"
+  style="
+    --murmur-bg-from: {{ section.settings.bg_from }};
+    --murmur-bg-to: {{ section.settings.bg_to }};
+    --murmur-sky-height: {{ section.settings.sky_height }}vh;
+    --murmur-content-overlap: {{ section.settings.content_overlap }}px;
+    padding-top: {{ section.settings.section_pad_top }}px;
+    padding-bottom: {{ section.settings.section_pad_bottom }}px;
+  ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
     <div class="murmur-sky-gradient"></div>
   </div>
 
   <div class="murmur-inner">
-    <div class="murmur-copy">
+    <div class="murmur-copy murmur-copy--{{ section.settings.copy_alignment }}">
       {% if section.settings.pretitle != blank %}
         <p class="murmur-pretitle">{{ section.settings.pretitle }}</p>
       {% endif %}
@@ -86,16 +95,17 @@
   .murmur-section {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 15% 10%, #3f4a9a 0, #101322 40%, #070814 100%);
+    background: linear-gradient(180deg, var(--murmur-bg-from, #0b0f27), var(--murmur-bg-to, #050713));
     color: #fff;
   }
 
   .murmur-sky {
     position: relative;
     width: 100%;
-    height: clamp(260px, 40vh, 420px);
+    height: var(--murmur-sky-height, 40vh);
     overflow: hidden;
     isolation: isolate;
+    z-index: 1;
   }
 
   .murmur-sky canvas {
@@ -120,9 +130,11 @@
 
   .murmur-inner {
     position: relative;
+    z-index: 3;
     max-width: min(1180px, 92vw);
     margin: 0 auto;
     padding: clamp(36px, 6vw, 60px) clamp(20px, 4vw, 40px) clamp(80px, 10vw, 120px);
+    margin-top: calc(-1 * var(--murmur-content-overlap, 80px));
     display: flex;
     flex-direction: column;
     gap: clamp(28px, 4vw, 40px);
@@ -235,6 +247,17 @@
     color: rgba(223, 230, 255, 0.75);
   }
 
+  .murmur-copy--center {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+
+  .murmur-copy--right {
+    margin-left: auto;
+    text-align: right;
+  }
+
   @keyframes murmur-marquee-right {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }
@@ -297,17 +320,19 @@
   };
 
   const CONFIG = {
-    PARTICLES: 32000,
+    PARTICLES: {{ section.settings.bird_thousands | times: 1000 }},
     RANGE_X: 2800,
-    RANGE_Y: 900,
-    RANGE_Z: 1800,
-    MAX_SPEED: 0.9,
-    FLOW_STRENGTH: 0.014,
-    WIND: 0.01,
+    RANGE_Y: 950,
+    RANGE_Z: 1900,
+    MAX_SPEED: 0.95,
+    FLOW_STRENGTH: {{ section.settings.flow_strength | divided_by: 1000.0 }},
+    WIND: {{ section.settings.wind_strength | divided_by: 1000.0 }},
     DAMPING: 0.985,
     CAMERA_DISTANCE: 2400,
-    POINT_SIZE: 4,
-    TRAIL_ALPHA: 0.12
+    POINT_SIZE: {{ section.settings.point_size }},
+    TRAIL_ALPHA: 0.12,
+    HUE_BASE: {{ section.settings.flock_hue }},
+    HUE_SPREAD: {{ section.settings.flock_hue_spread }}
   };
 
   const hash = (n) => {
@@ -345,7 +370,9 @@
       rotationY: 0.35,
       dragging: false,
       prevX: 0,
-      prevY: 0
+      prevY: 0,
+      bandTop: 0,
+      bandHeight: 0
     };
 
     const renderer = new THREE.WebGLRenderer({
@@ -380,8 +407,8 @@
       velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
       velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
 
-      const hue = 0.58 + Math.random() * 0.05;
-      const light = 0.65 + Math.random() * 0.2;
+      const hue = (CONFIG.HUE_BASE + (Math.random() - 0.5) * CONFIG.HUE_SPREAD) / 360;
+      const light = 0.58 + Math.random() * 0.25;
       color.setHSL(hue, 0.6, light);
       colors[i3 + 0] = color.r;
       colors[i3 + 1] = color.g;
@@ -421,6 +448,8 @@
       );
       camera.lookAt(scene.position);
       camera.updateProjectionMatrix();
+      state.bandTop = height * 0.08;
+      state.bandHeight = height * 0.4;
     };
 
     const projectCamera = () => {
@@ -436,12 +465,34 @@
       return value;
     };
 
+    const contourDefs = [
+      { freqX: 0.5, freqY: 1.1, freqZ: 0.7, ampX: 0.2, ampY: 0.3, ampZ: 0.25 },
+      { freqX: 0.7, freqY: 0.8, freqZ: 1.2, ampX: 0.25, ampY: 0.35, ampZ: 0.3 },
+      { freqX: 0.9, freqY: 1.3, freqZ: 0.6, ampX: 0.3, ampY: 0.25, ampZ: 0.2 },
+      { freqX: 0.6, freqY: 1.5, freqZ: 0.9, ampX: 0.18, ampY: 0.32, ampZ: 0.28 },
+      { freqX: 1.1, freqY: 0.7, freqZ: 0.8, ampX: 0.22, ampY: 0.27, ampZ: 0.22 }
+    ];
+
+    const contourTarget = (group, time) => {
+      const def = contourDefs[group % contourDefs.length];
+      const w = state.width;
+      const centerX = w * 0.5;
+      const baseY = state.bandTop + state.bandHeight * 0.35;
+      const baseZ = 0;
+      return {
+        x: centerX + Math.sin(time * def.freqX + group) * w * def.ampX,
+        y: baseY + Math.sin(time * def.freqY + group * 0.6) * state.bandHeight * def.ampY,
+        z: baseZ + Math.sin(time * def.freqZ + group * 0.4) * CONFIG.RANGE_Z * 0.3 * def.ampZ
+      };
+    };
+
     const step = (time) => {
       const pos = state.positions;
       const vel = state.velocities;
       const rangeX = CONFIG.RANGE_X / 2;
       const rangeY = CONFIG.RANGE_Y / 2;
       const rangeZ = CONFIG.RANGE_Z / 2;
+      const timeFactor = time * 0.001;
 
       for (let i = 0; i < CONFIG.PARTICLES; i++) {
         const i3 = i * 3;
@@ -459,6 +510,14 @@
         vx += fx;
         vy += fy;
         vz += fz;
+
+        if (state.bandHeight > 0) {
+          const group = i % contourDefs.length;
+          const target = contourTarget(group, timeFactor);
+          vx += ((target.x - x) / CONFIG.RANGE_X) * 0.12;
+          vy += ((target.y - y) / CONFIG.RANGE_Y) * 0.16;
+          vz += ((target.z - z) / CONFIG.RANGE_Z) * 0.1;
+        }
 
         const speed = Math.hypot(vx, vy, vz);
         if (speed > CONFIG.MAX_SPEED) {
@@ -514,7 +573,7 @@
 
     const onPointerUp = () => { state.dragging = false; };
 
-    const resizeObserver = new ResizeObserver(resize);
+    const resizeObserver = new ResizeObserver(() => resize());
     resizeObserver.observe(sky);
     window.addEventListener('resize', resize);
     sky.addEventListener('mousedown', onPointerDown);
@@ -559,7 +618,28 @@
     { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band." },
     { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See how we build this" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
-    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false }
+    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
+
+    { "type": "header", "content": "Layout & background" },
+    { "type": "color", "id": "bg_from", "label": "Background gradient (top)", "default": "#050713" },
+    { "type": "color", "id": "bg_to", "label": "Background gradient (bottom)", "default": "#040615" },
+    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 30, "max": 70, "step": 1, "default": 48 },
+    { "type": "range", "id": "content_overlap", "label": "Copy overlap (px)", "min": 0, "max": 240, "step": 10, "default": 120 },
+    { "type": "range", "id": "section_pad_top", "label": "Section padding top (px)", "min": 0, "max": 200, "step": 10, "default": 40 },
+    { "type": "range", "id": "section_pad_bottom", "label": "Section padding bottom (px)", "min": 0, "max": 200, "step": 10, "default": 60 },
+    { "type": "select", "id": "copy_alignment", "label": "Copy alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ]},
+
+    { "type": "header", "content": "Flock styling" },
+    { "type": "range", "id": "bird_thousands", "label": "Particle count (thousands)", "min": 2, "max": 9, "step": 1, "default": 6 },
+    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 3, "max": 25, "step": 1, "default": 14 },
+    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 10 },
+    { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
+    { "type": "range", "id": "flock_hue", "label": "Flock hue (°)", "min": 0, "max": 360, "step": 5, "default": 210 },
+    { "type": "range", "id": "flock_hue_spread", "label": "Hue spread (°)", "min": 0, "max": 80, "step": 2, "default": 18 }
   ],
   "blocks": [
     {
