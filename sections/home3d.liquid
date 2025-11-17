@@ -1,15 +1,26 @@
 {% comment %}
-  Murmuration hero — flock constrained to top sky band with dual marquee rows.
+  Murmuration hero — starling-like flock + marquee rows.
 {% endcomment %}
 
-<section id="murmur-{{ section.id }}" class="murmur-section">
+<section
+  id="murmur-{{ section.id }}"
+  class="murmur-section"
+  style="
+    --murmur-bg-from: {{ section.settings.bg_from }};
+    --murmur-bg-to: {{ section.settings.bg_to }};
+    --murmur-sky-height: {{ section.settings.sky_height }}vh;
+    --murmur-content-overlap: {{ section.settings.content_overlap }}px;
+    --murmur-stream-gap: {{ section.settings.stream_gap }}px;
+    padding-top: {{ section.settings.section_pad_top }}px;
+    padding-bottom: {{ section.settings.section_pad_bottom }}px;
+  ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
     <div class="murmur-sky-gradient"></div>
   </div>
 
   <div class="murmur-inner">
-    <div class="murmur-copy">
+    <div class="murmur-copy murmur-copy--{{ section.settings.copy_alignment }}">
       {% if section.settings.pretitle != blank %}
         <p class="murmur-pretitle">{{ section.settings.pretitle }}</p>
       {% endif %}
@@ -35,7 +46,7 @@
     {% if cards.size > 0 %}
       <div class="murmur-streams">
         <div class="murmur-stream murmur-stream--top">
-          <div class="murmur-stream-track">
+          <div class="murmur-stream-track" style="animation-duration: {{ section.settings.top_row_duration }}s;">
             {% for i in (1..2) %}
               {% for block in cards %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
@@ -57,7 +68,7 @@
         </div>
 
         <div class="murmur-stream murmur-stream--bottom">
-          <div class="murmur-stream-track">
+          <div class="murmur-stream-track" style="animation-duration: {{ section.settings.bottom_row_duration }}s;">
             {% for i in (1..2) %}
               {% for block in cards reversed %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
@@ -86,16 +97,17 @@
   .murmur-section {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 15% 10%, #3f4a9a 0, #101322 40%, #070814 100%);
+    background: linear-gradient(180deg, var(--murmur-bg-from, #0b0f27), var(--murmur-bg-to, #050713));
     color: #fff;
   }
 
   .murmur-sky {
     position: relative;
     width: 100%;
-    height: clamp(260px, 40vh, 420px);
+    height: var(--murmur-sky-height, 40vh);
     overflow: hidden;
     isolation: isolate;
+    z-index: 1;
   }
 
   .murmur-sky canvas {
@@ -120,9 +132,11 @@
 
   .murmur-inner {
     position: relative;
+    z-index: 3;
     max-width: min(1180px, 92vw);
     margin: 0 auto;
     padding: clamp(36px, 6vw, 60px) clamp(20px, 4vw, 40px) clamp(80px, 10vw, 120px);
+    margin-top: calc(-1 * var(--murmur-content-overlap, 80px));
     display: flex;
     flex-direction: column;
     gap: clamp(28px, 4vw, 40px);
@@ -130,6 +144,16 @@
 
   .murmur-copy {
     max-width: 720px;
+  }
+
+  .murmur-copy--center {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+  .murmur-copy--right {
+    margin-left: auto;
+    text-align: right;
   }
 
   .murmur-pretitle {
@@ -160,7 +184,7 @@
     justify-content: center;
     padding: 13px 34px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #fdd76b, #ff7a9e);
+    background: linear-gradient(135deg, {{ section.settings.cta_from }}, {{ section.settings.cta_to }});
     color: #050713;
     font-weight: 600;
     text-decoration: none;
@@ -177,7 +201,7 @@
   .murmur-streams {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--murmur-stream-gap, 16px);
     margin-top: clamp(16px, 3vw, 28px);
   }
 
@@ -272,281 +296,409 @@
   const sectionId = "{{ section.id }}";
   const section = document.getElementById(`murmur-${sectionId}`);
   if (!section) return;
-
-  const sky = section.querySelector('.murmur-sky');
-  const canvas = sky.querySelector('canvas');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
-
-  const scriptSrc = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js';
-  const ensureThree = () => {
-    if (window.THREE) return Promise.resolve(window.THREE);
-    if (window.__murmurThreePromise) return window.__murmurThreePromise;
-    window.__murmurThreePromise = new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${scriptSrc}"]`);
-      const script = existing || document.createElement('script');
-      if (!existing) {
-        script.src = scriptSrc;
-        script.async = true;
-        document.head.appendChild(script);
-      }
-      script.addEventListener('load', () => resolve(window.THREE));
-      script.addEventListener('error', reject);
-    });
-    return window.__murmurThreePromise;
-  };
+  const canvas = section.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
 
   const CONFIG = {
-    PARTICLES: 32000,
-    RANGE_X: 2800,
-    RANGE_Y: 900,
-    RANGE_Z: 1800,
-    MAX_SPEED: 0.9,
-    FLOW_STRENGTH: 0.014,
-    WIND: 0.01,
-    DAMPING: 0.985,
-    CAMERA_DISTANCE: 2400,
-    POINT_SIZE: 4,
-    TRAIL_ALPHA: 0.12
+    densityBase: {{ section.settings.density_base }},
+    maxAgents: {{ section.settings.max_agents }},
+    dotSize: {{ section.settings.dot_size | times: 1 }},
+    trailAlpha: {{ section.settings.trail_opacity | divided_by: 100.0 }},
+    maxSpeed: {{ section.settings.max_speed | times: 1 }},
+    maxForce: {{ section.settings.max_force_percent | divided_by: 100.0 }},
+    alignRadius: {{ section.settings.align_radius }},
+    cohereRadius: {{ section.settings.cohere_radius }},
+    separateRadius: {{ section.settings.separate_radius }},
+    edgeMargin: {{ section.settings.edge_margin }},
+    vortex: {{ section.settings.vortex_percent | divided_by: 100.0 }},
+    flowScale: {{ section.settings.flow_scale_milli | times: 0.001 }},
+    flowSpeed: {{ section.settings.flow_speed | times: 1 }},
+    danceIntensity: {{ section.settings.dance_percent | divided_by: 100.0 }},
+    hueBase: {{ section.settings.hue_base }},
+    hueRange: {{ section.settings.hue_range }},
+    colorMode: '{{ section.settings.color_mode }}',
+    primaryColor: '{{ section.settings.dot_color_primary }}',
+    secondaryColor: '{{ section.settings.dot_color_secondary }}',
+    mouseInfluence: {{ section.settings.mouse_influence | divided_by: 100.0 }},
+    predatorRadius: {{ section.settings.predator_radius }},
+    cursorHalo: {{ section.settings.cursor_halo }},
+    minAgents: 400,
+    fps: {{ section.settings.target_fps }},
+    gridCell: 48
   };
 
-  const hash = (n) => {
-    n = (n << 13) ^ n;
-    return 1.0 - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824;
+  const pointerIsCoarse = window.matchMedia('(pointer: coarse)').matches;
+
+  const state = {
+    width: 0,
+    height: 0,
+    count: 0,
+    frame: 0,
+    x: null,
+    y: null,
+    vx: null,
+    vy: null,
+    ax: null,
+    ay: null,
+    hue: null,
+    size: null,
+    grid: { cols: 0, rows: 0, buckets: [] },
+    mouse: { x: 0, y: 0, active: false, grab: false },
+    rafId: null,
+    resizeObserver: null
   };
 
-  const noise3D = (x, y, z, t) => {
-    const P_SCALE = 0.0026;
-    const T_SCALE = 0.000015;
-    return (
-      Math.sin(x * P_SCALE + t * T_SCALE) +
-      Math.cos(y * P_SCALE * 1.4 - t * T_SCALE * 0.8) +
-      Math.sin(z * P_SCALE * 0.7 + t * T_SCALE * 0.5) +
-      hash(Math.floor(x * 0.05) + Math.floor(y * 0.05))
-    ) * 0.18;
+  const neighborCap = 7;
+  const neighborIdx = new Int16Array(neighborCap);
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const limitVec = (x, y, max) => {
+    const mag = Math.hypot(x, y);
+    if (mag > max && max > 0) {
+      const scale = max / mag;
+      return [x * scale, y * scale];
+    }
+    return [x, y];
+  };
+  const rand = (a, b) => Math.random() * (b - a) + a;
+
+  const curlNoise = (x, y, t) => {
+    const nx = x * CONFIG.flowScale;
+    const ny = y * CONFIG.flowScale;
+    const nt = t * CONFIG.flowSpeed * 0.002;
+    const f1 = Math.sin(nx * 0.8 + nt * 1.1) + Math.cos(ny * 1.2 - nt * 0.9);
+    const f2 = Math.cos(nx * 0.5 - nt * 1.5) - Math.sin(ny * 1.4 + nt * 0.7);
+    const epsilon = 0.0001;
+    const df1dy = (Math.sin(nx * 0.8 + nt * 1.1) + Math.cos((ny + epsilon) * 1.2 - nt * 0.9) - f1) / epsilon;
+    const df2dx = (Math.cos((nx + epsilon) * 0.5 - nt * 1.5) - Math.sin(ny * 1.4 + nt * 0.7) - f2) / epsilon;
+    return [df2dx, -df1dy];
   };
 
-  ensureThree()
-    .then((THREE) => init(THREE))
-    .catch(() => { canvas.remove(); });
+  const targetCount = () => {
+    const areaScale = clamp((state.width * state.height) / (1440 * 800), 0.6, 1.6);
+    return Math.min(CONFIG.maxAgents, Math.max(CONFIG.minAgents, Math.round(CONFIG.densityBase * areaScale)));
+  };
 
-  function init(THREE) {
-    const state = {
-      renderer: null,
-      scene: null,
-      camera: null,
-      geometry: null,
-      material: null,
-      positions: null,
-      velocities: null,
-      colors: null,
-      raf: null,
-      rotationX: -0.05,
-      rotationY: 0.35,
-      dragging: false,
-      prevX: 0,
-      prevY: 0
-    };
+  const buildGrid = () => {
+    const cols = Math.max(1, Math.ceil(state.width / CONFIG.gridCell));
+    const rows = Math.max(1, Math.ceil(state.height / CONFIG.gridCell));
+    state.grid.cols = cols;
+    state.grid.rows = rows;
+    state.grid.buckets = new Array(cols * rows);
+    for (let i = 0; i < state.grid.buckets.length; i++) state.grid.buckets[i] = [];
+  };
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x050712, 0);
-    state.renderer = renderer;
+  const bucketIndex = (x, y) => {
+    const col = clamp(Math.floor(x / CONFIG.gridCell), 0, state.grid.cols - 1);
+    const row = clamp(Math.floor(y / CONFIG.gridCell), 0, state.grid.rows - 1);
+    return row * state.grid.cols + col;
+  };
 
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050712, 0.00035);
-    state.scene = scene;
+  const rebuildBuckets = () => {
+    for (let i = 0; i < state.grid.buckets.length; i++) state.grid.buckets[i].length = 0;
+    for (let i = 0; i < state.count; i++) state.grid.buckets[bucketIndex(state.x[i], state.y[i])].push(i);
+  };
 
-    const camera = new THREE.PerspectiveCamera(55, 1, 1, 8000);
-    state.camera = camera;
+  const respawn = (i) => {
+    const radius = Math.min(state.width, state.height) * 0.25;
+    const theta = Math.random() * Math.PI * 2;
+    const dist = radius * Math.sqrt(Math.random());
+    state.x[i] = state.width * 0.5 + Math.cos(theta) * dist * 0.85;
+    state.y[i] = state.height * 0.35 + Math.sin(theta) * dist * 0.45;
+    const tangent = [-Math.sin(theta), Math.cos(theta)];
+    const speed = CONFIG.maxSpeed * 0.6;
+    state.vx[i] = tangent[0] * speed;
+    state.vy[i] = tangent[1] * speed;
+  };
 
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(CONFIG.PARTICLES * 3);
-    const colors = new Float32Array(CONFIG.PARTICLES * 3);
-    const velocities = new Float32Array(CONFIG.PARTICLES * 3);
-    const color = new THREE.Color();
+  const seed = () => {
+    state.count = targetCount();
+    state.x = new Float32Array(state.count);
+    state.y = new Float32Array(state.count);
+    state.vx = new Float32Array(state.count);
+    state.vy = new Float32Array(state.count);
+    state.ax = new Float32Array(state.count);
+    state.ay = new Float32Array(state.count);
+    state.hue = new Float32Array(state.count);
+    state.size = new Float32Array(state.count);
+    for (let i = 0; i < state.count; i++) {
+      respawn(i);
+      state.hue[i] = CONFIG.hueBase + rand(-CONFIG.hueRange, CONFIG.hueRange);
+      state.size[i] = Math.max(0.45, CONFIG.dotSize + rand(-0.5, 0.5));
+    }
+    rebuildBuckets();
+  };
 
-    for (let i = 0; i < CONFIG.PARTICLES; i++) {
-      const i3 = i * 3;
-      positions[i3 + 0] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_X);
-      positions[i3 + 1] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Y);
-      positions[i3 + 2] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Z);
+  const gatherNeighbors = (index, radius) => {
+    const cx = state.x[index];
+    const cy = state.y[index];
+    const radiusSq = radius * radius;
+    const search = Math.ceil(radius / CONFIG.gridCell) + 1;
+    const baseCol = Math.floor(cx / CONFIG.gridCell);
+    const baseRow = Math.floor(cy / CONFIG.gridCell);
+    let count = 0;
+    let farthestDist = -1;
+    let farthestIdx = -1;
 
-      velocities[i3 + 0] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
-      velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
-      velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+    for (let row = baseRow - search; row <= baseRow + search; row++) {
+      if (row < 0 || row >= state.grid.rows) continue;
+      for (let col = baseCol - search; col <= baseCol + search; col++) {
+        if (col < 0 || col >= state.grid.cols) continue;
+        const bucket = state.grid.buckets[row * state.grid.cols + col];
+        for (let k = 0; k < bucket.length; k++) {
+          const other = bucket[k];
+          if (other === index) continue;
+          const dx = state.x[other] - cx;
+          const dy = state.y[other] - cy;
+          const distSq = dx * dx + dy * dy;
+          if (distSq <= 0 || distSq > radiusSq) continue;
+          if (count < neighborCap) {
+            neighborIdx[count] = other;
+            if (distSq > farthestDist) {
+              farthestDist = distSq;
+              farthestIdx = count;
+            }
+            count++;
+          } else if (distSq < farthestDist) {
+            neighborIdx[farthestIdx] = other;
+            farthestDist = -1;
+            for (let m = 0; m < neighborCap; m++) {
+              const dx2 = state.x[neighborIdx[m]] - cx;
+              const dy2 = state.y[neighborIdx[m]] - cy;
+              const d2 = dx2 * dx2 + dy2 * dy2;
+              if (d2 > farthestDist) {
+                farthestDist = d2;
+                farthestIdx = m;
+              }
+            }
+          }
+        }
+      }
+    }
+    return count;
+  };
 
-      const hue = 0.58 + Math.random() * 0.05;
-      const light = 0.65 + Math.random() * 0.2;
-      color.setHSL(hue, 0.6, light);
-      colors[i3 + 0] = color.r;
-      colors[i3 + 1] = color.g;
-      colors[i3 + 2] = color.b;
+  const paintBackground = (opaque = false) => {
+    if (opaque || CONFIG.trailAlpha <= 0.01) {
+      ctx.clearRect(0, 0, state.width, state.height);
+    } else {
+      ctx.fillStyle = `rgba(0,0,0,${clamp(CONFIG.trailAlpha, 0.04, 0.6)})`;
+      ctx.fillRect(0, 0, state.width, state.height);
+    }
+  };
+
+  const parseColor = (hex) => {
+    if (!hex) return { r: 255, g: 255, b: 255 };
+    let value = hex.replace('#', '');
+    if (value.length === 3) value = value.split('').map((c) => c + c).join('');
+    const int = parseInt(value, 16);
+    return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 };
+  };
+  const palettePrimary = parseColor(CONFIG.primaryColor);
+  const paletteSecondary = parseColor(CONFIG.secondaryColor);
+
+  const colorFor = (index, alpha) => {
+    const safeAlpha = clamp(alpha, 0.18, 0.95);
+    if (CONFIG.colorMode === 'smoke') {
+      return `rgba(255,255,255,${safeAlpha})`;
+    }
+    if (CONFIG.colorMode === 'spectral') {
+      const hue = (state.hue[index] + state.frame * 0.06) % 360;
+      return `hsla(${hue},80%,60%,${safeAlpha})`;
+    }
+    if (CONFIG.colorMode === 'mono') {
+      const lum = 55 + Math.min(20, Math.hypot(state.vx[index], state.vy[index]) * 8);
+      return `hsla(${CONFIG.hueBase},65%,${lum}%,${safeAlpha})`;
+    }
+    const t = (Math.sin(index * 0.07 + state.frame * 0.015) + 1) * 0.5;
+    const mix = (a, b) => Math.round(a + (b - a) * t);
+    const r = mix(palettePrimary.r, paletteSecondary.r);
+    const g = mix(palettePrimary.g, paletteSecondary.g);
+    const b = mix(palettePrimary.b, paletteSecondary.b);
+    return `rgba(${r},${g},${b},${safeAlpha})`;
+  };
+
+  const applyBehaviours = (index) => {
+    let ax = 0;
+    let ay = 0;
+    const neighbourRadius = Math.max(CONFIG.alignRadius, CONFIG.cohereRadius);
+    const neighbours = gatherNeighbors(index, neighbourRadius);
+
+    if (neighbours) {
+      let alignX = 0, alignY = 0;
+      let cohX = 0, cohY = 0;
+      let sepX = 0, sepY = 0;
+      const limit = Math.min(neighbours, neighborCap);
+      for (let i = 0; i < limit; i++) {
+        const other = neighborIdx[i];
+        alignX += state.vx[other];
+        alignY += state.vy[other];
+        cohX += state.x[other];
+        cohY += state.y[other];
+        const dx = state.x[index] - state.x[other];
+        const dy = state.y[index] - state.y[other];
+        const distSq = dx * dx + dy * dy + 0.001;
+        const inv = 1 / distSq;
+        sepX += dx * inv;
+        sepY += dy * inv;
+      }
+      const align = limitVec(alignX / limit - state.vx[index], alignY / limit - state.vy[index], CONFIG.maxForce);
+      const coh = limitVec(cohX / limit - state.x[index], cohY / limit - state.y[index], CONFIG.maxForce * 0.9);
+      const sep = limitVec(sepX, sepY, CONFIG.maxForce * 1.6);
+      ax += align[0] + coh[0] + sep[0];
+      ay += align[1] + coh[1] + sep[1];
     }
 
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const flow = curlNoise(state.x[index], state.y[index], state.frame);
+    ax += flow[0] * CONFIG.danceIntensity;
+    ay += flow[1] * CONFIG.danceIntensity;
 
-    const material = new THREE.PointsMaterial({
-      size: CONFIG.POINT_SIZE,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.65,
-      blending: THREE.AdditiveBlending,
-      depthTest: false
-    });
+    const dx = state.x[index] - state.width * 0.5;
+    const dy = state.y[index] - state.height * 0.4;
+    const dist = Math.max(80, Math.hypot(dx, dy));
+    const swirl = CONFIG.vortex * (0.9 - Math.min(0.9, dist / Math.max(state.width, state.height)));
+    ax += (-dy / dist) * swirl;
+    ay += (dx / dist) * swirl;
 
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    state.geometry = geometry;
-    state.positions = positions;
-    state.velocities = velocities;
-    state.colors = colors;
-
-    const resize = () => {
-      const rect = sky.getBoundingClientRect();
-      const width = Math.max(320, rect.width);
-      const height = Math.max(220, rect.height);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.position.set(
-        Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE,
-        Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.4,
-        Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE
-      );
-      camera.lookAt(scene.position);
-      camera.updateProjectionMatrix();
-    };
-
-    const projectCamera = () => {
-      camera.position.x = Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
-      camera.position.y = Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.6;
-      camera.position.z = Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
-      camera.lookAt(scene.position);
-    };
-
-    const wrap = (value, limit) => {
-      if (value > limit) return -limit;
-      if (value < -limit) return limit;
-      return value;
-    };
-
-    const step = (time) => {
-      const pos = state.positions;
-      const vel = state.velocities;
-      const rangeX = CONFIG.RANGE_X / 2;
-      const rangeY = CONFIG.RANGE_Y / 2;
-      const rangeZ = CONFIG.RANGE_Z / 2;
-
-      for (let i = 0; i < CONFIG.PARTICLES; i++) {
-        const i3 = i * 3;
-        let x = pos[i3 + 0];
-        let y = pos[i3 + 1];
-        let z = pos[i3 + 2];
-        let vx = vel[i3 + 0];
-        let vy = vel[i3 + 1];
-        let vz = vel[i3 + 2];
-
-        vx += CONFIG.WIND;
-        const fx = noise3D(x, y, z, time) * CONFIG.FLOW_STRENGTH;
-        const fy = noise3D(x + 50, y + 120, z + 220, time) * CONFIG.FLOW_STRENGTH;
-        const fz = noise3D(x - 80, y + 40, z + 120, time) * CONFIG.FLOW_STRENGTH;
-        vx += fx;
-        vy += fy;
-        vz += fz;
-
-        const speed = Math.hypot(vx, vy, vz);
-        if (speed > CONFIG.MAX_SPEED) {
-          const s = CONFIG.MAX_SPEED / speed;
-          vx *= s;
-          vy *= s;
-          vz *= s;
+    if (!pointerIsCoarse && state.mouse.active) {
+      const mdx = state.mouse.x - state.x[index];
+      const mdy = state.mouse.y - state.y[index];
+      const cursorDist = Math.max(0.001, Math.hypot(mdx, mdy));
+      if (cursorDist < CONFIG.predatorRadius) {
+        const str = (1 - cursorDist / CONFIG.predatorRadius) * CONFIG.mouseInfluence * 1.3;
+        if (state.mouse.grab) {
+          ax += (mdx / cursorDist) * str;
+          ay += (mdy / cursorDist) * str;
+        } else {
+          ax -= (mdx / cursorDist) * str;
+          ay -= (mdy / cursorDist) * str;
         }
-        vx *= CONFIG.DAMPING;
-        vy *= CONFIG.DAMPING;
-        vz *= CONFIG.DAMPING;
+      }
+    }
+    return [ax, ay];
+  };
 
-        x += vx;
-        y += vy;
-        z += vz;
+  let lastTime = 0;
+  const frameInterval = 1000 / CONFIG.fps;
 
-        x = wrap(x, rangeX);
-        y = wrap(y, rangeY);
-        z = wrap(z, rangeZ);
+  const step = (timestamp) => {
+    if (timestamp - lastTime < frameInterval) {
+      state.rafId = requestAnimationFrame(step);
+      return;
+    }
+    lastTime = timestamp;
+    state.frame++;
+    paintBackground(state.frame === 1);
+    rebuildBuckets();
 
-        pos[i3 + 0] = x;
-        pos[i3 + 1] = y;
-        pos[i3 + 2] = z;
-        vel[i3 + 0] = vx;
-        vel[i3 + 1] = vy;
-        vel[i3 + 2] = vz;
+    if (!pointerIsCoarse && state.mouse.active) {
+      ctx.beginPath();
+      ctx.arc(state.mouse.x, state.mouse.y, CONFIG.cursorHalo, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fill();
+    }
+
+    for (let i = 0; i < state.count; i++) {
+      const [ax, ay] = applyBehaviours(i);
+      let vx = state.vx[i] + ax;
+      let vy = state.vy[i] + ay;
+      [vx, vy] = limitVec(vx, vy, CONFIG.maxSpeed);
+      state.vx[i] = vx;
+      state.vy[i] = vy;
+      state.x[i] += vx;
+      state.y[i] += vy;
+
+      if (
+        state.x[i] < CONFIG.edgeMargin ||
+        state.x[i] > state.width - CONFIG.edgeMargin ||
+        state.y[i] < CONFIG.edgeMargin ||
+        state.y[i] > state.height * 0.6
+      ) {
+        respawn(i);
+        continue;
       }
 
-      geometry.attributes.position.needsUpdate = true;
-      renderer.render(scene, camera);
-      state.raf = requestAnimationFrame(step);
-    };
+      const density = gatherNeighbors(i, CONFIG.alignRadius) / neighborCap;
+      let size = state.size[i];
+      if (!pointerIsCoarse && state.mouse.active) {
+        const mdx = state.mouse.x - state.x[i];
+        const mdy = state.mouse.y - state.y[i];
+        if (Math.hypot(mdx, mdy) < CONFIG.cursorHalo) size *= 1.7;
+      }
+      const alpha = clamp(0.2 + density * 0.6, 0.2, 0.95);
+      ctx.fillStyle = colorFor(i, alpha);
+      ctx.beginPath();
+      ctx.arc(state.x[i], state.y[i], size, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    const onPointerDown = (event) => {
-      state.dragging = true;
-      state.prevX = event.clientX || event.touches[0].clientX;
-      state.prevY = event.clientY || event.touches[0].clientY;
-    };
+    state.rafId = requestAnimationFrame(step);
+  };
 
-    const onPointerMove = (event) => {
-      if (!state.dragging) return;
-      const clientX = event.clientX || (event.touches && event.touches[0].clientX);
-      const clientY = event.clientY || (event.touches && event.touches[0].clientY);
-      const deltaX = clientX - state.prevX;
-      const deltaY = clientY - state.prevY;
-      state.rotationY -= deltaX * 0.002;
-      state.rotationX += deltaY * 0.002;
-      state.rotationX = Math.max(-Math.PI / 4, Math.min(Math.PI / 4, state.rotationX));
-      state.prevX = clientX;
-      state.prevY = clientY;
-      projectCamera();
-    };
+  const handlePointer = (event) => {
+    if (pointerIsCoarse) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = event.touches ? event.touches[0] : event;
+    state.mouse.x = point.clientX - rect.left;
+    state.mouse.y = point.clientY - rect.top;
+    state.mouse.active = true;
+  };
+  const handleLeave = () => {
+    if (pointerIsCoarse) return;
+    state.mouse.active = false;
+    state.mouse.grab = false;
+  };
+  const handleDown = () => { if (!pointerIsCoarse) state.mouse.grab = true; };
+  const handleUp = () => { state.mouse.grab = false; };
 
-    const onPointerUp = () => { state.dragging = false; };
+  const resize = () => {
+    const rect = section.querySelector('.murmur-sky').getBoundingClientRect();
+    state.width = Math.max(320, rect.width);
+    state.height = Math.max(260, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = state.width * dpr;
+    canvas.height = state.height * dpr;
+    canvas.style.width = `${state.width}px`;
+    canvas.style.height = `${state.height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGrid();
+    seed();
+    paintBackground(true);
+  };
 
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(sky);
-    window.addEventListener('resize', resize);
-    sky.addEventListener('mousedown', onPointerDown);
-    sky.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-    sky.addEventListener('touchstart', onPointerDown, { passive: true });
-    sky.addEventListener('touchmove', onPointerMove, { passive: true });
-    sky.addEventListener('touchend', onPointerUp);
-
-    resize();
-    projectCamera();
-    state.raf = requestAnimationFrame(step);
-
-    const teardown = () => {
-      cancelAnimationFrame(state.raf);
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', resize);
-      sky.removeEventListener('mousedown', onPointerDown);
-      sky.removeEventListener('mousemove', onPointerMove);
-      window.removeEventListener('mouseup', onPointerUp);
-      sky.removeEventListener('touchstart', onPointerDown);
-      sky.removeEventListener('touchmove', onPointerMove);
-      sky.removeEventListener('touchend', onPointerUp);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-    };
-
-    document.addEventListener('shopify:section:unload', (event) => {
-      if (event.detail.sectionId === sectionId) teardown();
-    });
+  state.resizeObserver = new ResizeObserver(resize);
+  state.resizeObserver.observe(section.querySelector('.murmur-sky'));
+  window.addEventListener('resize', resize);
+  if (!pointerIsCoarse) {
+    canvas.addEventListener('pointermove', handlePointer, { passive: true });
+    canvas.addEventListener('pointerleave', handleLeave, { passive: true });
+    canvas.addEventListener('pointerdown', handleDown, { passive: true });
+    window.addEventListener('pointerup', handleUp, { passive: true });
   }
+
+  resize();
+  ctx.fillStyle = '{{ section.settings.bg_from }}';
+  ctx.fillRect(0, 0, state.width, state.height);
+  state.rafId = requestAnimationFrame(step);
+
+  const teardown = () => {
+    cancelAnimationFrame(state.rafId);
+    state.resizeObserver.disconnect();
+    window.removeEventListener('resize', resize);
+    if (!pointerIsCoarse) {
+      canvas.removeEventListener('pointermove', handlePointer);
+      canvas.removeEventListener('pointerleave', handleLeave);
+      canvas.removeEventListener('pointerdown', handleDown);
+      window.removeEventListener('pointerup', handleUp);
+    }
+  };
+
+  document.addEventListener('shopify:section:unload', (event) => {
+    if (event.detail.sectionId === sectionId) {
+      teardown();
+    }
+  });
 })();
 </script>
 
@@ -556,10 +708,60 @@
   "settings": [
     { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "UNBUNDL LABS" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Flight of the Starlings" },
-    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band." },
+    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "AI-generated murmurations that behave like real starlings — dense, scale-free flow." },
     { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See how we build this" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
-    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false }
+    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "bg_from", "label": "Background (top)", "default": "#050713" },
+    { "type": "color", "id": "bg_to", "label": "Background (bottom)", "default": "#040615" },
+    { "type": "color", "id": "cta_from", "label": "CTA gradient from", "default": "#fdd76b" },
+    { "type": "color", "id": "cta_to", "label": "CTA gradient to", "default": "#ff7a9e" },
+    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 30, "max": 70, "step": 1, "default": 45 },
+    { "type": "range", "id": "content_overlap", "label": "Copy overlap (px)", "min": 0, "max": 240, "step": 10, "default": 120 },
+    { "type": "range", "id": "section_pad_top", "label": "Section padding top (px)", "min": 0, "max": 200, "step": 10, "default": 40 },
+    { "type": "range", "id": "section_pad_bottom", "label": "Section padding bottom (px)", "min": 0, "max": 200, "step": 10, "default": 60 },
+    { "type": "select", "id": "copy_alignment", "label": "Copy alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ]},
+    { "type": "range", "id": "stream_gap", "label": "Stream gap (px)", "min": 8, "max": 60, "step": 2, "default": 20 },
+    { "type": "range", "id": "top_row_duration", "label": "Top row duration (s)", "min": 10, "max": 60, "step": 2, "default": 32 },
+    { "type": "range", "id": "bottom_row_duration", "label": "Bottom row duration (s)", "min": 10, "max": 60, "step": 2, "default": 36 },
+
+    { "type": "header", "content": "Flock physics" },
+    { "type": "range", "id": "density_base", "label": "Density base", "min": 800, "max": 4000, "step": 100, "default": 2200 },
+    { "type": "range", "id": "max_agents", "label": "Agent cap", "min": 600, "max": 2600, "step": 100, "default": 1500 },
+    { "type": "range", "id": "dot_size", "label": "Dot size", "min": 0.8, "max": 3.0, "step": 0.1, "default": 1.4 },
+    { "type": "range", "id": "trail_opacity", "label": "Trail opacity (%)", "min": 0, "max": 40, "step": 1, "default": 8 },
+    { "type": "range", "id": "target_fps", "label": "Target FPS", "min": 24, "max": 60, "step": 6, "default": 48 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 1, "max": 4, "step": 0.1, "default": 2.3 },
+    { "type": "range", "id": "max_force_percent", "label": "Max force (%)", "min": 5, "max": 30, "step": 1, "default": 12 },
+    { "type": "range", "id": "align_radius", "label": "Alignment radius", "min": 20, "max": 160, "step": 5, "default": 70 },
+    { "type": "range", "id": "cohere_radius", "label": "Cohesion radius", "min": 20, "max": 160, "step": 5, "default": 90 },
+    { "type": "range", "id": "separate_radius", "label": "Separation radius", "min": 10, "max": 80, "step": 2, "default": 28 },
+    { "type": "range", "id": "edge_margin", "label": "Edge margin", "min": 20, "max": 180, "step": 10, "default": 70 },
+    { "type": "range", "id": "vortex_percent", "label": "Swirl strength (%)", "min": 0, "max": 80, "step": 5, "default": 25 },
+    { "type": "range", "id": "dance_percent", "label": "Noise intensity (%)", "min": 0, "max": 100, "step": 5, "default": 45 },
+    { "type": "range", "id": "flow_scale_milli", "label": "Flow scale (x10⁻³)", "min": 1, "max": 10, "step": 1, "default": 3 },
+    { "type": "range", "id": "flow_speed", "label": "Flow speed", "min": 0.2, "max": 1.4, "step": 0.1, "default": 0.8 },
+    { "type": "range", "id": "mouse_influence", "label": "Cursor influence (%)", "min": 0, "max": 120, "step": 5, "default": 60 },
+    { "type": "range", "id": "predator_radius", "label": "Cursor radius", "min": 40, "max": 260, "step": 10, "default": 180 },
+    { "type": "range", "id": "cursor_halo", "label": "Cursor halo", "min": 20, "max": 120, "step": 5, "default": 50 },
+
+    { "type": "header", "content": "Colour" },
+    { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
+      { "value": "gradient", "label": "Gradient" },
+      { "value": "smoke", "label": "Smoke white" },
+      { "value": "mono", "label": "Mono glow" },
+      { "value": "spectral", "label": "Spectral" }
+    ]},
+    { "type": "color", "id": "dot_color_primary", "label": "Primary dot colour", "default": "#eff4ff" },
+    { "type": "color", "id": "dot_color_secondary", "label": "Secondary dot colour", "default": "#8fd8ff" },
+    { "type": "range", "id": "hue_base", "label": "Base hue", "min": 180, "max": 320, "step": 2, "default": 220 },
+    { "type": "range", "id": "hue_range", "label": "Hue range", "min": 0, "max": 80, "step": 5, "default": 30 }
   ],
   "blocks": [
     {
@@ -567,7 +769,7 @@
       "name": "Marquee card",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Thumbnail" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Case study title" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Case study" },
         { "type": "textarea", "id": "caption", "label": "Caption" },
         { "type": "url", "id": "link", "label": "Link" },
         { "type": "checkbox", "id": "new_tab", "label": "Open in new tab", "default": false }
