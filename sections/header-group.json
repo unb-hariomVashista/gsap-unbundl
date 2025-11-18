@@ -11,6 +11,79 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
+    "home3d_bakjn3": {
+      "type": "home3d",
+      "blocks": {
+        "card_B6Uhbq": {
+          "type": "card",
+          "settings": {
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_a8EFTJ": {
+          "type": "card",
+          "settings": {
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_6AeBCa": {
+          "type": "card",
+          "settings": {
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_wzbmHi": {
+          "type": "card",
+          "settings": {
+            "title": "Project",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_B6Uhbq",
+        "card_a8EFTJ",
+        "card_6AeBCa",
+        "card_wzbmHi"
+      ],
+      "name": "Starlings Gestalt",
+      "settings": {
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "content_max_width": 1400,
+        "content_gap": 60,
+        "text_alignment": "left",
+        "heading_size_desktop": 80,
+        "heading_size_mobile": 40,
+        "subcopy_size": 18,
+        "bg_gradient_start": "#0f172a",
+        "bg_gradient_mid": "#1e293b",
+        "bg_gradient_end": "#020617",
+        "text_color": "#ffffff",
+        "accent_color": "#3b82f6",
+        "pretitle_color": "#3b82f6",
+        "heading_color": "#ffffff",
+        "subcopy_color": "#cbd5e1",
+        "cta_bg_color": "#3b82f6",
+        "cta_text_color": "#ffffff",
+        "bird_color": "#ffffff",
+        "pretitle": "Welcome",
+        "heading": "A Starling's Flight",
+        "subcopy": "A starling's flight...",
+        "cta_label": "Explore",
+        "cta_link": "",
+        "cta_radius": 30,
+        "card_width": 300,
+        "card_height": 400,
+        "card_radius": 16,
+        "card_gap": 30,
+        "speed_top": 30,
+        "speed_bottom": 35
+      }
+    },
     "header": {
       "type": "header",
       "disabled": true,
@@ -77,6 +150,7 @@
     }
   },
   "order": [
+    "home3d_bakjn3",
     "header",
     "aiheader_jWYM7x"
   ]
