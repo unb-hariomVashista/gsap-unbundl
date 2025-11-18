@@ -1,16 +1,21 @@
-<!-- Realistic Murmuration Hero Section -->
+<!-- Murmuration Hero - Complete Rewrite -->
 <style>
   .murmuration-hero-{{ section.id }} {
     position: relative;
-    min-height: 100vh;
     width: 100%;
     overflow: hidden;
-    background: linear-gradient(180deg, #2a3a4a 0%, #1a1a2e 50%, #0f1419 100%);
-    display: flex;
-    flex-direction: column;
+    background: #1a1a2e;
   }
 
-  /* Canvas Background */
+  .murmuration-hero-{{ section.id }} .hero-section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Canvas - NO TRAILS, clean rendering */
   .murmuration-hero-{{ section.id }} .murmuration-canvas {
     position: absolute;
     top: 0;
@@ -24,15 +29,8 @@
   .murmuration-hero-{{ section.id }} .hero-content {
     position: relative;
     z-index: 10;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6rem 2rem 4rem;
     text-align: center;
-  }
-
-  .murmuration-hero-{{ section.id }} .hero-text {
+    padding: 2rem;
     max-width: 900px;
   }
 
@@ -49,9 +47,6 @@
     color: rgba(255, 255, 255, 0.85);
     margin-bottom: 2.5rem;
     line-height: 1.6;
-    max-width: 700px;
-    margin-left: auto;
-    margin-right: auto;
   }
 
   .murmuration-hero-{{ section.id }} .hero-cta {
@@ -64,59 +59,50 @@
     border-radius: 50px;
     text-decoration: none;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(224, 255, 79, 0.3);
   }
 
   .murmuration-hero-{{ section.id }} .hero-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 25px rgba(224, 255, 79, 0.5);
     background: #f0ff6f;
   }
 
-  /* Client Showcase */
+  /* CLIENT SHOWCASE - FIXED */
   .murmuration-hero-{{ section.id }} .client-showcase {
     position: relative;
     z-index: 10;
     width: 100%;
-    padding: 2rem 0 3rem;
-    overflow: hidden;
+    padding: 3rem 0;
+    background: transparent;
   }
 
   .murmuration-hero-{{ section.id }} .client-row {
     margin-bottom: 2rem;
     overflow: hidden;
-  }
-
-  .murmuration-hero-{{ section.id }} .client-row:last-child {
-    margin-bottom: 0;
+    width: 100%;
   }
 
   .murmuration-hero-{{ section.id }} .client-track {
     display: flex;
     gap: 2rem;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    will-change: transform;
+    width: fit-content;
   }
 
   .murmuration-hero-{{ section.id }} .client-row-1 .client-track {
-    animation-name: scroll-left-{{ section.id }};
-    animation-duration: {{ section.settings.scroll_speed }}s;
+    animation: scroll-left-{{ section.id }} {{ section.settings.scroll_speed }}s linear infinite;
   }
 
   .murmuration-hero-{{ section.id }} .client-row-2 .client-track {
-    animation-name: scroll-right-{{ section.id }};
-    animation-duration: {{ section.settings.scroll_speed }}s;
+    animation: scroll-right-{{ section.id }} {{ section.settings.scroll_speed }}s linear infinite;
   }
 
   @keyframes scroll-left-{{ section.id }} {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 
   @keyframes scroll-right-{{ section.id }} {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
   }
 
   .murmuration-hero-{{ section.id }} .client-card {
@@ -131,13 +117,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s ease;
   }
 
   .murmuration-hero-{{ section.id }} .client-card:hover {
-    transform: translateY(-5px) scale(1.05);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-5px);
   }
 
   .murmuration-hero-{{ section.id }} .client-card img {
@@ -148,37 +132,25 @@
     opacity: 0.8;
   }
 
-  /* Responsive */
   @media (max-width: 768px) {
-    .murmuration-hero-{{ section.id }} .hero-content {
-      padding: 4rem 1.5rem 3rem;
-    }
-    
     .murmuration-hero-{{ section.id }} .client-card {
       width: 200px;
       height: 150px;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .murmuration-hero-{{ section.id }} .client-track {
-      animation: none;
-    }
-  }
 </style>
 
-<section class="murmuration-hero-{{ section.id }}" data-section-id="{{ section.id }}">
-  <canvas 
-    id="murmuration-canvas-{{ section.id }}" 
-    class="murmuration-canvas"
-    data-particle-count="{{ section.settings.particle_count }}"
-    data-density="{{ section.settings.flock_density }}"
-    data-flow-speed="{{ section.settings.flow_speed }}"
-    data-color="{{ section.settings.particle_color }}"
-  ></canvas>
+<section class="murmuration-hero-{{ section.id }}">
+  <!-- Hero with Canvas Background -->
+  <div class="hero-section">
+    <canvas 
+      id="murmuration-canvas-{{ section.id }}" 
+      class="murmuration-canvas"
+      data-particle-count="{{ section.settings.particle_count }}"
+      data-color="{{ section.settings.particle_color }}"
+    ></canvas>
 
-  <div class="hero-content">
-    <div class="hero-text">
+    <div class="hero-content">
       {% if section.settings.headline != blank %}
         <h1 class="hero-headline">{{ section.settings.headline }}</h1>
       {% endif %}
@@ -195,24 +167,12 @@
     </div>
   </div>
 
+  <!-- Scrolling Client Cards -->
   <div class="client-showcase">
     {% assign row1_blocks = section.blocks | where: "settings.row_position", "row1" %}
     {% if row1_blocks.size > 0 %}
       <div class="client-row client-row-1">
         <div class="client-track">
-          {% for block in row1_blocks %}
-            <div class="client-card" {{ block.shopify_attributes }}>
-              {% if block.settings.card_image != blank %}
-                <img 
-                  src="{{ block.settings.card_image | image_url: width: 400 }}" 
-                  alt="{{ block.settings.alt_text | escape }}"
-                  loading="lazy"
-                  width="400"
-                  height="auto"
-                >
-              {% endif %}
-            </div>
-          {% endfor %}
           {% for block in row1_blocks %}
             <div class="client-card">
               {% if block.settings.card_image != blank %}
@@ -220,9 +180,23 @@
                   src="{{ block.settings.card_image | image_url: width: 400 }}" 
                   alt="{{ block.settings.alt_text | escape }}"
                   loading="lazy"
-                  width="400"
-                  height="auto"
                 >
+              {% else %}
+                <div style="color: white; opacity: 0.5;">Logo {{ forloop.index }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <!-- Duplicate for seamless loop -->
+          {% for block in row1_blocks %}
+            <div class="client-card">
+              {% if block.settings.card_image != blank %}
+                <img 
+                  src="{{ block.settings.card_image | image_url: width: 400 }}" 
+                  alt="{{ block.settings.alt_text | escape }}"
+                  loading="lazy"
+                >
+              {% else %}
+                <div style="color: white; opacity: 0.5;">Logo {{ forloop.index }}</div>
               {% endif %}
             </div>
           {% endfor %}
@@ -235,18 +209,19 @@
       <div class="client-row client-row-2">
         <div class="client-track">
           {% for block in row2_blocks %}
-            <div class="client-card" {{ block.shopify_attributes }}>
+            <div class="client-card">
               {% if block.settings.card_image != blank %}
                 <img 
                   src="{{ block.settings.card_image | image_url: width: 400 }}" 
                   alt="{{ block.settings.alt_text | escape }}"
                   loading="lazy"
-                  width="400"
-                  height="auto"
                 >
+              {% else %}
+                <div style="color: white; opacity: 0.5;">Client {{ forloop.index }}</div>
               {% endif %}
             </div>
           {% endfor %}
+          <!-- Duplicate for seamless loop -->
           {% for block in row2_blocks %}
             <div class="client-card">
               {% if block.settings.card_image != blank %}
@@ -254,9 +229,9 @@
                   src="{{ block.settings.card_image | image_url: width: 400 }}" 
                   alt="{{ block.settings.alt_text | escape }}"
                   loading="lazy"
-                  width="400"
-                  height="auto"
                 >
+              {% else %}
+                <div style="color: white; opacity: 0.5;">Client {{ forloop.index }}</div>
               {% endif %}
             </div>
           {% endfor %}
@@ -270,84 +245,66 @@
 (function() {
   'use strict';
 
-  class Particle {
-    constructor(x, y, canvas) {
+  // Simple particle with PROPER flocking behavior
+  class Boid {
+    constructor(x, y) {
       this.x = x;
       this.y = y;
-      this.vx = (Math.random() - 0.5) * 0.5;
-      this.vy = (Math.random() - 0.5) * 0.5;
-      this.canvas = canvas;
-      this.angle = Math.random() * Math.PI * 2;
-      this.speed = 0.3 + Math.random() * 0.7;
+      this.vx = (Math.random() - 0.5) * 2;
+      this.vy = (Math.random() - 0.5) * 2;
+      this.ax = 0;
+      this.ay = 0;
     }
 
-    update(flowField, mouse, config) {
-      // Get flow field influence
-      const gridX = Math.floor(this.x / config.gridSize);
-      const gridY = Math.floor(this.y / config.gridSize);
-      const index = gridX + gridY * Math.floor(this.canvas.width / config.gridSize);
-      
-      if (flowField[index]) {
-        const flow = flowField[index];
-        this.vx += Math.cos(flow) * 0.1;
-        this.vy += Math.sin(flow) * 0.1;
-      }
+    // Apply force
+    applyForce(fx, fy) {
+      this.ax += fx;
+      this.ay += fy;
+    }
 
-      // Mouse repulsion
-      if (mouse.active) {
-        const dx = this.x - mouse.x;
-        const dy = this.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        
-        if (dist < config.mouseRadius) {
-          const force = (config.mouseRadius - dist) / config.mouseRadius;
-          this.vx += (dx / dist) * force * 2;
-          this.vy += (dy / dist) * force * 2;
-        }
-      }
-
-      // Apply velocity with damping
-      this.vx *= 0.95;
-      this.vy *= 0.95;
+    // Update position
+    update(maxSpeed) {
+      this.vx += this.ax;
+      this.vy += this.ay;
       
       // Limit speed
       const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
-      if (speed > config.maxSpeed) {
-        this.vx = (this.vx / speed) * config.maxSpeed;
-        this.vy = (this.vy / speed) * config.maxSpeed;
+      if (speed > maxSpeed) {
+        this.vx = (this.vx / speed) * maxSpeed;
+        this.vy = (this.vy / speed) * maxSpeed;
       }
-
+      
       this.x += this.vx;
       this.y += this.vy;
-
-      // Wrap around edges
-      if (this.x < 0) this.x = this.canvas.width;
-      if (this.x > this.canvas.width) this.x = 0;
-      if (this.y < 0) this.y = this.canvas.height;
-      if (this.y > this.canvas.height) this.y = 0;
+      
+      // Reset acceleration
+      this.ax = 0;
+      this.ay = 0;
     }
   }
 
-  class RealisticMurmuration {
+  class ProperMurmuration {
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.particles = [];
-      this.flowField = [];
-      this.mouse = { x: 0, y: 0, active: false };
-      this.time = 0;
+      this.boids = [];
+      this.mouse = { x: -1000, y: -1000, active: false };
+      
+      const count = parseInt(canvas.dataset.particleCount) || 2000;
+      const color = this.hexToRgb(canvas.dataset.color || '#ffffff');
       
       this.config = {
-        particleCount: parseInt(canvas.dataset.particleCount) || 3000,
-        gridSize: 20,
-        flowSpeed: parseFloat(canvas.dataset.flowSpeed) || 0.002,
-        density: parseFloat(canvas.dataset.density) || 0.6,
-        maxSpeed: 2,
-        mouseRadius: 150,
-        color: this.hexToRgb(canvas.dataset.color || '#ffffff')
+        count: window.innerWidth < 768 ? count * 0.4 : count,
+        maxSpeed: 3,
+        maxForce: 0.15,
+        perceptionRadius: 60,
+        separationRadius: 30,
+        color: color
       };
 
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.ctx.fillStyle = '#1a1a2e';
+        this.ctx.fillRect(0, 0, canvas.width, canvas.height);
         return;
       }
 
@@ -356,49 +313,33 @@
 
     init() {
       this.resize();
-      this.createParticles();
-      this.createFlowField();
+      this.createBoids();
       this.setupEvents();
       this.animate();
     }
 
     resize() {
-      const rect = this.canvas.getBoundingClientRect();
-      this.canvas.width = rect.width;
-      this.canvas.height = rect.height;
+      this.canvas.width = this.canvas.offsetWidth;
+      this.canvas.height = this.canvas.offsetHeight;
     }
 
-    createParticles() {
-      this.particles = [];
-      const isMobile = window.innerWidth < 768;
-      const count = isMobile ? Math.floor(this.config.particleCount * 0.3) : this.config.particleCount;
+    createBoids() {
+      this.boids = [];
       
-      // Create multiple dense clusters
-      const clusters = 3;
+      // Create several clusters for natural grouping
+      const clusters = 4;
+      const boidsPerCluster = Math.floor(this.config.count / clusters);
+      
       for (let c = 0; c < clusters; c++) {
         const cx = Math.random() * this.canvas.width;
         const cy = Math.random() * this.canvas.height;
-        const clusterSize = count / clusters;
         
-        for (let i = 0; i < clusterSize; i++) {
+        for (let i = 0; i < boidsPerCluster; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const radius = Math.random() * 200;
+          const radius = Math.random() * 150;
           const x = cx + Math.cos(angle) * radius;
           const y = cy + Math.sin(angle) * radius;
-          this.particles.push(new Particle(x, y, this.canvas));
-        }
-      }
-    }
-
-    createFlowField() {
-      const cols = Math.floor(this.canvas.width / this.config.gridSize);
-      const rows = Math.floor(this.canvas.height / this.config.gridSize);
-      this.flowField = [];
-      
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const angle = Math.cos(x * 0.05 + this.time) * Math.sin(y * 0.05 + this.time) * Math.PI;
-          this.flowField.push(angle);
+          this.boids.push(new Boid(x, y));
         }
       }
     }
@@ -406,7 +347,7 @@
     setupEvents() {
       window.addEventListener('resize', () => {
         this.resize();
-        this.createParticles();
+        this.createBoids();
       });
 
       this.canvas.addEventListener('mousemove', (e) => {
@@ -419,79 +360,171 @@
       this.canvas.addEventListener('mouseleave', () => {
         this.mouse.active = false;
       });
+    }
 
-      this.canvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        const rect = this.canvas.getBoundingClientRect();
-        const touch = e.touches[0];
-        this.mouse.x = touch.clientX - rect.left;
-        this.mouse.y = touch.clientY - rect.top;
-        this.mouse.active = true;
-      });
+    // Calculate flocking forces
+    flock(boid) {
+      let alignX = 0, alignY = 0, alignCount = 0;
+      let cohesionX = 0, cohesionY = 0, cohesionCount = 0;
+      let separationX = 0, separationY = 0, separationCount = 0;
 
-      this.canvas.addEventListener('touchend', () => {
-        this.mouse.active = false;
-      });
+      for (let other of this.boids) {
+        if (other === boid) continue;
+
+        const dx = other.x - boid.x;
+        const dy = other.y - boid.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        // Alignment - match velocity of nearby boids
+        if (dist < this.config.perceptionRadius) {
+          alignX += other.vx;
+          alignY += other.vy;
+          alignCount++;
+        }
+
+        // Cohesion - move toward center of nearby boids
+        if (dist < this.config.perceptionRadius) {
+          cohesionX += other.x;
+          cohesionY += other.y;
+          cohesionCount++;
+        }
+
+        // Separation - avoid crowding
+        if (dist < this.config.separationRadius && dist > 0) {
+          separationX -= dx / dist;
+          separationY -= dy / dist;
+          separationCount++;
+        }
+      }
+
+      // Apply alignment
+      if (alignCount > 0) {
+        alignX /= alignCount;
+        alignY /= alignCount;
+        const mag = Math.sqrt(alignX * alignX + alignY * alignY);
+        if (mag > 0) {
+          alignX = (alignX / mag) * this.config.maxSpeed - boid.vx;
+          alignY = (alignY / mag) * this.config.maxSpeed - boid.vy;
+          boid.applyForce(alignX * 0.1, alignY * 0.1);
+        }
+      }
+
+      // Apply cohesion
+      if (cohesionCount > 0) {
+        cohesionX = cohesionX / cohesionCount - boid.x;
+        cohesionY = cohesionY / cohesionCount - boid.y;
+        const mag = Math.sqrt(cohesionX * cohesionX + cohesionY * cohesionY);
+        if (mag > 0) {
+          cohesionX = (cohesionX / mag) * this.config.maxSpeed - boid.vx;
+          cohesionY = (cohesionY / mag) * this.config.maxSpeed - boid.vy;
+          boid.applyForce(cohesionX * 0.05, cohesionY * 0.05);
+        }
+      }
+
+      // Apply separation (strongest force)
+      if (separationCount > 0) {
+        separationX /= separationCount;
+        separationY /= separationCount;
+        const mag = Math.sqrt(separationX * separationX + separationY * separationY);
+        if (mag > 0) {
+          separationX = (separationX / mag) * this.config.maxSpeed - boid.vx;
+          separationY = (separationY / mag) * this.config.maxSpeed - boid.vy;
+          boid.applyForce(separationX * 0.2, separationY * 0.2);
+        }
+      }
+
+      // Mouse avoidance
+      if (this.mouse.active) {
+        const dx = boid.x - this.mouse.x;
+        const dy = boid.y - this.mouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist < 150 && dist > 0) {
+          const force = (150 - dist) / 150;
+          boid.applyForce((dx / dist) * force * 0.5, (dy / dist) * force * 0.5);
+        }
+      }
+    }
+
+    // Wrap around edges
+    edges(boid) {
+      if (boid.x < 0) boid.x = this.canvas.width;
+      if (boid.x > this.canvas.width) boid.x = 0;
+      if (boid.y < 0) boid.y = this.canvas.height;
+      if (boid.y > this.canvas.height) boid.y = 0;
     }
 
     animate() {
-      this.time += this.config.flowSpeed;
-      this.createFlowField();
-
-      // Clear with fade effect
-      this.ctx.fillStyle = 'rgba(26, 26, 46, 0.05)';
+      // CLEAR COMPLETELY - NO TRAILS
+      this.ctx.fillStyle = '#1a1a2e';
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-      // Update and draw particles
-      this.particles.forEach(p => p.update(this.flowField, this.mouse, this.config));
+      // Update all boids
+      for (let boid of this.boids) {
+        this.flock(boid);
+        boid.update(this.config.maxSpeed);
+        this.edges(boid);
+      }
 
-      // Draw with density-based opacity
-      this.drawDensityBased();
+      // Draw with proper blending for organic look
+      this.drawMetaballs();
 
       requestAnimationFrame(() => this.animate());
     }
 
-    drawDensityBased() {
-      const cellSize = 15;
-      const cols = Math.ceil(this.canvas.width / cellSize);
-      const rows = Math.ceil(this.canvas.height / cellSize);
-      const grid = new Array(cols * rows).fill(0);
-
-      // Count particles in each cell
-      this.particles.forEach(p => {
-        const col = Math.floor(p.x / cellSize);
-        const row = Math.floor(p.y / cellSize);
-        if (col >= 0 && col < cols && row >= 0 && row < rows) {
-          grid[col + row * cols]++;
-        }
-      });
-
-      // Find max density
-      const maxDensity = Math.max(...grid);
-
-      // Draw cells with opacity based on density
-      this.ctx.fillStyle = `rgb(${this.config.color.r}, ${this.config.color.g}, ${this.config.color.b})`;
+    // Draw using metaball-style blending
+    drawMetaballs() {
+      const imageData = this.ctx.createImageData(this.canvas.width, this.canvas.height);
+      const data = imageData.data;
       
-      for (let i = 0; i < grid.length; i++) {
-        if (grid[i] > 0) {
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          const x = col * cellSize;
-          const y = row * cellSize;
-          const density = grid[i] / maxDensity;
+      const threshold = 0.6;
+      const influence = 30;
+
+      // Calculate metaball field
+      for (let y = 0; y < this.canvas.height; y += 2) {
+        for (let x = 0; x < this.canvas.width; x += 2) {
+          let sum = 0;
           
-          this.ctx.globalAlpha = density * this.config.density;
-          this.ctx.fillRect(x, y, cellSize, cellSize);
+          // Check nearby boids only for performance
+          for (let boid of this.boids) {
+            const dx = x - boid.x;
+            const dy = y - boid.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist < influence * 3) {
+              sum += influence / (dist + 1);
+            }
+          }
+
+          if (sum > threshold) {
+            const intensity = Math.min(sum / 2, 1);
+            const idx = (y * this.canvas.width + x) * 4;
+            
+            data[idx] = this.config.color.r * intensity;
+            data[idx + 1] = this.config.color.g * intensity;
+            data[idx + 2] = this.config.color.b * intensity;
+            data[idx + 3] = 255;
+            
+            // Fill adjacent pixels for smoother look
+            if (x + 1 < this.canvas.width) {
+              const idx2 = (y * this.canvas.width + x + 1) * 4;
+              data[idx2] = data[idx];
+              data[idx2 + 1] = data[idx + 1];
+              data[idx2 + 2] = data[idx + 2];
+              data[idx2 + 3] = 255;
+            }
+            if (y + 1 < this.canvas.height) {
+              const idx3 = ((y + 1) * this.canvas.width + x) * 4;
+              data[idx3] = data[idx];
+              data[idx3 + 1] = data[idx + 1];
+              data[idx3 + 2] = data[idx + 2];
+              data[idx3 + 3] = 255;
+            }
+          }
         }
       }
-      
-      this.ctx.globalAlpha = 1;
 
-      // Draw individual particles for detail
-      this.particles.forEach(p => {
-        this.ctx.fillStyle = `rgba(${this.config.color.r}, ${this.config.color.g}, ${this.config.color.b}, 0.3)`;
-        this.ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
-      });
+      this.ctx.putImageData(imageData, 0, 0);
     }
 
     hexToRgb(hex) {
@@ -507,7 +540,7 @@
   function init() {
     const canvas = document.getElementById('murmuration-canvas-{{ section.id }}');
     if (canvas) {
-      new RealisticMurmuration(canvas);
+      new ProperMurmuration(canvas);
     }
   }
 
@@ -530,59 +563,38 @@
     {
       "type": "text",
       "id": "headline",
-      "label": "Main Headline",
+      "label": "Headline",
       "default": "Your creative team's creative team™"
     },
     {
       "type": "textarea",
       "id": "subheadline",
-      "label": "Sub-headline",
+      "label": "Subheadline",
       "default": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows."
     },
     {
       "type": "text",
       "id": "cta_text",
-      "label": "CTA Button Text",
+      "label": "CTA Text",
       "default": "Book a demo"
     },
     {
       "type": "url",
       "id": "cta_link",
-      "label": "CTA Button Link"
+      "label": "CTA Link"
     },
     {
       "type": "header",
-      "content": "Murmuration Effect"
+      "content": "Murmuration"
     },
     {
       "type": "range",
       "id": "particle_count",
-      "label": "Particle Density",
-      "min": 1000,
-      "max": 5000,
+      "label": "Particle Count",
+      "min": 500,
+      "max": 3000,
       "step": 500,
-      "default": 3000,
-      "info": "Higher = more realistic but may impact performance"
-    },
-    {
-      "type": "range",
-      "id": "flock_density",
-      "label": "Flock Density",
-      "min": 0.3,
-      "max": 1,
-      "step": 0.1,
-      "default": 0.6,
-      "info": "Controls how dark/visible the flocks appear"
-    },
-    {
-      "type": "range",
-      "id": "flow_speed",
-      "label": "Flow Speed",
-      "min": 1,
-      "max": 5,
-      "step": 1,
-      "default": 2,
-      "info": "Speed of the flowing motion"
+      "default": 2000
     },
     {
       "type": "color",
@@ -612,7 +624,7 @@
         {
           "type": "image_picker",
           "id": "card_image",
-          "label": "Card Image/Logo"
+          "label": "Logo/Image"
         },
         {
           "type": "text",
@@ -623,7 +635,7 @@
         {
           "type": "select",
           "id": "row_position",
-          "label": "Row Position",
+          "label": "Row",
           "options": [
             {"value": "row1", "label": "Row 1 (scrolls left)"},
             {"value": "row2", "label": "Row 2 (scrolls right)"}
@@ -635,8 +647,7 @@
   ],
   "presets": [
     {
-      "name": "Hero with Murmuration",
-      "category": "Hero"
+      "name": "Hero with Murmuration"
     }
   ]
 }
