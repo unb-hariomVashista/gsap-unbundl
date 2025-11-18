@@ -8,6 +8,9 @@
     --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
     --murmur-copy-offset: {{ section.settings.copy_offset_desktop | default: 0 }}px;
     --murmur-copy-offset-mobile: {{ section.settings.copy_offset_mobile | default: 0 }}px;
+    --murmur-sky-height: {{ section.settings.sky_height | default: 42 }}vh;
+    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 80 }}px;
+    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 48 }}px;
   ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
@@ -103,7 +106,8 @@
   .murmur-sky {
     position: relative;
     width: 100%;
-    height: clamp(260px, 40vh, 420px);
+    height: var(--murmur-sky-height, 40vh);
+    margin-top: var(--murmur-sky-offset, 80px);
     overflow: hidden;
     isolation: isolate;
   }
@@ -315,6 +319,10 @@
   }
 
   @media (max-width: 768px) {
+    .murmur-sky {
+      margin-top: var(--murmur-sky-offset-mobile, var(--murmur-sky-offset, 80px));
+    }
+
     .murmur-inner {
       padding-inline: 18px;
       padding-bottom: 80px;
@@ -390,7 +398,9 @@
     BAND_HEIGHT: {{ section.settings.band_height_percent | divided_by: 100.0 }},
     BAND_OFFSET: {{ section.settings.band_offset_percent | divided_by: 100.0 }},
     BAND_PULL: {{ section.settings.band_pull_percent | divided_by: 100.0 }},
-    SHAPE_STRENGTH: {{ section.settings.shape_strength | divided_by: 100.0 }}
+    SHAPE_STRENGTH: {{ section.settings.shape_strength | divided_by: 100.0 }},
+    CLUSTER_STRENGTH: {{ section.settings.cluster_strength | divided_by: 100.0 }},
+    CLUSTER_SCALE: {{ section.settings.cluster_scale_milli | times: 0.001 }}
   };
 
   const hash = (n) => {
@@ -424,8 +434,8 @@
       velocities: null,
       colors: null,
       raf: null,
-      rotationX: -0.05,
-      rotationY: 0.35,
+      rotationX: -0.15,
+      rotationY: 0,
       dragging: false,
       prevX: 0,
       prevY: 0,
@@ -545,6 +555,15 @@
       { freqX: 0.18, freqY: 0.52, freqZ: 0.31, ampX: 0.6, ampY: 0.5, ampZ: 0.3, weight: 0.85 }
     ];
 
+    const clusterField = (x, y, z, t) => {
+      const scale = CONFIG.CLUSTER_SCALE || 0.0008;
+      const tt = t * 0.00025;
+      const nx = Math.sin((x + y * 0.6) * scale + tt) * 0.6;
+      const ny = Math.cos((y - z * 0.7) * scale * 1.3 - tt * 0.9) * 0.5;
+      const nz = Math.sin((z + x * 0.4) * scale * 0.8 + tt * 1.2) * 0.4;
+      return [nx, ny, nz];
+    };
+
     const step = (time) => {
       const pos = state.positions;
       const vel = state.velocities;
@@ -552,8 +571,12 @@
       const rangeY = CONFIG.RANGE_Y / 2;
       const rangeZ = CONFIG.RANGE_Z / 2;
       const shapeStrength = Math.max(0, CONFIG.SHAPE_STRENGTH || 0) * 0.12;
-      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.5;
+      const clusterStrength = Math.max(0, CONFIG.CLUSTER_STRENGTH || 0) * 0.08;
+      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.55;
       const timeFactor = time * 0.0002;
+      const halfBand = state.bandHeight * 0.5;
+      const bandTop = state.bandCenter + halfBand;
+      const bandBottom = state.bandCenter - halfBand;
 
       for (let i = 0; i < CONFIG.PARTICLES; i++) {
         const i3 = i * 3;
@@ -582,6 +605,13 @@
           vz += ((targetZ - z) / rangeZ) * shapeStrength * guide.weight * 0.8;
         }
 
+        if (clusterStrength > 0) {
+          const cluster = clusterField(x, y, z, time);
+          vx += cluster[0] * clusterStrength;
+          vy += cluster[1] * clusterStrength * 0.9;
+          vz += cluster[2] * clusterStrength * 0.7;
+        }
+
         vy += ((state.bandCenter - y) / rangeY) * bandPull;
 
         const speed = Math.hypot(vx, vy, vz);
@@ -600,7 +630,11 @@
         z += vz;
 
         x = wrap(x, rangeX);
-        y = wrap(y, rangeY);
+        if (y > bandTop) {
+          y = bandBottom + (y - bandTop);
+        } else if (y < bandBottom) {
+          y = bandTop - (bandBottom - y);
+        }
         z = wrap(z, rangeZ);
 
         pos[i3 + 0] = x;
@@ -691,6 +725,11 @@
     { "type": "range", "id": "copy_offset_desktop", "label": "Copy vertical offset (desktop px)", "min": -200, "max": 200, "step": 5, "default": 0 },
     { "type": "range", "id": "copy_offset_mobile", "label": "Copy vertical offset (mobile px)", "min": -200, "max": 200, "step": 5, "default": 0 },
 
+    { "type": "header", "content": "Sky layout" },
+    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 28, "max": 60, "step": 1, "default": 42 },
+    { "type": "range", "id": "sky_offset_desktop", "label": "Sky offset from header (desktop px)", "min": 20, "max": 200, "step": 5, "default": 90 },
+    { "type": "range", "id": "sky_offset_mobile", "label": "Sky offset from header (mobile px)", "min": 0, "max": 160, "step": 5, "default": 50 },
+
     { "type": "header", "content": "Flock styling" },
     { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 10, "max": 60, "step": 2, "default": 32 },
     { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
@@ -698,15 +737,17 @@
     { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
     { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
     { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 65 },
-    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 14 },
-    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 10 },
-    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.5, "step": 0.1, "default": 0.9 },
-    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.5 },
-    { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2400 },
-    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 40 },
-    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 12 },
-    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 35 },
-    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 60 },
+    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 12 },
+    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 6 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.5, "step": 0.1, "default": 0.7 },
+    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.7 },
+    { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2500 },
+    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 38 },
+    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 6 },
+    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 40 },
+    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 70 },
+    { "type": "range", "id": "cluster_strength", "label": "Cluster density (%)", "min": 0, "max": 120, "step": 5, "default": 55 },
+    { "type": "range", "id": "cluster_scale_milli", "label": "Cluster scale (x10⁻³)", "min": 2, "max": 16, "step": 1, "default": 6 },
 
     { "type": "header", "content": "Flock colour" },
     { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
