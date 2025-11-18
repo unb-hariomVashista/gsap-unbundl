@@ -1,11 +1,11 @@
-<!-- Murmuration Hero Section -->
+<!-- Realistic Murmuration Hero Section -->
 <style>
   .murmuration-hero-{{ section.id }} {
     position: relative;
     min-height: 100vh;
     width: 100%;
     overflow: hidden;
-    background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+    background: linear-gradient(180deg, #2a3a4a 0%, #1a1a2e 50%, #0f1419 100%);
     display: flex;
     flex-direction: column;
   }
@@ -110,30 +110,22 @@
   }
 
   @keyframes scroll-left-{{ section.id }} {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
   }
 
   @keyframes scroll-right-{{ section.id }} {
-    0% {
-      transform: translateX(-50%);
-    }
-    100% {
-      transform: translateX(0);
-    }
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
   }
 
   .murmuration-hero-{{ section.id }} .client-card {
     flex-shrink: 0;
     width: 250px;
     height: 180px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 16px;
     padding: 1.5rem;
     display: flex;
@@ -145,7 +137,7 @@
   .murmuration-hero-{{ section.id }} .client-card:hover {
     transform: translateY(-5px) scale(1.05);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.12);
   }
 
   .murmuration-hero-{{ section.id }} .client-card img {
@@ -172,25 +164,19 @@
     .murmuration-hero-{{ section.id }} .client-track {
       animation: none;
     }
-    .murmuration-hero-{{ section.id }} .murmuration-canvas {
-      opacity: 0.3;
-    }
   }
 </style>
 
 <section class="murmuration-hero-{{ section.id }}" data-section-id="{{ section.id }}">
-  <!-- Canvas Background -->
   <canvas 
     id="murmuration-canvas-{{ section.id }}" 
     class="murmuration-canvas"
     data-particle-count="{{ section.settings.particle_count }}"
-    data-particle-speed="{{ section.settings.particle_speed }}"
-    data-particle-color="{{ section.settings.particle_color }}"
-    data-particle-opacity="{{ section.settings.particle_opacity | divided_by: 100.0 }}"
-    data-predator-mode="{{ section.settings.enable_predator_mode }}"
+    data-density="{{ section.settings.flock_density }}"
+    data-flow-speed="{{ section.settings.flow_speed }}"
+    data-color="{{ section.settings.particle_color }}"
   ></canvas>
 
-  <!-- Hero Content -->
   <div class="hero-content">
     <div class="hero-text">
       {% if section.settings.headline != blank %}
@@ -209,9 +195,7 @@
     </div>
   </div>
 
-  <!-- Client Showcase Scrolling Cards -->
   <div class="client-showcase">
-    <!-- Row 1 -->
     {% assign row1_blocks = section.blocks | where: "settings.row_position", "row1" %}
     {% if row1_blocks.size > 0 %}
       <div class="client-row client-row-1">
@@ -229,7 +213,6 @@
               {% endif %}
             </div>
           {% endfor %}
-          <!-- Duplicate for seamless loop -->
           {% for block in row1_blocks %}
             <div class="client-card">
               {% if block.settings.card_image != blank %}
@@ -247,7 +230,6 @@
       </div>
     {% endif %}
 
-    <!-- Row 2 -->
     {% assign row2_blocks = section.blocks | where: "settings.row_position", "row2" %}
     {% if row2_blocks.size > 0 %}
       <div class="client-row client-row-2">
@@ -265,7 +247,6 @@
               {% endif %}
             </div>
           {% endfor %}
-          <!-- Duplicate for seamless loop -->
           {% for block in row2_blocks %}
             <div class="client-card">
               {% if block.settings.card_image != blank %}
@@ -286,338 +267,256 @@
 </section>
 
 <script>
-  (function() {
-    'use strict';
+(function() {
+  'use strict';
 
-    // Boid class for individual particles
-    class Boid {
-      constructor(x, y, canvas, config) {
-        this.position = { x, y };
-        this.velocity = {
-          x: (Math.random() - 0.5) * 2,
-          y: (Math.random() - 0.5) * 2
-        };
-        this.acceleration = { x: 0, y: 0 };
-        this.canvas = canvas;
-        this.maxSpeed = config.maxSpeed;
-        this.maxForce = config.maxForce;
+  class Particle {
+    constructor(x, y, canvas) {
+      this.x = x;
+      this.y = y;
+      this.vx = (Math.random() - 0.5) * 0.5;
+      this.vy = (Math.random() - 0.5) * 0.5;
+      this.canvas = canvas;
+      this.angle = Math.random() * Math.PI * 2;
+      this.speed = 0.3 + Math.random() * 0.7;
+    }
+
+    update(flowField, mouse, config) {
+      // Get flow field influence
+      const gridX = Math.floor(this.x / config.gridSize);
+      const gridY = Math.floor(this.y / config.gridSize);
+      const index = gridX + gridY * Math.floor(this.canvas.width / config.gridSize);
+      
+      if (flowField[index]) {
+        const flow = flowField[index];
+        this.vx += Math.cos(flow) * 0.1;
+        this.vy += Math.sin(flow) * 0.1;
       }
 
-      edges() {
-        if (this.position.x > this.canvas.width) this.position.x = 0;
-        if (this.position.x < 0) this.position.x = this.canvas.width;
-        if (this.position.y > this.canvas.height) this.position.y = 0;
-        if (this.position.y < 0) this.position.y = this.canvas.height;
-      }
-
-      align(boids, neighborRadius) {
-        let steering = { x: 0, y: 0 };
-        let total = 0;
-
-        for (let other of boids) {
-          let d = this.distance(this.position, other.position);
-          if (other !== this && d < neighborRadius) {
-            steering.x += other.velocity.x;
-            steering.y += other.velocity.y;
-            total++;
-          }
-        }
-
-        if (total > 0) {
-          steering.x /= total;
-          steering.y /= total;
-          steering = this.setMag(steering, this.maxSpeed);
-          steering.x -= this.velocity.x;
-          steering.y -= this.velocity.y;
-          steering = this.limit(steering, this.maxForce);
-        }
-
-        return steering;
-      }
-
-      cohesion(boids, neighborRadius) {
-        let steering = { x: 0, y: 0 };
-        let total = 0;
-
-        for (let other of boids) {
-          let d = this.distance(this.position, other.position);
-          if (other !== this && d < neighborRadius) {
-            steering.x += other.position.x;
-            steering.y += other.position.y;
-            total++;
-          }
-        }
-
-        if (total > 0) {
-          steering.x /= total;
-          steering.y /= total;
-          steering.x -= this.position.x;
-          steering.y -= this.position.y;
-          steering = this.setMag(steering, this.maxSpeed);
-          steering.x -= this.velocity.x;
-          steering.y -= this.velocity.y;
-          steering = this.limit(steering, this.maxForce);
-        }
-
-        return steering;
-      }
-
-      separation(boids, separationDistance) {
-        let steering = { x: 0, y: 0 };
-        let total = 0;
-
-        for (let other of boids) {
-          let d = this.distance(this.position, other.position);
-          if (other !== this && d < separationDistance) {
-            let diff = {
-              x: this.position.x - other.position.x,
-              y: this.position.y - other.position.y
-            };
-            diff.x /= d * d;
-            diff.y /= d * d;
-            steering.x += diff.x;
-            steering.y += diff.y;
-            total++;
-          }
-        }
-
-        if (total > 0) {
-          steering.x /= total;
-          steering.y /= total;
-          steering = this.setMag(steering, this.maxSpeed);
-          steering.x -= this.velocity.x;
-          steering.y -= this.velocity.y;
-          steering = this.limit(steering, this.maxForce);
-        }
-
-        return steering;
-      }
-
-      flock(boids, config) {
-        let alignment = this.align(boids, config.neighborRadius);
-        let cohesion = this.cohesion(boids, config.neighborRadius);
-        let separation = this.separation(boids, config.separationDistance);
-
-        alignment.x *= 1.0;
-        alignment.y *= 1.0;
-        cohesion.x *= 1.0;
-        cohesion.y *= 1.0;
-        separation.x *= 1.5;
-        separation.y *= 1.5;
-
-        this.acceleration.x += alignment.x;
-        this.acceleration.y += alignment.y;
-        this.acceleration.x += cohesion.x;
-        this.acceleration.y += cohesion.y;
-        this.acceleration.x += separation.x;
-        this.acceleration.y += separation.y;
-      }
-
-      flee(target, fleeRadius) {
-        let d = this.distance(this.position, target);
-        if (d < fleeRadius && d > 0) {
-          let desired = {
-            x: this.position.x - target.x,
-            y: this.position.y - target.y
-          };
-          desired = this.setMag(desired, this.maxSpeed * 2);
-          let steer = {
-            x: desired.x - this.velocity.x,
-            y: desired.y - this.velocity.y
-          };
-          steer = this.limit(steer, this.maxForce * 3);
-          this.acceleration.x += steer.x;
-          this.acceleration.y += steer.y;
+      // Mouse repulsion
+      if (mouse.active) {
+        const dx = this.x - mouse.x;
+        const dy = this.y - mouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist < config.mouseRadius) {
+          const force = (config.mouseRadius - dist) / config.mouseRadius;
+          this.vx += (dx / dist) * force * 2;
+          this.vy += (dy / dist) * force * 2;
         }
       }
 
-      update() {
-        this.velocity.x += this.acceleration.x;
-        this.velocity.y += this.acceleration.y;
-        this.velocity = this.limit(this.velocity, this.maxSpeed);
-        this.position.x += this.velocity.x;
-        this.position.y += this.velocity.y;
-        this.acceleration.x = 0;
-        this.acceleration.y = 0;
+      // Apply velocity with damping
+      this.vx *= 0.95;
+      this.vy *= 0.95;
+      
+      // Limit speed
+      const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+      if (speed > config.maxSpeed) {
+        this.vx = (this.vx / speed) * config.maxSpeed;
+        this.vy = (this.vy / speed) * config.maxSpeed;
       }
 
-      show(ctx, color, size, opacity) {
-        ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${opacity})`;
-        ctx.beginPath();
-        ctx.arc(this.position.x, this.position.y, size, 0, Math.PI * 2);
-        ctx.fill();
+      this.x += this.vx;
+      this.y += this.vy;
+
+      // Wrap around edges
+      if (this.x < 0) this.x = this.canvas.width;
+      if (this.x > this.canvas.width) this.x = 0;
+      if (this.y < 0) this.y = this.canvas.height;
+      if (this.y > this.canvas.height) this.y = 0;
+    }
+  }
+
+  class RealisticMurmuration {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.particles = [];
+      this.flowField = [];
+      this.mouse = { x: 0, y: 0, active: false };
+      this.time = 0;
+      
+      this.config = {
+        particleCount: parseInt(canvas.dataset.particleCount) || 3000,
+        gridSize: 20,
+        flowSpeed: parseFloat(canvas.dataset.flowSpeed) || 0.002,
+        density: parseFloat(canvas.dataset.density) || 0.6,
+        maxSpeed: 2,
+        mouseRadius: 150,
+        color: this.hexToRgb(canvas.dataset.color || '#ffffff')
+      };
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
       }
 
-      distance(a, b) {
-        return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
-      }
+      this.init();
+    }
 
-      setMag(vector, mag) {
-        let m = Math.sqrt(vector.x ** 2 + vector.y ** 2);
-        if (m > 0) {
-          return { x: (vector.x / m) * mag, y: (vector.y / m) * mag };
+    init() {
+      this.resize();
+      this.createParticles();
+      this.createFlowField();
+      this.setupEvents();
+      this.animate();
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      this.canvas.width = rect.width;
+      this.canvas.height = rect.height;
+    }
+
+    createParticles() {
+      this.particles = [];
+      const isMobile = window.innerWidth < 768;
+      const count = isMobile ? Math.floor(this.config.particleCount * 0.3) : this.config.particleCount;
+      
+      // Create multiple dense clusters
+      const clusters = 3;
+      for (let c = 0; c < clusters; c++) {
+        const cx = Math.random() * this.canvas.width;
+        const cy = Math.random() * this.canvas.height;
+        const clusterSize = count / clusters;
+        
+        for (let i = 0; i < clusterSize; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = Math.random() * 200;
+          const x = cx + Math.cos(angle) * radius;
+          const y = cy + Math.sin(angle) * radius;
+          this.particles.push(new Particle(x, y, this.canvas));
         }
-        return vector;
-      }
-
-      limit(vector, max) {
-        let m = Math.sqrt(vector.x ** 2 + vector.y ** 2);
-        if (m > max) {
-          return { x: (vector.x / m) * max, y: (vector.y / m) * max };
-        }
-        return vector;
       }
     }
 
-    // Main Murmuration System
-    class MurmurationSystem {
-      constructor(canvas) {
-        this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
-        this.boids = [];
-        this.mouse = { x: -1000, y: -1000 };
-        this.isMouseInCanvas = false;
-        this.animationId = null;
-        
-        // Parse config from data attributes
-        this.config = {
-          particleCount: parseInt(canvas.dataset.particleCount) || 300,
-          maxSpeed: parseFloat(canvas.dataset.particleSpeed) || 2.5,
-          maxForce: 0.05,
-          neighborRadius: 50,
-          separationDistance: 25,
-          predatorRadius: 100,
-          enablePredator: canvas.dataset.predatorMode === 'true',
-          size: 3,
-          opacity: parseFloat(canvas.dataset.particleOpacity) || 0.6,
-          color: this.hexToRgb(canvas.dataset.particleColor || '#ffffff')
-        };
-
-        // Check for reduced motion preference
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (prefersReducedMotion) {
-          return; // Don't animate if user prefers reduced motion
+    createFlowField() {
+      const cols = Math.floor(this.canvas.width / this.config.gridSize);
+      const rows = Math.floor(this.canvas.height / this.config.gridSize);
+      this.flowField = [];
+      
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const angle = Math.cos(x * 0.05 + this.time) * Math.sin(y * 0.05 + this.time) * Math.PI;
+          this.flowField.push(angle);
         }
-
-        this.init();
       }
+    }
 
-      init() {
+    setupEvents() {
+      window.addEventListener('resize', () => {
         this.resize();
-        this.createBoids();
-        this.setupEventListeners();
-        this.animate();
-      }
+        this.createParticles();
+      });
 
-      resize() {
+      this.canvas.addEventListener('mousemove', (e) => {
         const rect = this.canvas.getBoundingClientRect();
-        this.canvas.width = rect.width;
-        this.canvas.height = rect.height;
-      }
+        this.mouse.x = e.clientX - rect.left;
+        this.mouse.y = e.clientY - rect.top;
+        this.mouse.active = true;
+      });
 
-      createBoids() {
-        this.boids = [];
-        // Reduce particle count on mobile
-        const isMobile = window.innerWidth < 768;
-        const count = isMobile ? Math.floor(this.config.particleCount * 0.5) : this.config.particleCount;
-        
-        for (let i = 0; i < count; i++) {
-          this.boids.push(
-            new Boid(
-              Math.random() * this.canvas.width,
-              Math.random() * this.canvas.height,
-              this.canvas,
-              this.config
-            )
-          );
+      this.canvas.addEventListener('mouseleave', () => {
+        this.mouse.active = false;
+      });
+
+      this.canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const rect = this.canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        this.mouse.x = touch.clientX - rect.left;
+        this.mouse.y = touch.clientY - rect.top;
+        this.mouse.active = true;
+      });
+
+      this.canvas.addEventListener('touchend', () => {
+        this.mouse.active = false;
+      });
+    }
+
+    animate() {
+      this.time += this.config.flowSpeed;
+      this.createFlowField();
+
+      // Clear with fade effect
+      this.ctx.fillStyle = 'rgba(26, 26, 46, 0.05)';
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+      // Update and draw particles
+      this.particles.forEach(p => p.update(this.flowField, this.mouse, this.config));
+
+      // Draw with density-based opacity
+      this.drawDensityBased();
+
+      requestAnimationFrame(() => this.animate());
+    }
+
+    drawDensityBased() {
+      const cellSize = 15;
+      const cols = Math.ceil(this.canvas.width / cellSize);
+      const rows = Math.ceil(this.canvas.height / cellSize);
+      const grid = new Array(cols * rows).fill(0);
+
+      // Count particles in each cell
+      this.particles.forEach(p => {
+        const col = Math.floor(p.x / cellSize);
+        const row = Math.floor(p.y / cellSize);
+        if (col >= 0 && col < cols && row >= 0 && row < rows) {
+          grid[col + row * cols]++;
         }
-      }
+      });
 
-      setupEventListeners() {
-        window.addEventListener('resize', () => {
-          this.resize();
-          this.createBoids();
-        });
-        
-        if (this.config.enablePredator) {
-          this.canvas.addEventListener('mousemove', (e) => {
-            const rect = this.canvas.getBoundingClientRect();
-            this.mouse.x = e.clientX - rect.left;
-            this.mouse.y = e.clientY - rect.top;
-            this.isMouseInCanvas = true;
-          });
+      // Find max density
+      const maxDensity = Math.max(...grid);
 
-          this.canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            const rect = this.canvas.getBoundingClientRect();
-            const touch = e.touches[0];
-            this.mouse.x = touch.clientX - rect.left;
-            this.mouse.y = touch.clientY - rect.top;
-            this.isMouseInCanvas = true;
-          });
-
-          this.canvas.addEventListener('mouseleave', () => {
-            this.isMouseInCanvas = false;
-            this.mouse = { x: -1000, y: -1000 };
-          });
-
-          this.canvas.addEventListener('touchend', () => {
-            this.isMouseInCanvas = false;
-            this.mouse = { x: -1000, y: -1000 };
-          });
-        }
-      }
-
-      animate() {
-        // Trail effect
-        this.ctx.fillStyle = 'rgba(26, 26, 46, 0.1)';
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-        for (let boid of this.boids) {
-          boid.edges();
-          boid.flock(this.boids, this.config);
+      // Draw cells with opacity based on density
+      this.ctx.fillStyle = `rgb(${this.config.color.r}, ${this.config.color.g}, ${this.config.color.b})`;
+      
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] > 0) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = col * cellSize;
+          const y = row * cellSize;
+          const density = grid[i] / maxDensity;
           
-          if (this.config.enablePredator && this.isMouseInCanvas) {
-            boid.flee(this.mouse, this.config.predatorRadius);
-          }
-          
-          boid.update();
-          boid.show(this.ctx, this.config.color, this.config.size, this.config.opacity);
-        }
-
-        this.animationId = requestAnimationFrame(() => this.animate());
-      }
-
-      hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-          r: parseInt(result[1], 16),
-          g: parseInt(result[2], 16),
-          b: parseInt(result[3], 16)
-        } : { r: 255, g: 255, b: 255 };
-      }
-
-      destroy() {
-        if (this.animationId) {
-          cancelAnimationFrame(this.animationId);
+          this.ctx.globalAlpha = density * this.config.density;
+          this.ctx.fillRect(x, y, cellSize, cellSize);
         }
       }
+      
+      this.ctx.globalAlpha = 1;
+
+      // Draw individual particles for detail
+      this.particles.forEach(p => {
+        this.ctx.fillStyle = `rgba(${this.config.color.r}, ${this.config.color.g}, ${this.config.color.b}, 0.3)`;
+        this.ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+      });
     }
 
-    // Initialize on DOM ready
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initMurmuration);
-    } else {
-      initMurmuration();
+    hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : { r: 255, g: 255, b: 255 };
     }
+  }
 
-    function initMurmuration() {
-      const canvas = document.getElementById('murmuration-canvas-{{ section.id }}');
-      if (canvas) {
-        new MurmurationSystem(canvas);
-      }
+  function init() {
+    const canvas = document.getElementById('murmuration-canvas-{{ section.id }}');
+    if (canvas) {
+      new RealisticMurmuration(canvas);
     }
-  })();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 
 {% schema %}
@@ -638,7 +537,7 @@
       "type": "textarea",
       "id": "subheadline",
       "label": "Sub-headline",
-      "default": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows, delivering anything you can imagine fast and affordably."
+      "default": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows."
     },
     {
       "type": "text",
@@ -653,26 +552,37 @@
     },
     {
       "type": "header",
-      "content": "Murmuration Settings"
+      "content": "Murmuration Effect"
     },
     {
       "type": "range",
       "id": "particle_count",
-      "label": "Particle Count",
-      "min": 100,
-      "max": 500,
-      "step": 50,
-      "default": 300,
-      "info": "More particles = more impressive but slower performance"
+      "label": "Particle Density",
+      "min": 1000,
+      "max": 5000,
+      "step": 500,
+      "default": 3000,
+      "info": "Higher = more realistic but may impact performance"
     },
     {
       "type": "range",
-      "id": "particle_speed",
-      "label": "Movement Speed",
+      "id": "flock_density",
+      "label": "Flock Density",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.6,
+      "info": "Controls how dark/visible the flocks appear"
+    },
+    {
+      "type": "range",
+      "id": "flow_speed",
+      "label": "Flow Speed",
       "min": 1,
       "max": 5,
-      "step": 0.5,
-      "default": 2.5
+      "step": 1,
+      "default": 2,
+      "info": "Speed of the flowing motion"
     },
     {
       "type": "color",
@@ -681,29 +591,13 @@
       "default": "#ffffff"
     },
     {
-      "type": "range",
-      "id": "particle_opacity",
-      "label": "Particle Opacity (%)",
-      "min": 10,
-      "max": 100,
-      "step": 10,
-      "default": 60
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_predator_mode",
-      "label": "Enable Mouse Predator Effect",
-      "default": true,
-      "info": "Particles flee from cursor creating realistic evasion patterns"
-    },
-    {
       "type": "header",
       "content": "Client Showcase"
     },
     {
       "type": "range",
       "id": "scroll_speed",
-      "label": "Scroll Speed (seconds per cycle)",
+      "label": "Scroll Speed (seconds)",
       "min": 20,
       "max": 60,
       "step": 5,
@@ -731,14 +625,8 @@
           "id": "row_position",
           "label": "Row Position",
           "options": [
-            {
-              "value": "row1",
-              "label": "Row 1 (scrolls left)"
-            },
-            {
-              "value": "row2",
-              "label": "Row 2 (scrolls right)"
-            }
+            {"value": "row1", "label": "Row 1 (scrolls left)"},
+            {"value": "row2", "label": "Row 2 (scrolls right)"}
           ],
           "default": "row1"
         }
