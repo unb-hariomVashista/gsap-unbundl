@@ -9,7 +9,7 @@
  */
 {
   "sections": {
-    "home3d_JCqcNk": {
+    "home3d_RAhhG8": {
       "type": "home3d",
       "name": "Murmuration hero",
       "settings": {
@@ -19,23 +19,36 @@
         "cta_label": "See how we build this",
         "cta_link": "",
         "cta_new_tab": false,
+        "copy_color": "#ffffff",
+        "subcopy_color": "#e8eeff",
+        "copy_offset_desktop": -200,
+        "copy_offset_mobile": -200,
+        "sky_height": 42,
+        "sky_offset_desktop": 90,
+        "sky_offset_mobile": 50,
         "particle_count_thousands": 60,
         "range_x": 3600,
         "range_y": 1400,
         "range_z": 2800,
         "point_size": 2,
         "point_opacity": 100,
-        "flow_strength": 26,
-        "wind_strength": 14,
-        "max_speed": 0.9,
-        "damping_percent": 96,
+        "flow_strength": 30,
+        "wind_strength": 24,
+        "max_speed": 1.4,
+        "damping_percent": 98.7,
         "camera_distance": 1600,
+        "band_height_percent": 38,
+        "band_offset_percent": 6,
+        "band_pull_percent": 80,
+        "shape_strength": 25,
+        "cluster_strength": 0,
+        "cluster_scale_milli": 16,
         "color_mode": "smoke",
-        "hue_base": 360,
-        "hue_spread": 76,
-        "saturation_percent": 80,
-        "lightness_min": 30,
-        "lightness_max": 41
+        "hue_base": 210,
+        "hue_spread": 18,
+        "saturation_percent": 60,
+        "lightness_min": 65,
+        "lightness_max": 85
       }
     },
     "client_logo_marquee_TkcCFk": {
@@ -774,7 +787,7 @@
     }
   },
   "order": [
-    "home3d_JCqcNk",
+    "home3d_RAhhG8",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
