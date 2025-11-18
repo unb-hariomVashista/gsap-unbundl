@@ -1,19 +1,18 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - GESTALT MOTION HERO (REFINED)
+  FLIGHT OF STARLINGS - NEON FLOW
   ═══════════════════════════════════════════════════════════════════════
-  - Visuals: Fluid "Cloud" of Dots (Gestalt: Common Fate, Continuity)
-  - Performance: Optimized Spatial Grid (Zero-GC) for 60FPS
-  - Interaction: Smooth, tangible repulsion
-  - Marquee: Physics-based Inertia + Infinite Scroll (Mobile Optimized)
+  - Visuals: Neon Gradient Background + Fluid Dots
+  - Customization: Bird Density, Neon Colors
+  - Layout: No text box, Feathered Marquee edges
+  - Marquee: High density (6+ desktop, 3+ mobile)
 {% endcomment %}
 
 {% liquid
-  assign bg_start = section.settings.bg_gradient_start | default: '#0f172a'
-  assign bg_mid = section.settings.bg_gradient_mid | default: '#1e293b'
-  assign bg_end = section.settings.bg_gradient_end | default: '#020617'
+  assign neon_1 = section.settings.neon_color_1 | default: '#2e026d'
+  assign neon_2 = section.settings.neon_color_2 | default: '#15162c'
+  assign neon_3 = section.settings.neon_color_3 | default: '#020617'
   assign text_color = section.settings.text_color | default: '#ffffff'
-  assign accent_color = section.settings.accent_color | default: '#3b82f6'
   
   assign pt = section.settings.padding_top | default: 60
   assign pb = section.settings.padding_bottom | default: 60
@@ -24,19 +23,21 @@
   assign h_m = section.settings.heading_size_mobile | default: 40
   assign p_s = section.settings.subcopy_size | default: 18
   
-  assign c_w = section.settings.card_width | default: 300
-  assign c_h = section.settings.card_height | default: 400
+  # Card Sizing Logic for "At least 6 on desktop, 3 on mobile"
+  # We use CSS variables to control this, but defaults are set here
+  assign c_w_desktop = section.settings.card_width_desktop | default: 220
+  assign c_w_mobile = section.settings.card_width_mobile | default: 120
+  assign c_h = section.settings.card_height | default: 320
   assign c_r = section.settings.card_radius | default: 16
-  assign c_gap = section.settings.card_gap | default: 30
+  assign c_gap = section.settings.card_gap | default: 20
 %}
 
 <section id="starlings-{{ section.id }}" class="starlings-section"
   style="
-    --bg-start: {{ bg_start }};
-    --bg-mid: {{ bg_mid }};
-    --bg-end: {{ bg_end }};
+    --neon-1: {{ neon_1 }};
+    --neon-2: {{ neon_2 }};
+    --neon-3: {{ neon_3 }};
     --text-color: {{ text_color }};
-    --accent-color: {{ accent_color }};
     --pt: {{ pt }}px;
     --pb: {{ pb }}px;
     --max-w: {{ max_w }}px;
@@ -44,10 +45,12 @@
     --h-size-d: {{ h_d }}px;
     --h-size-m: {{ h_m }}px;
     --p-size: {{ p_s }}px;
-    --c-w: {{ c_w }}px;
+    --c-w-d: {{ c_w_desktop }}px;
+    --c-w-m: {{ c_w_mobile }}px;
     --c-h: {{ c_h }}px;
     --c-r: {{ c_r }}px;
     --c-gap: {{ c_gap }}px;
+    --bird-density: {{ section.settings.bird_density | default: 1.0 }};
   ">
   
   <div class="starlings-sky">
@@ -92,7 +95,7 @@
             <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
               <div class="card-image">
                 {% if block.settings.image != blank %}
-                  {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy' }}
                 {% else %}
                   <div class="placeholder-image"></div>
                 {% endif %}
@@ -113,7 +116,7 @@
             <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
               <div class="card-image">
                 {% if block.settings.image != blank %}
-                  {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy' }}
                 {% else %}
                   <div class="placeholder-image"></div>
                 {% endif %}
@@ -131,11 +134,20 @@
 </section>
 
 <style>
+  @keyframes neonFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
   .starlings-section {
     position: relative;
     width: 100%;
     min-height: 100vh;
-    background: radial-gradient(circle at top center, var(--bg-start), var(--bg-mid), var(--bg-end));
+    /* Neon Gradient Background */
+    background: linear-gradient(-45deg, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-1));
+    background-size: 400% 400%;
+    animation: neonFlow 20s ease infinite;
     overflow: hidden;
     font-family: 'Inter', system-ui, sans-serif;
     color: var(--text-color);
@@ -161,7 +173,8 @@
   .sky-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 0%, var(--bg-end) 95%);
+    /* Subtle darkening at bottom for text readability */
+    background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 100%);
     pointer-events: none;
   }
 
@@ -181,17 +194,16 @@
   .starlings-hero-text {
     display: flex;
     flex-direction: column;
-    max-width: min(800px, 100%);
+    max-width: min(900px, 100%);
     margin: 0 auto;
     pointer-events: auto;
     width: 100%;
-    padding: clamp(1.25rem, 3vw, 2.75rem);
-    border-radius: 32px;
-    background: linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(15, 23, 42, 0.35));
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 25px 60px rgba(2, 6, 23, 0.45);
-    gap: 1rem;
+    /* Removed Box Styling as requested */
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .hero-pretitle {
@@ -199,30 +211,30 @@
     font-size: 0.875rem;
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    margin-bottom: 0;
+    margin-bottom: 1rem;
     font-weight: 600;
   }
 
   .hero-heading {
-    font-size: clamp(var(--h-size-m), 4vw, var(--h-size-d));
+    font-size: clamp(var(--h-size-m), 5vw, var(--h-size-d));
     font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 0.5rem;
+    line-height: 1.05;
+    margin-bottom: 1rem;
     letter-spacing: -0.02em;
   }
 
   .hero-subcopy {
-    font-size: clamp(1rem, 1.45vw, var(--p-size));
+    font-size: clamp(1rem, 1.5vw, var(--p-size));
     line-height: 1.6;
-    margin-bottom: 1.5rem;
-    max-width: 600px;
+    margin-bottom: 2rem;
+    max-width: 650px;
   }
 
   .hero-cta {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 1rem 2rem;
+    padding: 1rem 2.5rem;
     text-decoration: none;
     font-weight: 600;
     transition: all 0.3s ease;
@@ -242,17 +254,18 @@
     margin-left: calc(50% - 50vw);
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
     pointer-events: auto;
-    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    /* Strong Feather Blur */
+    mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
   }
 
   .marquee-row-wrapper {
     width: 100%;
     overflow: hidden;
     cursor: grab;
-    touch-action: pan-y; /* Allow vertical scroll, we handle horizontal manually */
+    touch-action: pan-y;
   }
   
   .marquee-row-wrapper.marquee-dragging,
@@ -270,23 +283,27 @@
 
   .marquee-card {
     position: relative;
-    flex: 0 0 clamp(220px, 42vw, var(--c-w));
-    height: clamp(260px, 60vw, var(--c-h));
+    /* Responsive Card Widths */
+    flex: 0 0 var(--c-w-d);
+    height: var(--c-h);
     border-radius: var(--c-r);
     overflow: hidden;
     text-decoration: none;
     color: white;
-    background: #1e293b;
+    background: rgba(30, 41, 59, 0.6); /* Slightly transparent card bg */
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     user-select: none;
     -webkit-user-drag: none;
   }
 
   .marquee-card:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
     z-index: 2;
+    border-color: rgba(255,255,255,0.3);
   }
 
   .card-image {
@@ -318,7 +335,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    padding: 1.5rem;
+    padding: 1.25rem;
     background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
     display: flex;
     justify-content: space-between;
@@ -327,172 +344,203 @@
 
   .card-title {
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
 
   @media (max-width: 768px) {
     .starlings-content-wrapper {
-      padding-top: 80px;
+      padding-top: 60px;
       padding-inline: 1.5rem;
     }
-    .starlings-hero-text {
-      padding: 1.25rem;
-      border-radius: 24px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    .marquee-card {
+      flex: 0 0 var(--c-w-m);
+      height: calc(var(--c-h) * 0.8); /* Slightly shorter on mobile */
     }
-    .starlings-marquee-container {
-      gap: 1.25rem;
+    .card-info {
+      padding: 0.75rem;
+    }
+    .card-title {
+      font-size: 0.875rem;
     }
   }
 </style>
 
 <script>
   (function() {
-    // ═══════════════════════════════════════════════════════════════════════
-    // 1. OPTIMIZED BOIDS (DOTS + 60FPS)
-    // ═══════════════════════════════════════════════════════════════════════
+    const sectionEl = document.getElementById('starlings-{{ section.id }}');
+    if (!sectionEl) return;
+    
+    // Get density from CSS variable
+    const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
+
+    // ══════════════════════════════════════════════════════════════
+    // 1. CLOUD OF DOTS
+    // ══════════════════════════════════════════════════════════════
     const canvas = document.getElementById('canvas-{{ section.id }}');
-    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
-    
-    let width, height;
-    let birds = [];
-    
-    // Performance Tuning
-    const isMobile = window.innerWidth < 768;
-    const BIRD_COUNT = isMobile ? 350 : 800; // Reduced for rock-solid 60fps on mobile
-    
-    const config = {
-      perception: 60,
-      separation: 25,
-      // Smooth, fluid forces (Gestalt: Continuity)
-      cohesion: 0.008,
-      alignment: 0.05,
-      separationForce: 0.08,
-      centerForce: 0.0004, // Gentle pull to center
-      maxSpeed: isMobile ? 2.5 : 4, // Slower on mobile for less "irritating" jitter
-      maxForce: 0.1,
-      // Interaction
-      mouseRepulsion: 200,
-      mouseForce: 0.8,
-      // Visuals
-      color: '{{ section.settings.bird_color | default: "#ffffff" }}',
-      radius: isMobile ? 1.5 : 2
-    };
+    if (canvas) {
+      const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let birds = [];
+      let BIRD_COUNT = 0;
+      let grid = {};
+      let isMobile = window.innerWidth < 768;
+      let lastFrame = 0;
+      const frameInterval = 1000 / 60;
+      const CLOUD_MIN = 0.08;
+      const CLOUD_MAX = 0.6;
 
-    let mouse = { x: -9999, y: -9999 };
-    
-    // Pre-allocate arrays for GC reduction
-    class Bird {
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * (height * 0.6); // Top 60%
-        this.vx = Math.random() * 2 - 1;
-        this.vy = Math.random() * 2 - 1;
-        this.ax = 0;
-        this.ay = 0;
+      const config = {
+        perception: 64,
+        separation: 22,
+        cohesion: 0.006,
+        alignment: 0.045,
+        separationForce: 0.08,
+        centerForce: 0.00045,
+        altitudeForce: 0.0009,
+        maxSpeed: isMobile ? 2.4 : 3.6,
+        maxForce: 0.085,
+        mouseRepulsion: 220,
+        mouseForce: 0.7,
+        color: '{{ section.settings.bird_color | default: "#ffffff" }}',
+        radius: isMobile ? 1.2 : 1.9,
+        glow: isMobile ? 3 : 7
+      };
+
+      const mouse = { x: -9999, y: -9999 };
+
+      class Bird {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = randomAltitude();
+          this.vx = (Math.random() - 0.5) * config.maxSpeed;
+          this.vy = (Math.random() - 0.5) * config.maxSpeed;
+          this.ax = 0;
+          this.ay = 0;
+        }
       }
-    }
 
-    // Spatial Grid for O(N) neighbor lookup
-    const gridSize = config.perception;
-    let grid = {};
-
-    function initBirds() {
-      birds = new Array(BIRD_COUNT);
-      for (let i = 0; i < BIRD_COUNT; i++) {
-        birds[i] = new Bird();
+      function randomAltitude() {
+        return (Math.random() * (CLOUD_MAX - CLOUD_MIN) + CLOUD_MIN) * height;
       }
-    }
 
-    function resize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-      if (birds.length === 0) initBirds();
-    }
+      function syncDeviceConfig() {
+        isMobile = window.innerWidth < 768;
+        config.radius = isMobile ? 1.2 : 1.9;
+        config.maxSpeed = isMobile ? 2.4 : 3.6;
+        config.mouseRepulsion = isMobile ? 160 : 220;
+        config.glow = isMobile ? 3 : 7;
+      }
 
-    function updateAndDraw() {
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = config.color;
-      
-      // 1. Build Grid
-      grid = {};
-      for (let i = 0; i < BIRD_COUNT; i++) {
-        const b = birds[i];
+      function calculateBirdCount() {
+        const bandHeight = height * (CLOUD_MAX - CLOUD_MIN);
+        const area = width * Math.max(bandHeight, 1);
+        const base = isMobile ? 220 : 420;
+        const density = Math.min(Math.max(area / 420000, 0.6), 1.4);
+        // Apply User Density Setting
+        return Math.round(base * density * densityMult);
+      }
+
+      function initBirds() {
+        birds = new Array(BIRD_COUNT);
+        for (let i = 0; i < BIRD_COUNT; i++) {
+          birds[i] = new Bird();
+        }
+      }
+
+      function resize(force = false) {
+        const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
+        width = parentRect && parentRect.width ? parentRect.width : window.innerWidth;
+        height = parentRect && parentRect.height ? parentRect.height : window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        syncDeviceConfig();
+        const desiredBirds = calculateBirdCount();
+        if (force || desiredBirds !== BIRD_COUNT || birds.length === 0) {
+          BIRD_COUNT = desiredBirds;
+          initBirds();
+        }
+      }
+
+      function setMouseFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        if (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        ) {
+          resetMouse();
+          return;
+        }
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      }
+
+      function resetMouse() {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      }
+
+      function handlePointer(e) {
+        setMouseFromEvent(e);
+      }
+
+      function applyBehaviors(b) {
+        const gridSize = config.perception;
         const gx = Math.floor(b.x / gridSize);
         const gy = Math.floor(b.y / gridSize);
-        const key = (gx << 16) | gy; // Bitwise key for speed
-        if (!grid[key]) grid[key] = [];
-        grid[key].push(i);
-      }
-
-      // 2. Update & Draw
-      ctx.beginPath(); // Batch drawing for performance
-      
-      for (let i = 0; i < BIRD_COUNT; i++) {
-        const b = birds[i];
-        
-        // Forces
         let alignX = 0, alignY = 0;
         let cohX = 0, cohY = 0;
         let sepX = 0, sepY = 0;
-        let total = 0;
+        let neighbors = 0;
 
-        const gx = Math.floor(b.x / gridSize);
-        const gy = Math.floor(b.y / gridSize);
-
-        // Check 3x3 grid cells
-        for (let x = -1; x <= 1; x++) {
-          for (let y = -1; y <= 1; y++) {
-            const key = ((gx + x) << 16) | (gy + y);
+        for (let ix = -1; ix <= 1; ix++) {
+          for (let iy = -1; iy <= 1; iy++) {
+            const key = ((gx + ix) << 16) | (gy + iy);
             const cell = grid[key];
-            if (cell) {
-              for (let j = 0; j < cell.length; j++) {
-                const otherIdx = cell[j];
-                if (otherIdx !== i) {
-                  const other = birds[otherIdx];
-                  const dx = b.x - other.x;
-                  const dy = b.y - other.y;
-                  const dSq = dx * dx + dy * dy;
-                  
-                  if (dSq < config.perception * config.perception) {
-                    // Alignment
-                    alignX += other.vx;
-                    alignY += other.vy;
-                    // Cohesion
-                    cohX += other.x;
-                    cohY += other.y;
-                    // Separation
-                    if (dSq < config.separation * config.separation) {
-                      const d = Math.sqrt(dSq) || 0.1;
-                      sepX += dx / d;
-                      sepY += dy / d;
-                    }
-                    total++;
-                  }
-                }
+            if (!cell) continue;
+            for (let j = 0; j < cell.length; j++) {
+              const other = birds[cell[j]];
+              if (other === b) continue;
+              const dx = b.x - other.x;
+              const dy = b.y - other.y;
+              const distSq = dx * dx + dy * dy;
+              if (distSq > config.perception * config.perception) continue;
+
+              alignX += other.vx;
+              alignY += other.vy;
+              cohX += other.x;
+              cohY += other.y;
+
+              if (distSq < config.separation * config.separation) {
+                const dist = Math.sqrt(distSq) || 1;
+                sepX += dx / dist;
+                sepY += dy / dist;
               }
+              neighbors++;
             }
           }
         }
 
-        if (total > 0) {
-          // Alignment
-          alignX /= total; alignY /= total;
+        if (neighbors > 0) {
+          alignX /= neighbors;
+          alignY /= neighbors;
           const alignMag = Math.hypot(alignX, alignY) || 1;
           alignX = (alignX / alignMag) * config.maxSpeed - b.vx;
           alignY = (alignY / alignMag) * config.maxSpeed - b.vy;
 
-          // Cohesion
-          cohX /= total; cohY /= total;
-          const cohDirX = cohX - b.x;
-          const cohDirY = cohY - b.y;
-          const cohMag = Math.hypot(cohDirX, cohDirY) || 1;
-          const cohSteerX = (cohDirX / cohMag) * config.maxSpeed - b.vx;
-          const cohSteerY = (cohDirY / cohMag) * config.maxSpeed - b.vy;
+          cohX = (cohX / neighbors) - b.x;
+          cohY = (cohY / neighbors) - b.y;
+          const cohMag = Math.hypot(cohX, cohY) || 1;
+          const cohSteerX = (cohX / cohMag) * config.maxSpeed - b.vx;
+          const cohSteerY = (cohY / cohMag) * config.maxSpeed - b.vy;
 
-          // Separation
           const sepMag = Math.hypot(sepX, sepY) || 1;
           sepX = (sepX / sepMag) * config.maxSpeed - b.vx;
           sepY = (sepY / sepMag) * config.maxSpeed - b.vy;
@@ -505,215 +553,237 @@
           b.ay += sepY * config.separationForce;
         }
 
-        // Center Attraction (Cloud Formation)
-        const centerX = width / 2;
-        const centerY = height * 0.3; // Top 30% center
-        const toCenterX = centerX - b.x;
-        const toCenterY = centerY - b.y;
-        b.ax += toCenterX * config.centerForce;
-        b.ay += toCenterY * config.centerForce;
+        const altitudeCenter = height * ((CLOUD_MAX + CLOUD_MIN) / 2);
+        const altitudeRange = height * (CLOUD_MAX - CLOUD_MIN);
+        const altitudeDelta = (b.y - altitudeCenter) / Math.max(altitudeRange, 1);
+        b.ay -= altitudeDelta * config.altitudeForce;
 
-        // Mouse Repulsion
+        const centerX = width / 2;
+        const centerY = height * (CLOUD_MIN + (CLOUD_MAX - CLOUD_MIN) * 0.4);
+        b.ax += (centerX - b.x) * config.centerForce;
+        b.ay += (centerY - b.y) * config.centerForce;
+
         const mdx = b.x - mouse.x;
         const mdy = b.y - mouse.y;
         const mdSq = mdx * mdx + mdy * mdy;
         if (mdSq < config.mouseRepulsion * config.mouseRepulsion) {
           const md = Math.sqrt(mdSq) || 1;
-          const force = (config.mouseRepulsion - md) / config.mouseRepulsion;
-          const push = force * force * config.mouseForce * 20; // Strong push
+          const intensity = (config.mouseRepulsion - md) / config.mouseRepulsion;
+          const push = intensity * intensity * config.mouseForce * 20;
           b.ax += (mdx / md) * push;
           b.ay += (mdy / md) * push;
         }
 
-        // Physics Update
-        // Limit Force
-        const accMag = Math.hypot(b.ax, b.ay);
-        if (accMag > config.maxForce) {
-          b.ax = (b.ax / accMag) * config.maxForce;
-          b.ay = (b.ay / accMag) * config.maxForce;
+        if (b.y < height * CLOUD_MIN) {
+          b.ay += (height * CLOUD_MIN - b.y) * 0.003;
+        } else if (b.y > height * CLOUD_MAX) {
+          b.ay -= (b.y - height * CLOUD_MAX) * 0.003;
         }
-
-        b.vx += b.ax;
-        b.vy += b.ay;
-
-        // Limit Speed
-        const speed = Math.hypot(b.vx, b.vy);
-        if (speed > config.maxSpeed) {
-          b.vx = (b.vx / speed) * config.maxSpeed;
-          b.vy = (b.vy / speed) * config.maxSpeed;
-        }
-
-        b.x += b.vx;
-        b.y += b.vy;
-        b.ax = 0; b.ay = 0;
-
-        // Soft Bounds (Top 60%)
-        if (b.x < -50) b.x = width + 50;
-        if (b.x > width + 50) b.x = -50;
-        if (b.y < -50) b.y = height * 0.6;
-        if (b.y > height * 0.65) b.vy -= 0.1; // Gentle push up
-
-        // Draw Dot
-        ctx.moveTo(b.x, b.y);
-        ctx.arc(b.x, b.y, config.radius, 0, Math.PI * 2);
       }
-      
-      ctx.fill();
+
+      function updateAndDraw(time = 0) {
+        if (!lastFrame) lastFrame = time;
+        const deltaMs = time - lastFrame;
+        if (deltaMs < frameInterval) {
+          requestAnimationFrame(updateAndDraw);
+          return;
+        }
+        const delta = Math.min(deltaMs / frameInterval, 2);
+        lastFrame = time;
+
+        if (!BIRD_COUNT) {
+          requestAnimationFrame(updateAndDraw);
+          return;
+        }
+
+        grid = {};
+        for (let i = 0; i < BIRD_COUNT; i++) {
+          const b = birds[i];
+          const gx = Math.floor(b.x / config.perception);
+          const gy = Math.floor(b.y / config.perception);
+          const key = (gx << 16) | gy;
+          if (!grid[key]) grid[key] = [];
+          grid[key].push(i);
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.fillStyle = config.color;
+        ctx.globalAlpha = 0.85;
+        ctx.shadowColor = config.color;
+        ctx.shadowBlur = config.glow;
+        ctx.beginPath();
+
+        for (let i = 0; i < BIRD_COUNT; i++) {
+          const b = birds[i];
+          applyBehaviors(b);
+
+          const accMag = Math.hypot(b.ax, b.ay);
+          if (accMag > config.maxForce) {
+            b.ax = (b.ax / accMag) * config.maxForce;
+            b.ay = (b.ay / accMag) * config.maxForce;
+          }
+
+          b.vx += b.ax * delta;
+          b.vy += b.ay * delta;
+
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > config.maxSpeed) {
+            b.vx = (b.vx / speed) * config.maxSpeed;
+            b.vy = (b.vy / speed) * config.maxSpeed;
+          }
+
+          b.x += b.vx * delta;
+          b.y += b.vy * delta;
+          b.ax = 0;
+          b.ay = 0;
+
+          if (b.x < -50) b.x = width + 50;
+          if (b.x > width + 50) b.x = -50;
+          if (b.y < height * (CLOUD_MIN - 0.02)) b.y = height * CLOUD_MAX;
+          if (b.y > height * (CLOUD_MAX + 0.05)) b.y = height * CLOUD_MIN;
+
+          ctx.moveTo(b.x, b.y);
+          ctx.arc(b.x, b.y, config.radius, 0, Math.PI * 2);
+        }
+
+        ctx.fill();
+        ctx.restore();
+        requestAnimationFrame(updateAndDraw);
+      }
+
+      window.addEventListener('resize', () => resize(true));
+      window.addEventListener('pointermove', handlePointer, { passive: true });
+      window.addEventListener('pointerdown', handlePointer, { passive: true });
+      ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(evt => {
+        window.addEventListener(evt, resetMouse);
+      });
+      document.addEventListener('pointerleave', resetMouse);
+
+      resize(true);
       requestAnimationFrame(updateAndDraw);
     }
 
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', e => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    });
-    // Touch interaction
-    window.addEventListener('touchstart', e => {
-       const rect = canvas.getBoundingClientRect();
-       mouse.x = e.touches[0].clientX - rect.left;
-       mouse.y = e.touches[0].clientY - rect.top;
-    }, {passive: true});
-    window.addEventListener('touchmove', e => {
-       const rect = canvas.getBoundingClientRect();
-       mouse.x = e.touches[0].clientX - rect.left;
-       mouse.y = e.touches[0].clientY - rect.top;
-    }, {passive: true});
-    window.addEventListener('touchend', () => {
-      mouse.x = -9999; mouse.y = -9999;
-    });
-
-    resize();
-    requestAnimationFrame(updateAndDraw);
-
-
-    // ═══════════════════════════════════════════════════════════════════════
-    // 2. MOBILE-OPTIMIZED INERTIA MARQUEE
-    // ═══════════════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════
+    // 2. INERTIA MARQUEE (TOUCH-FIRST)
+    // ══════════════════════════════════════════════════════════════
     class InertiaMarquee {
       constructor(element) {
         this.wrapper = element;
         this.track = element.querySelector('.marquee-track');
-        this.direction = element.dataset.direction === 'left' ? 1 : -1;
+        if (!this.track) return;
+        this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
-        
-        // Clone for infinite scroll
-        this.setupClones();
-        
-        // Physics State
+        // Increased clone multiplier for high density
+        this.cloneMultiplier = 8;
         this.offset = 0;
         this.velocity = this.speed * 0.05 * this.direction;
         this.baseVelocity = this.velocity;
-        this.isDragging = false;
+        this.dragging = false;
+        this.dragVelocity = 0;
         this.lastX = 0;
         this.lastTime = 0;
-        this.dragVelocity = 0;
-        
+        this.activePointer = null;
+        this.setupClones();
         this.bindEvents();
         this.loop = this.loop.bind(this);
         requestAnimationFrame(this.loop);
       }
-      
+
       setupClones() {
-        // Ensure enough content for seamless loop
-        const content = this.track.innerHTML;
-        // 4x duplication is usually safe for 1080p+ screens
-        this.track.innerHTML = content + content + content + content;
-        // Calculate single set width after render
-        setTimeout(() => {
-          this.trackWidth = this.track.scrollWidth / 4;
-        }, 100);
+        const template = this.track.innerHTML;
+        if (!template.trim()) return;
+        this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
+        const measure = () => {
+          this.trackWidth = this.track.scrollWidth / this.cloneMultiplier;
+          if (!this.trackWidth) requestAnimationFrame(measure);
+        };
+        requestAnimationFrame(measure);
       }
-      
+
       bindEvents() {
-        // Touch - Active: false to allow preventDefault
-        this.wrapper.addEventListener('touchstart', e => this.start(e.touches[0].clientX, e.touches[0].clientY), {passive: false});
-        this.wrapper.addEventListener('touchmove', e => this.move(e, e.touches[0].clientX, e.touches[0].clientY), {passive: false});
-        this.wrapper.addEventListener('touchend', () => this.end());
-        
-        // Mouse
-        this.wrapper.addEventListener('mousedown', e => this.start(e.clientX, e.clientY));
-        window.addEventListener('mousemove', e => this.move(e, e.clientX, e.clientY));
-        window.addEventListener('mouseup', () => this.end());
+        this.wrapper.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          this.activePointer = e.pointerId;
+          this.start(e.clientX);
+          if (this.wrapper.setPointerCapture) {
+            this.wrapper.setPointerCapture(e.pointerId);
+          }
+        });
+
+        this.wrapper.addEventListener('pointermove', e => {
+          if (this.activePointer !== e.pointerId) return;
+          this.move(e.clientX);
+          e.preventDefault();
+        });
+
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+          this.wrapper.addEventListener(evt, e => {
+            if (this.activePointer !== e.pointerId) return;
+            if (this.wrapper.releasePointerCapture) {
+              this.wrapper.releasePointerCapture(e.pointerId);
+            }
+            this.activePointer = null;
+            this.end();
+          });
+        });
       }
-      
-      start(x, y) {
-        this.isDragging = true;
-        this.startX = x;
-        this.startY = y;
+
+      start(x) {
+        this.dragging = true;
         this.lastX = x;
         this.lastTime = performance.now();
         this.velocity = 0;
+        this.dragVelocity = 0;
         this.wrapper.classList.add('marquee-dragging');
-        this.isHorizontalDrag = null; // Reset detection
       }
-      
-      move(e, x, y) {
-        if (!this.isDragging) return;
-        
-        // Detect direction on first move
-        if (this.isHorizontalDrag === null) {
-          const dx = Math.abs(x - this.startX);
-          const dy = Math.abs(y - this.startY);
-          if (dx > dy && dx > 5) {
-            this.isHorizontalDrag = true;
-          } else if (dy > dx && dy > 5) {
-            this.isHorizontalDrag = false;
-            this.isDragging = false; // Cancel drag if vertical
-            this.wrapper.classList.remove('marquee-dragging');
-            return;
-          }
-        }
-        
-        if (this.isHorizontalDrag) {
-          if (e.cancelable) e.preventDefault(); // Stop scroll
-          
-          const now = performance.now();
-          const dx = x - this.lastX;
-          const dt = now - this.lastTime;
-          
-          this.offset -= dx; // Move track
-          
-          // Calculate instantaneous velocity for inertia
-          if (dt > 0) {
-            this.dragVelocity = -dx / dt * 16; // Normalize to frame
-          }
-          
-          this.lastX = x;
-          this.lastTime = now;
-        }
+
+      move(x) {
+        if (!this.dragging) return;
+        const now = performance.now();
+        const dx = x - this.lastX;
+        const dt = now - this.lastTime || 16;
+        this.offset -= dx;
+        this.dragVelocity = -(dx / dt) * 16;
+        this.lastX = x;
+        this.lastTime = now;
       }
-      
+
       end() {
-        if (!this.isDragging) return;
-        this.isDragging = false;
+        if (!this.dragging) return;
+        this.dragging = false;
+        this.velocity = this.dragVelocity || this.baseVelocity;
         this.wrapper.classList.remove('marquee-dragging');
-        this.velocity = this.dragVelocity; // Transfer momentum
       }
-      
+
       loop() {
-        if (!this.isDragging) {
-          // Friction / Return to base speed
-          // If user threw it fast, slow down. If stopped, speed up to base.
-          this.velocity += (this.baseVelocity - this.velocity) * 0.05;
+        if (!this.track) return;
+        if (!this.dragging) {
+          this.velocity += (this.baseVelocity - this.velocity) * 0.04;
           this.offset += this.velocity;
         }
-        
-        // Infinite Wrap
+
         if (this.trackWidth) {
-          if (this.offset < 0) this.offset += this.trackWidth;
-          if (this.offset > this.trackWidth) this.offset -= this.trackWidth;
+          if (this.offset >= this.trackWidth) {
+            this.offset -= this.trackWidth;
+          } else if (this.offset <= -this.trackWidth) {
+            this.offset += this.trackWidth;
+          }
         }
-        
+
         this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
         requestAnimationFrame(this.loop);
       }
     }
 
-    document.querySelectorAll('.marquee-row-wrapper').forEach(el => new InertiaMarquee(el));
-
+    sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
+      if (row.querySelector('.marquee-track')) {
+        new InertiaMarquee(row);
+      }
+    });
   })();
 </script>
+
 
 {% schema %}
 {
@@ -810,24 +880,24 @@
     },
     {
       "type": "header",
-      "content": "Colors"
+      "content": "Colors & Background"
     },
     {
       "type": "color",
-      "id": "bg_gradient_start",
-      "label": "BG Start",
-      "default": "#0f172a"
+      "id": "neon_color_1",
+      "label": "Neon Color 1",
+      "default": "#2e026d"
     },
     {
       "type": "color",
-      "id": "bg_gradient_mid",
-      "label": "BG Mid",
-      "default": "#1e293b"
+      "id": "neon_color_2",
+      "label": "Neon Color 2",
+      "default": "#15162c"
     },
     {
       "type": "color",
-      "id": "bg_gradient_end",
-      "label": "BG End",
+      "id": "neon_color_3",
+      "label": "Neon Color 3",
       "default": "#020617"
     },
     {
@@ -835,12 +905,6 @@
       "id": "text_color",
       "label": "Text Color",
       "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Accent Color",
-      "default": "#3b82f6"
     },
     {
       "type": "color",
@@ -873,10 +937,23 @@
       "default": "#ffffff"
     },
     {
+      "type": "header",
+      "content": "Simulation Settings"
+    },
+    {
       "type": "color",
       "id": "bird_color",
       "label": "Bird Color",
       "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "bird_density",
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Bird Density Multiplier",
+      "default": 1.0
     },
     {
       "type": "header",
@@ -927,13 +1004,23 @@
     },
     {
       "type": "range",
-      "id": "card_width",
-      "min": 100,
-      "max": 600,
+      "id": "card_width_desktop",
+      "min": 150,
+      "max": 400,
       "step": 10,
       "unit": "px",
-      "label": "Card Width",
-      "default": 300
+      "label": "Card Width (Desktop)",
+      "default": 220
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "min": 100,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Card Width (Mobile)",
+      "default": 120
     },
     {
       "type": "range",
@@ -943,7 +1030,7 @@
       "step": 10,
       "unit": "px",
       "label": "Card Height",
-      "default": 400
+      "default": 320
     },
     {
       "type": "range",
@@ -963,7 +1050,7 @@
       "step": 2,
       "unit": "px",
       "label": "Card Gap",
-      "default": 30
+      "default": 20
     },
     {
       "type": "range",
