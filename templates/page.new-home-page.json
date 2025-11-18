@@ -9,56 +9,76 @@
  */
 {
   "sections": {
-    "home3d_QNiU4c": {
+    "home3d_ci8eTF": {
       "type": "home3d",
       "blocks": {
-        "card_kFwFqm": {
+        "card_DTPd8a": {
           "type": "card",
           "settings": {
-            "title": "Project Name",
+            "image": "shopify://shop_images/Contact_Unbundl_today_and_work_with_the_experts_in_healthcare_SEO_and_AI_SEO._1.webp",
+            "title": "Project",
             "link": ""
           }
         },
-        "card_xh6KW9": {
+        "card_TBhXJn": {
           "type": "card",
           "settings": {
-            "title": "Project Name",
+            "title": "Project",
             "link": ""
           }
         },
-        "card_AamFgx": {
+        "card_VbgjPP": {
           "type": "card",
           "settings": {
-            "title": "Project Name",
+            "title": "Project",
             "link": ""
           }
         },
-        "card_K7MVQt": {
+        "card_UPVCfT": {
           "type": "card",
           "settings": {
-            "title": "Project Name",
+            "title": "Project",
             "link": ""
           }
         }
       },
       "block_order": [
-        "card_kFwFqm",
-        "card_xh6KW9",
-        "card_AamFgx",
-        "card_K7MVQt"
+        "card_DTPd8a",
+        "card_TBhXJn",
+        "card_VbgjPP",
+        "card_UPVCfT"
       ],
-      "name": "Starlings Hero",
+      "name": "Starlings Advanced",
       "settings": {
-        "pretitle": "Welcome to Unbundl",
-        "heading": "A Starling's Flight",
-        "subcopy": "A starling's flight, known as a murmuration, is a spectacular aerial ballet...",
-        "cta_label": "Explore Case Studies",
-        "cta_link": "",
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "content_max_width": 1400,
+        "content_gap": 60,
+        "text_alignment": "center",
+        "heading_size_desktop": 80,
+        "heading_size_mobile": 40,
+        "subcopy_size": 18,
         "bg_gradient_start": "#0f172a",
         "bg_gradient_mid": "#1e293b",
         "bg_gradient_end": "#020617",
         "text_color": "#ffffff",
         "accent_color": "#3b82f6",
+        "pretitle_color": "#3b82f6",
+        "heading_color": "#ffffff",
+        "subcopy_color": "#cbd5e1",
+        "cta_bg_color": "#3b82f6",
+        "cta_text_color": "#ffffff",
+        "bird_color": "#ffffff",
+        "pretitle": "Welcome",
+        "heading": "A Starling's Flight",
+        "subcopy": "A starling's flight...",
+        "cta_label": "Explore",
+        "cta_link": "",
+        "cta_radius": 0,
+        "card_width": 140,
+        "card_height": 110,
+        "card_radius": 16,
+        "card_gap": 96,
         "speed_top": 30,
         "speed_bottom": 35
       }
@@ -799,7 +819,7 @@
     }
   },
   "order": [
-    "home3d_QNiU4c",
+    "home3d_ci8eTF",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
