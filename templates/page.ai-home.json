@@ -9,31 +9,6 @@
  */
 {
   "sections": {
-    "hero3d_4Hx66A": {
-      "type": "Hero3d",
-      "name": "Unbundl Celestial Flow",
-      "settings": {
-        "headline": "Make AI your unfair advantage.",
-        "subtitle": "Studio-quality visuals, no studio costs.\nCreative that adapts in real time to what your audience does.",
-        "xl": 124,
-        "l": 29,
-        "m": 48,
-        "s": 14,
-        "gutter_d": 120,
-        "gutter_m": 20,
-        "content_pad": 32,
-        "vertical_align": "center",
-        "bg_from": "#000000",
-        "bg_to": "#000516",
-        "enable_canvas_bg": true,
-        "canvas_line_alpha_x100": 20,
-        "canvas_accum_fade_x100": 19,
-        "canvas_bg_fade_x100": 20,
-        "canvas_bloom_blur": 4,
-        "canvas_bloom_alpha_x100": 100,
-        "canvas_density": 5
-      }
-    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -770,7 +745,6 @@
     }
   },
   "order": [
-    "hero3d_4Hx66A",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
