@@ -11,6 +11,32 @@
   "sections": {
     "home3d_agNPbx": {
       "type": "home3d",
+      "blocks": {
+        "card_fKUY3a": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/story_home.webp",
+            "title": "Case study title",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "card_RdtbrD": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/create-a-dark-black-colored-galaxy.png",
+            "title": "Case study title",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "card_fKUY3a",
+        "card_RdtbrD"
+      ],
       "name": "Murmuration hero",
       "settings": {
         "pretitle": "UNBUNDL LABS",
@@ -21,8 +47,6 @@
         "cta_new_tab": true,
         "copy_color": "#ffffff",
         "subcopy_color": "#e8eeff",
-        "copy_offset_desktop": -200,
-        "copy_offset_mobile": -185,
         "sky_height": 29,
         "sky_offset_desktop": 20,
         "sky_offset_mobile": 50,
@@ -42,13 +66,7 @@
         "band_pull_percent": 70,
         "shape_strength": 70,
         "cluster_strength": 10,
-        "cluster_scale_milli": 14,
-        "color_mode": "gradient",
-        "hue_base": 275,
-        "hue_spread": 18,
-        "saturation_percent": 35,
-        "lightness_min": 30,
-        "lightness_max": 85
+        "cluster_scale_milli": 14
       }
     },
     "client_logo_marquee_TkcCFk": {
