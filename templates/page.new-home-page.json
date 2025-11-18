@@ -9,44 +9,6 @@
  */
 {
   "sections": {
-    "home3d_VfmdXM": {
-      "type": "home3d",
-      "blocks": {
-        "client_card_6hkNiP": {
-          "type": "client_card",
-          "settings": {
-            "card_image": "shopify://shop_images/Contact_Unbundl_today_and_work_with_the_experts_in_healthcare_SEO_and_AI_SEO._1.webp",
-            "alt_text": "Client logo",
-            "row_position": "row1"
-          }
-        },
-        "client_card_xPUjQg": {
-          "type": "client_card",
-          "settings": {
-            "card_image": "shopify://shop_images/Contact_Unbundl_today_and_work_with_the_experts_in_healthcare_SEO_and_AI_SEO._1.webp",
-            "alt_text": "Client logo",
-            "row_position": "row1"
-          }
-        }
-      },
-      "block_order": [
-        "client_card_6hkNiP",
-        "client_card_xPUjQg"
-      ],
-      "name": "Murmuration hero",
-      "settings": {
-        "headline": "Your creative team's creative team™",
-        "subheadline": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows, delivering anything you can imagine fast and affordably.",
-        "cta_text": "Book a demo",
-        "cta_link": "",
-        "particle_count": 500,
-        "particle_speed": 4,
-        "particle_color": "#ffffff",
-        "particle_opacity": 30,
-        "enable_predator_mode": true,
-        "scroll_speed": 20
-      }
-    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -783,7 +745,6 @@
     }
   },
   "order": [
-    "home3d_VfmdXM",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
