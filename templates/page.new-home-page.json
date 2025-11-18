@@ -9,6 +9,43 @@
  */
 {
   "sections": {
+    "home3d_fpD3rq": {
+      "type": "home3d",
+      "blocks": {
+        "client_card_ftfHW4": {
+          "type": "client_card",
+          "settings": {
+            "card_image": "shopify://shop_images/story_home.webp",
+            "alt_text": "Client logo",
+            "row_position": "row1"
+          }
+        },
+        "client_card_QChKzY": {
+          "type": "client_card",
+          "settings": {
+            "card_image": "shopify://shop_images/Best_Festive_Footwear_for_Men_in_2025_1.webp",
+            "alt_text": "Client logo",
+            "row_position": "row2"
+          }
+        }
+      },
+      "block_order": [
+        "client_card_ftfHW4",
+        "client_card_QChKzY"
+      ],
+      "name": "Hero with Murmuration",
+      "settings": {
+        "headline": "Your creative team's creative team™",
+        "subheadline": "Scale your in-house creative team with top global talent powered by industry-leading AI workflows.",
+        "cta_text": "Book a demo",
+        "cta_link": "",
+        "particle_count": 3000,
+        "flock_density": 0.6,
+        "flow_speed": 2,
+        "particle_color": "#ffffff",
+        "scroll_speed": 40
+      }
+    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -745,6 +782,7 @@
     }
   },
   "order": [
+    "home3d_fpD3rq",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
