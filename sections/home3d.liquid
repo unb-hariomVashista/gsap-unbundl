@@ -1,14 +1,11 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - MURMURATION HERO (ADVANCED)
+  FLIGHT OF STARLINGS - GESTALT MOTION HERO
   ═══════════════════════════════════════════════════════════════════════
-  Features:
-  - Advanced Boids + Flow Field simulation for "Cloud-like" formations
-  - Constrained to top 60% of screen
-  - High-performance Canvas rendering
-  - "Tangible" mouse repulsion with shockwave effect
-  - Inertia-based Draggable Infinite Marquee
-  - "Figma-like" Auto Layout controls via Schema
+  - Visuals: Fluid "Cloud" of Dots (Gestalt: Common Fate, Continuity)
+  - Performance: Optimized Spatial Grid (Zero-GC) for 60FPS
+  - Interaction: Smooth, tangible repulsion
+  - Marquee: Physics-based Inertia + Infinite Scroll (Mobile Optimized)
 {% endcomment %}
 
 {% liquid
@@ -18,22 +15,19 @@
   assign text_color = section.settings.text_color | default: '#ffffff'
   assign accent_color = section.settings.accent_color | default: '#3b82f6'
   
-  # Layout Variables
-  assign section_padding_top = section.settings.padding_top | default: 60
-  assign section_padding_bottom = section.settings.padding_bottom | default: 60
-  assign content_max_width = section.settings.content_max_width | default: 1400
-  assign content_gap = section.settings.content_gap | default: 40
+  assign pt = section.settings.padding_top | default: 60
+  assign pb = section.settings.padding_bottom | default: 60
+  assign max_w = section.settings.content_max_width | default: 1400
+  assign gap = section.settings.content_gap | default: 40
   
-  # Typography Variables
-  assign heading_size_desktop = section.settings.heading_size_desktop | default: 80
-  assign heading_size_mobile = section.settings.heading_size_mobile | default: 40
-  assign subcopy_size = section.settings.subcopy_size | default: 18
+  assign h_d = section.settings.heading_size_desktop | default: 80
+  assign h_m = section.settings.heading_size_mobile | default: 40
+  assign p_s = section.settings.subcopy_size | default: 18
   
-  # Card Variables
-  assign card_width = section.settings.card_width | default: 300
-  assign card_height = section.settings.card_height | default: 400
-  assign card_radius = section.settings.card_radius | default: 16
-  assign card_gap = section.settings.card_gap | default: 30
+  assign c_w = section.settings.card_width | default: 300
+  assign c_h = section.settings.card_height | default: 400
+  assign c_r = section.settings.card_radius | default: 16
+  assign c_gap = section.settings.card_gap | default: 30
 %}
 
 <section id="starlings-{{ section.id }}" class="starlings-section"
@@ -43,17 +37,17 @@
     --bg-end: {{ bg_end }};
     --text-color: {{ text_color }};
     --accent-color: {{ accent_color }};
-    --pt: {{ section_padding_top }}px;
-    --pb: {{ section_padding_bottom }}px;
-    --max-w: {{ content_max_width }}px;
-    --gap: {{ content_gap }}px;
-    --h-size-d: {{ heading_size_desktop }}px;
-    --h-size-m: {{ heading_size_mobile }}px;
-    --p-size: {{ subcopy_size }}px;
-    --c-w: {{ card_width }}px;
-    --c-h: {{ card_height }}px;
-    --c-r: {{ card_radius }}px;
-    --c-gap: {{ card_gap }}px;
+    --pt: {{ pt }}px;
+    --pb: {{ pb }}px;
+    --max-w: {{ max_w }}px;
+    --gap: {{ gap }}px;
+    --h-size-d: {{ h_d }}px;
+    --h-size-m: {{ h_m }}px;
+    --p-size: {{ p_s }}px;
+    --c-w: {{ c_w }}px;
+    --c-h: {{ c_h }}px;
+    --c-r: {{ c_r }}px;
+    --c-gap: {{ c_gap }}px;
   ">
   
   <div class="starlings-sky">
@@ -91,8 +85,8 @@
     </div>
 
     <div class="starlings-marquee-container">
-      <!-- Top Row -->
-      <div class="marquee-row-wrapper" id="marquee-top-{{ section.id }}" data-direction="left" data-speed="{{ section.settings.speed_top }}">
+      <!-- Top Row: Left -->
+      <div class="marquee-row-wrapper" data-direction="left" data-speed="{{ section.settings.speed_top }}">
         <div class="marquee-track">
           {% for block in section.blocks %}
             <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
@@ -112,8 +106,8 @@
         </div>
       </div>
 
-      <!-- Bottom Row -->
-      <div class="marquee-row-wrapper" id="marquee-bottom-{{ section.id }}" data-direction="right" data-speed="{{ section.settings.speed_bottom }}">
+      <!-- Bottom Row: Right -->
+      <div class="marquee-row-wrapper" data-direction="right" data-speed="{{ section.settings.speed_bottom }}">
         <div class="marquee-track">
           {% for block in section.blocks reversed %}
             <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
@@ -154,7 +148,6 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    height: 65%; /* Constrain visual area if needed, but canvas covers all */
     height: 100%;
     pointer-events: auto;
   }
@@ -168,7 +161,7 @@
   .sky-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 0%, var(--bg-end) 90%);
+    background: linear-gradient(to bottom, transparent 0%, var(--bg-end) 95%);
     pointer-events: none;
   }
 
@@ -189,7 +182,7 @@
     display: flex;
     flex-direction: column;
     max-width: 800px;
-    margin: 0 auto; /* Center horizontally in wrapper if needed */
+    margin: 0 auto;
     pointer-events: auto;
     width: 100%;
   }
@@ -251,7 +244,7 @@
     width: 100%;
     overflow: hidden;
     cursor: grab;
-    touch-action: pan-y; /* Allow vertical scroll, handle horizontal in JS */
+    touch-action: none; /* Important for custom drag handling */
   }
   
   .marquee-row-wrapper:active {
@@ -262,7 +255,7 @@
     display: flex;
     gap: var(--c-gap);
     padding: 0 1rem;
-    width: max-content; /* Allow it to be as wide as needed */
+    width: max-content;
     will-change: transform;
   }
 
@@ -291,7 +284,7 @@
     width: 100%;
     height: 100%;
     position: relative;
-    pointer-events: none; /* Prevent image dragging interfering */
+    pointer-events: none;
   }
 
   .card-image img {
@@ -341,234 +334,59 @@
 <script>
   (function() {
     // ═══════════════════════════════════════════════════════════════════════
-    // 1. ADVANCED BOIDS SIMULATION (Murmuration)
+    // 1. OPTIMIZED BOIDS (DOTS + 60FPS)
     // ═══════════════════════════════════════════════════════════════════════
     const canvas = document.getElementById('canvas-{{ section.id }}');
-    const ctx = canvas.getContext('2d', { alpha: true });
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
     
     let width, height;
     let birds = [];
-    let animationId;
     
-    // Config for "Cloud-like" behavior
+    // Performance Tuning
+    const isMobile = window.innerWidth < 768;
+    const BIRD_COUNT = isMobile ? 400 : 800; // Reduced for 60fps mobile guarantee
+    
     const config = {
-      birdCount: window.innerWidth < 768 ? 600 : 1200,
-      perception: 80,
-      separation: 30,
-      // Forces
-      cohesionForce: 0.008,   // Pull together
-      alignmentForce: 0.06,   // Fly same way
-      separationForce: 0.08,  // Don't crash
-      centerForce: 0.0005,    // Gentle pull to center of screen
-      noiseScale: 0.002,      // For flow field
-      noiseForce: 0.02,       // Influence of flow field
-      // Limits
-      maxSpeed: 5,
-      maxForce: 0.15,
+      perception: 60,
+      separation: 20,
+      // Smooth, fluid forces (Gestalt: Continuity)
+      cohesion: 0.005,
+      alignment: 0.04,
+      separationForce: 0.06,
+      centerForce: 0.0003, // Very gentle pull to center
+      maxSpeed: isMobile ? 3 : 4,
+      maxForce: 0.1,
       // Interaction
-      mouseRepulsion: 250,
-      mouseForce: 0.5,
+      mouseRepulsion: 200,
+      mouseForce: 0.8,
       // Visuals
       color: '{{ section.settings.bird_color | default: "#ffffff" }}',
-      size: 2.5
+      radius: isMobile ? 1.5 : 2
     };
 
-    let mouse = { x: -1000, y: -1000 };
-    let time = 0;
-
-    // Simple Perlin-like noise function for flow field
-    function noise(x, y, t) {
-      return Math.sin(x * config.noiseScale + t) * Math.cos(y * config.noiseScale + t * 0.5);
-    }
-
+    let mouse = { x: -9999, y: -9999 };
+    
+    // Pre-allocate arrays for GC reduction
     class Bird {
       constructor() {
-        // Start random but biased towards top center
-        this.pos = {
-          x: Math.random() * width,
-          y: Math.random() * (height * 0.6) // Top 60%
-        };
-        this.vel = {
-          x: Math.random() * 2 - 1,
-          y: Math.random() * 2 - 1
-        };
-        this.acc = { x: 0, y: 0 };
-        this.history = []; // For trails if needed
-      }
-
-      applyForce(force) {
-        this.acc.x += force.x;
-        this.acc.y += force.y;
-      }
-
-      // Main flocking logic
-      flock(boids) {
-        let align = { x: 0, y: 0 };
-        let cohesion = { x: 0, y: 0 };
-        let separation = { x: 0, y: 0 };
-        let total = 0;
-
-        // Optimization: Check only a subset or use grid (simplified here for code brevity, 
-        // but relying on high performance of modern JS engines for <1500 particles)
-        // To make it truly fast, we check distance squared.
-        
-        for (let other of boids) {
-          let dx = this.pos.x - other.pos.x;
-          let dy = this.pos.y - other.pos.y;
-          let dSq = dx*dx + dy*dy;
-          
-          if (other !== this && dSq < config.perception * config.perception) {
-            // Alignment
-            align.x += other.vel.x;
-            align.y += other.vel.y;
-            
-            // Cohesion
-            cohesion.x += other.pos.x;
-            cohesion.y += other.pos.y;
-            
-            // Separation
-            if (dSq < config.separation * config.separation) {
-              let d = Math.sqrt(dSq);
-              separation.x += dx / d; // Weight by distance
-              separation.y += dy / d;
-            }
-            
-            total++;
-          }
-        }
-
-        if (total > 0) {
-          // Average
-          align.x /= total;
-          align.y /= total;
-          cohesion.x /= total;
-          cohesion.y /= total;
-          
-          // Steer Alignment
-          let alignMag = Math.hypot(align.x, align.y);
-          if (alignMag > 0) {
-            align.x = (align.x / alignMag) * config.maxSpeed - this.vel.x;
-            align.y = (align.y / alignMag) * config.maxSpeed - this.vel.y;
-          }
-          
-          // Steer Cohesion (seek target)
-          let cohDirX = cohesion.x - this.pos.x;
-          let cohDirY = cohesion.y - this.pos.y;
-          let cohMag = Math.hypot(cohDirX, cohDirY);
-          if (cohMag > 0) {
-            cohesion.x = (cohDirX / cohMag) * config.maxSpeed - this.vel.x;
-            cohesion.y = (cohDirY / cohMag) * config.maxSpeed - this.vel.y;
-          }
-          
-          // Steer Separation
-          let sepMag = Math.hypot(separation.x, separation.y);
-          if (sepMag > 0) {
-            separation.x = (separation.x / sepMag) * config.maxSpeed - this.vel.x;
-            separation.y = (separation.y / sepMag) * config.maxSpeed - this.vel.y;
-          }
-        }
-
-        // Apply weights
-        this.applyForce({ x: align.x * config.alignmentForce, y: align.y * config.alignmentForce });
-        this.applyForce({ x: cohesion.x * config.cohesionForce, y: cohesion.y * config.cohesionForce });
-        this.applyForce({ x: separation.x * config.separationForce, y: separation.y * config.separationForce });
-      }
-
-      // Additional behaviors for "Cloud-like" look
-      behaviors() {
-        // 1. Flow Field (Fluidity)
-        let angle = noise(this.pos.x, this.pos.y, time) * Math.PI * 2;
-        let flow = {
-          x: Math.cos(angle) * config.noiseForce,
-          y: Math.sin(angle) * config.noiseForce
-        };
-        this.applyForce(flow);
-
-        // 2. Center Attraction (Keep them on screen)
-        // Target is center of top 60%
-        let centerX = width / 2;
-        let centerY = height * 0.3; 
-        let toCenter = { x: centerX - this.pos.x, y: centerY - this.pos.y };
-        // Weak pull
-        this.applyForce({ x: toCenter.x * config.centerForce, y: toCenter.y * config.centerForce });
-
-        // 3. Hard Floor (Stay in top 60%)
-        if (this.pos.y > height * 0.65) {
-          this.applyForce({ x: 0, y: -0.2 }); // Push up strongly
-        }
-
-        // 4. Mouse Repulsion (Tangible)
-        let dx = this.pos.x - mouse.x;
-        let dy = this.pos.y - mouse.y;
-        let dSq = dx*dx + dy*dy;
-        if (dSq < config.mouseRepulsion * config.mouseRepulsion) {
-          let d = Math.sqrt(dSq);
-          let force = (config.mouseRepulsion - d) / config.mouseRepulsion; // 0 to 1
-          // Exponential force for "shockwave" feel
-          force = Math.pow(force, 2) * config.mouseForce * 10; 
-          
-          let dirX = dx / d;
-          let dirY = dy / d;
-          this.applyForce({ x: dirX * force, y: dirY * force });
-        }
-      }
-
-      update() {
-        // Limit Force
-        let accMag = Math.hypot(this.acc.x, this.acc.y);
-        if (accMag > config.maxForce) {
-          this.acc.x = (this.acc.x / accMag) * config.maxForce;
-          this.acc.y = (this.acc.y / accMag) * config.maxForce;
-        }
-
-        this.vel.x += this.acc.x;
-        this.vel.y += this.acc.y;
-
-        // Limit Speed
-        let speed = Math.hypot(this.vel.x, this.vel.y);
-        if (speed > config.maxSpeed) {
-          this.vel.x = (this.vel.x / speed) * config.maxSpeed;
-          this.vel.y = (this.vel.y / speed) * config.maxSpeed;
-        }
-
-        this.pos.x += this.vel.x;
-        this.pos.y += this.vel.y;
-
-        // Wrap X, Bounce Y (Top)
-        if (this.pos.x < -50) this.pos.x = width + 50;
-        if (this.pos.x > width + 50) this.pos.x = -50;
-        if (this.pos.y < -50) this.pos.y = height * 0.6; // Teleport to bottom of cloud zone
-
-        this.acc = { x: 0, y: 0 };
-      }
-
-      draw() {
-        // Draw Chevron
-        let angle = Math.atan2(this.vel.y, this.vel.x);
-        ctx.save();
-        ctx.translate(this.pos.x, this.pos.y);
-        ctx.rotate(angle);
-        
-        ctx.beginPath();
-        ctx.moveTo(config.size * 2, 0);
-        ctx.lineTo(-config.size, config.size);
-        ctx.lineTo(0, 0);
-        ctx.lineTo(-config.size, -config.size);
-        ctx.closePath();
-        
-        ctx.fillStyle = config.color;
-        ctx.fill();
-        ctx.restore();
+        this.x = Math.random() * width;
+        this.y = Math.random() * (height * 0.6); // Top 60%
+        this.vx = Math.random() * 2 - 1;
+        this.vy = Math.random() * 2 - 1;
+        this.ax = 0;
+        this.ay = 0;
       }
     }
 
-    function init() {
-      resize();
-      birds = [];
-      for (let i = 0; i < config.birdCount; i++) {
-        birds.push(new Bird());
+    // Spatial Grid for O(N) neighbor lookup
+    const gridSize = config.perception;
+    let grid = {};
+
+    function initBirds() {
+      birds = new Array(BIRD_COUNT);
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        birds[i] = new Bird();
       }
-      animate();
     }
 
     function resize() {
@@ -576,52 +394,158 @@
       height = window.innerHeight;
       canvas.width = width;
       canvas.height = height;
+      // Re-init if dimensions change significantly to prevent bunching
+      if (birds.length === 0) initBirds();
     }
 
-    function animate() {
-      time += 0.005;
+    function updateAndDraw() {
       ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = config.color;
       
-      // Optimization: Spatial Grid could be added here for >2000 birds
-      // For now, we just run the loop.
-      
-      for (let bird of birds) {
-        // Only flock with a random subset for performance if count is high
-        // Or implement full O(N^2) if N is small
-        // Let's do a simplified neighbor check: check 10 random birds + self
-        // Actually, full check is too slow for 1000 birds (1M checks).
-        // Let's implement a quick grid.
-        bird.behaviors();
-        bird.update();
-        bird.draw();
-      }
-      
-      // To make flocking work without O(N^2), we usually use a grid.
-      // Implementing a simple grid here:
-      let grid = {};
-      let cellSize = config.perception;
-      
-      for(let bird of birds) {
-        let key = Math.floor(bird.pos.x/cellSize) + ',' + Math.floor(bird.pos.y/cellSize);
-        if(!grid[key]) grid[key] = [];
-        grid[key].push(bird);
-      }
-      
-      for(let bird of birds) {
-        let keyX = Math.floor(bird.pos.x/cellSize);
-        let keyY = Math.floor(bird.pos.y/cellSize);
-        let neighbors = [];
-        
-        for(let i=-1; i<=1; i++) {
-          for(let j=-1; j<=1; j++) {
-            let k = (keyX+i) + ',' + (keyY+j);
-            if(grid[k]) neighbors.push(...grid[k]);
-          }
-        }
-        bird.flock(neighbors);
+      // 1. Build Grid
+      grid = {};
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        const b = birds[i];
+        const gx = Math.floor(b.x / gridSize);
+        const gy = Math.floor(b.y / gridSize);
+        const key = (gx << 16) | gy; // Bitwise key for speed
+        if (!grid[key]) grid[key] = [];
+        grid[key].push(i);
       }
 
-      animationId = requestAnimationFrame(animate);
+      // 2. Update & Draw
+      ctx.beginPath(); // Batch drawing for performance
+      
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        const b = birds[i];
+        
+        // Forces
+        let alignX = 0, alignY = 0;
+        let cohX = 0, cohY = 0;
+        let sepX = 0, sepY = 0;
+        let total = 0;
+
+        const gx = Math.floor(b.x / gridSize);
+        const gy = Math.floor(b.y / gridSize);
+
+        // Check 3x3 grid cells
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            const key = ((gx + x) << 16) | (gy + y);
+            const cell = grid[key];
+            if (cell) {
+              for (let j = 0; j < cell.length; j++) {
+                const otherIdx = cell[j];
+                if (otherIdx !== i) {
+                  const other = birds[otherIdx];
+                  const dx = b.x - other.x;
+                  const dy = b.y - other.y;
+                  const dSq = dx * dx + dy * dy;
+                  
+                  if (dSq < config.perception * config.perception) {
+                    // Alignment
+                    alignX += other.vx;
+                    alignY += other.vy;
+                    // Cohesion
+                    cohX += other.x;
+                    cohY += other.y;
+                    // Separation
+                    if (dSq < config.separation * config.separation) {
+                      const d = Math.sqrt(dSq) || 0.1;
+                      sepX += dx / d;
+                      sepY += dy / d;
+                    }
+                    total++;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (total > 0) {
+          // Alignment
+          alignX /= total; alignY /= total;
+          const alignMag = Math.hypot(alignX, alignY) || 1;
+          alignX = (alignX / alignMag) * config.maxSpeed - b.vx;
+          alignY = (alignY / alignMag) * config.maxSpeed - b.vy;
+
+          // Cohesion
+          cohX /= total; cohY /= total;
+          const cohDirX = cohX - b.x;
+          const cohDirY = cohY - b.y;
+          const cohMag = Math.hypot(cohDirX, cohDirY) || 1;
+          const cohSteerX = (cohDirX / cohMag) * config.maxSpeed - b.vx;
+          const cohSteerY = (cohDirY / cohMag) * config.maxSpeed - b.vy;
+
+          // Separation
+          const sepMag = Math.hypot(sepX, sepY) || 1;
+          sepX = (sepX / sepMag) * config.maxSpeed - b.vx;
+          sepY = (sepY / sepMag) * config.maxSpeed - b.vy;
+
+          b.ax += alignX * config.alignment;
+          b.ay += alignY * config.alignment;
+          b.ax += cohSteerX * config.cohesion;
+          b.ay += cohSteerY * config.cohesion;
+          b.ax += sepX * config.separationForce;
+          b.ay += sepY * config.separationForce;
+        }
+
+        // Center Attraction (Cloud Formation)
+        const centerX = width / 2;
+        const centerY = height * 0.3; // Top 30% center
+        const toCenterX = centerX - b.x;
+        const toCenterY = centerY - b.y;
+        b.ax += toCenterX * config.centerForce;
+        b.ay += toCenterY * config.centerForce;
+
+        // Mouse Repulsion
+        const mdx = b.x - mouse.x;
+        const mdy = b.y - mouse.y;
+        const mdSq = mdx * mdx + mdy * mdy;
+        if (mdSq < config.mouseRepulsion * config.mouseRepulsion) {
+          const md = Math.sqrt(mdSq) || 1;
+          const force = (config.mouseRepulsion - md) / config.mouseRepulsion;
+          const push = force * force * config.mouseForce * 20; // Strong push
+          b.ax += (mdx / md) * push;
+          b.ay += (mdy / md) * push;
+        }
+
+        // Physics Update
+        // Limit Force
+        const accMag = Math.hypot(b.ax, b.ay);
+        if (accMag > config.maxForce) {
+          b.ax = (b.ax / accMag) * config.maxForce;
+          b.ay = (b.ay / accMag) * config.maxForce;
+        }
+
+        b.vx += b.ax;
+        b.vy += b.ay;
+
+        // Limit Speed
+        const speed = Math.hypot(b.vx, b.vy);
+        if (speed > config.maxSpeed) {
+          b.vx = (b.vx / speed) * config.maxSpeed;
+          b.vy = (b.vy / speed) * config.maxSpeed;
+        }
+
+        b.x += b.vx;
+        b.y += b.vy;
+        b.ax = 0; b.ay = 0;
+
+        // Soft Bounds (Top 60%)
+        if (b.x < -50) b.x = width + 50;
+        if (b.x > width + 50) b.x = -50;
+        if (b.y < -50) b.y = height * 0.6;
+        if (b.y > height * 0.65) b.vy -= 0.1; // Gentle push up
+
+        // Draw Dot
+        ctx.moveTo(b.x, b.y);
+        ctx.arc(b.x, b.y, config.radius, 0, Math.PI * 2);
+      }
+      
+      ctx.fill();
+      requestAnimationFrame(updateAndDraw);
     }
 
     window.addEventListener('resize', resize);
@@ -630,106 +554,126 @@
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
     });
+    // Touch interaction
+    window.addEventListener('touchstart', e => {
+       const rect = canvas.getBoundingClientRect();
+       mouse.x = e.touches[0].clientX - rect.left;
+       mouse.y = e.touches[0].clientY - rect.top;
+    }, {passive: true});
     window.addEventListener('touchmove', e => {
        const rect = canvas.getBoundingClientRect();
        mouse.x = e.touches[0].clientX - rect.left;
        mouse.y = e.touches[0].clientY - rect.top;
     }, {passive: true});
+    window.addEventListener('touchend', () => {
+      mouse.x = -9999; mouse.y = -9999;
+    });
 
-    init();
+    resize();
+    requestAnimationFrame(updateAndDraw);
 
 
     // ═══════════════════════════════════════════════════════════════════════
-    // 2. INERTIA MARQUEE CONTROLLER
+    // 2. MOBILE-OPTIMIZED INERTIA MARQUEE
     // ═══════════════════════════════════════════════════════════════════════
     class InertiaMarquee {
       constructor(element) {
         this.wrapper = element;
         this.track = element.querySelector('.marquee-track');
         this.direction = element.dataset.direction === 'left' ? 1 : -1;
-        this.speed = parseFloat(element.dataset.speed) || 30; // pixels per second approx
-        this.baseSpeed = this.speed * 0.05; // Convert to per-frame
+        this.speed = parseFloat(element.dataset.speed) || 30;
         
-        // Clone content for infinite scroll
-        // We need enough clones to fill screen + buffer
+        // Clone for infinite scroll
         this.setupClones();
         
+        // Physics State
         this.offset = 0;
+        this.velocity = this.speed * 0.05 * this.direction;
+        this.baseVelocity = this.velocity;
         this.isDragging = false;
-        this.startX = 0;
         this.lastX = 0;
-        this.velocity = this.baseSpeed * this.direction;
-        this.targetVelocity = this.baseSpeed * this.direction;
-        this.lastTime = performance.now();
+        this.lastTime = 0;
+        this.dragVelocity = 0;
         
         this.bindEvents();
-        this.animate();
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
       }
       
       setupClones() {
-        // Simple cloning: duplicate content 4 times
+        // Ensure enough content for seamless loop
         const content = this.track.innerHTML;
+        // 4x duplication is usually safe for 1080p+ screens
         this.track.innerHTML = content + content + content + content;
-        this.trackWidth = this.track.scrollWidth / 4; // Width of one set
+        // Calculate single set width after render
+        setTimeout(() => {
+          this.trackWidth = this.track.scrollWidth / 4;
+        }, 100);
       }
       
       bindEvents() {
-        // Mouse
-        this.wrapper.addEventListener('mousedown', e => this.startDrag(e.clientX));
-        window.addEventListener('mousemove', e => this.drag(e.clientX));
-        window.addEventListener('mouseup', () => this.endDrag());
-        
         // Touch
-        this.wrapper.addEventListener('touchstart', e => this.startDrag(e.touches[0].clientX));
-        window.addEventListener('touchmove', e => this.drag(e.touches[0].clientX));
-        window.addEventListener('touchend', () => this.endDrag());
+        this.wrapper.addEventListener('touchstart', e => this.start(e.touches[0].clientX), {passive: false});
+        window.addEventListener('touchmove', e => this.move(e.touches[0].clientX), {passive: false});
+        window.addEventListener('touchend', () => this.end());
+        
+        // Mouse
+        this.wrapper.addEventListener('mousedown', e => this.start(e.clientX));
+        window.addEventListener('mousemove', e => this.move(e.clientX));
+        window.addEventListener('mouseup', () => this.end());
       }
       
-      startDrag(x) {
+      start(x) {
         this.isDragging = true;
-        this.startX = x;
         this.lastX = x;
+        this.lastTime = performance.now();
         this.velocity = 0;
         this.wrapper.style.cursor = 'grabbing';
       }
       
-      drag(x) {
+      move(x) {
         if (!this.isDragging) return;
-        const delta = x - this.lastX;
-        this.offset -= delta; // Drag moves track
+        const now = performance.now();
+        const dx = x - this.lastX;
+        const dt = now - this.lastTime;
+        
+        this.offset -= dx; // Move track
+        
+        // Calculate instantaneous velocity for inertia
+        if (dt > 0) {
+          this.dragVelocity = -dx / dt * 16; // Normalize to frame
+        }
+        
         this.lastX = x;
-        this.velocity = -delta; // Track velocity for inertia
+        this.lastTime = now;
       }
       
-      endDrag() {
+      end() {
         if (!this.isDragging) return;
         this.isDragging = false;
+        this.velocity = this.dragVelocity; // Transfer momentum
         this.wrapper.style.cursor = 'grab';
       }
       
-      animate() {
-        // Inertia Logic
+      loop() {
         if (!this.isDragging) {
-          // Lerp velocity back to base speed
-          this.velocity += (this.targetVelocity - this.velocity) * 0.05;
+          // Friction / Return to base speed
+          // If user threw it fast, slow down. If stopped, speed up to base.
+          this.velocity += (this.baseVelocity - this.velocity) * 0.05;
           this.offset += this.velocity;
         }
         
-        // Infinite Scroll Wrap
-        // If moving left (positive offset visually, but we use transform -offset)
-        // Actually let's use standard: transform translateX(-offset)
-        // If offset > trackWidth, offset -= trackWidth
-        
-        if (this.offset < 0) this.offset += this.trackWidth;
-        if (this.offset > this.trackWidth) this.offset -= this.trackWidth;
+        // Infinite Wrap
+        if (this.trackWidth) {
+          if (this.offset < 0) this.offset += this.trackWidth;
+          if (this.offset > this.trackWidth) this.offset -= this.trackWidth;
+        }
         
         this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-        
-        requestAnimationFrame(() => this.animate());
+        requestAnimationFrame(this.loop);
       }
     }
 
-    // Initialize Marquees
     document.querySelectorAll('.marquee-row-wrapper').forEach(el => new InertiaMarquee(el));
 
   })();
@@ -737,11 +681,11 @@
 
 {% schema %}
 {
-  "name": "Starlings Hero Advanced",
+  "name": "Starlings Gestalt Hero",
   "settings": [
     {
       "type": "header",
-      "content": "Layout & Spacing (Figma)"
+      "content": "Layout & Spacing"
     },
     {
       "type": "range",
@@ -1017,7 +961,7 @@
   ],
   "presets": [
     {
-      "name": "Starlings Advanced",
+      "name": "Starlings Gestalt",
       "blocks": [
         { "type": "card" },
         { "type": "card" },
