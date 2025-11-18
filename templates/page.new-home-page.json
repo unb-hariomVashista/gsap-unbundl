@@ -9,105 +9,6 @@
  */
 {
   "sections": {
-    "home3d_ecrNHC": {
-      "type": "home3d",
-      "blocks": {
-        "card_dKtTeT": {
-          "type": "card",
-          "settings": {
-            "title": "Case study title",
-            "caption": "",
-            "link": "",
-            "new_tab": false
-          }
-        },
-        "card_eQhmmP": {
-          "type": "card",
-          "settings": {
-            "title": "Case study title",
-            "caption": "",
-            "link": "",
-            "new_tab": false
-          }
-        }
-      },
-      "block_order": [
-        "card_dKtTeT",
-        "card_eQhmmP"
-      ],
-      "name": "Murmuration hero",
-      "settings": {
-        "pretitle": "UNBUNDL LABS",
-        "heading": "Flight of the Starlings",
-        "subcopy": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band.",
-        "cta_label": "See how we build this",
-        "cta_link": "",
-        "cta_new_tab": false,
-        "copy_color": "#ffffff",
-        "subcopy_color": "#e8eeff",
-        "copy_align": "center",
-        "copy_width": 75,
-        "copy_zindex": 13,
-        "copy_offset_x_desktop": 0,
-        "copy_offset_y_desktop": 0,
-        "copy_offset_x_mobile": 0,
-        "copy_offset_y_mobile": 0,
-        "gap_pretitle_heading": 24,
-        "gap_heading_subcopy": 60,
-        "gap_subcopy_cta": 80,
-        "gap_copy_marquee": 40,
-        "gap_marquee_rows": 18,
-        "pretitle_size": 0.9,
-        "heading_size_min": 2.7,
-        "heading_size_max": 4.7,
-        "subcopy_size": 1.1,
-        "padding_top_dynamic": 95,
-        "hero_min_height": 100,
-        "sky_height": 45,
-        "sky_offset_desktop": 0,
-        "sky_offset_mobile": 0,
-        "sky_fade_opacity": 35,
-        "marquee_total_height_desktop": 260,
-        "marquee_total_height_mobile": 320,
-        "marquee_margin_top": 25,
-        "marquee_speed_top_row": 28,
-        "marquee_speed_bottom_row": 34,
-        "marquee_gap_between_rows": 18,
-        "marquee_fade_percent": 10,
-        "tile_radius": 22,
-        "tile_ring_radius": 28,
-        "tile_shadow_strength": 55,
-        "tile_border_opacity": 20,
-        "tile_show_inner_ring": false,
-        "card_ring_opacity": 24,
-        "card_ring_border_width": 1,
-        "tile_image_scale_on_hover": 6,
-        "tile_inertia_desktop": 360,
-        "tile_inertia_mobile": 300,
-        "tile_width_desktop": 320,
-        "tile_height_desktop": 200,
-        "tile_width_mobile": 260,
-        "tile_height_mobile": 180,
-        "tile_spacing": 18,
-        "particle_count_thousands": 68,
-        "range_x": 3600,
-        "range_y": 1250,
-        "range_z": 1200,
-        "point_size": 6,
-        "point_opacity": 35,
-        "flow_strength": 27,
-        "wind_strength": 17,
-        "max_speed": 1.3,
-        "damping_percent": 96.1,
-        "camera_distance": 1600,
-        "band_height_percent": 51,
-        "band_offset_percent": 29,
-        "band_pull_percent": 45,
-        "shape_strength": 75,
-        "cluster_strength": 65,
-        "cluster_scale_milli": 6
-      }
-    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -844,7 +745,6 @@
     }
   },
   "order": [
-    "home3d_ecrNHC",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
