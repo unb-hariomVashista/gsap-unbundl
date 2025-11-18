@@ -9,45 +9,8 @@
  */
 {
   "sections": {
-    "home3d_RAhhG8": {
+    "home3d_agNPbx": {
       "type": "home3d",
-      "blocks": {
-        "card_jVtwFn": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/story_home.webp",
-            "title": "Case study title",
-            "caption": "",
-            "link": "",
-            "new_tab": false
-          }
-        },
-        "card_Cgihz9": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/TVs_That_Transform_Your_Festive_Movie_Nights_Brand_Spotlight.webp",
-            "title": "Case study title",
-            "caption": "",
-            "link": "",
-            "new_tab": false
-          }
-        },
-        "card_D4eRWV": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/Best_Festive_Footwear_for_Men_in_2025_1.webp",
-            "title": "Case study title",
-            "caption": "",
-            "link": "",
-            "new_tab": false
-          }
-        }
-      },
-      "block_order": [
-        "card_jVtwFn",
-        "card_Cgihz9",
-        "card_D4eRWV"
-      ],
       "name": "Murmuration hero",
       "settings": {
         "pretitle": "UNBUNDL LABS",
@@ -55,32 +18,32 @@
         "subcopy": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band.",
         "cta_label": "See how we build this",
         "cta_link": "",
-        "cta_new_tab": false,
+        "cta_new_tab": true,
         "copy_color": "#ffffff",
         "subcopy_color": "#e8eeff",
         "copy_offset_desktop": -200,
-        "copy_offset_mobile": -200,
-        "sky_height": 42,
-        "sky_offset_desktop": 90,
+        "copy_offset_mobile": -185,
+        "sky_height": 29,
+        "sky_offset_desktop": 20,
         "sky_offset_mobile": 50,
-        "particle_count_thousands": 60,
+        "particle_count_thousands": 32,
         "range_x": 3600,
         "range_y": 1400,
         "range_z": 2800,
-        "point_size": 2,
-        "point_opacity": 100,
-        "flow_strength": 30,
-        "wind_strength": 24,
-        "max_speed": 1.4,
+        "point_size": 8,
+        "point_opacity": 65,
+        "flow_strength": 12,
+        "wind_strength": 6,
+        "max_speed": 0.7,
         "damping_percent": 98.7,
-        "camera_distance": 1600,
+        "camera_distance": 2500,
         "band_height_percent": 38,
         "band_offset_percent": 6,
-        "band_pull_percent": 80,
-        "shape_strength": 25,
-        "cluster_strength": 0,
-        "cluster_scale_milli": 16,
-        "color_mode": "smoke",
+        "band_pull_percent": 40,
+        "shape_strength": 70,
+        "cluster_strength": 55,
+        "cluster_scale_milli": 6,
+        "color_mode": "gradient",
         "hue_base": 210,
         "hue_spread": 18,
         "saturation_percent": 60,
@@ -824,7 +787,7 @@
     }
   },
   "order": [
-    "home3d_RAhhG8",
+    "home3d_agNPbx",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
