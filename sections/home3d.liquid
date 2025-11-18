@@ -33,6 +33,8 @@
   assign hover_scale_value = hover_scale_percent | divided_by: 100.0 | plus: 1
   assign card_shadow_alpha = section.settings.tile_shadow_strength | default: 55 | divided_by: 100.0
   assign card_border_alpha = section.settings.tile_border_opacity | default: 20 | divided_by: 100.0
+  assign inertia_desktop = section.settings.tile_inertia_desktop | default: 360 | divided_by: 1000.0
+  assign inertia_mobile = section.settings.tile_inertia_mobile | default: 300 | divided_by: 1000.0
   assign marquee_speed_top = section.settings.marquee_speed_top_row | default: 28
   assign marquee_speed_bottom = section.settings.marquee_speed_bottom_row | default: 34
   assign marquee_fade_percent = section.settings.marquee_fade_percent | default: 10
@@ -43,20 +45,12 @@
   if marquee_fade_px > 120
     assign marquee_fade_px = 120
   endif
-  assign drag_inertia = section.settings.marquee_drag_inertia | default: 95 | divided_by: 100.0
 %}
 
 <section id="murmur-{{ section.id }}" class="murmur-section"
-  data-bg-gradient-start="{{ section.settings.bg_gradient_start | default: '#3f4a9a' }}"
-  data-bg-gradient-mid="{{ section.settings.bg_gradient_mid | default: '#101322' }}"
-  data-bg-gradient-end="{{ section.settings.bg_gradient_end | default: '#070814' }}"
   style="
-    --murmur-bg-start: {{ section.settings.bg_gradient_start | default: '#3f4a9a' }};
-    --murmur-bg-mid: {{ section.settings.bg_gradient_mid | default: '#101322' }};
-    --murmur-bg-end: {{ section.settings.bg_gradient_end | default: '#070814' }};
     --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
     --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
-    --murmur-drag-inertia: {{ drag_inertia }};
     --murmur-copy-offset-y: {{ section.settings.copy_offset_y_desktop | default: 0 }}px;
     --murmur-copy-offset-x: {{ section.settings.copy_offset_x_desktop | default: 0 }}px;
     --murmur-copy-offset-y-mobile: {{ section.settings.copy_offset_y_mobile | default: 0 }}px;
@@ -185,7 +179,7 @@
     position: relative;
     overflow: hidden;
     min-height: var(--murmur-hero-min-height, 100vh);
-    background: radial-gradient(circle at 15% 10%, var(--murmur-bg-start, #3f4a9a) 0, var(--murmur-bg-mid, #101322) 40%, var(--murmur-bg-end, #070814) 100%);
+    background: radial-gradient(circle at 15% 10%, #3f4a9a 0, #101322 40%, #070814 100%);
     color: #fff;
   }
 
@@ -538,210 +532,114 @@
   const prefersReduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (prefersReduced && prefersReduced.matches) return;
 
-  const isMobile = window.innerWidth < 768;
+  const isMobileViewport = window.innerWidth < 768;
+  const particleTarget = Math.max(400, Math.floor({{ section.settings.particle_count_thousands | default: 34 | times: 1000 }} * (isMobileViewport ? 0.45 : 1)));
 
-  // Simplified config - scientifically accurate starling behavior
   const config = {
-    birdCount: isMobile ? 1200 : 2400,
-    neighborCount: 7, // Actual starlings track ~7 neighbors
-    perceptionRadius: 60,
-
-    // Three core rules (from research)
-    separationWeight: 1.5,  // Avoid collision
-    alignmentWeight: 1.0,   // Match direction
-    cohesionWeight: 0.8,    // Stay with group
-
-    maxSpeed: 2.0,
-    maxForce: 0.04,
-
-    // Visual
-    birdSize: 3,
-    birdOpacity: 0.7,
-    trailFade: 0.08,
-
-    // Colors
-    hue: 210,
-    hueVariation: 30,
-    saturation: 75,
-    lightness: 65,
-
-    // Mouse interaction (predator avoidance)
-    predatorRadius: 120,
-    fleeForce: 0.08
+    particleCount: particleTarget,
+    mouseRadius: {{ section.settings.perception_radius | default: 80 }},
+    density: {{ section.settings.point_opacity | default: 70 | divided_by: 100.0 }},
+    pointSize: {{ section.settings.point_size | default: 4 }},
+    maxSpeed: {{ section.settings.max_speed | default: 1.1 }},
+    turnSpeed: {{ section.settings.turn_speed | default: 4 }},
+    colorMode: "{{ section.settings.color_mode | default: 'color' }}",
+    hueBase: {{ section.settings.hue_base | default: 210 }},
+    hueSpread: {{ section.settings.hue_spread | default: 40 }},
+    saturation: {{ section.settings.saturation_percent | default: 75 }},
+    lightnessMin: {{ section.settings.lightness_min | default: 35 }},
+    lightnessMax: {{ section.settings.lightness_max | default: 80 }}
   };
 
-  // Starling bird with realistic flocking behavior
-  class Bird {
-    constructor(x, y, width, height) {
+  config.flowSpeed = Math.min(0.004, 0.001 + (config.turnSpeed / 20) * 0.003);
+  config.gridSize = 22;
+  config.cellSize = 16;
+  config.flowForce = 0.07;
+  config.damping = 0.95;
+  config.trailFade = 0.055;
+  config.density = Math.min(1, Math.max(0.18, config.density));
+  config.pointSize = Math.max(1, config.pointSize);
+  config.mouseRadius = Math.max(60, config.mouseRadius);
+
+  class Particle {
+    constructor(x, y, canvas, color) {
       this.x = x;
       this.y = y;
-      this.vx = (Math.random() - 0.5) * 2;
-      this.vy = (Math.random() - 0.5) * 2;
-      this.ax = 0;
-      this.ay = 0;
-      this.width = width;
-      this.height = height;
-
-      // Unique color variation
-      const hueShift = (Math.random() - 0.5) * config.hueVariation;
-      const lightnessShift = (Math.random() - 0.5) * 20;
-      this.color = this.hslToRgb(
-        config.hue + hueShift,
-        config.saturation,
-        config.lightness + lightnessShift
-      );
+      this.canvas = canvas;
+      this.color = color;
+      this.vx = (Math.random() - 0.5) * 0.6;
+      this.vy = (Math.random() - 0.5) * 0.6;
     }
 
-    hslToRgb(h, s, l) {
-      h = ((h % 360) + 360) % 360;
-      s = Math.max(0, Math.min(100, s)) / 100;
-      l = Math.max(0, Math.min(100, l)) / 100;
-      const k = n => (n + h / 30) % 12;
-      const a = s * Math.min(l, 1 - l);
-      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-      return {
-        r: Math.round(255 * f(0)),
-        g: Math.round(255 * f(8)),
-        b: Math.round(255 * f(4))
-      };
-    }
+    update(flowField, gridCols, gridRows, config, mouse) {
+      if (!flowField || !flowField.length) return;
+      const col = Math.max(0, Math.min(gridCols - 1, Math.floor(this.x / config.gridSize)));
+      const row = Math.max(0, Math.min(gridRows - 1, Math.floor(this.y / config.gridSize)));
+      const idx = col + row * gridCols;
+      const flow = flowField[idx];
+      if (flow !== undefined) {
+        this.vx += Math.cos(flow) * config.flowForce;
+        this.vy += Math.sin(flow) * config.flowForce;
+      }
 
-    // Find nearest N neighbors using spatial grid
-    findNeighbors(birds, spatialGrid) {
-      const neighbors = [];
-      const gridX = Math.floor(this.x / config.perceptionRadius);
-      const gridY = Math.floor(this.y / config.perceptionRadius);
-
-      // Check neighboring grid cells
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const key = `${gridX + dx},${gridY + dy}`;
-          const cellBirds = spatialGrid.get(key) || [];
-
-          for (const other of cellBirds) {
-            if (other === this) continue;
-            const dist = Math.hypot(this.x - other.x, this.y - other.y);
-            if (dist < config.perceptionRadius && dist > 0) {
-              neighbors.push({ bird: other, dist });
-            }
-          }
+      if (mouse.active) {
+        const dx = this.x - mouse.x;
+        const dy = this.y - mouse.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < config.mouseRadius) {
+          const force = (config.mouseRadius - dist) / config.mouseRadius;
+          this.vx += (dx / dist) * force * 1.8;
+          this.vy += (dy / dist) * force * 1.8;
         }
       }
 
-      // Return closest 7 neighbors (scientifically accurate)
-      return neighbors
-        .sort((a, b) => a.dist - b.dist)
-        .slice(0, config.neighborCount)
-        .map(n => n.bird);
-    }
+      this.vx *= config.damping;
+      this.vy *= config.damping;
 
-    // Apply the three core flocking rules
-    flock(neighbors) {
-      if (neighbors.length === 0) return;
-
-      let sepX = 0, sepY = 0; // Separation
-      let aliX = 0, aliY = 0; // Alignment
-      let cohX = 0, cohY = 0; // Cohesion
-
-      for (const other of neighbors) {
-        const dx = this.x - other.x;
-        const dy = this.y - other.y;
-        const dist = Math.hypot(dx, dy) || 0.001;
-
-        // 1. SEPARATION: Avoid crowding neighbors
-        sepX += dx / dist;
-        sepY += dy / dist;
-
-        // 2. ALIGNMENT: Steer toward average heading of neighbors
-        aliX += other.vx;
-        aliY += other.vy;
-
-        // 3. COHESION: Steer toward average position of neighbors
-        cohX += other.x;
-        cohY += other.y;
-      }
-
-      const count = neighbors.length;
-
-      // Average and apply weights
-      if (count > 0) {
-        // Separation
-        sepX = (sepX / count) * config.separationWeight;
-        sepY = (sepY / count) * config.separationWeight;
-
-        // Alignment
-        aliX = (aliX / count - this.vx) * config.alignmentWeight;
-        aliY = (aliY / count - this.vy) * config.alignmentWeight;
-
-        // Cohesion
-        cohX = ((cohX / count - this.x) / config.perceptionRadius) * config.cohesionWeight;
-        cohY = ((cohY / count - this.y) / config.perceptionRadius) * config.cohesionWeight;
-
-        // Apply forces
-        this.applyForce(sepX, sepY);
-        this.applyForce(aliX, aliY);
-        this.applyForce(cohX, cohY);
-      }
-    }
-
-    // Flee from predator (mouse/touch)
-    flee(predatorX, predatorY) {
-      const dx = this.x - predatorX;
-      const dy = this.y - predatorY;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist < config.predatorRadius && dist > 0) {
-        const force = (config.predatorRadius - dist) / config.predatorRadius;
-        this.applyForce(
-          (dx / dist) * force * config.fleeForce,
-          (dy / dist) * force * config.fleeForce
-        );
-      }
-    }
-
-    applyForce(fx, fy) {
-      this.ax += fx;
-      this.ay += fy;
-    }
-
-    update() {
-      // Update velocity with acceleration
-      this.vx += this.ax;
-      this.vy += this.ay;
-
-      // Limit speed
       const speed = Math.hypot(this.vx, this.vy);
       if (speed > config.maxSpeed) {
         this.vx = (this.vx / speed) * config.maxSpeed;
         this.vy = (this.vy / speed) * config.maxSpeed;
       }
 
-      // Update position
       this.x += this.vx;
       this.y += this.vy;
 
-      // Reset acceleration
-      this.ax = 0;
-      this.ay = 0;
-
-      // Wrap edges
-      if (this.x < 0) this.x = this.width;
-      if (this.x > this.width) this.x = 0;
-      if (this.y < 0) this.y = this.height;
-      if (this.y > this.height) this.y = 0;
+      const limitX = this.canvas.width + config.pointSize;
+      const limitY = this.canvas.height + config.pointSize;
+      if (this.x < -config.pointSize) this.x = limitX;
+      if (this.x > limitX) this.x = -config.pointSize;
+      if (this.y < -config.pointSize) this.y = limitY;
+      if (this.y > limitY) this.y = -config.pointSize;
     }
   }
 
-  // Main murmuration simulation
-  class Murmuration {
-    constructor(canvas) {
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.min(100, Math.max(0, s)) / 100;
+    l = Math.min(100, Math.max(0, l)) / 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return {
+      r: Math.round(255 * f(0)),
+      g: Math.round(255 * f(8)),
+      b: Math.round(255 * f(4))
+    };
+  }
+
+  class FlowMurmuration {
+    constructor(canvas, config) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.birds = [];
-      this.spatialGrid = new Map();
+      this.config = config;
+      this.particles = [];
+      this.flowField = [];
+      this.densityGrid = [];
       this.mouse = { x: 0, y: 0, active: false };
+      this.time = 0;
       this.raf = null;
       this.destroyed = false;
+      this.baseDensityColor = this.computeDensityColor();
 
       this.boundResize = this.handleResize.bind(this);
       this.boundMouseMove = this.handleMouseMove.bind(this);
@@ -750,9 +648,28 @@
       this.boundTouchEnd = this.handleTouchEnd.bind(this);
 
       this.resizeCanvas();
-      this.initBirds();
+      this.seedParticles();
       this.bindEvents();
       this.animate();
+    }
+
+    computeDensityColor() {
+      if (this.config.colorMode === 'smoke') {
+        return { r: 255, g: 255, b: 255 };
+      }
+      const light = (this.config.lightnessMin + this.config.lightnessMax) * 0.5;
+      return hslToRgb(this.config.hueBase, this.config.saturation, light);
+    }
+
+    colorForParticle() {
+      if (this.config.colorMode === 'smoke') {
+        const shade = 200 + Math.random() * 55;
+        return { r: shade, g: shade, b: shade };
+      }
+      const hue = this.config.hueBase + (Math.random() - 0.5) * this.config.hueSpread;
+      const spread = Math.max(1, this.config.lightnessMax - this.config.lightnessMin);
+      const lightness = this.config.lightnessMin + Math.random() * spread;
+      return hslToRgb(hue, this.config.saturation, lightness);
     }
 
     resizeCanvas() {
@@ -760,34 +677,31 @@
       if (!rect.width || !rect.height) return;
       this.canvas.width = rect.width;
       this.canvas.height = rect.height;
+      this.updateFlowField(true);
     }
 
-    initBirds() {
-      this.birds = [];
-      const w = this.canvas.width;
-      const h = this.canvas.height;
+    seedParticles() {
+      const isMobile = window.innerWidth < 768;
+      const target = Math.max(240, Math.floor(this.config.particleCount * (isMobile ? 0.4 : 1)));
+      this.particles = [];
+      const clusters = Math.max(1, Math.min(4, Math.round(target / 900))) || 3;
+      const radiusBase = Math.min(this.canvas.width, this.canvas.height) * 0.28;
 
-      // Create birds in clusters (like real starlings)
-      const clusterCount = 3;
-      const birdsPerCluster = Math.floor(config.birdCount / clusterCount);
-
-      for (let c = 0; c < clusterCount; c++) {
-        const cx = Math.random() * w;
-        const cy = Math.random() * h;
-        const radius = Math.min(w, h) * 0.25;
-
-        for (let i = 0; i < birdsPerCluster; i++) {
+      for (let c = 0; c < clusters; c++) {
+        const cx = Math.random() * this.canvas.width;
+        const cy = Math.random() * this.canvas.height;
+        const count = Math.min(target - this.particles.length, Math.ceil(target / clusters));
+        for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const r = Math.random() * radius;
-          const x = cx + Math.cos(angle) * r;
-          const y = cy + Math.sin(angle) * r;
-          this.birds.push(new Bird(x, y, w, h));
+          const radius = Math.random() * radiusBase;
+          const x = (cx + Math.cos(angle) * radius + this.canvas.width) % this.canvas.width;
+          const y = (cy + Math.sin(angle) * radius + this.canvas.height) % this.canvas.height;
+          this.particles.push(new Particle(x, y, this.canvas, this.colorForParticle()));
         }
       }
 
-      // Fill remaining
-      while (this.birds.length < config.birdCount) {
-        this.birds.push(new Bird(Math.random() * w, Math.random() * h, w, h));
+      while (this.particles.length < target) {
+        this.particles.push(new Particle(Math.random() * this.canvas.width, Math.random() * this.canvas.height, this.canvas, this.colorForParticle()));
       }
     }
 
@@ -805,8 +719,8 @@
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => {
         this.resizeCanvas();
-        this.initBirds();
-      }, 180);
+        this.seedParticles();
+      }, 140);
     }
 
     handleMouseMove(event) {
@@ -834,62 +748,88 @@
       this.mouse.active = false;
     }
 
-    // Build spatial grid for efficient neighbor lookup
-    buildSpatialGrid() {
-      this.spatialGrid.clear();
-      for (const bird of this.birds) {
-        const gridX = Math.floor(bird.x / config.perceptionRadius);
-        const gridY = Math.floor(bird.y / config.perceptionRadius);
-        const key = `${gridX},${gridY}`;
+    updateFlowField(force) {
+      const columns = Math.max(1, Math.ceil(this.canvas.width / this.config.gridSize));
+      const rows = Math.max(1, Math.ceil(this.canvas.height / this.config.gridSize));
+      const total = columns * rows;
+      if (!this.flowField || this.flowField.length !== total) {
+        this.flowField = new Array(total).fill(0);
+      } else if (force) {
+        this.flowField.fill(0);
+      }
+      this.gridCols = columns;
+      this.gridRows = rows;
 
-        if (!this.spatialGrid.has(key)) {
-          this.spatialGrid.set(key, []);
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < columns; x++) {
+          const idx = x + y * columns;
+          this.flowField[idx] = Math.cos(x * 0.05 + this.time) * Math.sin(y * 0.045 + this.time) * Math.PI;
         }
-        this.spatialGrid.get(key).push(bird);
       }
     }
 
     animate() {
       if (this.destroyed) return;
+      this.time += this.config.flowSpeed;
+      this.updateFlowField();
 
-      // Fade trail effect
-      this.ctx.fillStyle = `rgba(7, 8, 20, ${config.trailFade})`;
+      this.ctx.fillStyle = `rgba(5, 7, 20, ${this.config.trailFade})`;
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-      // Build spatial grid for efficient neighbor finding
-      this.buildSpatialGrid();
+      const cols = this.gridCols || Math.max(1, Math.ceil(this.canvas.width / this.config.gridSize));
+      const rows = this.gridRows || Math.max(1, Math.ceil(this.canvas.height / this.config.gridSize));
+      this.particles.forEach(particle => particle.update(this.flowField, cols, rows, this.config, this.mouse));
 
-      // Update each bird
-      for (const bird of this.birds) {
-        // Find neighbors using spatial grid
-        const neighbors = bird.findNeighbors(this.birds, this.spatialGrid);
-
-        // Apply flocking rules (separation, alignment, cohesion)
-        bird.flock(neighbors);
-
-        // Flee from mouse (predator)
-        if (this.mouse.active) {
-          bird.flee(this.mouse.x, this.mouse.y);
-        }
-
-        // Update position
-        bird.update();
-      }
-
-      // Draw birds
-      this.draw();
+      this.drawDensity();
+      this.drawParticles();
 
       this.raf = requestAnimationFrame(() => this.animate());
     }
 
-    draw() {
-      const size = config.birdSize;
-      const half = size / 2;
-
-      for (const bird of this.birds) {
-        this.ctx.fillStyle = `rgba(${bird.color.r}, ${bird.color.g}, ${bird.color.b}, ${config.birdOpacity})`;
-        this.ctx.fillRect(bird.x - half, bird.y - half, size, size);
+    drawDensity() {
+      const cell = this.config.cellSize;
+      const cols = Math.max(1, Math.ceil(this.canvas.width / cell));
+      const rows = Math.max(1, Math.ceil(this.canvas.height / cell));
+      const total = cols * rows;
+      if (!this.densityGrid || this.densityGrid.length !== total) {
+        this.densityGrid = new Array(total).fill(0);
+      } else {
+        this.densityGrid.fill(0);
       }
+
+      this.particles.forEach((particle) => {
+        const col = Math.floor(particle.x / cell);
+        const row = Math.floor(particle.y / cell);
+        if (col >= 0 && col < cols && row >= 0 && row < rows) {
+          this.densityGrid[col + row * cols]++;
+        }
+      });
+
+      let maxDensity = 0;
+      for (let i = 0; i < total; i++) {
+        if (this.densityGrid[i] > maxDensity) maxDensity = this.densityGrid[i];
+      }
+      if (!maxDensity) return;
+
+      const base = this.baseDensityColor;
+      for (let i = 0; i < total; i++) {
+        const value = this.densityGrid[i];
+        if (!value) continue;
+        const alpha = (value / maxDensity) * this.config.density;
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        this.ctx.fillStyle = `rgba(${base.r}, ${base.g}, ${base.b}, ${Math.min(1, alpha)})`;
+        this.ctx.fillRect(col * cell, row * cell, cell, cell);
+      }
+    }
+
+    drawParticles() {
+      const size = this.config.pointSize;
+      const half = size * 0.5;
+      this.particles.forEach((particle) => {
+        this.ctx.fillStyle = `rgba(${particle.color.r}, ${particle.color.g}, ${particle.color.b}, 0.35)`;
+        this.ctx.fillRect(particle.x - half, particle.y - half, size, size);
+      });
     }
 
     destroy() {
@@ -903,8 +843,9 @@
       this.canvas.removeEventListener('touchmove', this.boundTouchMove);
       this.canvas.removeEventListener('touchend', this.boundTouchEnd);
       if (this.resizeTimer) clearTimeout(this.resizeTimer);
-      this.birds = [];
-      this.spatialGrid.clear();
+      this.particles = [];
+      this.flowField = [];
+      this.densityGrid = [];
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
   }
@@ -912,7 +853,7 @@
   if (canvas.__murmurInstance) {
     canvas.__murmurInstance.destroy();
   }
-  const murmuration = new Murmuration(canvas);
+  const murmuration = new FlowMurmuration(canvas, config);
   canvas.__murmurInstance = murmuration;
 
   let removeMotionListener = null;
@@ -1032,15 +973,8 @@
       this.offset += this.velocity * delta;
       this.wrapOffset();
       this.applyOffset();
-
-      // Get inertia value from CSS variable (0-1, where 1 = max inertia)
-      const inertia = parseFloat(getComputedStyle(this.stream).getPropertyValue('--murmur-drag-inertia') || '0.95');
-      // Inertia decay: higher value = more momentum/slower decay
-      this.velocity *= inertia;
-
-      // Gradually return to base velocity
-      const returnForce = 0.03; // How quickly it returns to auto-scroll
-      this.velocity += (this.baseVelocity - this.velocity) * returnForce;
+      const easing = 0.08;
+      this.velocity += (this.baseVelocity - this.velocity) * easing;
     }
 
     onPointerDown(event) {
@@ -1298,11 +1232,6 @@
     { "type": "range", "id": "heading_size_max", "label": "Heading size max (rem)", "min": 3.6, "max": 6.4, "step": 0.1, "default": 4.7 },
     { "type": "range", "id": "subcopy_size", "label": "Subcopy size (rem)", "min": 0.9, "max": 1.6, "step": 0.1, "default": 1.1 },
 
-    { "type": "header", "content": "Background colors" },
-    { "type": "color", "id": "bg_gradient_start", "label": "Gradient start color", "default": "#3f4a9a" },
-    { "type": "color", "id": "bg_gradient_mid", "label": "Gradient middle color", "default": "#101322" },
-    { "type": "color", "id": "bg_gradient_end", "label": "Gradient end color", "default": "#070814" },
-
     { "type": "header", "content": "Hero layout" },
     { "type": "range", "id": "padding_top_dynamic", "label": "Hero padding top (px)", "min": 40, "max": 200, "step": 5, "default": 95 },
     { "type": "range", "id": "hero_min_height", "label": "Hero min-height (vh)", "min": 80, "max": 120, "step": 1, "default": 100 },
@@ -1312,7 +1241,6 @@
     { "type": "range", "id": "sky_fade_opacity", "label": "Sky fade opacity (%)", "min": 0, "max": 80, "step": 5, "default": 35 },
 
     { "type": "header", "content": "Marquee layout" },
-    { "type": "range", "id": "marquee_drag_inertia", "label": "Drag inertia (%)", "min": 85, "max": 99, "step": 1, "default": 95, "info": "Higher = more momentum when dragging" },
     { "type": "range", "id": "marquee_total_height_desktop", "label": "Marquee height desktop (px)", "min": 160, "max": 420, "step": 10, "default": 260 },
     { "type": "range", "id": "marquee_total_height_mobile", "label": "Marquee height mobile (px)", "min": 220, "max": 520, "step": 10, "default": 320 },
     { "type": "range", "id": "marquee_margin_top", "label": "Marquee margin top (px)", "min": 0, "max": 80, "step": 5, "default": 25 },
@@ -1338,6 +1266,35 @@
     { "type": "range", "id": "tile_height_mobile", "label": "Tile height mobile (px)", "min": 120, "max": 260, "step": 10, "default": 180 },
     { "type": "range", "id": "tile_spacing", "label": "Tile spacing (px)", "min": 8, "max": 40, "step": 2, "default": 18 },
 
+    { "type": "header", "content": "Flock styling" },
+    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "color", "options": [
+      { "value": "color", "label": "Color" },
+      { "value": "smoke", "label": "Smoke (White)" }
+    ]},
+    { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 8, "max": 70, "step": 2, "default": 34 },
+    { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
+    { "type": "range", "id": "range_y", "label": "Vertical span", "min": 600, "max": 1400, "step": 50, "default": 900 },
+    { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
+    { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
+    { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 70 },
+    { "type": "range", "id": "hue_base", "label": "Hue base (0-360)", "min": 0, "max": 360, "step": 5, "default": 210 },
+    { "type": "range", "id": "hue_spread", "label": "Hue spread", "min": 0, "max": 180, "step": 5, "default": 40 },
+    { "type": "range", "id": "saturation_percent", "label": "Saturation (%)", "min": 0, "max": 100, "step": 5, "default": 75 },
+    { "type": "range", "id": "lightness_min", "label": "Lightness min (%)", "min": 0, "max": 100, "step": 5, "default": 35 },
+    { "type": "range", "id": "lightness_max", "label": "Lightness max (%)", "min": 0, "max": 100, "step": 5, "default": 80 },
+
+    { "type": "header", "content": "Murmuration behavior (Scientific)" },
+    { "type": "range", "id": "neighbor_count", "label": "Neighbors tracked (7 is optimal)", "min": 3, "max": 15, "step": 1, "default": 7, "info": "Starlings coordinate with ~7 nearest neighbors" },
+    { "type": "range", "id": "perception_radius", "label": "Perception radius", "min": 40, "max": 200, "step": 10, "default": 80 },
+    { "type": "range", "id": "separation_force", "label": "Separation force (%)", "min": 0, "max": 50, "step": 1, "default": 15, "info": "Avoid collision" },
+    { "type": "range", "id": "alignment_force", "label": "Alignment force (%)", "min": 0, "max": 50, "step": 1, "default": 12, "info": "Match neighbor direction" },
+    { "type": "range", "id": "cohesion_force", "label": "Cohesion force (%)", "min": 0, "max": 50, "step": 1, "default": 8, "info": "Stay with group" },
+    { "type": "range", "id": "predator_avoidance", "label": "Predator avoidance (%)", "min": 0, "max": 100, "step": 5, "default": 25, "info": "Confusion effect strength" },
+    { "type": "range", "id": "turn_speed", "label": "Turn speed (%)", "min": 1, "max": 20, "step": 1, "default": 4 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.8, "step": 0.1, "default": 1.1 },
+    { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2500 },
+    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 38 },
+    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 8 }
   ],
   "blocks": [
     {
