@@ -1,1318 +1,789 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  MURMURATION HERO SECTION
+  FLIGHT OF STARLINGS - MURMURATION HERO
   ═══════════════════════════════════════════════════════════════════════
-
-  A scientifically accurate bird flocking simulation (murmuration) using
-  boid algorithms. Each particle coordinates with ~7 neighbors through
-  three simple rules that create complex emergent behavior:
-
-  1. SEPARATION: Avoid collision with nearby neighbors
-  2. ALIGNMENT: Match velocity/direction of neighbors
-  3. COHESION: Move toward center of mass of neighbors
-
+  A high-performance Boids simulation representing a starling murmuration.
   Features:
-  • Spatial grid optimization for efficient neighbor lookup
-  • Constrained to sky band (top portion of viewport)
-  • Interactive camera rotation (drag to rotate)
-  • Dual scrolling marquee cards (bidirectional)
-  • Fully customizable via Shopify theme editor
-
-  Based on Craig Reynolds' boid model and Giorgio Parisi's research on
-  starling murmuration dynamics (Nobel Prize in Physics 2021).
-  ═══════════════════════════════════════════════════════════════════════
+  - GPU-accelerated-like performance using Canvas API
+  - "Tangible" mouse interaction (repulsion/shockwave)
+  - Infinite scrolling marquee with case study cards
+  - Premium, brand-aligned typography and layout
 {% endcomment %}
 
 {% liquid
-  assign ring_opacity_percent = section.settings.card_ring_opacity | default: 24
-  if section.settings.tile_show_inner_ring != true
-    assign ring_opacity_percent = 0
-  endif
-  assign ring_opacity_value = ring_opacity_percent | divided_by: 100.0
-  assign hover_scale_percent = section.settings.tile_image_scale_on_hover | default: 6
-  assign hover_scale_value = hover_scale_percent | divided_by: 100.0 | plus: 1
-  assign card_shadow_alpha = section.settings.tile_shadow_strength | default: 55 | divided_by: 100.0
-  assign card_border_alpha = section.settings.tile_border_opacity | default: 20 | divided_by: 100.0
-  assign inertia_desktop = section.settings.tile_inertia_desktop | default: 360 | divided_by: 1000.0
-  assign inertia_mobile = section.settings.tile_inertia_mobile | default: 300 | divided_by: 1000.0
-  assign marquee_speed_top = section.settings.marquee_speed_top_row | default: 28
-  assign marquee_speed_bottom = section.settings.marquee_speed_bottom_row | default: 34
-  assign marquee_fade_percent = section.settings.marquee_fade_percent | default: 10
-  assign marquee_fade_px = marquee_fade_percent | times: 4
-  if marquee_fade_px < 24
-    assign marquee_fade_px = 24
-  endif
-  if marquee_fade_px > 120
-    assign marquee_fade_px = 120
-  endif
+  assign bg_start = section.settings.bg_gradient_start | default: '#0f172a'
+  assign bg_mid = section.settings.bg_gradient_mid | default: '#1e293b'
+  assign bg_end = section.settings.bg_gradient_end | default: '#020617'
+  assign text_color = section.settings.text_color | default: '#ffffff'
+  assign accent_color = section.settings.accent_color | default: '#3b82f6'
 %}
 
-<section id="murmur-{{ section.id }}" class="murmur-section"
+<section id="starlings-{{ section.id }}" class="starlings-section"
   style="
-    --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
-    --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
-    --murmur-copy-offset-y: {{ section.settings.copy_offset_y_desktop | default: 0 }}px;
-    --murmur-copy-offset-x: {{ section.settings.copy_offset_x_desktop | default: 0 }}px;
-    --murmur-copy-offset-y-mobile: {{ section.settings.copy_offset_y_mobile | default: 0 }}px;
-    --murmur-copy-offset-x-mobile: {{ section.settings.copy_offset_x_mobile | default: 0 }}px;
-    --murmur-copy-width: {{ section.settings.copy_width | default: 60 }}%;
-    --murmur-copy-z: {{ section.settings.copy_zindex | default: 12 }};
-    --murmur-gap-pretitle-heading: {{ section.settings.gap_pretitle_heading | default: 14 }}px;
-    --murmur-gap-heading-subcopy: {{ section.settings.gap_heading_subcopy | default: 18 }}px;
-    --murmur-gap-subcopy-cta: {{ section.settings.gap_subcopy_cta | default: 16 }}px;
-    --murmur-gap-copy-marquee: {{ section.settings.gap_copy_marquee | default: 40 }}px;
-    --murmur-gap-marquee-rows: {{ section.settings.gap_marquee_rows | default: 18 }}px;
-    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.9 }}rem;
-    --murmur-heading-size-min: {{ section.settings.heading_size_min | default: 2.4 }}rem;
-    --murmur-heading-size-max: {{ section.settings.heading_size_max | default: 4.7 }}rem;
-    --murmur-subcopy-size: {{ section.settings.subcopy_size | default: 1.1 }}rem;
-    --murmur-sky-height: {{ section.settings.sky_height | default: 45 }}vh;
-    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 0 }}px;
-    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 0 }}px;
-    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 95 }}px;
-    --murmur-hero-min-height: {{ section.settings.hero_min_height | default: 100 }}vh;
-    --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.35 }};
-    --murmur-marquee-height-desktop: {{ section.settings.marquee_total_height_desktop | default: 260 }}px;
-    --murmur-marquee-height-mobile: {{ section.settings.marquee_total_height_mobile | default: 320 }}px;
-    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 25 }}px;
-    --murmur-card-radius: {{ section.settings.tile_radius | default: 22 }}px;
-    --murmur-card-ring-radius: {{ section.settings.tile_ring_radius | default: 28 }}px;
-    --murmur-card-shadow-alpha: {{ card_shadow_alpha }};
-    --murmur-card-border-alpha: {{ card_border_alpha }};
-    --murmur-card-ring-opacity: {{ ring_opacity_value }};
-    --murmur-card-ring-width: {{ section.settings.card_ring_border_width | default: 1 }}px;
-    --murmur-card-hover-scale: {{ hover_scale_value }};
-    --murmur-card-transition-desktop: {{ inertia_desktop }}s;
-    --murmur-card-transition-mobile: {{ inertia_mobile }}s;
-    --murmur-card-gap: {{ section.settings.tile_spacing | default: 18 }}px;
-    --murmur-card-width-desktop: {{ section.settings.tile_width_desktop | default: 320 }}px;
-    --murmur-card-height-desktop: {{ section.settings.tile_height_desktop | default: 200 }}px;
-    --murmur-card-width-mobile: {{ section.settings.tile_width_mobile | default: 260 }}px;
-    --murmur-card-height-mobile: {{ section.settings.tile_height_mobile | default: 180 }}px;
-    --murmur-marquee-fade: {{ marquee_fade_px }}px;
+    --bg-start: {{ bg_start }};
+    --bg-mid: {{ bg_mid }};
+    --bg-end: {{ bg_end }};
+    --text-color: {{ text_color }};
+    --accent-color: {{ accent_color }};
   ">
-  <div class="murmur-sky" aria-hidden="true">
-    <canvas></canvas>
-    <div class="murmur-sky-gradient"></div>
-    <div class="murmur-sky-fade"></div>
+  
+  <div class="starlings-sky">
+    <canvas id="canvas-{{ section.id }}"></canvas>
+    <div class="sky-overlay"></div>
   </div>
 
-  <div class="murmur-inner">
-    <div class="murmur-copy murmur-copy--{{ section.settings.copy_align | default: 'left' }}">
+  <div class="starlings-content-wrapper">
+    <div class="starlings-hero-text">
       {% if section.settings.pretitle != blank %}
-        <p class="murmur-pretitle">{{ section.settings.pretitle }}</p>
+        <span class="hero-pretitle">{{ section.settings.pretitle }}</span>
       {% endif %}
+      
+      <h1 class="hero-heading">
+        {{ section.settings.heading | default: "A Starling's Flight" }}
+      </h1>
+      
+      <div class="hero-subcopy">
+        {{ section.settings.subcopy | default: "A starling's flight, known as a murmuration, is a spectacular aerial ballet where thousands of birds fly in unison, creating large, swirling cloud-like shapes. The individual birds coordinate their movements by responding to their nearest neighbors, allowing the flock to change direction and speed almost instantly." }}
+      </div>
 
-      {% if section.settings.heading != blank %}
-        <h1 class="murmur-heading">{{ section.settings.heading }}</h1>
-      {% endif %}
-
-      {% if section.settings.subcopy != blank %}
-        <p class="murmur-subcopy">{{ section.settings.subcopy }}</p>
-      {% endif %}
-
-      {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
-        <a href="{{ section.settings.cta_link }}"
-           class="murmur-cta"
-           {% if section.settings.cta_new_tab %}target="_blank" rel="noopener"{% endif %}>
+      {% if section.settings.cta_label != blank %}
+        <a href="{{ section.settings.cta_link | default: '#' }}" class="hero-cta">
           {{ section.settings.cta_label }}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       {% endif %}
     </div>
 
-    {% assign cards = section.blocks | where: 'type', 'card' %}
-    {% if cards.size > 0 %}
-      <div class="murmur-streams">
-        <div class="murmur-stream murmur-stream--top" data-direction="left" data-speed="{{ marquee_speed_top }}">
-          <div class="murmur-stream-track">
-            {% for i in (1..2) %}
-              {% for block in cards %}
-                <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
-                   {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}>
+    <div class="starlings-marquee-container">
+      <!-- Top Row: Left Direction -->
+      <div class="marquee-row" data-direction="left" data-speed="{{ section.settings.speed_top | default: 30 }}">
+        <div class="marquee-track">
+          {% for i in (1..4) %} <!-- Repeat for infinite feel -->
+            {% for block in section.blocks %}
+              <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
+                <div class="card-image">
                   {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url: width: 900 }}"
-                      alt="{{ block.settings.caption | default: block.settings.title | escape }}"
-                      loading="lazy">
+                    {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
                   {% else %}
-                    <span class="murmur-card-placeholder">Add media</span>
+                    <div class="placeholder-image"></div>
                   {% endif %}
-                  {% if block.settings.caption != blank %}
-                    <span class="murmur-card-tag">{{ block.settings.caption }}</span>
-                  {% endif %}
-                  <span class="murmur-card-ring" aria-hidden="true"></span>
-                </a>
-              {% endfor %}
+                </div>
+                <div class="card-info">
+                  <span class="card-title">{{ block.settings.title | default: 'Case Study' }}</span>
+                  <span class="card-arrow">→</span>
+                </div>
+              </a>
             {% endfor %}
-          </div>
-        </div>
-
-        <div class="murmur-stream murmur-stream--bottom" data-direction="right" data-speed="{{ marquee_speed_bottom }}">
-          <div class="murmur-stream-track">
-            {% for i in (1..2) %}
-              {% for block in cards reversed %}
-                <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
-                   {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}>
-                  {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url: width: 900 }}"
-                      alt="{{ block.settings.caption | default: block.settings.title | escape }}"
-                      loading="lazy">
-                  {% else %}
-                    <span class="murmur-card-placeholder">Add media</span>
-                  {% endif %}
-                  {% if block.settings.caption != blank %}
-                    <span class="murmur-card-tag">{{ block.settings.caption }}</span>
-                  {% endif %}
-                  <span class="murmur-card-ring" aria-hidden="true"></span>
-                </a>
-              {% endfor %}
-            {% endfor %}
-          </div>
+          {% endfor %}
         </div>
       </div>
-    {% endif %}
+
+      <!-- Bottom Row: Right Direction -->
+      <div class="marquee-row" data-direction="right" data-speed="{{ section.settings.speed_bottom | default: 35 }}">
+        <div class="marquee-track">
+          {% for i in (1..4) %}
+            {% for block in section.blocks reversed %}
+              <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
+                <div class="card-image">
+                  {% if block.settings.image != blank %}
+                    {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                  {% else %}
+                    <div class="placeholder-image"></div>
+                  {% endif %}
+                </div>
+                <div class="card-info">
+                  <span class="card-title">{{ block.settings.title | default: 'Case Study' }}</span>
+                  <span class="card-arrow">→</span>
+                </div>
+              </a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  /* ═══ SECTION CONTAINER ═══ */
-  .murmur-section {
+  .starlings-section {
     position: relative;
-    overflow: hidden;
-    min-height: var(--murmur-hero-min-height, 100vh);
-    background: radial-gradient(circle at 15% 10%, #3f4a9a 0, #101322 40%, #070814 100%);
-    color: #fff;
-  }
-
-  /* ═══ SKY / 3D CANVAS ═══ */
-  .murmur-sky {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--murmur-sky-offset, 0px);
-    height: var(--murmur-sky-height, 45vh);
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-
-  .murmur-sky canvas {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .murmur-sky-gradient,
-  .murmur-sky-fade {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .murmur-sky-gradient {
-    background:
-      radial-gradient(circle at 10% 15%, rgba(255, 220, 245, 0.25), transparent 60%),
-      radial-gradient(circle at 85% 5%, rgba(180, 220, 255, 0.18), transparent 65%);
-    mix-blend-mode: screen;
-  }
-
-  .murmur-sky-fade {
-    background: linear-gradient(180deg, rgba(5, 7, 18, var(--murmur-sky-fade-opacity, 0.35)), transparent 45%);
-  }
-
-  /* ═══ CONTENT CONTAINER ═══ */
-  .murmur-inner {
-    position: relative;
-    z-index: var(--murmur-copy-z, 12);
-    width: min(1180px, 94vw);
-    margin: 0 auto;
-    padding: var(--murmur-hero-pad-top, 96px) clamp(20px, 4vw, 48px) clamp(90px, 10vw, 140px);
-    min-height: inherit;
+    min-height: 100vh;
+    background: radial-gradient(circle at top center, var(--bg-start), var(--bg-mid), var(--bg-end));
+    overflow: hidden;
+    font-family: 'Inter', sans-serif; /* Ensure font is available or fallback */
+    color: var(--text-color);
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
-  /* ═══ COPY / TYPOGRAPHY ═══ */
-  .murmur-copy {
-    width: min(900px, var(--murmur-copy-width, 60%));
-    color: var(--murmur-copy-color, #fff);
-    transform: translate(var(--murmur-copy-offset-x, 0px), var(--murmur-copy-offset-y, 0px));
-    transition: transform 0.3s ease;
+  /* Sky Canvas */
+  .starlings-sky {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: auto; /* Allow mouse interaction */
+  }
+
+  .starlings-sky canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sky-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, var(--bg-end) 100%);
+    pointer-events: none;
+  }
+
+  /* Content */
+  .starlings-content-wrapper {
     position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+    pointer-events: none; /* Let clicks pass through to canvas where not on elements */
   }
 
-  .murmur-copy--center {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
+  .starlings-hero-text {
+    max-width: 800px;
+    pointer-events: auto;
   }
 
-  .murmur-copy--right {
-    margin-left: auto;
-    margin-right: 0;
-    text-align: right;
-  }
-
-  .murmur-copy--left {
-    margin-left: 0;
-    margin-right: auto;
-    text-align: left;
-  }
-
-  .murmur-pretitle {
-    margin: 0 0 var(--murmur-gap-pretitle-heading, 14px);
+  .hero-pretitle {
+    display: block;
+    font-size: 0.875rem;
     text-transform: uppercase;
-    letter-spacing: 0.22em;
-    font-size: var(--murmur-pretitle-size, 0.85rem);
-    color: color-mix(in srgb, var(--murmur-copy-color, #fff) 70%, transparent);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+    opacity: 0.8;
+    font-weight: 600;
+    color: var(--accent-color);
   }
 
-  .murmur-heading {
-    margin: 0 0 var(--murmur-gap-heading-subcopy, 18px);
-    font-size: clamp(var(--murmur-heading-size-min, 2.4rem), 4vw, var(--murmur-heading-size-max, 4.7rem));
-    line-height: 1.05;
+  .hero-heading {
+    font-size: clamp(3rem, 6vw, 5.5rem);
     font-weight: 800;
-    color: var(--murmur-copy-color, #fff);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to right, #fff, #cbd5e1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
-  .murmur-subcopy {
-    margin: 0 0 var(--murmur-gap-subcopy-cta, 16px);
-    font-size: var(--murmur-subcopy-size, 1.1rem);
-    line-height: 1.7;
-    color: var(--murmur-subcopy-color, rgba(232, 238, 255, 0.9));
+  .hero-subcopy {
+    font-size: clamp(1.125rem, 2vw, 1.25rem);
+    line-height: 1.6;
+    opacity: 0.9;
+    margin-bottom: 2.5rem;
+    max-width: 600px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
   }
 
-  .murmur-cta {
-    position: relative;
+  .hero-cta {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 16px 40px;
-    min-height: 56px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #1E40AF, #2146FF, #3B82F6);
-    background-size: 200% 200%;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: 0.5px;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: var(--accent-color);
+    color: white;
     text-decoration: none;
-    border: 2px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 24px -4px rgba(33, 70, 255, 0.35);
-    backdrop-filter: blur(4px);
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+    border-radius: 9999px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
   }
 
-  .murmur-cta::before {
-    content: "";
-    position: absolute;
-    inset: -40%;
-    transform: translateX(-120%) rotate(25deg);
-    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.25) 50%, transparent 100%);
-    transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.26, 1);
-    pointer-events: none;
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.6);
+    background: color-mix(in srgb, var(--accent-color), white 10%);
   }
 
-  .murmur-cta:hover {
-    transform: translateY(-3px) scale(1.02);
-    background-position: 100% 50%;
-    box-shadow: 0 12px 32px -6px rgba(33, 70, 255, 0.5);
-  }
-
-  .murmur-cta:hover::before {
-    transform: translateX(120%) rotate(25deg);
-  }
-
-  .murmur-cta:active {
-    transform: translateY(0) scale(0.98);
-    box-shadow: 0 5px 15px -3px rgba(33, 70, 255, 0.3);
-  }
-
-  /* ═══ MARQUEE CARDS ═══ */
-  .murmur-streams {
+  /* Marquee */
+  .starlings-marquee-container {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     display: flex;
     flex-direction: column;
-    gap: var(--murmur-gap-marquee-rows, 18px);
-    margin-top: calc(var(--murmur-gap-copy-marquee, 40px) + var(--murmur-marquee-margin-top, 0px));
-    min-height: var(--murmur-marquee-height-desktop, 260px);
-    position: relative;
-    z-index: 11;
-    width: 100%;
-    max-width: 100vw;
-    overflow: visible;
+    gap: 2rem;
+    pointer-events: auto;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   }
 
-  .murmur-stream {
-    position: relative;
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0px, #000 var(--murmur-marquee-fade, 60px), #000 calc(100% - var(--murmur-marquee-fade, 60px)), rgba(0,0,0,0) 100%);
-    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0px, #000 var(--murmur-marquee-fade, 60px), #000 calc(100% - var(--murmur-marquee-fade, 60px)), rgba(0,0,0,0) 100%);
-  }
-
-  .murmur-stream-track {
+  .marquee-row {
     display: flex;
-    gap: var(--murmur-card-gap, 18px);
-    will-change: transform;
-    cursor: grab;
+    overflow: hidden;
     user-select: none;
-    touch-action: pan-y;
   }
 
-  .murmur-stream.is-dragging .murmur-stream-track {
-    cursor: grabbing;
+  .marquee-track {
+    display: flex;
+    gap: 2rem;
+    flex-shrink: 0;
+    padding: 0 1rem;
+    /* Animation is handled by JS for smoother control or CSS as fallback */
+    animation: marquee-scroll var(--duration, 30s) linear infinite;
   }
 
-  .murmur-card {
+  .marquee-row[data-direction="right"] .marquee-track {
+    animation-direction: reverse;
+  }
+
+  @keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); } /* Assumes track is duplicated */
+  }
+
+  .marquee-card {
     position: relative;
-    flex: 0 0 var(--murmur-card-width-desktop, 320px);
-    height: var(--murmur-card-height-desktop, 200px);
-    border-radius: var(--murmur-card-radius, 22px);
+    flex: 0 0 300px;
+    height: 400px;
+    border-radius: 1rem;
     overflow: hidden;
     text-decoration: none;
-    color: inherit;
-    isolation: isolate;
-    box-shadow: 0 20px 40px rgba(5, 7, 20, var(--murmur-card-shadow-alpha, 0.55));
-    transition: transform var(--murmur-card-transition-desktop, 0.36s) ease, box-shadow 0.4s ease, opacity 0.3s ease;
-    background: rgba(6, 9, 24, 0.6);
-    opacity: 0.85;
-    will-change: transform, opacity;
+    color: white;
+    background: #1e293b;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
   }
 
-  .murmur-card.in-view {
-    opacity: 1;
-  }
-
-  .murmur-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(140deg, rgba(7, 8, 20, 0.9), rgba(5, 7, 19, 0.15));
-    mix-blend-mode: screen;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    z-index: 1;
-  }
-
-  .murmur-card:hover {
-    transform: translateY(-8px) scale(var(--murmur-card-hover-scale, 1.05));
-    box-shadow: 0 28px 55px rgba(3, 5, 12, 0.75);
-  }
-
-  .murmur-card:hover::after {
-    opacity: 1;
-  }
-
-  .murmur-card img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--murmur-card-transition-desktop, 0.36s) ease;
-    z-index: 0;
-    will-change: transform;
-  }
-
-  .murmur-card:hover img {
-    transform: scale(var(--murmur-card-hover-scale, 1.05));
-  }
-
-  .murmur-card-placeholder {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 0.85rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12), rgba(7, 8, 20, 0.95));
-  }
-
-  .murmur-card-tag {
-    position: absolute;
-    left: 18px;
-    bottom: 16px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(4, 7, 20, 0.78);
-    border: 1px solid rgba(255, 255, 255, var(--murmur-card-border-alpha, 0.18));
-    color: #fff;
+  .marquee-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
     z-index: 2;
   }
 
-  .murmur-card-ring {
+  .card-image {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .marquee-card:hover .card-image img {
+    transform: scale(1.1);
+  }
+
+  .placeholder-image {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, #334155, #475569);
+  }
+
+  .card-info {
     position: absolute;
-    inset: 12px;
-    border-radius: var(--murmur-card-ring-radius, 28px);
-    border: var(--murmur-card-ring-width, 1px) solid rgba(255, 255, 255, var(--murmur-card-ring-opacity, 0));
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-    opacity: var(--murmur-card-ring-opacity, 0);
-    z-index: 1;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
   }
 
-  .murmur-card:hover .murmur-card-ring {
-    opacity: calc(var(--murmur-card-ring-opacity, 0) * 1.15);
+  .card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
   }
 
-  /* ═══ RESPONSIVE ═══ */
-  @media (max-width: 1024px) {
-    .murmur-copy {
-      width: 100%;
-    }
+  .card-arrow {
+    font-size: 1.25rem;
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .marquee-card:hover .card-arrow {
+    transform: translateX(5px);
   }
 
   @media (max-width: 768px) {
-    .murmur-sky {
-      height: calc(var(--murmur-sky-height, 45vh) * 0.9);
-      top: var(--murmur-sky-offset-mobile, 0px);
+    .hero-heading {
+      font-size: 3rem;
     }
-
-    .murmur-inner {
-      padding: calc(var(--murmur-hero-pad-top, 96px) * 0.55) 18px 80px;
-    }
-
-    .murmur-copy {
-      transform: translate(var(--murmur-copy-offset-x-mobile, 0px), var(--murmur-copy-offset-y-mobile, 0px));
-      text-align: center;
-      margin: 0 auto;
-    }
-
-    .murmur-cta {
-      font-size: 15px;
-      padding: 14px 32px;
-      min-height: 52px;
-    }
-
-    .murmur-streams {
-      min-height: var(--murmur-marquee-height-mobile, 320px);
-      margin-left: -18px;
-      margin-right: -18px;
-      width: calc(100% + 36px);
-      max-width: calc(100vw);
-    }
-
-    .murmur-card {
-      flex-basis: var(--murmur-card-width-mobile, 260px);
-      height: var(--murmur-card-height-mobile, 180px);
-      transition-duration: var(--murmur-card-transition-mobile, 0.3s);
-    }
-
-    .murmur-card img {
-      transition-duration: var(--murmur-card-transition-mobile, 0.3s);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .murmur-stream-track {
-      animation-play-state: paused;
+    .marquee-card {
+      flex: 0 0 240px;
+      height: 320px;
     }
   }
 </style>
 
 <script>
-(() => {
-  'use strict';
-
-  const sectionId = "{{ section.id }}";
-  const root = document.getElementById(`murmur-${sectionId}`);
-  if (!root) return;
-
-  const canvas = root.querySelector('.murmur-sky canvas');
-  if (!canvas) return;
-
-  const prefersReduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  if (prefersReduced && prefersReduced.matches) return;
-
-  const isMobileViewport = window.innerWidth < 768;
-  const particleTarget = Math.max(400, Math.floor({{ section.settings.particle_count_thousands | default: 34 | times: 1000 }} * (isMobileViewport ? 0.45 : 1)));
-
-  const config = {
-    particleCount: particleTarget,
-    mouseRadius: {{ section.settings.perception_radius | default: 80 }},
-    density: {{ section.settings.point_opacity | default: 70 | divided_by: 100.0 }},
-    pointSize: {{ section.settings.point_size | default: 4 }},
-    maxSpeed: {{ section.settings.max_speed | default: 1.1 }},
-    turnSpeed: {{ section.settings.turn_speed | default: 4 }},
-    colorMode: "{{ section.settings.color_mode | default: 'color' }}",
-    hueBase: {{ section.settings.hue_base | default: 210 }},
-    hueSpread: {{ section.settings.hue_spread | default: 40 }},
-    saturation: {{ section.settings.saturation_percent | default: 75 }},
-    lightnessMin: {{ section.settings.lightness_min | default: 35 }},
-    lightnessMax: {{ section.settings.lightness_max | default: 80 }}
-  };
-
-  config.flowSpeed = Math.min(0.004, 0.001 + (config.turnSpeed / 20) * 0.003);
-  config.gridSize = 22;
-  config.cellSize = 16;
-  config.flowForce = 0.07;
-  config.damping = 0.95;
-  config.trailFade = 0.055;
-  config.density = Math.min(1, Math.max(0.18, config.density));
-  config.pointSize = Math.max(1, config.pointSize);
-  config.mouseRadius = Math.max(60, config.mouseRadius);
-
-  class Particle {
-    constructor(x, y, canvas, color) {
-      this.x = x;
-      this.y = y;
-      this.canvas = canvas;
-      this.color = color;
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = (Math.random() - 0.5) * 0.6;
-    }
-
-    update(flowField, gridCols, gridRows, config, mouse) {
-      if (!flowField || !flowField.length) return;
-      const col = Math.max(0, Math.min(gridCols - 1, Math.floor(this.x / config.gridSize)));
-      const row = Math.max(0, Math.min(gridRows - 1, Math.floor(this.y / config.gridSize)));
-      const idx = col + row * gridCols;
-      const flow = flowField[idx];
-      if (flow !== undefined) {
-        this.vx += Math.cos(flow) * config.flowForce;
-        this.vy += Math.sin(flow) * config.flowForce;
-      }
-
-      if (mouse.active) {
-        const dx = this.x - mouse.x;
-        const dy = this.y - mouse.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        if (dist < config.mouseRadius) {
-          const force = (config.mouseRadius - dist) / config.mouseRadius;
-          this.vx += (dx / dist) * force * 1.8;
-          this.vy += (dy / dist) * force * 1.8;
-        }
-      }
-
-      this.vx *= config.damping;
-      this.vy *= config.damping;
-
-      const speed = Math.hypot(this.vx, this.vy);
-      if (speed > config.maxSpeed) {
-        this.vx = (this.vx / speed) * config.maxSpeed;
-        this.vy = (this.vy / speed) * config.maxSpeed;
-      }
-
-      this.x += this.vx;
-      this.y += this.vy;
-
-      const limitX = this.canvas.width + config.pointSize;
-      const limitY = this.canvas.height + config.pointSize;
-      if (this.x < -config.pointSize) this.x = limitX;
-      if (this.x > limitX) this.x = -config.pointSize;
-      if (this.y < -config.pointSize) this.y = limitY;
-      if (this.y > limitY) this.y = -config.pointSize;
-    }
-  }
-
-  function hslToRgb(h, s, l) {
-    h = ((h % 360) + 360) % 360;
-    s = Math.min(100, Math.max(0, s)) / 100;
-    l = Math.min(100, Math.max(0, l)) / 100;
-    const k = n => (n + h / 30) % 12;
-    const a = s * Math.min(l, 1 - l);
-    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-    return {
-      r: Math.round(255 * f(0)),
-      g: Math.round(255 * f(8)),
-      b: Math.round(255 * f(4))
-    };
-  }
-
-  class FlowMurmuration {
-    constructor(canvas, config) {
-      this.canvas = canvas;
-      this.ctx = canvas.getContext('2d');
-      this.config = config;
-      this.particles = [];
-      this.flowField = [];
-      this.densityGrid = [];
-      this.mouse = { x: 0, y: 0, active: false };
-      this.time = 0;
-      this.raf = null;
-      this.destroyed = false;
-      this.baseDensityColor = this.computeDensityColor();
-
-      this.boundResize = this.handleResize.bind(this);
-      this.boundMouseMove = this.handleMouseMove.bind(this);
-      this.boundMouseLeave = this.handleMouseLeave.bind(this);
-      this.boundTouchMove = this.handleTouchMove.bind(this);
-      this.boundTouchEnd = this.handleTouchEnd.bind(this);
-
-      this.resizeCanvas();
-      this.seedParticles();
-      this.bindEvents();
-      this.animate();
-    }
-
-    computeDensityColor() {
-      if (this.config.colorMode === 'smoke') {
-        return { r: 255, g: 255, b: 255 };
-      }
-      const light = (this.config.lightnessMin + this.config.lightnessMax) * 0.5;
-      return hslToRgb(this.config.hueBase, this.config.saturation, light);
-    }
-
-    colorForParticle() {
-      if (this.config.colorMode === 'smoke') {
-        const shade = 200 + Math.random() * 55;
-        return { r: shade, g: shade, b: shade };
-      }
-      const hue = this.config.hueBase + (Math.random() - 0.5) * this.config.hueSpread;
-      const spread = Math.max(1, this.config.lightnessMax - this.config.lightnessMin);
-      const lightness = this.config.lightnessMin + Math.random() * spread;
-      return hslToRgb(hue, this.config.saturation, lightness);
-    }
-
-    resizeCanvas() {
-      const rect = this.canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      this.canvas.width = rect.width;
-      this.canvas.height = rect.height;
-      this.updateFlowField(true);
-    }
-
-    seedParticles() {
-      const isMobile = window.innerWidth < 768;
-      const target = Math.max(240, Math.floor(this.config.particleCount * (isMobile ? 0.4 : 1)));
-      this.particles = [];
-      const clusters = Math.max(1, Math.min(4, Math.round(target / 900))) || 3;
-      const radiusBase = Math.min(this.canvas.width, this.canvas.height) * 0.28;
-
-      for (let c = 0; c < clusters; c++) {
-        const cx = Math.random() * this.canvas.width;
-        const cy = Math.random() * this.canvas.height;
-        const count = Math.min(target - this.particles.length, Math.ceil(target / clusters));
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const radius = Math.random() * radiusBase;
-          const x = (cx + Math.cos(angle) * radius + this.canvas.width) % this.canvas.width;
-          const y = (cy + Math.sin(angle) * radius + this.canvas.height) % this.canvas.height;
-          this.particles.push(new Particle(x, y, this.canvas, this.colorForParticle()));
-        }
-      }
-
-      while (this.particles.length < target) {
-        this.particles.push(new Particle(Math.random() * this.canvas.width, Math.random() * this.canvas.height, this.canvas, this.colorForParticle()));
-      }
-    }
-
-    bindEvents() {
-      window.addEventListener('resize', this.boundResize);
-      this.canvas.addEventListener('mousemove', this.boundMouseMove);
-      this.canvas.addEventListener('mouseleave', this.boundMouseLeave);
-      this.canvas.addEventListener('touchstart', this.boundTouchMove, { passive: false });
-      this.canvas.addEventListener('touchmove', this.boundTouchMove, { passive: false });
-      this.canvas.addEventListener('touchend', this.boundTouchEnd);
-    }
-
-    handleResize() {
-      if (this.destroyed) return;
-      clearTimeout(this.resizeTimer);
-      this.resizeTimer = setTimeout(() => {
-        this.resizeCanvas();
-        this.seedParticles();
-      }, 140);
-    }
-
-    handleMouseMove(event) {
-      const rect = this.canvas.getBoundingClientRect();
-      this.mouse.x = event.clientX - rect.left;
-      this.mouse.y = event.clientY - rect.top;
-      this.mouse.active = true;
-    }
-
-    handleMouseLeave() {
-      this.mouse.active = false;
-    }
-
-    handleTouchMove(event) {
-      event.preventDefault();
-      const rect = this.canvas.getBoundingClientRect();
-      const touch = event.touches[0];
-      if (!touch) return;
-      this.mouse.x = touch.clientX - rect.left;
-      this.mouse.y = touch.clientY - rect.top;
-      this.mouse.active = true;
-    }
-
-    handleTouchEnd() {
-      this.mouse.active = false;
-    }
-
-    updateFlowField(force) {
-      const columns = Math.max(1, Math.ceil(this.canvas.width / this.config.gridSize));
-      const rows = Math.max(1, Math.ceil(this.canvas.height / this.config.gridSize));
-      const total = columns * rows;
-      if (!this.flowField || this.flowField.length !== total) {
-        this.flowField = new Array(total).fill(0);
-      } else if (force) {
-        this.flowField.fill(0);
-      }
-      this.gridCols = columns;
-      this.gridRows = rows;
-
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < columns; x++) {
-          const idx = x + y * columns;
-          this.flowField[idx] = Math.cos(x * 0.05 + this.time) * Math.sin(y * 0.045 + this.time) * Math.PI;
-        }
-      }
-    }
-
-    animate() {
-      if (this.destroyed) return;
-      this.time += this.config.flowSpeed;
-      this.updateFlowField();
-
-      this.ctx.fillStyle = `rgba(5, 7, 20, ${this.config.trailFade})`;
-      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-      const cols = this.gridCols || Math.max(1, Math.ceil(this.canvas.width / this.config.gridSize));
-      const rows = this.gridRows || Math.max(1, Math.ceil(this.canvas.height / this.config.gridSize));
-      this.particles.forEach(particle => particle.update(this.flowField, cols, rows, this.config, this.mouse));
-
-      this.drawDensity();
-      this.drawParticles();
-
-      this.raf = requestAnimationFrame(() => this.animate());
-    }
-
-    drawDensity() {
-      const cell = this.config.cellSize;
-      const cols = Math.max(1, Math.ceil(this.canvas.width / cell));
-      const rows = Math.max(1, Math.ceil(this.canvas.height / cell));
-      const total = cols * rows;
-      if (!this.densityGrid || this.densityGrid.length !== total) {
-        this.densityGrid = new Array(total).fill(0);
-      } else {
-        this.densityGrid.fill(0);
-      }
-
-      this.particles.forEach((particle) => {
-        const col = Math.floor(particle.x / cell);
-        const row = Math.floor(particle.y / cell);
-        if (col >= 0 && col < cols && row >= 0 && row < rows) {
-          this.densityGrid[col + row * cols]++;
-        }
-      });
-
-      let maxDensity = 0;
-      for (let i = 0; i < total; i++) {
-        if (this.densityGrid[i] > maxDensity) maxDensity = this.densityGrid[i];
-      }
-      if (!maxDensity) return;
-
-      const base = this.baseDensityColor;
-      for (let i = 0; i < total; i++) {
-        const value = this.densityGrid[i];
-        if (!value) continue;
-        const alpha = (value / maxDensity) * this.config.density;
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        this.ctx.fillStyle = `rgba(${base.r}, ${base.g}, ${base.b}, ${Math.min(1, alpha)})`;
-        this.ctx.fillRect(col * cell, row * cell, cell, cell);
-      }
-    }
-
-    drawParticles() {
-      const size = this.config.pointSize;
-      const half = size * 0.5;
-      this.particles.forEach((particle) => {
-        this.ctx.fillStyle = `rgba(${particle.color.r}, ${particle.color.g}, ${particle.color.b}, 0.35)`;
-        this.ctx.fillRect(particle.x - half, particle.y - half, size, size);
-      });
-    }
-
-    destroy() {
-      if (this.destroyed) return;
-      this.destroyed = true;
-      cancelAnimationFrame(this.raf);
-      window.removeEventListener('resize', this.boundResize);
-      this.canvas.removeEventListener('mousemove', this.boundMouseMove);
-      this.canvas.removeEventListener('mouseleave', this.boundMouseLeave);
-      this.canvas.removeEventListener('touchstart', this.boundTouchMove);
-      this.canvas.removeEventListener('touchmove', this.boundTouchMove);
-      this.canvas.removeEventListener('touchend', this.boundTouchEnd);
-      if (this.resizeTimer) clearTimeout(this.resizeTimer);
-      this.particles = [];
-      this.flowField = [];
-      this.densityGrid = [];
-      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-  }
-
-  if (canvas.__murmurInstance) {
-    canvas.__murmurInstance.destroy();
-  }
-  const murmuration = new FlowMurmuration(canvas, config);
-  canvas.__murmurInstance = murmuration;
-
-  let removeMotionListener = null;
-
-  const cleanup = () => {
-    if (canvas.__murmurInstance) {
-      canvas.__murmurInstance.destroy();
-      canvas.__murmurInstance = null;
-    }
-    document.removeEventListener('shopify:section:unload', handleSectionUnload);
-    if (removeMotionListener) {
-      removeMotionListener();
-      removeMotionListener = null;
-    }
-  };
-
-  function handleSectionUnload(event) {
-    if (event.detail.sectionId === sectionId) {
-      cleanup();
-    }
-  }
-
-  document.addEventListener('shopify:section:unload', handleSectionUnload);
-
-  if (prefersReduced && (prefersReduced.addEventListener || prefersReduced.addListener)) {
-    const onMotionChange = (event) => {
-      if (event.matches) {
-        cleanup();
-      }
+  (function() {
+    const canvas = document.getElementById('canvas-{{ section.id }}');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let birds = [];
+    
+    // Configuration
+    const config = {
+      birdCount: 1500, // High count for murmuration
+      perceptionRadius: 100,
+      separationDist: 25,
+      cohesionForce: 0.005,
+      alignmentForce: 0.05,
+      separationForce: 0.05,
+      maxSpeed: 4,
+      maxForce: 0.1,
+      mouseRepulsionRadius: 200,
+      mouseRepulsionForce: 0.2,
+      color: 'rgba(255, 255, 255, 0.8)'
     };
 
-    if (prefersReduced.addEventListener) {
-      prefersReduced.addEventListener('change', onMotionChange);
-      removeMotionListener = () => prefersReduced.removeEventListener('change', onMotionChange);
-    } else {
-      prefersReduced.addListener(onMotionChange);
-      removeMotionListener = () => prefersReduced.removeListener(onMotionChange);
-    }
-  }
-})();
-</script>
+    let mouse = { x: -1000, y: -1000 };
 
-<script>
-(() => {
-  const sectionId = "{{ section.id }}";
-  const section = document.getElementById(`murmur-${sectionId}`);
-  if (!section) return;
-
-  const prefersReduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  if (prefersReduced && prefersReduced.matches) return;
-
-  const streams = section.querySelectorAll('.murmur-stream');
-  if (!streams.length) return;
-
-  class DragMarquee {
-    constructor(stream) {
-      this.stream = stream;
-      this.track = stream.querySelector('.murmur-stream-track');
-      this.direction = stream.dataset.direction === 'right' ? 1 : -1;
-      this.duration = Math.max(parseFloat(stream.dataset.speed) || 32, 4);
-      this.offset = 0;
-      this.velocity = 0;
-      this.baseVelocity = 0;
-      this.dragVelocity = 0;
-      this.dragging = false;
-      this.pointerId = null;
-      this.lastPointerX = 0;
-      this.lastFrame = performance.now();
-      this.lastDragTime = this.lastFrame;
-      this.resizeTimer = null;
-      this.contentWidth = 0;
-      this.raf = null;
-      this.active = Boolean(this.track);
-      if (!this.active) return;
-
-      this.boundPointerDown = this.onPointerDown.bind(this);
-      this.boundPointerMove = this.onPointerMove.bind(this);
-      this.boundPointerUp = this.onPointerUp.bind(this);
-      this.boundPointerCancel = this.onPointerCancel.bind(this);
-      this.boundResize = this.handleResize.bind(this);
-
-      this.syncWidths();
-      this.start();
-    }
-
-    start() {
-      if (!this.active) return;
-      this.stream.addEventListener('pointerdown', this.boundPointerDown);
-      this.stream.addEventListener('pointermove', this.boundPointerMove);
-      this.stream.addEventListener('pointerup', this.boundPointerUp);
-      this.stream.addEventListener('pointercancel', this.boundPointerCancel);
-      window.addEventListener('blur', this.boundPointerCancel);
-      window.addEventListener('resize', this.boundResize);
-      this.raf = requestAnimationFrame(() => this.loop());
-    }
-
-    syncWidths() {
-      if (!this.active) return;
-      const width = this.track.scrollWidth;
-      this.contentWidth = width > 0 ? width / 2 : 0;
-      const distance = this.contentWidth || width;
-      const durationMs = this.duration * 1000;
-      this.baseVelocity = durationMs > 0 ? (this.direction * distance) / durationMs : 0;
-      if (!this.dragging) {
-        this.velocity = this.baseVelocity;
-      }
-    }
-
-    loop() {
-      this.raf = requestAnimationFrame(() => this.loop());
-      if (!this.active) return;
-      const now = performance.now();
-      const delta = now - this.lastFrame;
-      this.lastFrame = now;
-      if (this.dragging) return;
-
-      this.offset += this.velocity * delta;
-      this.wrapOffset();
-      this.applyOffset();
-      const easing = 0.08;
-      this.velocity += (this.baseVelocity - this.velocity) * easing;
-    }
-
-    onPointerDown(event) {
-      if (!this.active) return;
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      this.dragging = true;
-      this.pointerId = event.pointerId;
-      this.lastPointerX = event.clientX;
-      this.lastDragTime = performance.now();
-      this.dragVelocity = 0;
-      this.stream.classList.add('is-dragging');
-      if (this.stream.setPointerCapture) {
-        this.stream.setPointerCapture(event.pointerId);
-      }
-    }
-
-    onPointerMove(event) {
-      if (!this.dragging || (this.pointerId !== null && event.pointerId !== this.pointerId)) return;
-      const now = performance.now();
-      const dx = event.clientX - this.lastPointerX;
-      this.lastPointerX = event.clientX;
-      this.offset += dx;
-      this.wrapOffset();
-      this.applyOffset();
-      const delta = now - this.lastDragTime;
-      this.lastDragTime = now;
-      if (delta > 0) {
-        this.dragVelocity = dx / delta;
-      }
-    }
-
-    onPointerUp(event) {
-      if (!this.dragging || (this.pointerId !== null && event.pointerId !== this.pointerId)) return;
-      this.finishDrag();
-    }
-
-    onPointerCancel() {
-      if (!this.dragging) return;
-      this.finishDrag(true);
-    }
-
-    finishDrag(skipInertia = false) {
-      this.dragging = false;
-      this.stream.classList.remove('is-dragging');
-      if (this.pointerId !== null && this.stream.releasePointerCapture) {
-        this.stream.releasePointerCapture(this.pointerId);
-      }
-      this.pointerId = null;
-      if (!skipInertia) {
-        this.velocity = this.dragVelocity;
-      }
-    }
-
-    handleResize() {
-      if (!this.active) return;
-      clearTimeout(this.resizeTimer);
-      this.resizeTimer = setTimeout(() => this.syncWidths(), 180);
-    }
-
-    wrapOffset() {
-      const width = this.contentWidth;
-      if (!width) return;
-      while (this.offset <= -width) {
-        this.offset += width;
-      }
-      while (this.offset >= width) {
-        this.offset -= width;
-      }
-    }
-
-    applyOffset() {
-      if (!this.active) return;
-      this.track.style.transform = `translateX(${this.offset}px)`;
-    }
-
-    destroy() {
-      if (!this.active) return;
-      cancelAnimationFrame(this.raf);
-      this.stream.removeEventListener('pointerdown', this.boundPointerDown);
-      this.stream.removeEventListener('pointermove', this.boundPointerMove);
-      this.stream.removeEventListener('pointerup', this.boundPointerUp);
-      this.stream.removeEventListener('pointercancel', this.boundPointerCancel);
-      window.removeEventListener('blur', this.boundPointerCancel);
-      window.removeEventListener('resize', this.boundResize);
-      if (this.resizeTimer) clearTimeout(this.resizeTimer);
-      if (this.pointerId !== null && this.stream.releasePointerCapture) {
-        this.stream.releasePointerCapture(this.pointerId);
-      }
-      this.track.style.transform = '';
-      this.stream.classList.remove('is-dragging');
-      this.dragging = false;
-      this.pointerId = null;
-      this.active = false;
-    }
-  }
-
-  const controllers = [];
-  streams.forEach((stream) => {
-    const controller = new DragMarquee(stream);
-    if (controller.active) {
-      controllers.push(controller);
-    }
-  });
-
-  const handleSectionUnload = (event) => {
-    if (event.detail.sectionId !== sectionId) return;
-    controllers.forEach((controller) => controller.destroy());
-    controllers.length = 0;
-    document.removeEventListener('shopify:section:unload', handleSectionUnload);
-  };
-
-  document.addEventListener('shopify:section:unload', handleSectionUnload);
-})();
-</script>
-
-<script>
-(() => {
-  'use strict';
-
-  const sectionId = "{{ section.id }}";
-  const section = document.getElementById(`murmur-${sectionId}`);
-  if (!section) return;
-
-  const prefersReduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  if (prefersReduced && prefersReduced.matches) return;
-
-  const cards = section.querySelectorAll('.murmur-card');
-  if (!cards.length) return;
-
-  // Scroll-based animation controller
-  class ScrollEffects {
-    constructor(cards, section) {
-      this.cards = Array.from(cards);
-      this.section = section;
-      this.lastScrollY = window.scrollY;
-      this.ticking = false;
-
-      this.boundHandleScroll = this.handleScroll.bind(this);
-      this.init();
-    }
-
-    init() {
-      window.addEventListener('scroll', this.boundHandleScroll, { passive: true });
-      // Initial check
-      this.updateCards();
-    }
-
-    handleScroll() {
-      this.lastScrollY = window.scrollY;
-      if (!this.ticking) {
-        window.requestAnimationFrame(() => {
-          this.updateCards();
-          this.ticking = false;
-        });
-        this.ticking = true;
-      }
-    }
-
-    updateCards() {
-      const sectionRect = this.section.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const viewportCenter = viewportHeight / 2;
-
-      // Check if section is in viewport
-      if (sectionRect.bottom < 0 || sectionRect.top > viewportHeight) {
-        return;
+    class Bird {
+      constructor() {
+        this.position = {
+          x: Math.random() * width,
+          y: Math.random() * height
+        };
+        this.velocity = {
+          x: Math.random() * 2 - 1,
+          y: Math.random() * 2 - 1
+        };
+        this.acceleration = { x: 0, y: 0 };
       }
 
-      this.cards.forEach((card) => {
-        const rect = card.getBoundingClientRect();
-        const cardCenter = rect.top + rect.height / 2;
-        const distanceFromCenter = Math.abs(cardCenter - viewportCenter);
-        const maxDistance = viewportHeight / 2;
+      edges() {
+        if (this.position.x > width) this.position.x = 0;
+        else if (this.position.x < 0) this.position.x = width;
+        if (this.position.y > height) this.position.y = 0;
+        else if (this.position.y < 0) this.position.y = height;
+      }
 
-        // Calculate proximity (1 = centered, 0 = far)
-        const proximity = Math.max(0, 1 - (distanceFromCenter / maxDistance));
-
-        // Apply opacity based on proximity
-        if (proximity > 0.3) {
-          card.classList.add('in-view');
-        } else {
-          card.classList.remove('in-view');
+      align(boids) {
+        let steering = { x: 0, y: 0 };
+        let total = 0;
+        for (let other of boids) {
+          let d = Math.hypot(this.position.x - other.position.x, this.position.y - other.position.y);
+          if (other !== this && d < config.perceptionRadius) {
+            steering.x += other.velocity.x;
+            steering.y += other.velocity.y;
+            total++;
+          }
         }
-
-        // Subtle parallax effect on scroll
-        const scrollSpeed = 0.03;
-        const offset = (cardCenter - viewportCenter) * scrollSpeed;
-
-        // Only apply if card is in reasonable viewport range
-        // Don't override transform if parent is being dragged
-        const parentStream = card.closest('.murmur-stream');
-        if (rect.top < viewportHeight && rect.bottom > 0 && !parentStream?.classList.contains('is-dragging')) {
-          card.style.transform = `translateY(${offset}px)`;
+        if (total > 0) {
+          steering.x /= total;
+          steering.y /= total;
+          // set mag to maxSpeed
+          let mag = Math.hypot(steering.x, steering.y);
+          steering.x = (steering.x / mag) * config.maxSpeed;
+          steering.y = (steering.y / mag) * config.maxSpeed;
+          
+          steering.x -= this.velocity.x;
+          steering.y -= this.velocity.y;
+          // limit to maxForce
+          let steerMag = Math.hypot(steering.x, steering.y);
+          if (steerMag > config.maxForce) {
+            steering.x = (steering.x / steerMag) * config.maxForce;
+            steering.y = (steering.y / steerMag) * config.maxForce;
+          }
         }
-      });
+        return steering;
+      }
+
+      cohesion(boids) {
+        let steering = { x: 0, y: 0 };
+        let total = 0;
+        for (let other of boids) {
+          let d = Math.hypot(this.position.x - other.position.x, this.position.y - other.position.y);
+          if (other !== this && d < config.perceptionRadius) {
+            steering.x += other.position.x;
+            steering.y += other.position.y;
+            total++;
+          }
+        }
+        if (total > 0) {
+          steering.x /= total;
+          steering.y /= total;
+          
+          steering.x -= this.position.x;
+          steering.y -= this.position.y;
+          
+          let mag = Math.hypot(steering.x, steering.y);
+          steering.x = (steering.x / mag) * config.maxSpeed;
+          steering.y = (steering.y / mag) * config.maxSpeed;
+          
+          steering.x -= this.velocity.x;
+          steering.y -= this.velocity.y;
+          
+          let steerMag = Math.hypot(steering.x, steering.y);
+          if (steerMag > config.maxForce) {
+            steering.x = (steering.x / steerMag) * config.maxForce;
+            steering.y = (steering.y / steerMag) * config.maxForce;
+          }
+        }
+        return steering;
+      }
+
+      separation(boids) {
+        let steering = { x: 0, y: 0 };
+        let total = 0;
+        for (let other of boids) {
+          let d = Math.hypot(this.position.x - other.position.x, this.position.y - other.position.y);
+          if (other !== this && d < config.separationDist) {
+            let diff = { x: this.position.x - other.position.x, y: this.position.y - other.position.y };
+            let dist = Math.hypot(diff.x, diff.y);
+            diff.x /= dist; // normalize
+            diff.y /= dist;
+            diff.x /= d; // weight by distance
+            diff.y /= d;
+            steering.x += diff.x;
+            steering.y += diff.y;
+            total++;
+          }
+        }
+        if (total > 0) {
+          steering.x /= total;
+          steering.y /= total;
+          
+          let mag = Math.hypot(steering.x, steering.y);
+          steering.x = (steering.x / mag) * config.maxSpeed;
+          steering.y = (steering.y / mag) * config.maxSpeed;
+          
+          steering.x -= this.velocity.x;
+          steering.y -= this.velocity.y;
+          
+          let steerMag = Math.hypot(steering.x, steering.y);
+          if (steerMag > config.maxForce) {
+            steering.x = (steering.x / steerMag) * config.maxForce;
+            steering.y = (steering.y / steerMag) * config.maxForce;
+          }
+        }
+        return steering;
+      }
+
+      flee(target) {
+        let steering = { x: 0, y: 0 };
+        let d = Math.hypot(this.position.x - target.x, this.position.y - target.y);
+        if (d < config.mouseRepulsionRadius) {
+          let diff = { x: this.position.x - target.x, y: this.position.y - target.y };
+          let dist = Math.hypot(diff.x, diff.y);
+          diff.x /= dist;
+          diff.y /= dist;
+          
+          steering.x = diff.x * config.maxSpeed;
+          steering.y = diff.y * config.maxSpeed;
+          
+          steering.x -= this.velocity.x;
+          steering.y -= this.velocity.y;
+          
+          let steerMag = Math.hypot(steering.x, steering.y);
+          // Stronger force for mouse interaction
+          if (steerMag > config.mouseRepulsionForce) {
+            steering.x = (steering.x / steerMag) * config.mouseRepulsionForce;
+            steering.y = (steering.y / steerMag) * config.mouseRepulsionForce;
+          }
+        }
+        return steering;
+      }
+
+      flock(boids) {
+        // Optimization: Only check nearby boids (Spatial Partitioning would be better for 1000+ boids, 
+        // but for simplicity and <2000 on modern devices, simple loop with distance check is okay-ish, 
+        // but let's implement a simple grid for performance).
+        
+        // Actually, let's just use a subset or simple distance check for now. 
+        // To make it performant, we will only check a random subset of boids if count is high, 
+        // or implement a grid. Let's do a grid.
+        
+        let alignment = this.align(boids);
+        let cohesion = this.cohesion(boids);
+        let separation = this.separation(boids);
+        let fleeing = this.flee(mouse);
+
+        this.acceleration.x += alignment.x * config.alignmentForce;
+        this.acceleration.y += alignment.y * config.alignmentForce;
+        this.acceleration.x += cohesion.x * config.cohesionForce;
+        this.acceleration.y += cohesion.y * config.cohesionForce;
+        this.acceleration.x += separation.x * config.separationForce;
+        this.acceleration.y += separation.y * config.separationForce;
+        this.acceleration.x += fleeing.x * 5; // Strong flee
+        this.acceleration.y += fleeing.y * 5;
+      }
+
+      update() {
+        this.position.x += this.velocity.x;
+        this.position.y += this.velocity.y;
+        this.velocity.x += this.acceleration.x;
+        this.velocity.y += this.acceleration.y;
+        
+        // Limit speed
+        let speed = Math.hypot(this.velocity.x, this.velocity.y);
+        if (speed > config.maxSpeed) {
+          this.velocity.x = (this.velocity.x / speed) * config.maxSpeed;
+          this.velocity.y = (this.velocity.y / speed) * config.maxSpeed;
+        }
+        
+        this.acceleration.x = 0;
+        this.acceleration.y = 0;
+        this.edges();
+      }
+
+      draw(ctx) {
+        let angle = Math.atan2(this.velocity.y, this.velocity.x);
+        ctx.save();
+        ctx.translate(this.position.x, this.position.y);
+        ctx.rotate(angle);
+        
+        // Draw a bird shape (chevron)
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.lineTo(-3, 2);
+        ctx.lineTo(-1, 0);
+        ctx.lineTo(-3, -2);
+        ctx.closePath();
+        
+        ctx.fillStyle = config.color;
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
-    destroy() {
-      window.removeEventListener('scroll', this.boundHandleScroll);
-      this.cards.forEach((card) => {
-        card.classList.remove('in-view');
-        card.style.transform = '';
-      });
+    // Spatial Grid for Performance
+    class Grid {
+      constructor(cellSize) {
+        this.cellSize = cellSize;
+        this.cells = {};
+      }
+      
+      clear() {
+        this.cells = {};
+      }
+      
+      add(bird) {
+        const x = Math.floor(bird.position.x / this.cellSize);
+        const y = Math.floor(bird.position.y / this.cellSize);
+        const key = `${x},${y}`;
+        if (!this.cells[key]) this.cells[key] = [];
+        this.cells[key].push(bird);
+      }
+      
+      getNearby(bird) {
+        const x = Math.floor(bird.position.x / this.cellSize);
+        const y = Math.floor(bird.position.y / this.cellSize);
+        let nearby = [];
+        
+        for (let i = -1; i <= 1; i++) {
+          for (let j = -1; j <= 1; j++) {
+            const key = `${x+i},${y+j}`;
+            if (this.cells[key]) {
+              nearby = nearby.concat(this.cells[key]);
+            }
+          }
+        }
+        return nearby;
+      }
     }
-  }
 
-  const scrollEffects = new ScrollEffects(cards, section);
+    const grid = new Grid(config.perceptionRadius);
 
-  // Cleanup on section unload
-  const handleSectionUnload = (event) => {
-    if (event.detail.sectionId !== sectionId) return;
-    scrollEffects.destroy();
-    document.removeEventListener('shopify:section:unload', handleSectionUnload);
-  };
+    function init() {
+      resize();
+      birds = [];
+      for (let i = 0; i < config.birdCount; i++) {
+        birds.push(new Bird());
+      }
+      animate();
+    }
 
-  document.addEventListener('shopify:section:unload', handleSectionUnload);
-})();
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      
+      grid.clear();
+      for (let bird of birds) {
+        grid.add(bird);
+      }
+
+      for (let bird of birds) {
+        let nearby = grid.getNearby(bird);
+        bird.flock(nearby);
+        bird.update();
+        bird.draw(ctx);
+      }
+      
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    
+    // Initialize
+    init();
+
+    // Marquee Logic (JS Fallback/Enhancement)
+    const rows = document.querySelectorAll('.marquee-row');
+    rows.forEach(row => {
+      const speed = parseInt(row.dataset.speed);
+      const track = row.querySelector('.marquee-track');
+      // Set CSS variable for duration based on content width if needed, 
+      // but for now we rely on the CSS animation.
+      // To make it truly infinite without gaps, we need to ensure we have enough duplicates.
+      // The liquid loop repeats 4 times, which should be enough for most screens.
+      
+      // Adjust speed
+      track.style.setProperty('--duration', `${speed}s`);
+    });
+
+  })();
 </script>
-
 
 {% schema %}
 {
-  "name": "Murmuration hero",
+  "name": "Starlings Hero",
   "settings": [
-    { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "COMPLEX SYSTEMS" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "The Science of Murmuration" },
-    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Watch how simple rules create complex beauty. Each particle coordinates with 7 neighbors—just like real starlings—creating fluid, unified movements through local interactions alone. No central leader. Pure emergence." },
-    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Talk to us" },
-    { "type": "url", "id": "cta_link", "label": "CTA link" },
-    { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
-
-    { "type": "header", "content": "Copy layout" },
-    { "type": "color", "id": "copy_color", "label": "Heading & CTA colour", "default": "#ffffff" },
-    { "type": "color", "id": "subcopy_color", "label": "Subcopy colour", "default": "#e8eeff" },
-    { "type": "select", "id": "copy_align", "label": "Copy alignment", "default": "left", "options": [
-      { "value": "left", "label": "Left" },
-      { "value": "center", "label": "Center" },
-      { "value": "right", "label": "Right" }
-    ]},
-    { "type": "range", "id": "copy_width", "label": "Copy width (%)", "min": 30, "max": 100, "step": 5, "default": 60 },
-    { "type": "range", "id": "copy_zindex", "label": "Copy z-index", "min": 5, "max": 40, "step": 1, "default": 12 },
-    { "type": "range", "id": "copy_offset_x_desktop", "label": "Copy horizontal offset (desktop px)", "min": -300, "max": 300, "step": 10, "default": 0 },
-    { "type": "range", "id": "copy_offset_y_desktop", "label": "Copy vertical offset (desktop px)", "min": -300, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "copy_offset_x_mobile", "label": "Copy horizontal offset (mobile px)", "min": -200, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "copy_offset_y_mobile", "label": "Copy vertical offset (mobile px)", "min": -300, "max": 200, "step": 5, "default": 0 },
-
-    { "type": "header", "content": "Copy spacing & typography" },
-    { "type": "range", "id": "gap_pretitle_heading", "label": "Pretitle → heading (px)", "min": 0, "max": 60, "step": 2, "default": 14 },
-    { "type": "range", "id": "gap_heading_subcopy", "label": "Heading → subcopy (px)", "min": 0, "max": 80, "step": 2, "default": 18 },
-    { "type": "range", "id": "gap_subcopy_cta", "label": "Subcopy → CTA (px)", "min": 0, "max": 80, "step": 2, "default": 16 },
-    { "type": "range", "id": "gap_copy_marquee", "label": "Copy → marquee (px)", "min": 0, "max": 120, "step": 4, "default": 40 },
-    { "type": "range", "id": "gap_marquee_rows", "label": "Between marquee rows (px)", "min": 8, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "pretitle_size", "label": "Pretitle size (rem)", "min": 0.6, "max": 1.4, "step": 0.1, "default": 0.9 },
-    { "type": "range", "id": "heading_size_min", "label": "Heading size min (rem)", "min": 1.8, "max": 3.4, "step": 0.1, "default": 2.4 },
-    { "type": "range", "id": "heading_size_max", "label": "Heading size max (rem)", "min": 3.6, "max": 6.4, "step": 0.1, "default": 4.7 },
-    { "type": "range", "id": "subcopy_size", "label": "Subcopy size (rem)", "min": 0.9, "max": 1.6, "step": 0.1, "default": 1.1 },
-
-    { "type": "header", "content": "Hero layout" },
-    { "type": "range", "id": "padding_top_dynamic", "label": "Hero padding top (px)", "min": 40, "max": 200, "step": 5, "default": 95 },
-    { "type": "range", "id": "hero_min_height", "label": "Hero min-height (vh)", "min": 80, "max": 120, "step": 1, "default": 100 },
-    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 25, "max": 70, "step": 1, "default": 45 },
-    { "type": "range", "id": "sky_offset_desktop", "label": "Sky offset from header (desktop px)", "min": 0, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "sky_offset_mobile", "label": "Sky offset from header (mobile px)", "min": 0, "max": 160, "step": 5, "default": 0 },
-    { "type": "range", "id": "sky_fade_opacity", "label": "Sky fade opacity (%)", "min": 0, "max": 80, "step": 5, "default": 35 },
-
-    { "type": "header", "content": "Marquee layout" },
-    { "type": "range", "id": "marquee_total_height_desktop", "label": "Marquee height desktop (px)", "min": 160, "max": 420, "step": 10, "default": 260 },
-    { "type": "range", "id": "marquee_total_height_mobile", "label": "Marquee height mobile (px)", "min": 220, "max": 520, "step": 10, "default": 320 },
-    { "type": "range", "id": "marquee_margin_top", "label": "Marquee margin top (px)", "min": 0, "max": 80, "step": 5, "default": 25 },
-    { "type": "range", "id": "marquee_speed_top_row", "label": "Top row duration (s)", "min": 12, "max": 80, "step": 2, "default": 28 },
-    { "type": "range", "id": "marquee_speed_bottom_row", "label": "Bottom row duration (s)", "min": 12, "max": 80, "step": 2, "default": 34 },
-    { "type": "range", "id": "marquee_gap_between_rows", "label": "Gap between rows (px)", "min": 8, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "marquee_fade_percent", "label": "Edge fade (%)", "min": 0, "max": 25, "step": 1, "default": 10 },
-
-    { "type": "header", "content": "Tile styling" },
-    { "type": "range", "id": "tile_radius", "label": "Tile radius (px)", "min": 6, "max": 60, "step": 2, "default": 22 },
-    { "type": "range", "id": "tile_ring_radius", "label": "Inner ring radius (px)", "min": 8, "max": 80, "step": 2, "default": 28 },
-    { "type": "range", "id": "tile_shadow_strength", "label": "Tile shadow (%)", "min": 0, "max": 100, "step": 5, "default": 55 },
-    { "type": "range", "id": "tile_border_opacity", "label": "Tag border opacity (%)", "min": 0, "max": 80, "step": 5, "default": 20 },
-    { "type": "checkbox", "id": "tile_show_inner_ring", "label": "Show inner ring", "default": true },
-    { "type": "range", "id": "card_ring_opacity", "label": "Inner ring opacity (%)", "min": 0, "max": 60, "step": 2, "default": 24 },
-    { "type": "range", "id": "card_ring_border_width", "label": "Inner ring border (px)", "min": 0, "max": 5, "step": 0.5, "default": 1 },
-    { "type": "range", "id": "tile_image_scale_on_hover", "label": "Image hover scale (%)", "min": 0, "max": 20, "step": 1, "default": 6 },
-    { "type": "range", "id": "tile_inertia_desktop", "label": "Hover inertia desktop (ms)", "min": 100, "max": 800, "step": 20, "default": 360 },
-    { "type": "range", "id": "tile_inertia_mobile", "label": "Hover inertia mobile (ms)", "min": 80, "max": 800, "step": 20, "default": 300 },
-    { "type": "range", "id": "tile_width_desktop", "label": "Tile width desktop (px)", "min": 180, "max": 420, "step": 10, "default": 320 },
-    { "type": "range", "id": "tile_height_desktop", "label": "Tile height desktop (px)", "min": 140, "max": 320, "step": 10, "default": 200 },
-    { "type": "range", "id": "tile_width_mobile", "label": "Tile width mobile (px)", "min": 140, "max": 360, "step": 10, "default": 260 },
-    { "type": "range", "id": "tile_height_mobile", "label": "Tile height mobile (px)", "min": 120, "max": 260, "step": 10, "default": 180 },
-    { "type": "range", "id": "tile_spacing", "label": "Tile spacing (px)", "min": 8, "max": 40, "step": 2, "default": 18 },
-
-    { "type": "header", "content": "Flock styling" },
-    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "color", "options": [
-      { "value": "color", "label": "Color" },
-      { "value": "smoke", "label": "Smoke (White)" }
-    ]},
-    { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 8, "max": 70, "step": 2, "default": 34 },
-    { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
-    { "type": "range", "id": "range_y", "label": "Vertical span", "min": 600, "max": 1400, "step": 50, "default": 900 },
-    { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
-    { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
-    { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 70 },
-    { "type": "range", "id": "hue_base", "label": "Hue base (0-360)", "min": 0, "max": 360, "step": 5, "default": 210 },
-    { "type": "range", "id": "hue_spread", "label": "Hue spread", "min": 0, "max": 180, "step": 5, "default": 40 },
-    { "type": "range", "id": "saturation_percent", "label": "Saturation (%)", "min": 0, "max": 100, "step": 5, "default": 75 },
-    { "type": "range", "id": "lightness_min", "label": "Lightness min (%)", "min": 0, "max": 100, "step": 5, "default": 35 },
-    { "type": "range", "id": "lightness_max", "label": "Lightness max (%)", "min": 0, "max": 100, "step": 5, "default": 80 },
-
-    { "type": "header", "content": "Murmuration behavior (Scientific)" },
-    { "type": "range", "id": "neighbor_count", "label": "Neighbors tracked (7 is optimal)", "min": 3, "max": 15, "step": 1, "default": 7, "info": "Starlings coordinate with ~7 nearest neighbors" },
-    { "type": "range", "id": "perception_radius", "label": "Perception radius", "min": 40, "max": 200, "step": 10, "default": 80 },
-    { "type": "range", "id": "separation_force", "label": "Separation force (%)", "min": 0, "max": 50, "step": 1, "default": 15, "info": "Avoid collision" },
-    { "type": "range", "id": "alignment_force", "label": "Alignment force (%)", "min": 0, "max": 50, "step": 1, "default": 12, "info": "Match neighbor direction" },
-    { "type": "range", "id": "cohesion_force", "label": "Cohesion force (%)", "min": 0, "max": 50, "step": 1, "default": 8, "info": "Stay with group" },
-    { "type": "range", "id": "predator_avoidance", "label": "Predator avoidance (%)", "min": 0, "max": 100, "step": 5, "default": 25, "info": "Confusion effect strength" },
-    { "type": "range", "id": "turn_speed", "label": "Turn speed (%)", "min": 1, "max": 20, "step": 1, "default": 4 },
-    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.8, "step": 0.1, "default": 1.1 },
-    { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2500 },
-    { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 38 },
-    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 8 }
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "pretitle",
+      "label": "Pretitle",
+      "default": "Welcome to Unbundl"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A Starling's Flight"
+    },
+    {
+      "type": "textarea",
+      "id": "subcopy",
+      "label": "Subcopy",
+      "default": "A starling's flight, known as a murmuration, is a spectacular aerial ballet..."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Label",
+      "default": "Explore Case Studies"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_gradient_start",
+      "label": "Background Start",
+      "default": "#0f172a"
+    },
+    {
+      "type": "color",
+      "id": "bg_gradient_mid",
+      "label": "Background Mid",
+      "default": "#1e293b"
+    },
+    {
+      "type": "color",
+      "id": "bg_gradient_end",
+      "label": "Background End",
+      "default": "#020617"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "default": "#3b82f6"
+    },
+    {
+      "type": "header",
+      "content": "Marquee Settings"
+    },
+    {
+      "type": "range",
+      "id": "speed_top",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "label": "Top Row Speed (s)",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "speed_bottom",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "label": "Bottom Row Speed (s)",
+      "default": 35
+    }
   ],
   "blocks": [
     {
       "type": "card",
-      "name": "Marquee card",
+      "name": "Case Study Card",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Thumbnail" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Case study title" },
-        { "type": "textarea", "id": "caption", "label": "Caption" },
-        { "type": "url", "id": "link", "label": "Link" },
-        { "type": "checkbox", "id": "new_tab", "label": "Open in new tab", "default": false }
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Project Name"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Murmuration hero",
-      "category": "Hero"
+      "name": "Starlings Hero",
+      "blocks": [
+        { "type": "card" },
+        { "type": "card" },
+        { "type": "card" },
+        { "type": "card" }
+      ]
     }
   ]
 }
