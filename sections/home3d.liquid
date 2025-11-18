@@ -37,7 +37,8 @@
   assign inertia_mobile = section.settings.tile_inertia_mobile | default: 300 | divided_by: 1000.0
   assign marquee_speed_top = section.settings.marquee_speed_top_row | default: 28
   assign marquee_speed_bottom = section.settings.marquee_speed_bottom_row | default: 34
-  assign marquee_fade = section.settings.marquee_fade_percent | default: 10
+  assign marquee_fade_percent = section.settings.marquee_fade_percent | default: 10
+  assign marquee_fade_px = marquee_fade_percent | times: 6 | at_least: 18 | at_most: 90
 %}
 
 <section id="murmur-{{ section.id }}" class="murmur-section"
@@ -82,7 +83,7 @@
     --murmur-card-height-desktop: {{ section.settings.tile_height_desktop | default: 200 }}px;
     --murmur-card-width-mobile: {{ section.settings.tile_width_mobile | default: 260 }}px;
     --murmur-card-height-mobile: {{ section.settings.tile_height_mobile | default: 180 }}px;
-    --murmur-marquee-fade: {{ marquee_fade }}%;
+    --murmur-marquee-fade: {{ marquee_fade_px }}px;
   ">
   <div class="murmur-sky" aria-hidden="true">
     <canvas></canvas>
@@ -116,8 +117,8 @@
     {% assign cards = section.blocks | where: 'type', 'card' %}
     {% if cards.size > 0 %}
       <div class="murmur-streams">
-        <div class="murmur-stream murmur-stream--top">
-          <div class="murmur-stream-track" style="--marquee-duration: {{ marquee_speed_top }}s;">
+        <div class="murmur-stream murmur-stream--top" data-direction="left" data-speed="{{ marquee_speed_top }}">
+          <div class="murmur-stream-track">
             {% for i in (1..2) %}
               {% for block in cards %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
@@ -139,8 +140,8 @@
           </div>
         </div>
 
-        <div class="murmur-stream murmur-stream--bottom">
-          <div class="murmur-stream-track" style="--marquee-duration: {{ marquee_speed_bottom }}s;">
+        <div class="murmur-stream murmur-stream--bottom" data-direction="right" data-speed="{{ marquee_speed_bottom }}">
+          <div class="murmur-stream-track">
             {% for i in (1..2) %}
               {% for block in cards reversed %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
@@ -283,18 +284,19 @@
     justify-content: center;
     padding: 14px 36px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #fdd76b, #ff7a9e);
-    color: #050713;
+    background: #2146ff;
+    color: #ffffff;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 16px 32px rgba(33, 70, 255, 0.35);
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
   }
 
   .murmur-cta:hover {
     transform: translateY(-3px);
-    filter: brightness(1.05);
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+    filter: none;
+    background: #3c5dff;
+    box-shadow: 0 22px 45px rgba(33, 70, 255, 0.45);
   }
 
   /* ═══ MARQUEE CARDS ═══ */
@@ -311,17 +313,21 @@
   .murmur-stream {
     position: relative;
     overflow: hidden;
-    mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 var(--murmur-marquee-fade, 10%), #000 calc(100% - var(--murmur-marquee-fade, 10%)), rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0px, #000 var(--murmur-marquee-fade, 60px), #000 calc(100% - var(--murmur-marquee-fade, 60px)), rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0px, #000 var(--murmur-marquee-fade, 60px), #000 calc(100% - var(--murmur-marquee-fade, 60px)), rgba(0,0,0,0) 100%);
   }
 
   .murmur-stream-track {
     display: flex;
     gap: var(--murmur-card-gap, 18px);
-    animation: murmur-marquee-left var(--marquee-duration, 32s) linear infinite;
+    will-change: transform;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
   }
 
-  .murmur-stream--top .murmur-stream-track {
-    animation-name: murmur-marquee-right;
+  .murmur-stream.is-dragging .murmur-stream-track {
+    cursor: grabbing;
   }
 
   .murmur-card {
@@ -414,17 +420,6 @@
 
   .murmur-card:hover .murmur-card-ring {
     opacity: calc(var(--murmur-card-ring-opacity, 0) * 1.15);
-  }
-
-  /* ═══ ANIMATIONS ═══ */
-  @keyframes murmur-marquee-right {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
-
-  @keyframes murmur-marquee-left {
-    from { transform: translateX(-50%); }
-    to   { transform: translateX(0); }
   }
 
   /* ═══ RESPONSIVE ═══ */
@@ -804,11 +799,185 @@
     }
   }
 
+  class DragMarquee {
+    constructor(stream) {
+      this.stream = stream;
+      this.track = stream.querySelector('.murmur-stream-track');
+      this.isReady = Boolean(this.track);
+      if (!this.isReady) return;
+
+      this.direction = stream.dataset.direction === 'right' ? 1 : -1;
+      this.duration = Math.max(parseFloat(stream.dataset.speed) || 32, 4);
+      this.offset = 0;
+      this.velocity = 0;
+      this.targetVelocity = 0;
+      this.baseVelocity = 0;
+      this.dragVelocity = 0;
+      this.dragging = false;
+      this.pointerId = null;
+      this.contentWidth = 0;
+      this.lastPointerX = 0;
+      this.lastTime = performance.now();
+      this.lastDragTime = this.lastTime;
+      this.raf = null;
+      this.resizeTimeout = null;
+
+      this.boundPointerDown = this.onPointerDown.bind(this);
+      this.boundPointerMove = this.onPointerMove.bind(this);
+      this.boundPointerUp = this.onPointerUp.bind(this);
+      this.boundPointerCancel = this.onPointerCancel.bind(this);
+      this.boundResize = this.onResize.bind(this);
+
+      this.init();
+    }
+
+    init() {
+      this.syncWidths();
+      this.velocity = this.baseVelocity;
+      this.targetVelocity = this.baseVelocity;
+      this.applyOffset();
+      this.raf = requestAnimationFrame(() => this.loop());
+      this.stream.addEventListener('pointerdown', this.boundPointerDown);
+      this.stream.addEventListener('pointermove', this.boundPointerMove);
+      this.stream.addEventListener('pointerup', this.boundPointerUp);
+      this.stream.addEventListener('pointercancel', this.boundPointerCancel);
+      window.addEventListener('blur', this.boundPointerCancel);
+      window.addEventListener('resize', this.boundResize);
+      this.deferWidthSync();
+    }
+
+    deferWidthSync() {
+      if (this.resizeTimeout) clearTimeout(this.resizeTimeout);
+      this.resizeTimeout = setTimeout(() => this.syncWidths(), 250);
+    }
+
+    onResize() {
+      this.deferWidthSync();
+    }
+
+    syncWidths() {
+      if (!this.isReady) return;
+      const width = this.track.scrollWidth;
+      this.contentWidth = width > 0 ? width / 2 : 0;
+      const durationMs = this.duration * 1000;
+      const distance = this.contentWidth || width;
+      this.baseVelocity = durationMs > 0 ? (this.direction * distance) / durationMs : 0;
+      if (!this.dragging) {
+        this.targetVelocity = this.baseVelocity;
+      }
+    }
+
+    loop() {
+      this.raf = requestAnimationFrame(() => this.loop());
+      const now = performance.now();
+      const delta = now - this.lastTime;
+      this.lastTime = now;
+      if (this.dragging) return;
+
+      this.velocity += (this.targetVelocity - this.velocity) * 0.08;
+      this.offset += this.velocity * delta;
+      this.wrapOffset();
+      this.applyOffset();
+    }
+
+    onPointerDown(event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      this.dragging = true;
+      this.pointerId = event.pointerId;
+      this.lastPointerX = event.clientX;
+      this.lastDragTime = performance.now();
+      this.dragVelocity = 0;
+      this.stream.classList.add('is-dragging');
+      if (this.stream.setPointerCapture) {
+        this.stream.setPointerCapture(event.pointerId);
+      }
+    }
+
+    onPointerMove(event) {
+      if (!this.dragging || (this.pointerId !== null && event.pointerId !== this.pointerId)) return;
+      const now = performance.now();
+      const dx = event.clientX - this.lastPointerX;
+      this.lastPointerX = event.clientX;
+      this.offset += dx;
+      this.wrapOffset();
+      this.applyOffset();
+      const delta = now - this.lastDragTime;
+      this.lastDragTime = now;
+      if (delta > 0) {
+        this.dragVelocity = dx / delta;
+      }
+    }
+
+    onPointerUp(event) {
+      if (!this.dragging || (this.pointerId !== null && event.pointerId !== this.pointerId)) return;
+      this.finishDrag(true);
+    }
+
+    onPointerCancel() {
+      if (!this.dragging) return;
+      this.finishDrag(false);
+    }
+
+    finishDrag(useInertia) {
+      this.dragging = false;
+      this.stream.classList.remove('is-dragging');
+      if (this.stream.releasePointerCapture && this.pointerId !== null) {
+        this.stream.releasePointerCapture(this.pointerId);
+      }
+      this.pointerId = null;
+      this.velocity = useInertia ? this.dragVelocity : this.baseVelocity;
+      this.targetVelocity = this.baseVelocity;
+    }
+
+    wrapOffset() {
+      const width = this.contentWidth;
+      if (!width) return;
+      while (this.offset <= -width) {
+        this.offset += width;
+      }
+      while (this.offset >= 0) {
+        this.offset -= width;
+      }
+    }
+
+    applyOffset() {
+      if (!this.isReady) return;
+      this.track.style.transform = `translateX(${this.offset}px)`;
+    }
+
+    destroy() {
+      if (!this.isReady) return;
+      cancelAnimationFrame(this.raf);
+      this.stream.removeEventListener('pointerdown', this.boundPointerDown);
+      this.stream.removeEventListener('pointermove', this.boundPointerMove);
+      this.stream.removeEventListener('pointerup', this.boundPointerUp);
+      this.stream.removeEventListener('pointercancel', this.boundPointerCancel);
+      window.removeEventListener('blur', this.boundPointerCancel);
+      window.removeEventListener('resize', this.boundResize);
+      if (this.resizeTimeout) clearTimeout(this.resizeTimeout);
+      if (this.stream.releasePointerCapture && this.pointerId !== null) {
+        this.stream.releasePointerCapture(this.pointerId);
+      }
+      this.track.style.transform = '';
+      this.stream.classList.remove('is-dragging');
+      this.dragging = false;
+      this.pointerId = null;
+    }
+  }
+
   if (canvas.__murmurInstance) {
     canvas.__murmurInstance.destroy();
   }
   const murmuration = new FlowMurmuration(canvas, config);
   canvas.__murmurInstance = murmuration;
+
+  const marqueeControllers = [];
+  root.querySelectorAll('.murmur-stream').forEach((stream) => {
+    const controller = new DragMarquee(stream);
+    if (controller && controller.isReady) {
+      marqueeControllers.push(controller);
+    }
+  });
 
   let removeMotionListener = null;
 
@@ -817,6 +986,8 @@
       canvas.__murmurInstance.destroy();
       canvas.__murmurInstance = null;
     }
+    marqueeControllers.forEach((controller) => controller.destroy());
+    marqueeControllers.length = 0;
     document.removeEventListener('shopify:section:unload', handleSectionUnload);
     if (removeMotionListener) {
       removeMotionListener();
