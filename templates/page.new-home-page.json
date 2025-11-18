@@ -11,6 +11,30 @@
   "sections": {
     "home3d_ecrNHC": {
       "type": "home3d",
+      "blocks": {
+        "card_dKtTeT": {
+          "type": "card",
+          "settings": {
+            "title": "Case study title",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "card_eQhmmP": {
+          "type": "card",
+          "settings": {
+            "title": "Case study title",
+            "caption": "",
+            "link": "",
+            "new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "card_dKtTeT",
+        "card_eQhmmP"
+      ],
       "name": "Murmuration hero",
       "settings": {
         "pretitle": "UNBUNDL LABS",
@@ -21,20 +45,20 @@
         "cta_new_tab": false,
         "copy_color": "#ffffff",
         "subcopy_color": "#e8eeff",
-        "copy_align": "left",
-        "copy_width": 60,
-        "copy_zindex": 12,
+        "copy_align": "center",
+        "copy_width": 75,
+        "copy_zindex": 13,
         "copy_offset_x_desktop": 0,
         "copy_offset_y_desktop": 0,
         "copy_offset_x_mobile": 0,
         "copy_offset_y_mobile": 0,
-        "gap_pretitle_heading": 14,
-        "gap_heading_subcopy": 18,
-        "gap_subcopy_cta": 16,
+        "gap_pretitle_heading": 24,
+        "gap_heading_subcopy": 60,
+        "gap_subcopy_cta": 80,
         "gap_copy_marquee": 40,
         "gap_marquee_rows": 18,
-        "pretitle_size": 0.8,
-        "heading_size_min": 2.4,
+        "pretitle_size": 0.9,
+        "heading_size_min": 2.7,
         "heading_size_max": 4.7,
         "subcopy_size": 1.1,
         "padding_top_dynamic": 95,
@@ -54,7 +78,7 @@
         "tile_ring_radius": 28,
         "tile_shadow_strength": 55,
         "tile_border_opacity": 20,
-        "tile_show_inner_ring": true,
+        "tile_show_inner_ring": false,
         "card_ring_opacity": 24,
         "card_ring_border_width": 1,
         "tile_image_scale_on_hover": 6,
