@@ -3,7 +3,7 @@
 {% endcomment %}
 
 {% liquid
-  assign ring_opacity_percent = section.settings.card_ring_opacity | default: 25
+  assign ring_opacity_percent = section.settings.card_ring_opacity | default: 24
   if section.settings.tile_show_inner_ring != true
     assign ring_opacity_percent = 0
   endif
@@ -11,7 +11,7 @@
   assign hover_scale_percent = section.settings.tile_image_scale_on_hover | default: 6
   assign hover_scale_value = hover_scale_percent | divided_by: 100.0 | plus: 1
   assign card_shadow_alpha = section.settings.tile_shadow_strength | default: 55 | divided_by: 100.0
-  assign card_border_alpha = section.settings.tile_border_opacity | default: 18 | divided_by: 100.0
+  assign card_border_alpha = section.settings.tile_border_opacity | default: 20 | divided_by: 100.0
   assign inertia_desktop = section.settings.tile_inertia_desktop | default: 360 | divided_by: 1000.0
   assign inertia_mobile = section.settings.tile_inertia_mobile | default: 300 | divided_by: 1000.0
   assign marquee_speed_top = section.settings.marquee_speed_top_row | default: 28
@@ -46,7 +46,7 @@
     --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.35 }};
     --murmur-marquee-height-desktop: {{ section.settings.marquee_total_height_desktop | default: 260 }}px;
     --murmur-marquee-height-mobile: {{ section.settings.marquee_total_height_mobile | default: 320 }}px;
-    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 24 }}px;
+    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 25 }}px;
     --murmur-card-radius: {{ section.settings.tile_radius | default: 22 }}px;
     --murmur-card-ring-radius: {{ section.settings.tile_ring_radius | default: 28 }}px;
     --murmur-card-shadow-alpha: {{ card_shadow_alpha }};
@@ -156,9 +156,10 @@
 
   .murmur-sky {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    top: var(--murmur-sky-offset, 0px);
     height: var(--murmur-sky-height, 45vh);
-    margin-top: var(--murmur-sky-offset, 0px);
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
@@ -408,7 +409,7 @@
   @media (max-width: 768px) {
     .murmur-sky {
       height: calc(var(--murmur-sky-height, 45vh) * 0.9);
-      margin-top: var(--murmur-sky-offset-mobile, 0px);
+      top: var(--murmur-sky-offset-mobile, 0px);
     }
 
     .murmur-inner {
@@ -775,8 +776,10 @@
 
     const onPointerUp = () => { state.dragging = false; };
 
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(sky);
+    const resizeObserver = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (resizeObserver) {
+      resizeObserver.observe(sky);
+    }
     window.addEventListener('resize', resize);
     sky.addEventListener('mousedown', onPointerDown);
     sky.addEventListener('mousemove', onPointerMove);
@@ -791,7 +794,9 @@
 
     const teardown = () => {
       cancelAnimationFrame(state.raf);
-      resizeObserver.disconnect();
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
       window.removeEventListener('resize', resize);
       sky.removeEventListener('mousedown', onPointerDown);
       sky.removeEventListener('mousemove', onPointerMove);
