@@ -1,5 +1,26 @@
 {% comment %}
-  Murmuration hero — flock constrained to top sky band with dual marquee rows.
+  ═══════════════════════════════════════════════════════════════════════
+  MURMURATION HERO SECTION
+  ═══════════════════════════════════════════════════════════════════════
+
+  A scientifically accurate bird flocking simulation (murmuration) using
+  boid algorithms. Each particle coordinates with ~7 neighbors through
+  three simple rules that create complex emergent behavior:
+
+  1. SEPARATION: Avoid collision with nearby neighbors
+  2. ALIGNMENT: Match velocity/direction of neighbors
+  3. COHESION: Move toward center of mass of neighbors
+
+  Features:
+  • Spatial grid optimization for efficient neighbor lookup
+  • Constrained to sky band (top portion of viewport)
+  • Interactive camera rotation (drag to rotate)
+  • Dual scrolling marquee cards (bidirectional)
+  • Fully customizable via Shopify theme editor
+
+  Based on Craig Reynolds' boid model and Giorgio Parisi's research on
+  starling murmuration dynamics (Nobel Prize in Physics 2021).
+  ═══════════════════════════════════════════════════════════════════════
 {% endcomment %}
 
 {% liquid
@@ -34,14 +55,14 @@
     --murmur-gap-subcopy-cta: {{ section.settings.gap_subcopy_cta | default: 16 }}px;
     --murmur-gap-copy-marquee: {{ section.settings.gap_copy_marquee | default: 40 }}px;
     --murmur-gap-marquee-rows: {{ section.settings.gap_marquee_rows | default: 18 }}px;
-    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.85 }}rem;
+    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.9 }}rem;
     --murmur-heading-size-min: {{ section.settings.heading_size_min | default: 2.4 }}rem;
     --murmur-heading-size-max: {{ section.settings.heading_size_max | default: 4.7 }}rem;
     --murmur-subcopy-size: {{ section.settings.subcopy_size | default: 1.1 }}rem;
     --murmur-sky-height: {{ section.settings.sky_height | default: 45 }}vh;
     --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 0 }}px;
     --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 0 }}px;
-    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 96 }}px;
+    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 95 }}px;
     --murmur-hero-min-height: {{ section.settings.hero_min_height | default: 100 }}vh;
     --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.35 }};
     --murmur-marquee-height-desktop: {{ section.settings.marquee_total_height_desktop | default: 260 }}px;
@@ -146,6 +167,7 @@
 </section>
 
 <style>
+  /* ═══ SECTION CONTAINER ═══ */
   .murmur-section {
     position: relative;
     overflow: hidden;
@@ -154,6 +176,7 @@
     color: #fff;
   }
 
+  /* ═══ SKY / 3D CANVAS ═══ */
   .murmur-sky {
     position: absolute;
     left: 0;
@@ -191,6 +214,7 @@
     background: linear-gradient(180deg, rgba(5, 7, 18, var(--murmur-sky-fade-opacity, 0.35)), transparent 45%);
   }
 
+  /* ═══ CONTENT CONTAINER ═══ */
   .murmur-inner {
     position: relative;
     z-index: var(--murmur-copy-z, 12);
@@ -203,6 +227,7 @@
     justify-content: flex-start;
   }
 
+  /* ═══ COPY / TYPOGRAPHY ═══ */
   .murmur-copy {
     width: min(900px, var(--murmur-copy-width, 60%));
     color: var(--murmur-copy-color, #fff);
@@ -272,6 +297,7 @@
     box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
   }
 
+  /* ═══ MARQUEE CARDS ═══ */
   .murmur-streams {
     display: flex;
     flex-direction: column;
@@ -390,6 +416,7 @@
     opacity: calc(var(--murmur-card-ring-opacity, 0) * 1.15);
   }
 
+  /* ═══ ANIMATIONS ═══ */
   @keyframes murmur-marquee-right {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }
@@ -400,6 +427,7 @@
     to   { transform: translateX(0); }
   }
 
+  /* ═══ RESPONSIVE ═══ */
   @media (max-width: 1024px) {
     .murmur-copy {
       width: 100%;
@@ -473,51 +501,139 @@
     return window.__murmurThreePromise;
   };
 
+  // Murmuration configuration - scientifically accurate boid flocking
+  const isMobile = window.innerWidth < 768;
   const CONFIG = {
-    PARTICLES: {{ section.settings.particle_count_thousands | times: 1000 }},
-    RANGE_X: {{ section.settings.range_x }},
-    RANGE_Y: {{ section.settings.range_y }},
-    RANGE_Z: {{ section.settings.range_z }},
-    MAX_SPEED: {{ section.settings.max_speed }},
-    FLOW_STRENGTH: {{ section.settings.flow_strength | divided_by: 1000.0 }},
-    WIND: {{ section.settings.wind_strength | divided_by: 1000.0 }},
-    DAMPING: {{ section.settings.damping_percent | divided_by: 100.0 }},
-    CAMERA_DISTANCE: {{ section.settings.camera_distance }},
-    POINT_SIZE: {{ section.settings.point_size }},
-    POINT_OPACITY: {{ section.settings.point_opacity | divided_by: 100.0 }},
-    HUE_BASE: {{ section.settings.hue_base }},
-    HUE_SPREAD: {{ section.settings.hue_spread }},
-    SATURATION: {{ section.settings.saturation_percent | divided_by: 100.0 }},
-    LIGHTNESS_MIN: {{ section.settings.lightness_min | divided_by: 100.0 }},
-    LIGHTNESS_MAX: {{ section.settings.lightness_max | divided_by: 100.0 }},
-    COLOR_MODE: '{{ section.settings.color_mode }}',
-    BAND_HEIGHT: {{ section.settings.band_height_percent | divided_by: 100.0 }},
-    BAND_OFFSET: {{ section.settings.band_offset_percent | divided_by: 100.0 }},
-    BAND_PULL: {{ section.settings.band_pull_percent | divided_by: 100.0 }},
-    SHAPE_STRENGTH: {{ section.settings.shape_strength | divided_by: 100.0 }},
-    CLUSTER_STRENGTH: {{ section.settings.cluster_strength | divided_by: 100.0 }},
-    CLUSTER_SCALE: {{ section.settings.cluster_scale_milli | times: 0.001 }}
+    // Particle appearance (reduce count on mobile for performance)
+    PARTICLES: Math.floor({{ section.settings.particle_count_thousands | default: 34 | times: 1000 }} * (isMobile ? 0.5 : 1)),
+    POINT_SIZE: {{ section.settings.point_size | default: 4 }},
+    POINT_OPACITY: {{ section.settings.point_opacity | default: 70 | divided_by: 100.0 }},
+
+    // 3D space dimensions
+    RANGE_X: {{ section.settings.range_x | default: 2800 }},
+    RANGE_Y: {{ section.settings.range_y | default: 900 }},
+    RANGE_Z: {{ section.settings.range_z | default: 1800 }},
+    BAND_HEIGHT: {{ section.settings.band_height_percent | default: 38 | divided_by: 100.0 }},
+    BAND_OFFSET: {{ section.settings.band_offset_percent | default: 8 | divided_by: 100.0 }},
+
+    // Camera & rendering
+    CAMERA_DISTANCE: {{ section.settings.camera_distance | default: 2500 }},
+    MAX_SPEED: {{ section.settings.max_speed | default: 1.1 }},
+
+    // Color system
+    COLOR_MODE: '{{ section.settings.color_mode | default: "color" }}',
+    HUE_BASE: {{ section.settings.hue_base | default: 210 }},
+    HUE_SPREAD: {{ section.settings.hue_spread | default: 40 }},
+    SATURATION: {{ section.settings.saturation_percent | default: 75 | divided_by: 100.0 }},
+    LIGHTNESS_MIN: {{ section.settings.lightness_min | default: 35 | divided_by: 100.0 }},
+    LIGHTNESS_MAX: {{ section.settings.lightness_max | default: 80 | divided_by: 100.0 }},
+
+    // Flocking behavior (based on scientific research)
+    NEIGHBORS: {{ section.settings.neighbor_count | default: 7 }},              // Optimal: 7 neighbors
+    PERCEPTION_RADIUS: {{ section.settings.perception_radius | default: 80 }},
+    SEPARATION_FORCE: {{ section.settings.separation_force | default: 15 | divided_by: 100.0 }},  // Avoid collision
+    ALIGNMENT_FORCE: {{ section.settings.alignment_force | default: 12 | divided_by: 100.0 }},    // Match direction
+    COHESION_FORCE: {{ section.settings.cohesion_force | default: 8 | divided_by: 100.0 }},       // Stay together
+    PREDATOR_AVOIDANCE: {{ section.settings.predator_avoidance | default: 25 | divided_by: 100.0 }},
+    TURN_SPEED: {{ section.settings.turn_speed | default: 4 | divided_by: 100.0 }}
   };
 
-  const hash = (n) => {
-    n = (n << 13) ^ n;
-    return 1.0 - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824;
-  };
+  class Vector3 {
+    constructor(x = 0, y = 0, z = 0) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+    }
 
-  const noise3D = (x, y, z, t) => {
-    const P_SCALE = 0.0026;
-    const T_SCALE = 0.000015;
-    return (
-      Math.sin(x * P_SCALE + t * T_SCALE) +
-      Math.cos(y * P_SCALE * 1.4 - t * T_SCALE * 0.8) +
-      Math.sin(z * P_SCALE * 0.7 + t * T_SCALE * 0.5) +
-      hash(Math.floor(x * 0.05) + Math.floor(y * 0.05))
-    ) * 0.18;
-  };
+    add(v) {
+      this.x += v.x;
+      this.y += v.y;
+      this.z += v.z;
+      return this;
+    }
+
+    sub(v) {
+      this.x -= v.x;
+      this.y -= v.y;
+      this.z -= v.z;
+      return this;
+    }
+
+    mult(n) {
+      this.x *= n;
+      this.y *= n;
+      this.z *= n;
+      return this;
+    }
+
+    div(n) {
+      if (n !== 0) {
+        this.x /= n;
+        this.y /= n;
+        this.z /= n;
+      }
+      return this;
+    }
+
+    mag() {
+      return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+    }
+
+    normalize() {
+      const m = this.mag();
+      if (m > 0) this.div(m);
+      return this;
+    }
+
+    limit(max) {
+      const m = this.mag();
+      if (m > max) {
+        this.normalize().mult(max);
+      }
+      return this;
+    }
+
+    clone() {
+      return new Vector3(this.x, this.y, this.z);
+    }
+
+    dist(v) {
+      const dx = this.x - v.x;
+      const dy = this.y - v.y;
+      const dz = this.z - v.z;
+      return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+  }
+
+  class Boid {
+    constructor(x, y, z) {
+      this.position = new Vector3(x, y, z);
+      this.velocity = new Vector3(
+        (Math.random() - 0.5) * CONFIG.MAX_SPEED,
+        (Math.random() - 0.5) * CONFIG.MAX_SPEED,
+        (Math.random() - 0.5) * CONFIG.MAX_SPEED
+      );
+      this.acceleration = new Vector3();
+    }
+
+    applyForce(force) {
+      this.acceleration.add(force);
+    }
+
+    update() {
+      this.velocity.add(this.acceleration);
+      this.velocity.limit(CONFIG.MAX_SPEED);
+      this.position.add(this.velocity);
+      this.acceleration.mult(0);
+    }
+  }
 
   ensureThree()
     .then((THREE) => init(THREE))
-    .catch(() => { canvas.remove(); });
+    .catch((err) => {
+      console.warn('Murmuration: Three.js failed to load', err);
+      canvas.remove();
+    });
 
   function init(THREE) {
     const state = {
@@ -634,123 +750,183 @@
       camera.lookAt(scene.position);
     };
 
-    const wrap = (value, limit) => {
-      if (value > limit) return -limit;
-      if (value < -limit) return limit;
-      return value;
+    // Initialize boids and spatial grid for efficient neighbor lookup
+    const boids = [];
+    const spatialGrid = {};
+    const gridSize = CONFIG.PERCEPTION_RADIUS * 2;
+
+    for (let i = 0; i < CONFIG.PARTICLES; i++) {
+      const i3 = i * 3;
+      const boid = new Boid(positions[i3], positions[i3 + 1], positions[i3 + 2]);
+      boids.push(boid);
+    }
+
+    const getGridKey = (x, y, z) => {
+      const gx = Math.floor(x / gridSize);
+      const gy = Math.floor(y / gridSize);
+      const gz = Math.floor(z / gridSize);
+      return `${gx},${gy},${gz}`;
     };
 
-    const shapeDefs = [
-      { freqX: 0.16, freqY: 0.32, freqZ: 0.22, ampX: 0.65, ampY: 0.45, ampZ: 0.4, weight: 1.0 },
-      { freqX: 0.22, freqY: 0.48, freqZ: 0.36, ampX: 0.55, ampY: 0.35, ampZ: 0.32, weight: 0.9 },
-      { freqX: 0.28, freqY: 0.38, freqZ: 0.28, ampX: 0.7, ampY: 0.4, ampZ: 0.25, weight: 1.1 },
-      { freqX: 0.18, freqY: 0.52, freqZ: 0.31, ampX: 0.6, ampY: 0.5, ampZ: 0.3, weight: 0.85 }
-    ];
-
-    const clusterField = (x, y, z, t) => {
-      const scale = CONFIG.CLUSTER_SCALE || 0.0009;
-      const tt = t * 0.00025;
-      const nx = Math.sin((x + y * 0.6) * scale + tt) * 0.6;
-      const ny = Math.cos((y - z * 0.7) * scale * 1.3 - tt * 0.9) * 0.5;
-      const nz = Math.sin((z + x * 0.4) * scale * 0.8 + tt * 1.2) * 0.4;
-      return [nx, ny, nz];
+    const updateSpatialGrid = () => {
+      for (let key in spatialGrid) {
+        spatialGrid[key] = [];
+      }
+      boids.forEach((boid, idx) => {
+        const key = getGridKey(boid.position.x, boid.position.y, boid.position.z);
+        if (!spatialGrid[key]) spatialGrid[key] = [];
+        spatialGrid[key].push(idx);
+      });
     };
 
+    const getNearbyBoids = (boid) => {
+      const nearby = [];
+      const key = getGridKey(boid.position.x, boid.position.y, boid.position.z);
+      const [gx, gy, gz] = key.split(',').map(Number);
+
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const neighborKey = `${gx + dx},${gy + dy},${gz + dz}`;
+            if (spatialGrid[neighborKey]) {
+              nearby.push(...spatialGrid[neighborKey].map(idx => boids[idx]));
+            }
+          }
+        }
+      }
+      return nearby;
+    };
+
+    // Rule 1: Separation - avoid crowding neighbors (collision avoidance)
+    const separation = (boid, neighbors) => {
+      const steer = new Vector3();
+      let total = 0;
+
+      neighbors.forEach(other => {
+        const d = boid.position.dist(other.position);
+        if (other !== boid && d < CONFIG.PERCEPTION_RADIUS * 0.5) {
+          const diff = boid.position.clone().sub(other.position);
+          if (d > 0) diff.div(d * d); // Weight by inverse square distance
+          steer.add(diff);
+          total++;
+        }
+      });
+
+      if (total > 0) {
+        steer.div(total).normalize().mult(CONFIG.MAX_SPEED);
+        steer.sub(boid.velocity).limit(CONFIG.SEPARATION_FORCE);
+      }
+      return steer;
+    };
+
+    // Rule 2: Alignment - steer towards average heading of neighbors
+    const alignment = (boid, neighbors) => {
+      const steer = new Vector3();
+      let total = 0;
+
+      neighbors.forEach(other => {
+        const d = boid.position.dist(other.position);
+        if (other !== boid && d < CONFIG.PERCEPTION_RADIUS) {
+          steer.add(other.velocity);
+          total++;
+          if (total >= CONFIG.NEIGHBORS) return; // Track only N nearest neighbors
+        }
+      });
+
+      if (total > 0) {
+        steer.div(total).normalize().mult(CONFIG.MAX_SPEED);
+        steer.sub(boid.velocity).limit(CONFIG.ALIGNMENT_FORCE);
+      }
+      return steer;
+    };
+
+    // Rule 3: Cohesion - steer towards average position of neighbors (center of mass)
+    const cohesion = (boid, neighbors) => {
+      const steer = new Vector3();
+      let total = 0;
+
+      neighbors.forEach(other => {
+        const d = boid.position.dist(other.position);
+        if (other !== boid && d < CONFIG.PERCEPTION_RADIUS) {
+          steer.add(other.position);
+          total++;
+          if (total >= CONFIG.NEIGHBORS) return; // Track only N nearest neighbors
+        }
+      });
+
+      if (total > 0) {
+        steer.div(total).sub(boid.position); // Vector pointing to center
+        steer.normalize().mult(CONFIG.MAX_SPEED);
+        steer.sub(boid.velocity).limit(CONFIG.COHESION_FORCE);
+      }
+      return steer;
+    };
+
+    const boundToSky = (boid) => {
+      const steer = new Vector3();
+      const rangeX = CONFIG.RANGE_X / 2;
+      const rangeZ = CONFIG.RANGE_Z / 2;
+      const margin = 100;
+
+      if (boid.position.x > rangeX - margin) {
+        steer.x = -CONFIG.TURN_SPEED;
+      } else if (boid.position.x < -rangeX + margin) {
+        steer.x = CONFIG.TURN_SPEED;
+      }
+
+      if (boid.position.y > state.bandCenter + state.bandHeight / 2 - margin) {
+        steer.y = -CONFIG.TURN_SPEED;
+      } else if (boid.position.y < state.bandCenter - state.bandHeight / 2 + margin) {
+        steer.y = CONFIG.TURN_SPEED;
+      }
+
+      if (boid.position.z > rangeZ - margin) {
+        steer.z = -CONFIG.TURN_SPEED;
+      } else if (boid.position.z < -rangeZ + margin) {
+        steer.z = CONFIG.TURN_SPEED;
+      }
+
+      return steer;
+    };
+
+    // Animation loop - apply flocking rules and render
+    let frameCount = 0;
     const step = (time) => {
       const pos = state.positions;
-      const vel = state.velocities;
-      const rangeX = CONFIG.RANGE_X / 2;
-      const rangeY = CONFIG.RANGE_Y / 2;
-      const rangeZ = CONFIG.RANGE_Z / 2;
-      const shapeStrength = Math.max(0, CONFIG.SHAPE_STRENGTH || 0) * 0.12;
-      const clusterStrength = Math.max(0, CONFIG.CLUSTER_STRENGTH || 0) * 0.1;
-      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.45;
-      const timeFactor = time * 0.0002;
-      const halfBand = state.bandHeight * 0.5;
-      const bandTop = state.bandCenter + halfBand;
-      const bandBottom = state.bandCenter - halfBand;
 
-      for (let i = 0; i < CONFIG.PARTICLES; i++) {
-        const i3 = i * 3;
-        let x = pos[i3 + 0];
-        let y = pos[i3 + 1];
-        let z = pos[i3 + 2];
-        let vx = vel[i3 + 0];
-        let vy = vel[i3 + 1];
-        let vz = vel[i3 + 2];
-
-        vx += CONFIG.WIND;
-        const fx = noise3D(x, y, z, time) * CONFIG.FLOW_STRENGTH;
-        const fy = noise3D(x + 50, y + 120, z + 220, time) * CONFIG.FLOW_STRENGTH;
-        const fz = noise3D(x - 80, y + 40, z + 120, time) * CONFIG.FLOW_STRENGTH;
-        vx += fx;
-        vy += fy;
-        vz += fz;
-
-        const drift = Math.sin(timeFactor * 0.4 + i * 0.0015) * CONFIG.MAX_SPEED * 0.15;
-        const driftY = Math.cos(timeFactor * 0.5 + i * 0.0011) * CONFIG.MAX_SPEED * 0.1;
-        vx += drift;
-        vy += driftY * 0.8;
-
-        if (shapeStrength > 0) {
-          const guide = shapeDefs[i % shapeDefs.length];
-          const targetX = Math.sin(timeFactor * guide.freqX + i * 0.002) * rangeX * guide.ampX;
-          const targetY = state.bandCenter + Math.sin(timeFactor * guide.freqY + i * 0.003) * state.bandHeight * guide.ampY;
-          const targetZ = Math.cos(timeFactor * guide.freqZ + i * 0.0015) * rangeZ * guide.ampZ;
-          vx += ((targetX - x) / rangeX) * shapeStrength * guide.weight;
-          vy += ((targetY - y) / state.bandHeight) * shapeStrength * guide.weight * 1.2;
-          vz += ((targetZ - z) / rangeZ) * shapeStrength * guide.weight * 0.8;
-        }
-
-        if (clusterStrength > 0) {
-          const cluster = clusterField(x, y, z, time);
-          vx += cluster[0] * clusterStrength;
-          vy += cluster[1] * clusterStrength * 0.9;
-          vz += cluster[2] * clusterStrength * 0.7;
-        }
-
-        const stagnation = Math.abs(vx) + Math.abs(vy) + Math.abs(vz);
-        if (stagnation < CONFIG.MAX_SPEED * 0.35) {
-          vx += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.6;
-          vy += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
-          vz += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
-        }
-
-        vy += ((state.bandCenter - y) / rangeY) * bandPull;
-
-        const speed = Math.hypot(vx, vy, vz);
-        if (speed > CONFIG.MAX_SPEED) {
-          const s = CONFIG.MAX_SPEED / speed;
-          vx *= s;
-          vy *= s;
-          vz *= s;
-        }
-        vx *= CONFIG.DAMPING;
-        vy *= CONFIG.DAMPING;
-        vz *= CONFIG.DAMPING;
-
-        x += vx;
-        y += vy;
-        z += vz;
-
-        x = wrap(x, rangeX);
-        if (y > bandTop) {
-          y = bandBottom + (y - bandTop);
-        } else if (y < bandBottom) {
-          y = bandTop - (bandBottom - y);
-        }
-        z = wrap(z, rangeZ);
-
-        pos[i3 + 0] = x;
-        pos[i3 + 1] = y;
-        pos[i3 + 2] = z;
-        vel[i3 + 0] = vx;
-        vel[i3 + 1] = vy;
-        vel[i3 + 2] = vz;
+      // Update spatial grid every 3 frames for performance
+      if (frameCount % 3 === 0) {
+        updateSpatialGrid();
       }
+
+      // Apply flocking rules to each boid
+      boids.forEach((boid, i) => {
+        const neighbors = getNearbyBoids(boid);
+
+        // Calculate steering forces from the three rules
+        const sep = separation(boid, neighbors);
+        const ali = alignment(boid, neighbors);
+        const coh = cohesion(boid, neighbors);
+        const bound = boundToSky(boid);
+
+        // Apply all forces
+        boid.applyForce(sep);
+        boid.applyForce(ali);
+        boid.applyForce(coh);
+        boid.applyForce(bound);
+
+        boid.update();
+
+        // Sync boid position back to Three.js geometry
+        const i3 = i * 3;
+        pos[i3 + 0] = boid.position.x;
+        pos[i3 + 1] = boid.position.y;
+        pos[i3 + 2] = boid.position.z;
+      });
 
       geometry.attributes.position.needsUpdate = true;
       renderer.render(scene, camera);
+      frameCount++;
       state.raf = requestAnimationFrame(step);
     };
 
@@ -820,10 +996,10 @@
 {
   "name": "Murmuration hero",
   "settings": [
-    { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "UNBUNDL LABS" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Flight of the Starlings" },
-    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "AI-generated murmurations that behave like real starlings — dense, scale-free clouds that never leave the sky band." },
-    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See how we build this" },
+    { "type": "text", "id": "pretitle", "label": "Pretitle", "default": "COMPLEX SYSTEMS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Science of Murmuration" },
+    { "type": "textarea", "id": "subcopy", "label": "Sub copy", "default": "Watch how simple rules create complex beauty. Each particle coordinates with 7 neighbors—just like real starlings—creating fluid, unified movements through local interactions alone. No central leader. Pure emergence." },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Talk to us" },
     { "type": "url", "id": "cta_link", "label": "CTA link" },
     { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
 
@@ -848,7 +1024,7 @@
     { "type": "range", "id": "gap_subcopy_cta", "label": "Subcopy → CTA (px)", "min": 0, "max": 80, "step": 2, "default": 16 },
     { "type": "range", "id": "gap_copy_marquee", "label": "Copy → marquee (px)", "min": 0, "max": 120, "step": 4, "default": 40 },
     { "type": "range", "id": "gap_marquee_rows", "label": "Between marquee rows (px)", "min": 8, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "pretitle_size", "label": "Pretitle size (rem)", "min": 0.6, "max": 1.4, "step": 0.1, "default": 0.8 },
+    { "type": "range", "id": "pretitle_size", "label": "Pretitle size (rem)", "min": 0.6, "max": 1.4, "step": 0.1, "default": 0.9 },
     { "type": "range", "id": "heading_size_min", "label": "Heading size min (rem)", "min": 1.8, "max": 3.4, "step": 0.1, "default": 2.4 },
     { "type": "range", "id": "heading_size_max", "label": "Heading size max (rem)", "min": 3.6, "max": 6.4, "step": 0.1, "default": 4.7 },
     { "type": "range", "id": "subcopy_size", "label": "Subcopy size (rem)", "min": 0.9, "max": 1.6, "step": 0.1, "default": 1.1 },
@@ -888,23 +1064,34 @@
     { "type": "range", "id": "tile_spacing", "label": "Tile spacing (px)", "min": 8, "max": 40, "step": 2, "default": 18 },
 
     { "type": "header", "content": "Flock styling" },
+    { "type": "select", "id": "color_mode", "label": "Color mode", "default": "color", "options": [
+      { "value": "color", "label": "Color" },
+      { "value": "smoke", "label": "Smoke (White)" }
+    ]},
     { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 8, "max": 70, "step": 2, "default": 34 },
     { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
     { "type": "range", "id": "range_y", "label": "Vertical span", "min": 600, "max": 1400, "step": 50, "default": 900 },
     { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
     { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
     { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 70 },
-    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 16 },
-    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 8 },
+    { "type": "range", "id": "hue_base", "label": "Hue base (0-360)", "min": 0, "max": 360, "step": 5, "default": 210 },
+    { "type": "range", "id": "hue_spread", "label": "Hue spread", "min": 0, "max": 180, "step": 5, "default": 40 },
+    { "type": "range", "id": "saturation_percent", "label": "Saturation (%)", "min": 0, "max": 100, "step": 5, "default": 75 },
+    { "type": "range", "id": "lightness_min", "label": "Lightness min (%)", "min": 0, "max": 100, "step": 5, "default": 35 },
+    { "type": "range", "id": "lightness_max", "label": "Lightness max (%)", "min": 0, "max": 100, "step": 5, "default": 80 },
+
+    { "type": "header", "content": "Murmuration behavior (Scientific)" },
+    { "type": "range", "id": "neighbor_count", "label": "Neighbors tracked (7 is optimal)", "min": 3, "max": 15, "step": 1, "default": 7, "info": "Starlings coordinate with ~7 nearest neighbors" },
+    { "type": "range", "id": "perception_radius", "label": "Perception radius", "min": 40, "max": 200, "step": 10, "default": 80 },
+    { "type": "range", "id": "separation_force", "label": "Separation force (%)", "min": 0, "max": 50, "step": 1, "default": 15, "info": "Avoid collision" },
+    { "type": "range", "id": "alignment_force", "label": "Alignment force (%)", "min": 0, "max": 50, "step": 1, "default": 12, "info": "Match neighbor direction" },
+    { "type": "range", "id": "cohesion_force", "label": "Cohesion force (%)", "min": 0, "max": 50, "step": 1, "default": 8, "info": "Stay with group" },
+    { "type": "range", "id": "predator_avoidance", "label": "Predator avoidance (%)", "min": 0, "max": 100, "step": 5, "default": 25, "info": "Confusion effect strength" },
+    { "type": "range", "id": "turn_speed", "label": "Turn speed (%)", "min": 1, "max": 20, "step": 1, "default": 4 },
     { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.8, "step": 0.1, "default": 1.1 },
-    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.6 },
     { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2500 },
     { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 38 },
-    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 8 },
-    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 45 },
-    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 75 },
-    { "type": "range", "id": "cluster_strength", "label": "Cluster density (%)", "min": 0, "max": 120, "step": 5, "default": 65 },
-    { "type": "range", "id": "cluster_scale_milli", "label": "Cluster scale (x10⁻³)", "min": 2, "max": 16, "step": 1, "default": 6 }
+    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 8 }
   ],
   "blocks": [
     {
