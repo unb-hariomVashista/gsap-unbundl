@@ -181,17 +181,10 @@
   .starlings-hero-text {
     display: flex;
     flex-direction: column;
-    max-width: min(800px, 100%);
+    max-width: 800px;
     margin: 0 auto;
     pointer-events: auto;
     width: 100%;
-    padding: clamp(1.25rem, 3vw, 2.75rem);
-    border-radius: 32px;
-    background: linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(15, 23, 42, 0.35));
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 25px 60px rgba(2, 6, 23, 0.45);
-    gap: 1rem;
   }
 
   .hero-pretitle {
@@ -204,7 +197,7 @@
   }
 
   .hero-heading {
-    font-size: clamp(var(--h-size-m), 4vw, var(--h-size-d));
+    font-size: var(--h-size-d);
     font-weight: 800;
     line-height: 1.1;
     margin-bottom: 1.5rem;
@@ -212,7 +205,7 @@
   }
 
   .hero-subcopy {
-    font-size: clamp(1rem, 1.45vw, var(--p-size));
+    font-size: var(--p-size);
     line-height: 1.6;
     margin-bottom: 2.5rem;
     max-width: 600px;
@@ -251,10 +244,9 @@
     width: 100%;
     overflow: hidden;
     cursor: grab;
-    touch-action: pan-y; /* keep vertical scroll, capture horizontal drags */
+    touch-action: none; /* Important for custom drag handling */
   }
   
-  .marquee-row-wrapper.marquee-dragging,
   .marquee-row-wrapper:active {
     cursor: grabbing;
   }
@@ -269,8 +261,8 @@
 
   .marquee-card {
     position: relative;
-    flex: 0 0 clamp(220px, 42vw, var(--c-w));
-    height: clamp(260px, 60vw, var(--c-h));
+    flex: 0 0 var(--c-w);
+    height: var(--c-h);
     border-radius: var(--c-r);
     overflow: hidden;
     text-decoration: none;
@@ -330,17 +322,11 @@
   }
 
   @media (max-width: 768px) {
+    .hero-heading {
+      font-size: var(--h-size-m);
+    }
     .starlings-content-wrapper {
       padding-top: 80px;
-      padding-inline: 1.5rem;
-    }
-    .starlings-hero-text {
-      padding: 1.25rem;
-      border-radius: 24px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
-    }
-    .starlings-marquee-container {
-      gap: 1.25rem;
     }
   }
 </style>
