@@ -1,6 +1,6 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - GESTALT MOTION HERO
+  FLIGHT OF STARLINGS - GESTALT MOTION HERO (REFINED)
   ═══════════════════════════════════════════════════════════════════════
   - Visuals: Fluid "Cloud" of Dots (Gestalt: Common Fate, Continuity)
   - Performance: Optimized Spatial Grid (Zero-GC) for 60FPS
@@ -181,10 +181,17 @@
   .starlings-hero-text {
     display: flex;
     flex-direction: column;
-    max-width: 800px;
+    max-width: min(800px, 100%);
     margin: 0 auto;
     pointer-events: auto;
     width: 100%;
+    padding: clamp(1.25rem, 3vw, 2.75rem);
+    border-radius: 32px;
+    background: linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(15, 23, 42, 0.35));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 25px 60px rgba(2, 6, 23, 0.45);
+    gap: 1rem;
   }
 
   .hero-pretitle {
@@ -192,22 +199,22 @@
     font-size: 0.875rem;
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
     font-weight: 600;
   }
 
   .hero-heading {
-    font-size: var(--h-size-d);
+    font-size: clamp(var(--h-size-m), 4vw, var(--h-size-d));
     font-weight: 800;
     line-height: 1.1;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
   }
 
   .hero-subcopy {
-    font-size: var(--p-size);
+    font-size: clamp(1rem, 1.45vw, var(--p-size));
     line-height: 1.6;
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.5rem;
     max-width: 600px;
   }
 
@@ -220,6 +227,7 @@
     font-weight: 600;
     transition: all 0.3s ease;
     box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    width: fit-content;
   }
 
   .hero-cta:hover {
@@ -244,9 +252,10 @@
     width: 100%;
     overflow: hidden;
     cursor: grab;
-    touch-action: none; /* Important for custom drag handling */
+    touch-action: pan-y; /* Allow vertical scroll, we handle horizontal manually */
   }
   
+  .marquee-row-wrapper.marquee-dragging,
   .marquee-row-wrapper:active {
     cursor: grabbing;
   }
@@ -261,8 +270,8 @@
 
   .marquee-card {
     position: relative;
-    flex: 0 0 var(--c-w);
-    height: var(--c-h);
+    flex: 0 0 clamp(220px, 42vw, var(--c-w));
+    height: clamp(260px, 60vw, var(--c-h));
     border-radius: var(--c-r);
     overflow: hidden;
     text-decoration: none;
@@ -322,11 +331,17 @@
   }
 
   @media (max-width: 768px) {
-    .hero-heading {
-      font-size: var(--h-size-m);
-    }
     .starlings-content-wrapper {
       padding-top: 80px;
+      padding-inline: 1.5rem;
+    }
+    .starlings-hero-text {
+      padding: 1.25rem;
+      border-radius: 24px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    }
+    .starlings-marquee-container {
+      gap: 1.25rem;
     }
   }
 </style>
@@ -344,17 +359,17 @@
     
     // Performance Tuning
     const isMobile = window.innerWidth < 768;
-    const BIRD_COUNT = isMobile ? 400 : 800; // Reduced for 60fps mobile guarantee
+    const BIRD_COUNT = isMobile ? 350 : 800; // Reduced for rock-solid 60fps on mobile
     
     const config = {
       perception: 60,
-      separation: 20,
+      separation: 25,
       // Smooth, fluid forces (Gestalt: Continuity)
-      cohesion: 0.005,
-      alignment: 0.04,
-      separationForce: 0.06,
-      centerForce: 0.0003, // Very gentle pull to center
-      maxSpeed: isMobile ? 3 : 4,
+      cohesion: 0.008,
+      alignment: 0.05,
+      separationForce: 0.08,
+      centerForce: 0.0004, // Gentle pull to center
+      maxSpeed: isMobile ? 2.5 : 4, // Slower on mobile for less "irritating" jitter
       maxForce: 0.1,
       // Interaction
       mouseRepulsion: 200,
@@ -394,7 +409,6 @@
       height = window.innerHeight;
       canvas.width = width;
       canvas.height = height;
-      // Re-init if dimensions change significantly to prevent bunching
       if (birds.length === 0) initBirds();
     }
 
@@ -612,47 +626,69 @@
       }
       
       bindEvents() {
-        // Touch
-        this.wrapper.addEventListener('touchstart', e => this.start(e.touches[0].clientX), {passive: false});
-        window.addEventListener('touchmove', e => this.move(e.touches[0].clientX), {passive: false});
-        window.addEventListener('touchend', () => this.end());
+        // Touch - Active: false to allow preventDefault
+        this.wrapper.addEventListener('touchstart', e => this.start(e.touches[0].clientX, e.touches[0].clientY), {passive: false});
+        this.wrapper.addEventListener('touchmove', e => this.move(e, e.touches[0].clientX, e.touches[0].clientY), {passive: false});
+        this.wrapper.addEventListener('touchend', () => this.end());
         
         // Mouse
-        this.wrapper.addEventListener('mousedown', e => this.start(e.clientX));
-        window.addEventListener('mousemove', e => this.move(e.clientX));
+        this.wrapper.addEventListener('mousedown', e => this.start(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => this.move(e, e.clientX, e.clientY));
         window.addEventListener('mouseup', () => this.end());
       }
       
-      start(x) {
+      start(x, y) {
         this.isDragging = true;
+        this.startX = x;
+        this.startY = y;
         this.lastX = x;
         this.lastTime = performance.now();
         this.velocity = 0;
-        this.wrapper.style.cursor = 'grabbing';
+        this.wrapper.classList.add('marquee-dragging');
+        this.isHorizontalDrag = null; // Reset detection
       }
       
-      move(x) {
+      move(e, x, y) {
         if (!this.isDragging) return;
-        const now = performance.now();
-        const dx = x - this.lastX;
-        const dt = now - this.lastTime;
         
-        this.offset -= dx; // Move track
-        
-        // Calculate instantaneous velocity for inertia
-        if (dt > 0) {
-          this.dragVelocity = -dx / dt * 16; // Normalize to frame
+        // Detect direction on first move
+        if (this.isHorizontalDrag === null) {
+          const dx = Math.abs(x - this.startX);
+          const dy = Math.abs(y - this.startY);
+          if (dx > dy && dx > 5) {
+            this.isHorizontalDrag = true;
+          } else if (dy > dx && dy > 5) {
+            this.isHorizontalDrag = false;
+            this.isDragging = false; // Cancel drag if vertical
+            this.wrapper.classList.remove('marquee-dragging');
+            return;
+          }
         }
         
-        this.lastX = x;
-        this.lastTime = now;
+        if (this.isHorizontalDrag) {
+          if (e.cancelable) e.preventDefault(); // Stop scroll
+          
+          const now = performance.now();
+          const dx = x - this.lastX;
+          const dt = now - this.lastTime;
+          
+          this.offset -= dx; // Move track
+          
+          // Calculate instantaneous velocity for inertia
+          if (dt > 0) {
+            this.dragVelocity = -dx / dt * 16; // Normalize to frame
+          }
+          
+          this.lastX = x;
+          this.lastTime = now;
+        }
       }
       
       end() {
         if (!this.isDragging) return;
         this.isDragging = false;
+        this.wrapper.classList.remove('marquee-dragging');
         this.velocity = this.dragVelocity; // Transfer momentum
-        this.wrapper.style.cursor = 'grab';
       }
       
       loop() {
