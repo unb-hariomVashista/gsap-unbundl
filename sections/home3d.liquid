@@ -6,11 +6,36 @@
   style="
     --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
     --murmur-subcopy-color: {{ section.settings.subcopy_color | default: '#e8eeff' }};
-    --murmur-copy-offset: {{ section.settings.copy_offset_desktop | default: 0 }}px;
-    --murmur-copy-offset-mobile: {{ section.settings.copy_offset_mobile | default: 0 }}px;
+    --murmur-copy-offset-y: {{ section.settings.copy_offset_y_desktop | default: 0 }}px;
+    --murmur-copy-offset-x: {{ section.settings.copy_offset_x_desktop | default: 0 }}px;
+    --murmur-copy-offset-y-mobile: {{ section.settings.copy_offset_y_mobile | default: 0 }}px;
+    --murmur-copy-offset-x-mobile: {{ section.settings.copy_offset_x_mobile | default: 0 }}px;
+    --murmur-copy-width: {{ section.settings.copy_width | default: 60 }}%;
+    --murmur-copy-z: {{ section.settings.copy_zindex | default: 10 }};
+    --murmur-gap-pretitle-heading: {{ section.settings.gap_pretitle_heading | default: 12 }}px;
+    --murmur-gap-heading-subcopy: {{ section.settings.gap_heading_subcopy | default: 16 }}px;
+    --murmur-gap-subcopy-cta: {{ section.settings.gap_subcopy_cta | default: 20 }}px;
+    --murmur-gap-copy-marquee: {{ section.settings.gap_copy_marquee | default: 40 }}px;
+    --murmur-gap-marquee-rows: {{ section.settings.gap_marquee_rows | default: 18 }}px;
+    --murmur-text-align: {{ section.settings.copy_align }};
+    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.8 }}rem;
+    --murmur-heading-size: clamp({{ section.settings.heading_size_min | default: 2.6 }}rem, 5vw, {{ section.settings.heading_size_max | default: 4.3 }}rem);
+    --murmur-subcopy-size: {{ section.settings.subcopy_size | default: 1.15 }}rem;
+    --murmur-copy-spacing: {{ section.settings.copy_spacing | default: 6 }}px;
     --murmur-sky-height: {{ section.settings.sky_height | default: 42 }}vh;
-    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 80 }}px;
-    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 48 }}px;
+    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 60 }}px;
+    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 32 }}px;
+    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 80 }}px;
+    --murmur-hero-min-height: {{ section.settings.hero_min_height | default: 95 }}vh;
+    --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.4 }};
+    --murmur-marquee-height-desktop: {{ section.settings.marquee_total_height_desktop | default: 260 }}px;
+    --murmur-marquee-height-mobile: {{ section.settings.marquee_total_height_mobile | default: 340 }}px;
+    --murmur-marquee-gap: {{ section.settings.marquee_gap_between_rows | default: 20 }}px;
+    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 30 }}px;
+    --murmur-card-radius: {{ section.settings.tile_radius | default: 22 }}px;
+    --murmur-card-ring-radius: calc({{ section.settings.tile_radius | default: 22 }}px + 2px);
+    --murmur-card-shadow: {{ section.settings.tile_shadow_strength | default: 55 }};
+    --murmur-card-border: {{ section.settings.tile_border_opacity | default: 18 }};
   ">
   <div class="murmur-sky">
     <canvas aria-hidden="true"></canvas>
