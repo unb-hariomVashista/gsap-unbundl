@@ -2,23 +2,6 @@
   Murmuration hero — flock constrained to top sky band with dual marquee rows.
 {% endcomment %}
 
-{% liquid
-  assign ring_opacity_percent = section.settings.card_ring_opacity | default: 24
-  if section.settings.tile_show_inner_ring != true
-    assign ring_opacity_percent = 0
-  endif
-  assign ring_opacity_value = ring_opacity_percent | divided_by: 100.0
-  assign hover_scale_percent = section.settings.tile_image_scale_on_hover | default: 6
-  assign hover_scale_value = hover_scale_percent | divided_by: 100.0 | plus: 1
-  assign card_shadow_alpha = section.settings.tile_shadow_strength | default: 55 | divided_by: 100.0
-  assign card_border_alpha = section.settings.tile_border_opacity | default: 20 | divided_by: 100.0
-  assign inertia_desktop = section.settings.tile_inertia_desktop | default: 360 | divided_by: 1000.0
-  assign inertia_mobile = section.settings.tile_inertia_mobile | default: 300 | divided_by: 1000.0
-  assign marquee_speed_top = section.settings.marquee_speed_top_row | default: 28
-  assign marquee_speed_bottom = section.settings.marquee_speed_bottom_row | default: 34
-  assign marquee_fade = section.settings.marquee_fade_percent | default: 10
-%}
-
 <section id="murmur-{{ section.id }}" class="murmur-section"
   style="
     --murmur-copy-color: {{ section.settings.copy_color | default: '#ffffff' }};
@@ -28,49 +11,39 @@
     --murmur-copy-offset-y-mobile: {{ section.settings.copy_offset_y_mobile | default: 0 }}px;
     --murmur-copy-offset-x-mobile: {{ section.settings.copy_offset_x_mobile | default: 0 }}px;
     --murmur-copy-width: {{ section.settings.copy_width | default: 60 }}%;
-    --murmur-copy-z: {{ section.settings.copy_zindex | default: 12 }};
-    --murmur-gap-pretitle-heading: {{ section.settings.gap_pretitle_heading | default: 14 }}px;
-    --murmur-gap-heading-subcopy: {{ section.settings.gap_heading_subcopy | default: 18 }}px;
-    --murmur-gap-subcopy-cta: {{ section.settings.gap_subcopy_cta | default: 16 }}px;
+    --murmur-copy-z: {{ section.settings.copy_zindex | default: 10 }};
+    --murmur-gap-pretitle-heading: {{ section.settings.gap_pretitle_heading | default: 12 }}px;
+    --murmur-gap-heading-subcopy: {{ section.settings.gap_heading_subcopy | default: 16 }}px;
+    --murmur-gap-subcopy-cta: {{ section.settings.gap_subcopy_cta | default: 20 }}px;
     --murmur-gap-copy-marquee: {{ section.settings.gap_copy_marquee | default: 40 }}px;
     --murmur-gap-marquee-rows: {{ section.settings.gap_marquee_rows | default: 18 }}px;
-    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.85 }}rem;
-    --murmur-heading-size-min: {{ section.settings.heading_size_min | default: 2.4 }}rem;
-    --murmur-heading-size-max: {{ section.settings.heading_size_max | default: 4.7 }}rem;
-    --murmur-subcopy-size: {{ section.settings.subcopy_size | default: 1.1 }}rem;
-    --murmur-sky-height: {{ section.settings.sky_height | default: 45 }}vh;
-    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 0 }}px;
-    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 0 }}px;
-    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 96 }}px;
-    --murmur-hero-min-height: {{ section.settings.hero_min_height | default: 100 }}vh;
-    --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.35 }};
+    --murmur-text-align: {{ section.settings.copy_align }};
+    --murmur-pretitle-size: {{ section.settings.pretitle_size | default: 0.8 }}rem;
+    --murmur-heading-size: clamp({{ section.settings.heading_size_min | default: 2.6 }}rem, 5vw, {{ section.settings.heading_size_max | default: 4.3 }}rem);
+    --murmur-subcopy-size: {{ section.settings.subcopy_size | default: 1.15 }}rem;
+    --murmur-copy-spacing: {{ section.settings.copy_spacing | default: 6 }}px;
+    --murmur-sky-height: {{ section.settings.sky_height | default: 42 }}vh;
+    --murmur-sky-offset: {{ section.settings.sky_offset_desktop | default: 60 }}px;
+    --murmur-sky-offset-mobile: {{ section.settings.sky_offset_mobile | default: 32 }}px;
+    --murmur-hero-pad-top: {{ section.settings.padding_top_dynamic | default: 80 }}px;
+    --murmur-hero-min-height: {{ section.settings.hero_min_height | default: 95 }}vh;
+    --murmur-sky-fade-opacity: {{ section.settings.sky_fade_opacity | divided_by: 100.0 | default: 0.4 }};
     --murmur-marquee-height-desktop: {{ section.settings.marquee_total_height_desktop | default: 260 }}px;
-    --murmur-marquee-height-mobile: {{ section.settings.marquee_total_height_mobile | default: 320 }}px;
-    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 25 }}px;
+    --murmur-marquee-height-mobile: {{ section.settings.marquee_total_height_mobile | default: 340 }}px;
+    --murmur-marquee-gap: {{ section.settings.marquee_gap_between_rows | default: 20 }}px;
+    --murmur-marquee-margin-top: {{ section.settings.marquee_margin_top | default: 30 }}px;
     --murmur-card-radius: {{ section.settings.tile_radius | default: 22 }}px;
-    --murmur-card-ring-radius: {{ section.settings.tile_ring_radius | default: 28 }}px;
-    --murmur-card-shadow-alpha: {{ card_shadow_alpha }};
-    --murmur-card-border-alpha: {{ card_border_alpha }};
-    --murmur-card-ring-opacity: {{ ring_opacity_value }};
-    --murmur-card-ring-width: {{ section.settings.card_ring_border_width | default: 1 }}px;
-    --murmur-card-hover-scale: {{ hover_scale_value }};
-    --murmur-card-transition-desktop: {{ inertia_desktop }}s;
-    --murmur-card-transition-mobile: {{ inertia_mobile }}s;
-    --murmur-card-gap: {{ section.settings.tile_spacing | default: 18 }}px;
-    --murmur-card-width-desktop: {{ section.settings.tile_width_desktop | default: 320 }}px;
-    --murmur-card-height-desktop: {{ section.settings.tile_height_desktop | default: 200 }}px;
-    --murmur-card-width-mobile: {{ section.settings.tile_width_mobile | default: 260 }}px;
-    --murmur-card-height-mobile: {{ section.settings.tile_height_mobile | default: 180 }}px;
-    --murmur-marquee-fade: {{ marquee_fade }}%;
+    --murmur-card-ring-radius: calc({{ section.settings.tile_radius | default: 22 }}px + 2px);
+    --murmur-card-shadow: {{ section.settings.tile_shadow_strength | default: 55 }};
+    --murmur-card-border: {{ section.settings.tile_border_opacity | default: 18 }};
   ">
-  <div class="murmur-sky" aria-hidden="true">
-    <canvas></canvas>
+  <div class="murmur-sky">
+    <canvas aria-hidden="true"></canvas>
     <div class="murmur-sky-gradient"></div>
-    <div class="murmur-sky-fade"></div>
   </div>
 
   <div class="murmur-inner">
-    <div class="murmur-copy murmur-copy--{{ section.settings.copy_align | default: 'left' }}">
+    <div class="murmur-copy">
       {% if section.settings.pretitle != blank %}
         <p class="murmur-pretitle">{{ section.settings.pretitle }}</p>
       {% endif %}
@@ -96,14 +69,15 @@
     {% if cards.size > 0 %}
       <div class="murmur-streams">
         <div class="murmur-stream murmur-stream--top">
-          <div class="murmur-stream-track" style="--marquee-duration: {{ marquee_speed_top }}s;">
+          <div class="murmur-stream-track">
             {% for i in (1..2) %}
               {% for block in cards %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
                    {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}>
                   {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url: width: 900 }}"
-                      alt="{{ block.settings.caption | default: block.settings.title | escape }}"
+                    <img
+                      src="{{ block.settings.image | image_url: width: 800 }}"
+                      alt="{{ block.settings.caption | default: '' | escape }}"
                       loading="lazy">
                   {% else %}
                     <span class="murmur-card-placeholder">Add media</span>
@@ -119,14 +93,15 @@
         </div>
 
         <div class="murmur-stream murmur-stream--bottom">
-          <div class="murmur-stream-track" style="--marquee-duration: {{ marquee_speed_bottom }}s;">
+          <div class="murmur-stream-track">
             {% for i in (1..2) %}
               {% for block in cards reversed %}
                 <a class="murmur-card" href="{{ block.settings.link | default: '#' }}"
                    {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}>
                   {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url: width: 900 }}"
-                      alt="{{ block.settings.caption | default: block.settings.title | escape }}"
+                    <img
+                      src="{{ block.settings.image | image_url: width: 800 }}"
+                      alt="{{ block.settings.caption | default: '' | escape }}"
                       loading="lazy">
                   {% else %}
                     <span class="murmur-card-placeholder">Add media</span>
@@ -149,20 +124,17 @@
   .murmur-section {
     position: relative;
     overflow: hidden;
-    min-height: var(--murmur-hero-min-height, 100vh);
     background: radial-gradient(circle at 15% 10%, #3f4a9a 0, #101322 40%, #070814 100%);
     color: #fff;
   }
 
   .murmur-sky {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--murmur-sky-offset, 0px);
-    height: var(--murmur-sky-height, 45vh);
-    pointer-events: none;
-    z-index: 0;
+    position: relative;
+    width: 100%;
+    height: var(--murmur-sky-height, 40vh);
+    margin-top: var(--murmur-sky-offset, 80px);
     overflow: hidden;
+    isolation: isolate;
   }
 
   .murmur-sky canvas {
@@ -171,83 +143,57 @@
     width: 100%;
     height: 100%;
     display: block;
-  }
-
-  .murmur-sky-gradient,
-  .murmur-sky-fade {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    z-index: 1;
   }
 
   .murmur-sky-gradient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background:
-      radial-gradient(circle at 10% 15%, rgba(255, 220, 245, 0.25), transparent 60%),
-      radial-gradient(circle at 85% 5%, rgba(180, 220, 255, 0.18), transparent 65%);
+      radial-gradient(circle at 10% 15%, rgba(255, 220, 245, 0.22), transparent 55%),
+      radial-gradient(circle at 85% 5%, rgba(180, 220, 255, 0.16), transparent 60%);
     mix-blend-mode: screen;
-  }
-
-  .murmur-sky-fade {
-    background: linear-gradient(180deg, rgba(5, 7, 18, var(--murmur-sky-fade-opacity, 0.35)), transparent 45%);
+    z-index: 2;
   }
 
   .murmur-inner {
     position: relative;
-    z-index: var(--murmur-copy-z, 12);
-    width: min(1180px, 94vw);
+    max-width: min(1180px, 92vw);
     margin: 0 auto;
-    padding: var(--murmur-hero-pad-top, 96px) clamp(20px, 4vw, 48px) clamp(90px, 10vw, 140px);
-    min-height: inherit;
+    padding: clamp(36px, 6vw, 60px) clamp(20px, 4vw, 40px) clamp(80px, 10vw, 120px);
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    gap: clamp(28px, 4vw, 40px);
   }
 
   .murmur-copy {
-    width: min(900px, var(--murmur-copy-width, 60%));
+    max-width: 720px;
     color: var(--murmur-copy-color, #fff);
-    transform: translate(var(--murmur-copy-offset-x, 0px), var(--murmur-copy-offset-y, 0px));
+    transform: translateY(var(--murmur-copy-offset, 0px));
     transition: transform 0.3s ease;
-    position: relative;
-  }
-
-  .murmur-copy--center {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-  }
-
-  .murmur-copy--right {
-    margin-left: auto;
-    margin-right: 0;
-    text-align: right;
-  }
-
-  .murmur-copy--left {
-    margin-left: 0;
-    margin-right: auto;
-    text-align: left;
   }
 
   .murmur-pretitle {
-    margin: 0 0 var(--murmur-gap-pretitle-heading, 14px);
+    margin: 0 0 10px;
     text-transform: uppercase;
     letter-spacing: 0.22em;
-    font-size: var(--murmur-pretitle-size, 0.85rem);
-    color: color-mix(in srgb, var(--murmur-copy-color, #fff) 70%, transparent);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.65);
+    color: color-mix(in srgb, var(--murmur-copy-color, #fff) 65%, transparent);
   }
 
   .murmur-heading {
-    margin: 0 0 var(--murmur-gap-heading-subcopy, 18px);
-    font-size: clamp(var(--murmur-heading-size-min, 2.4rem), 4vw, var(--murmur-heading-size-max, 4.7rem));
+    margin: 0 0 14px;
+    font-size: clamp(2.6rem, 5vw, 4.3rem);
     line-height: 1.05;
     font-weight: 800;
     color: var(--murmur-copy-color, #fff);
   }
 
   .murmur-subcopy {
-    margin: 0 0 var(--murmur-gap-subcopy-cta, 16px);
-    font-size: var(--murmur-subcopy-size, 1.1rem);
+    margin: 0 0 22px;
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
     line-height: 1.7;
     color: var(--murmur-subcopy-color, rgba(232, 238, 255, 0.9));
   }
@@ -256,42 +202,39 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 36px;
+    padding: 13px 34px;
     border-radius: 999px;
     background: linear-gradient(135deg, #fdd76b, #ff7a9e);
     color: #050713;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   }
 
   .murmur-cta:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     filter: brightness(1.05);
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
 
   .murmur-streams {
     display: flex;
     flex-direction: column;
-    gap: var(--murmur-gap-marquee-rows, 18px);
-    margin-top: calc(var(--murmur-gap-copy-marquee, 40px) + var(--murmur-marquee-margin-top, 0px));
-    min-height: var(--murmur-marquee-height-desktop, 260px);
-    position: relative;
-    z-index: 11;
+    gap: 16px;
+    margin-top: clamp(16px, 3vw, 28px);
   }
 
   .murmur-stream {
     position: relative;
     overflow: hidden;
-    mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 var(--murmur-marquee-fade, 10%), #000 calc(100% - var(--murmur-marquee-fade, 10%)), rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
   }
 
   .murmur-stream-track {
     display: flex;
-    gap: var(--murmur-card-gap, 18px);
-    animation: murmur-marquee-left var(--marquee-duration, 32s) linear infinite;
+    gap: 18px;
+    animation: murmur-marquee-left 40s linear infinite;
   }
 
   .murmur-stream--top .murmur-stream-track {
@@ -300,23 +243,23 @@
 
   .murmur-card {
     position: relative;
-    flex: 0 0 var(--murmur-card-width-desktop, 320px);
-    height: var(--murmur-card-height-desktop, 200px);
-    border-radius: var(--murmur-card-radius, 22px);
+    display: block;
+    flex: 0 0 clamp(200px, 28vw, 320px);
+    height: clamp(160px, 20vw, 220px);
+    border-radius: 22px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
     isolation: isolate;
-    box-shadow: 0 20px 40px rgba(5, 7, 20, var(--murmur-card-shadow-alpha, 0.55));
-    transition: transform var(--murmur-card-transition-desktop, 0.36s) ease, box-shadow 0.4s ease;
-    background: rgba(6, 9, 24, 0.6);
+    box-shadow: 0 18px 35px rgba(5, 7, 20, 0.55);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
   }
 
   .murmur-card::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(140deg, rgba(7, 8, 20, 0.9), rgba(5, 7, 19, 0.15));
+    background: linear-gradient(140deg, rgba(7, 8, 20, 0.8), rgba(5, 7, 19, 0.1));
     mix-blend-mode: screen;
     opacity: 0;
     transition: opacity 0.35s ease;
@@ -324,8 +267,8 @@
   }
 
   .murmur-card:hover {
-    transform: translateY(-8px) scale(var(--murmur-card-hover-scale, 1.05));
-    box-shadow: 0 28px 55px rgba(3, 5, 12, 0.75);
+    transform: translateY(-8px);
+    box-shadow: 0 26px 50px rgba(3, 5, 15, 0.65);
   }
 
   .murmur-card:hover::after {
@@ -338,13 +281,13 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform var(--murmur-card-transition-desktop, 0.36s) ease;
+    display: block;
+    transition: transform 0.45s ease;
     z-index: 0;
-    will-change: transform;
   }
 
   .murmur-card:hover img {
-    transform: scale(var(--murmur-card-hover-scale, 1.05));
+    transform: scale(1.05);
   }
 
   .murmur-card-placeholder {
@@ -352,42 +295,42 @@
     inset: 0;
     display: grid;
     place-items: center;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12), rgba(7, 8, 20, 0.95));
+    color: rgba(255, 255, 255, 0.5);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.08), rgba(7, 8, 20, 0.95));
+    z-index: 0;
   }
 
   .murmur-card-tag {
     position: absolute;
     left: 18px;
     bottom: 16px;
+    z-index: 2;
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(4, 7, 20, 0.78);
-    border: 1px solid rgba(255, 255, 255, var(--murmur-card-border-alpha, 0.18));
+    background: rgba(4, 7, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
-    z-index: 2;
   }
 
   .murmur-card-ring {
     position: absolute;
-    inset: 12px;
-    border-radius: var(--murmur-card-ring-radius, 28px);
-    border: var(--murmur-card-ring-width, 1px) solid rgba(255, 255, 255, var(--murmur-card-ring-opacity, 0));
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-    opacity: var(--murmur-card-ring-opacity, 0);
+    inset: 16px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     z-index: 1;
+    pointer-events: none;
+    transition: border-color 0.35s ease;
   }
 
   .murmur-card:hover .murmur-card-ring {
-    opacity: calc(var(--murmur-card-ring-opacity, 0) * 1.15);
+    border-color: rgba(255, 255, 255, 0.4);
   }
 
   @keyframes murmur-marquee-right {
@@ -400,40 +343,26 @@
     to   { transform: translateX(0); }
   }
 
-  @media (max-width: 1024px) {
-    .murmur-copy {
-      width: 100%;
-    }
-  }
-
   @media (max-width: 768px) {
     .murmur-sky {
-      height: calc(var(--murmur-sky-height, 45vh) * 0.9);
-      top: var(--murmur-sky-offset-mobile, 0px);
+      margin-top: var(--murmur-sky-offset-mobile, var(--murmur-sky-offset, 80px));
     }
 
     .murmur-inner {
-      padding: calc(var(--murmur-hero-pad-top, 96px) * 0.55) 18px 80px;
+      padding-inline: 18px;
+      padding-bottom: 80px;
     }
 
     .murmur-copy {
-      transform: translate(var(--murmur-copy-offset-x-mobile, 0px), var(--murmur-copy-offset-y-mobile, 0px));
-      text-align: center;
-      margin: 0 auto;
-    }
-
-    .murmur-streams {
-      min-height: var(--murmur-marquee-height-mobile, 320px);
+      transform: translateY(var(--murmur-copy-offset-mobile, var(--murmur-copy-offset, 0px)));
     }
 
     .murmur-card {
-      flex-basis: var(--murmur-card-width-mobile, 260px);
-      height: var(--murmur-card-height-mobile, 180px);
-      transition-duration: var(--murmur-card-transition-mobile, 0.3s);
+      flex-basis: clamp(180px, 70vw, 260px);
     }
 
-    .murmur-card img {
-      transition-duration: var(--murmur-card-transition-mobile, 0.3s);
+    .murmur-stream {
+      mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%);
     }
   }
 
@@ -530,8 +459,8 @@
       velocities: null,
       colors: null,
       raf: null,
-      rotationX: -0.2,
-      rotationY: 0.1,
+      rotationX: -0.15,
+      rotationY: 0,
       dragging: false,
       prevX: 0,
       prevY: 0,
@@ -539,7 +468,11 @@
       bandHeight: 0
     };
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x050712, 0);
     state.renderer = renderer;
@@ -563,7 +496,7 @@
     const lightMax = THREE.MathUtils.clamp(CONFIG.LIGHTNESS_MAX, lightMin, 1);
 
     const clampedBandHeight = THREE.MathUtils.clamp(CONFIG.BAND_HEIGHT || 0.4, 0.15, 0.9);
-    const clampedBandOffset = THREE.MathUtils.clamp(CONFIG.BAND_OFFSET || 0.08, 0, 0.9);
+    const clampedBandOffset = THREE.MathUtils.clamp(CONFIG.BAND_OFFSET || 0.1, 0, 0.9);
     const bandHeight = CONFIG.RANGE_Y * clampedBandHeight;
     const topEdge = CONFIG.RANGE_Y / 2;
     const bandCenter = topEdge - clampedBandOffset * CONFIG.RANGE_Y - bandHeight * 0.5;
@@ -576,9 +509,9 @@
       positions[i3 + 1] = THREE.MathUtils.randFloatSpread(bandHeight) + bandCenter;
       positions[i3 + 2] = THREE.MathUtils.randFloatSpread(CONFIG.RANGE_Z);
 
-      velocities[i3 + 0] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
-      velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
-      velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
+      velocities[i3 + 0] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+      velocities[i3 + 1] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
+      velocities[i3 + 2] = (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.3;
 
       if (colorMode === 'smoke') {
         color.setRGB(1, 1, 1);
@@ -620,7 +553,7 @@
       camera.aspect = width / height;
       camera.position.set(
         Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE,
-        Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.45,
+        Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.4,
         Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE
       );
       camera.lookAt(scene.position);
@@ -629,7 +562,7 @@
 
     const projectCamera = () => {
       camera.position.x = Math.sin(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
-      camera.position.y = Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.55;
+      camera.position.y = Math.sin(state.rotationX) * CONFIG.CAMERA_DISTANCE * 0.6;
       camera.position.z = Math.cos(state.rotationY) * CONFIG.CAMERA_DISTANCE * Math.cos(state.rotationX);
       camera.lookAt(scene.position);
     };
@@ -648,7 +581,7 @@
     ];
 
     const clusterField = (x, y, z, t) => {
-      const scale = CONFIG.CLUSTER_SCALE || 0.0009;
+      const scale = CONFIG.CLUSTER_SCALE || 0.0008;
       const tt = t * 0.00025;
       const nx = Math.sin((x + y * 0.6) * scale + tt) * 0.6;
       const ny = Math.cos((y - z * 0.7) * scale * 1.3 - tt * 0.9) * 0.5;
@@ -663,8 +596,8 @@
       const rangeY = CONFIG.RANGE_Y / 2;
       const rangeZ = CONFIG.RANGE_Z / 2;
       const shapeStrength = Math.max(0, CONFIG.SHAPE_STRENGTH || 0) * 0.12;
-      const clusterStrength = Math.max(0, CONFIG.CLUSTER_STRENGTH || 0) * 0.1;
-      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.45;
+      const clusterStrength = Math.max(0, CONFIG.CLUSTER_STRENGTH || 0) * 0.08;
+      const bandPull = Math.max(0, CONFIG.BAND_PULL || 0) * 0.55;
       const timeFactor = time * 0.0002;
       const halfBand = state.bandHeight * 0.5;
       const bandTop = state.bandCenter + halfBand;
@@ -687,18 +620,13 @@
         vy += fy;
         vz += fz;
 
-        const drift = Math.sin(timeFactor * 0.4 + i * 0.0015) * CONFIG.MAX_SPEED * 0.15;
-        const driftY = Math.cos(timeFactor * 0.5 + i * 0.0011) * CONFIG.MAX_SPEED * 0.1;
-        vx += drift;
-        vy += driftY * 0.8;
-
         if (shapeStrength > 0) {
           const guide = shapeDefs[i % shapeDefs.length];
           const targetX = Math.sin(timeFactor * guide.freqX + i * 0.002) * rangeX * guide.ampX;
           const targetY = state.bandCenter + Math.sin(timeFactor * guide.freqY + i * 0.003) * state.bandHeight * guide.ampY;
           const targetZ = Math.cos(timeFactor * guide.freqZ + i * 0.0015) * rangeZ * guide.ampZ;
           vx += ((targetX - x) / rangeX) * shapeStrength * guide.weight;
-          vy += ((targetY - y) / state.bandHeight) * shapeStrength * guide.weight * 1.2;
+          vy += ((targetY - y) / state.bandHeight) * shapeStrength * guide.weight * 1.15;
           vz += ((targetZ - z) / rangeZ) * shapeStrength * guide.weight * 0.8;
         }
 
@@ -707,13 +635,6 @@
           vx += cluster[0] * clusterStrength;
           vy += cluster[1] * clusterStrength * 0.9;
           vz += cluster[2] * clusterStrength * 0.7;
-        }
-
-        const stagnation = Math.abs(vx) + Math.abs(vy) + Math.abs(vz);
-        if (stagnation < CONFIG.MAX_SPEED * 0.35) {
-          vx += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.6;
-          vy += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
-          vz += (Math.random() - 0.5) * CONFIG.MAX_SPEED * 0.4;
         }
 
         vy += ((state.bandCenter - y) / rangeY) * bandPull;
@@ -776,10 +697,8 @@
 
     const onPointerUp = () => { state.dragging = false; };
 
-    const resizeObserver = window.ResizeObserver ? new ResizeObserver(resize) : null;
-    if (resizeObserver) {
-      resizeObserver.observe(sky);
-    }
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(sky);
     window.addEventListener('resize', resize);
     sky.addEventListener('mousedown', onPointerDown);
     sky.addEventListener('mousemove', onPointerMove);
@@ -794,9 +713,7 @@
 
     const teardown = () => {
       cancelAnimationFrame(state.raf);
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
+      resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
       sky.removeEventListener('mousedown', onPointerDown);
       sky.removeEventListener('mousemove', onPointerMove);
@@ -827,84 +744,46 @@
     { "type": "url", "id": "cta_link", "label": "CTA link" },
     { "type": "checkbox", "id": "cta_new_tab", "label": "Open CTA in new tab", "default": false },
 
-    { "type": "header", "content": "Copy layout" },
+    { "type": "header", "content": "Copy styling" },
     { "type": "color", "id": "copy_color", "label": "Heading & CTA colour", "default": "#ffffff" },
     { "type": "color", "id": "subcopy_color", "label": "Subcopy colour", "default": "#e8eeff" },
-    { "type": "select", "id": "copy_align", "label": "Copy alignment", "default": "left", "options": [
-      { "value": "left", "label": "Left" },
-      { "value": "center", "label": "Center" },
-      { "value": "right", "label": "Right" }
-    ]},
-    { "type": "range", "id": "copy_width", "label": "Copy width (%)", "min": 30, "max": 100, "step": 5, "default": 60 },
-    { "type": "range", "id": "copy_zindex", "label": "Copy z-index", "min": 5, "max": 40, "step": 1, "default": 12 },
-    { "type": "range", "id": "copy_offset_x_desktop", "label": "Copy horizontal offset (desktop px)", "min": -300, "max": 300, "step": 10, "default": 0 },
-    { "type": "range", "id": "copy_offset_y_desktop", "label": "Copy vertical offset (desktop px)", "min": -300, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "copy_offset_x_mobile", "label": "Copy horizontal offset (mobile px)", "min": -200, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "copy_offset_y_mobile", "label": "Copy vertical offset (mobile px)", "min": -300, "max": 200, "step": 5, "default": 0 },
+    { "type": "range", "id": "copy_offset_desktop", "label": "Copy vertical offset (desktop px)", "min": -200, "max": 200, "step": 5, "default": 0 },
+    { "type": "range", "id": "copy_offset_mobile", "label": "Copy vertical offset (mobile px)", "min": -200, "max": 200, "step": 5, "default": 0 },
 
-    { "type": "header", "content": "Copy spacing & typography" },
-    { "type": "range", "id": "gap_pretitle_heading", "label": "Pretitle → heading (px)", "min": 0, "max": 60, "step": 2, "default": 14 },
-    { "type": "range", "id": "gap_heading_subcopy", "label": "Heading → subcopy (px)", "min": 0, "max": 80, "step": 2, "default": 18 },
-    { "type": "range", "id": "gap_subcopy_cta", "label": "Subcopy → CTA (px)", "min": 0, "max": 80, "step": 2, "default": 16 },
-    { "type": "range", "id": "gap_copy_marquee", "label": "Copy → marquee (px)", "min": 0, "max": 120, "step": 4, "default": 40 },
-    { "type": "range", "id": "gap_marquee_rows", "label": "Between marquee rows (px)", "min": 8, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "pretitle_size", "label": "Pretitle size (rem)", "min": 0.6, "max": 1.4, "step": 0.1, "default": 0.8 },
-    { "type": "range", "id": "heading_size_min", "label": "Heading size min (rem)", "min": 1.8, "max": 3.4, "step": 0.1, "default": 2.4 },
-    { "type": "range", "id": "heading_size_max", "label": "Heading size max (rem)", "min": 3.6, "max": 6.4, "step": 0.1, "default": 4.7 },
-    { "type": "range", "id": "subcopy_size", "label": "Subcopy size (rem)", "min": 0.9, "max": 1.6, "step": 0.1, "default": 1.1 },
-
-    { "type": "header", "content": "Hero layout" },
-    { "type": "range", "id": "padding_top_dynamic", "label": "Hero padding top (px)", "min": 40, "max": 200, "step": 5, "default": 95 },
-    { "type": "range", "id": "hero_min_height", "label": "Hero min-height (vh)", "min": 80, "max": 120, "step": 1, "default": 100 },
-    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 25, "max": 70, "step": 1, "default": 45 },
-    { "type": "range", "id": "sky_offset_desktop", "label": "Sky offset from header (desktop px)", "min": 0, "max": 200, "step": 5, "default": 0 },
-    { "type": "range", "id": "sky_offset_mobile", "label": "Sky offset from header (mobile px)", "min": 0, "max": 160, "step": 5, "default": 0 },
-    { "type": "range", "id": "sky_fade_opacity", "label": "Sky fade opacity (%)", "min": 0, "max": 80, "step": 5, "default": 35 },
-
-    { "type": "header", "content": "Marquee layout" },
-    { "type": "range", "id": "marquee_total_height_desktop", "label": "Marquee height desktop (px)", "min": 160, "max": 420, "step": 10, "default": 260 },
-    { "type": "range", "id": "marquee_total_height_mobile", "label": "Marquee height mobile (px)", "min": 220, "max": 520, "step": 10, "default": 320 },
-    { "type": "range", "id": "marquee_margin_top", "label": "Marquee margin top (px)", "min": 0, "max": 80, "step": 5, "default": 25 },
-    { "type": "range", "id": "marquee_speed_top_row", "label": "Top row duration (s)", "min": 12, "max": 80, "step": 2, "default": 28 },
-    { "type": "range", "id": "marquee_speed_bottom_row", "label": "Bottom row duration (s)", "min": 12, "max": 80, "step": 2, "default": 34 },
-    { "type": "range", "id": "marquee_gap_between_rows", "label": "Gap between rows (px)", "min": 8, "max": 60, "step": 2, "default": 18 },
-    { "type": "range", "id": "marquee_fade_percent", "label": "Edge fade (%)", "min": 0, "max": 25, "step": 1, "default": 10 },
-
-    { "type": "header", "content": "Tile styling" },
-    { "type": "range", "id": "tile_radius", "label": "Tile radius (px)", "min": 6, "max": 60, "step": 2, "default": 22 },
-    { "type": "range", "id": "tile_ring_radius", "label": "Inner ring radius (px)", "min": 8, "max": 80, "step": 2, "default": 28 },
-    { "type": "range", "id": "tile_shadow_strength", "label": "Tile shadow (%)", "min": 0, "max": 100, "step": 5, "default": 55 },
-    { "type": "range", "id": "tile_border_opacity", "label": "Tag border opacity (%)", "min": 0, "max": 80, "step": 5, "default": 20 },
-    { "type": "checkbox", "id": "tile_show_inner_ring", "label": "Show inner ring", "default": true },
-    { "type": "range", "id": "card_ring_opacity", "label": "Inner ring opacity (%)", "min": 0, "max": 60, "step": 2, "default": 24 },
-    { "type": "range", "id": "card_ring_border_width", "label": "Inner ring border (px)", "min": 0, "max": 5, "step": 0.5, "default": 1 },
-    { "type": "range", "id": "tile_image_scale_on_hover", "label": "Image hover scale (%)", "min": 0, "max": 20, "step": 1, "default": 6 },
-    { "type": "range", "id": "tile_inertia_desktop", "label": "Hover inertia desktop (ms)", "min": 100, "max": 800, "step": 20, "default": 360 },
-    { "type": "range", "id": "tile_inertia_mobile", "label": "Hover inertia mobile (ms)", "min": 80, "max": 800, "step": 20, "default": 300 },
-    { "type": "range", "id": "tile_width_desktop", "label": "Tile width desktop (px)", "min": 180, "max": 420, "step": 10, "default": 320 },
-    { "type": "range", "id": "tile_height_desktop", "label": "Tile height desktop (px)", "min": 140, "max": 320, "step": 10, "default": 200 },
-    { "type": "range", "id": "tile_width_mobile", "label": "Tile width mobile (px)", "min": 140, "max": 360, "step": 10, "default": 260 },
-    { "type": "range", "id": "tile_height_mobile", "label": "Tile height mobile (px)", "min": 120, "max": 260, "step": 10, "default": 180 },
-    { "type": "range", "id": "tile_spacing", "label": "Tile spacing (px)", "min": 8, "max": 40, "step": 2, "default": 18 },
+    { "type": "header", "content": "Sky layout" },
+    { "type": "range", "id": "sky_height", "label": "Sky height (vh)", "min": 28, "max": 60, "step": 1, "default": 42 },
+    { "type": "range", "id": "sky_offset_desktop", "label": "Sky offset from header (desktop px)", "min": 20, "max": 200, "step": 5, "default": 90 },
+    { "type": "range", "id": "sky_offset_mobile", "label": "Sky offset from header (mobile px)", "min": 0, "max": 160, "step": 5, "default": 50 },
 
     { "type": "header", "content": "Flock styling" },
-    { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 8, "max": 70, "step": 2, "default": 34 },
+    { "type": "range", "id": "particle_count_thousands", "label": "Particle count (thousands)", "min": 10, "max": 60, "step": 2, "default": 32 },
     { "type": "range", "id": "range_x", "label": "Horizontal span", "min": 1600, "max": 3600, "step": 100, "default": 2800 },
     { "type": "range", "id": "range_y", "label": "Vertical span", "min": 600, "max": 1400, "step": 50, "default": 900 },
     { "type": "range", "id": "range_z", "label": "Depth span", "min": 800, "max": 2800, "step": 100, "default": 1800 },
     { "type": "range", "id": "point_size", "label": "Point size", "min": 2, "max": 8, "step": 0.5, "default": 4 },
-    { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 70 },
-    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 16 },
-    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 8 },
-    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.8, "step": 0.1, "default": 1.1 },
-    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.6 },
+    { "type": "range", "id": "point_opacity", "label": "Point opacity (%)", "min": 20, "max": 100, "step": 5, "default": 65 },
+    { "type": "range", "id": "flow_strength", "label": "Flow strength (x10⁻³)", "min": 4, "max": 30, "step": 1, "default": 12 },
+    { "type": "range", "id": "wind_strength", "label": "Wind push (x10⁻³)", "min": 0, "max": 30, "step": 1, "default": 6 },
+    { "type": "range", "id": "max_speed", "label": "Max speed", "min": 0.4, "max": 1.5, "step": 0.1, "default": 0.7 },
+    { "type": "range", "id": "damping_percent", "label": "Damping (%)", "min": 96, "max": 99.5, "step": 0.1, "default": 98.7 },
     { "type": "range", "id": "camera_distance", "label": "Camera distance", "min": 1600, "max": 4200, "step": 100, "default": 2500 },
     { "type": "range", "id": "band_height_percent", "label": "Band height (%)", "min": 20, "max": 80, "step": 1, "default": 38 },
-    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 8 },
-    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 45 },
-    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 75 },
-    { "type": "range", "id": "cluster_strength", "label": "Cluster density (%)", "min": 0, "max": 120, "step": 5, "default": 65 },
-    { "type": "range", "id": "cluster_scale_milli", "label": "Cluster scale (x10⁻³)", "min": 2, "max": 16, "step": 1, "default": 6 }
+    { "type": "range", "id": "band_offset_percent", "label": "Band offset from top (%)", "min": 0, "max": 60, "step": 1, "default": 6 },
+    { "type": "range", "id": "band_pull_percent", "label": "Band cohesion (%)", "min": 5, "max": 80, "step": 5, "default": 40 },
+    { "type": "range", "id": "shape_strength", "label": "Shape cohesion (%)", "min": 0, "max": 100, "step": 5, "default": 70 },
+    { "type": "range", "id": "cluster_strength", "label": "Cluster density (%)", "min": 0, "max": 120, "step": 5, "default": 55 },
+    { "type": "range", "id": "cluster_scale_milli", "label": "Cluster scale (x10⁻³)", "min": 2, "max": 16, "step": 1, "default": 6 },
+
+    { "type": "header", "content": "Flock colour" },
+    { "type": "select", "id": "color_mode", "label": "Colour mode", "default": "gradient", "options": [
+      { "value": "gradient", "label": "Gradient glow" },
+      { "value": "smoke", "label": "White smoke" }
+    ]},
+    { "type": "range", "id": "hue_base", "label": "Base hue (°)", "min": 0, "max": 360, "step": 5, "default": 210 },
+    { "type": "range", "id": "hue_spread", "label": "Hue spread (°)", "min": 0, "max": 120, "step": 2, "default": 18 },
+    { "type": "range", "id": "saturation_percent", "label": "Saturation (%)", "min": 10, "max": 100, "step": 5, "default": 60 },
+    { "type": "range", "id": "lightness_min", "label": "Lightness min (%)", "min": 30, "max": 80, "step": 1, "default": 65 },
+    { "type": "range", "id": "lightness_max", "label": "Lightness max (%)", "min": 40, "max": 95, "step": 1, "default": 85 }
   ],
   "blocks": [
     {
