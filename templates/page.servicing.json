@@ -19,6 +19,7 @@
     },
     "service_banner_GNcGBX": {
       "type": "service-banner",
+      "disabled": true,
       "settings": {
         "img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner.value }}",
         "mob-img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_mob.value }}",
