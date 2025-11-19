@@ -9,6 +9,35 @@
  */
 {
   "sections": {
+    "starlings_JUwzHz": {
+      "type": "starlings",
+      "name": "Starlings Hero",
+      "settings": {
+        "padding_top": 170,
+        "padding_bottom": 60,
+        "content_max_width": 1200,
+        "text_alignment": "center",
+        "heading_size_desktop": 72,
+        "heading_size_mobile": 40,
+        "subcopy_size": 18,
+        "neon_color_1": "#0b0e1c",
+        "neon_color_2": "#0b0e1c",
+        "neon_color_3": "#0b0e1c",
+        "pretitle_color": "#60a5fa",
+        "heading_color": "#ffffff",
+        "subcopy_color": "#cbd5e1",
+        "cta_bg_color": "#3b82f6",
+        "cta_text_color": "#ffffff",
+        "bird_color": "#ffffff",
+        "bird_density": 1,
+        "pretitle": "",
+        "heading": "Your Brand's Growth Team for Media, Creative & Technology",
+        "subcopy": "Transformation Partner with experience of working with more than 150+ Brands across 10+ industries.",
+        "cta_label": "Explore",
+        "cta_link": "",
+        "cta_radius": 8
+      }
+    },
     "home3d_zJb3mU": {
       "type": "home3d",
       "blocks": {
@@ -120,7 +149,7 @@
       "name": "Client Logo Marquee",
       "settings": {
         "eyebrow": "OUR CLIENTS",
-        "heading": "From startups to giants —\nWe deliver.",
+        "heading": "From startups to giants —We deliver.",
         "background_color": "#0b0e1c",
         "text_color": "#ffffff",
         "accent_color": "#6a83ff",
@@ -813,6 +842,7 @@
     }
   },
   "order": [
+    "starlings_JUwzHz",
     "home3d_zJb3mU",
     "client_logo_marquee_LjUkPx",
     "hero_uiux_6thqqV",
