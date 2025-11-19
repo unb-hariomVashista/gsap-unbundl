@@ -345,7 +345,7 @@
   }
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
 <script>
   (function() {
     const sectionEl = document.getElementById('starlings-{{ section.id }}');
@@ -650,6 +650,9 @@
     // ══════════════════════════════════════════════════════════════
     // 2. GSAP KINETIC MARQUEE (Restored & Optimized)
     // ══════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════
+    // 2. PURE JS KINETIC MARQUEE (no GSAP)
+    // ══════════════════════════════════════════════════════════════
     class GSAPMarquee {
       constructor(element) {
         this.container = element;
@@ -659,21 +662,22 @@
         // Direction: top row left, bottom row right
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
-        // Base speed (px per tick) - BOOSTED
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 2.0;
+        // Base speed (px per frame-ish). Tune per taste.
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.4;
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
         this.track.innerHTML = content + content + content + content;
 
-        this.progress = 0;     // how far we've moved (px)
+        this.progress = 0;          // how far we've moved (px)
         this.velocity = this.baseSpeed * this.direction;
         this.isDragging = false;
         this.startX = 0;
         this.lastX = 0;
         this.wrapWidth = 0;
+        this.rafId = null;
 
-        // Bind methods
+        // Bind methods to instance
         this.update = this.update.bind(this);
         this.onDown = this.onDown.bind(this);
         this.onMove = this.onMove.bind(this);
@@ -684,37 +688,31 @@
       }
 
       init() {
-        // Measure
         this.resize();
-        // Re-measure once layout & images are ready
         window.addEventListener('load', this.resize);
         window.addEventListener('resize', this.resize);
 
-        // Mouse + touch
+        // Mouse + touch drag
         this.container.addEventListener('mousedown', this.onDown);
         this.container.addEventListener('touchstart', this.onDown, { passive: false });
-
         window.addEventListener('mousemove', this.onMove);
         window.addEventListener('touchmove', this.onMove, { passive: false });
-
         window.addEventListener('mouseup', this.onUp);
         window.addEventListener('touchend', this.onUp);
         window.addEventListener('touchcancel', this.onUp);
 
-        // Start GSAP ticker
-        gsap.ticker.add(this.update);
+        // Start RAF loop
+        this.rafId = requestAnimationFrame(this.update);
       }
 
       resize() {
-        // Calculate total width of one set of items
         const fullWidth = this.track.scrollWidth;
         if (!fullWidth) {
-          // try again soon if first measurement is 0
+          // try again if images/fonts not laid out yet
           setTimeout(this.resize, 200);
           return;
         }
-
-        // We cloned 4x, so one "cycle" is a quarter of the full width
+        // 4x clone => one cycle = 1/4th
         this.wrapWidth = fullWidth / 4;
       }
 
@@ -725,11 +723,11 @@
       }
 
       onDown(e) {
-        e.preventDefault(); // prevent scroll on touch
+        e.preventDefault();
         this.isDragging = true;
         this.startX = this.getClientX(e);
         this.lastX = this.startX;
-        this.velocity = 0;          // stop auto motion while dragging
+        this.velocity = 0; // stop auto motion while dragging
         this.container.style.cursor = 'grabbing';
       }
 
@@ -741,35 +739,37 @@
         const delta = x - this.lastX;
         this.lastX = x;
 
-        // Move marquee by drag delta
-        const dragFactor = 3.0; // Super responsive
+        const dragFactor = 2.5; // how "responsive" drag feels
         this.progress += delta * dragFactor;
-        // Save current drag speed for inertia
-        this.velocity = delta * dragFactor;
+        this.velocity = delta * dragFactor; // store last drag speed for inertia
       }
 
       onUp() {
         if (!this.isDragging) return;
         this.isDragging = false;
         this.container.style.cursor = 'grab';
-        // After release, inertia uses last drag velocity and then eases back to base speed
+        // After this, update() uses velocity and eases back toward baseSpeed
       }
 
       update() {
-        if (!this.wrapWidth) return; // wait until we know width
+        if (this.wrapWidth) {
+          if (!this.isDragging) {
+            // Inertia + ease back toward base speed
+            const target = this.baseSpeed * this.direction;
+            const lerpFactor = 0.04; // smaller = longer slide
+            this.velocity += (target - this.velocity) * lerpFactor;
+            this.progress += this.velocity;
+          }
 
-        if (!this.isDragging) {
-          // Ease velocity back towards baseSpeed * direction
-          const target = this.baseSpeed * this.direction;
-          this.velocity += (target - this.velocity) * 0.02; // Lower friction = longer slide
-          this.progress += this.velocity;
+          // Wrap progress into [0, wrapWidth)
+          const w = this.wrapWidth;
+          this.progress = ((this.progress % w) + w) % w;
+
+          const x = -this.progress;
+          this.track.style.transform = `translate3d(${x}px, 0, 0)`;
         }
 
-        // Wrap progress so it loops
-        this.progress = gsap.utils.wrap(0, this.wrapWidth, this.progress);
-        const x = -this.progress; // negative to move content left as progress increases
-
-        this.track.style.transform = `translate3d(${x}px, 0, 0)`;
+        this.rafId = requestAnimationFrame(this.update);
       }
     }
 
