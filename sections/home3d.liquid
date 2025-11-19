@@ -1,9 +1,9 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - NEON FLOW (SEAMLESS INFINITE)
+  FLIGHT OF STARLINGS - NEON FLOW (MOMENTUM MARQUEE)
   ═══════════════════════════════════════════════════════════════════════
   - Visuals: Neon Gradient Background + Fluid Dots
-  - Marquee: ZERO GAP, Infinite Scroll, Infinite Drag
+  - Marquee: Functional Gap, Infinite Momentum Scroll
   - Direction: Top -> Left, Bottom -> Right
 {% endcomment %}
 
@@ -25,7 +25,8 @@
   assign c_w_desktop = section.settings.card_width_desktop | default: 220
   assign c_w_mobile = section.settings.card_width_mobile | default: 120
   assign c_h = section.settings.card_height | default: 320
-  assign c_r = section.settings.card_radius | default: 0
+  assign c_r = section.settings.card_radius | default: 16
+  assign c_gap = section.settings.card_gap | default: 20
 %}
 
 <section id="starlings-{{ section.id }}" class="starlings-section"
@@ -45,6 +46,7 @@
     --c-w-m: {{ c_w_mobile }}px;
     --c-h: {{ c_h }}px;
     --c-r: {{ c_r }}px;
+    --c-gap: {{ c_gap }}px;
     --bird-density: {{ section.settings.bird_density | default: 1.0 }};
   ">
   
@@ -242,7 +244,7 @@
     margin-left: calc(50% - 50vw);
     display: flex;
     flex-direction: column;
-    gap: 0; /* No gap between rows if desired, or keep small */
+    gap: 1.5rem;
     pointer-events: auto;
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
@@ -253,7 +255,7 @@
     overflow: hidden;
     cursor: grab;
     touch-action: pan-y;
-    padding: 10px 0; /* Breathing room for hover */
+    padding: 10px 0;
   }
   
   .marquee-row-wrapper.marquee-dragging,
@@ -263,7 +265,7 @@
 
   .marquee-track {
     display: flex;
-    gap: 0; /* ZERO GAP as requested */
+    gap: var(--c-gap); /* Functional Gap Restored */
     padding: 0;
     width: max-content;
     will-change: transform;
@@ -279,17 +281,17 @@
     color: white;
     background: rgba(30, 41, 59, 0.6);
     backdrop-filter: blur(10px);
-    border-right: 1px solid rgba(255,255,255,0.1); /* Separator since no gap */
+    border: 1px solid rgba(255,255,255,0.1);
     transition: transform 0.3s ease, z-index 0s;
     user-select: none;
     -webkit-user-drag: none;
   }
 
   .marquee-card:hover {
-    transform: scale(1.1);
+    transform: scale(1.05);
     z-index: 10;
     box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.3);
+    border-color: rgba(255,255,255,0.3);
   }
 
   .card-image {
@@ -655,25 +657,31 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. INERTIA MARQUEE (TOUCH-FIRST)
+    // 2. INERTIA MARQUEE (MOMENTUM + FUNCTIONAL GAP)
     // ══════════════════════════════════════════════════════════════
     class InertiaMarquee {
       constructor(element) {
         this.wrapper = element;
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
+        
+        // Direction: 'right' means content moves TO the right (positive translate)
+        // 'left' means content moves TO the left (negative translate)
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
-        // High clone count for seamless infinite scroll
         this.cloneMultiplier = 12; 
         this.offset = 0;
-        this.velocity = this.speed * 0.05 * this.direction;
-        this.baseVelocity = this.velocity;
+        
+        // Base velocity: positive for left, negative for right
+        this.baseVelocity = this.speed * 0.05 * this.direction;
+        this.velocity = this.baseVelocity;
+        
         this.dragging = false;
         this.dragVelocity = 0;
         this.lastX = 0;
         this.lastTime = 0;
         this.activePointer = null;
+        
         this.setupClones();
         this.bindEvents();
         this.loop = this.loop.bind(this);
@@ -685,7 +693,6 @@
         if (!template.trim()) return;
         this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
         const measure = () => {
-          // Calculate width of ONE set of items
           this.trackWidth = this.track.scrollWidth / this.cloneMultiplier;
           if (!this.trackWidth) requestAnimationFrame(measure);
         };
@@ -734,8 +741,14 @@
         const now = performance.now();
         const dx = x - this.lastX;
         const dt = now - this.lastTime || 16;
+        
+        // Move immediately
         this.offset -= dx;
-        this.dragVelocity = -(dx / dt) * 16;
+        
+        // Calculate throw velocity with higher sensitivity
+        // Multiply by 2.5 for more "throw" power
+        this.dragVelocity = -(dx / dt) * 24;
+        
         this.lastX = x;
         this.lastTime = now;
       }
@@ -743,21 +756,30 @@
       end() {
         if (!this.dragging) return;
         this.dragging = false;
-        this.velocity = this.dragVelocity || this.baseVelocity;
+        
+        // Check if drag was recent enough to count as a throw
+        const now = performance.now();
+        if (now - this.lastTime < 100) {
+           this.velocity = this.dragVelocity;
+        } else {
+           this.velocity = this.baseVelocity;
+        }
+        
         this.wrapper.classList.remove('marquee-dragging');
       }
 
       loop() {
         if (!this.track) return;
+        
         if (!this.dragging) {
-          // Smoothly return to base speed
-          this.velocity += (this.baseVelocity - this.velocity) * 0.04;
+          // Smooth friction to return to base speed
+          // 0.02 is lower friction -> longer slide
+          this.velocity += (this.baseVelocity - this.velocity) * 0.02;
           this.offset += this.velocity;
         }
 
-        // Infinite Scroll Logic (Wrap around)
+        // Infinite Scroll Logic
         if (this.trackWidth) {
-          // If we've scrolled past the width of one set, wrap back
           if (this.offset >= this.trackWidth) {
             this.offset -= this.trackWidth;
           } else if (this.offset <= 0) {
@@ -1044,7 +1066,7 @@
       "step": 2,
       "unit": "px",
       "label": "Card Gap",
-      "default": 0
+      "default": 20
     },
     {
       "type": "range",
