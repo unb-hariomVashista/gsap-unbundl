@@ -1,9 +1,9 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - NEON FLOW (SUPERSIDE-STYLE INERTIA)
+  FLIGHT OF STARLINGS - NEON FLOW (TRUE INERTIA)
   ═══════════════════════════════════════════════════════════════════════
   - Visuals: Neon Gradient Background + Fluid Dots
-  - Marquee: Smooth Inertia Physics (Works on Desktop + Mobile)
+  - Marquee: Functional Gap (Forced), History-based Inertia
   - Direction: Top -> Left, Bottom -> Right
 {% endcomment %}
 
@@ -257,10 +257,8 @@
     cursor: grab;
     touch-action: pan-y;
     padding: 10px 0;
-    -webkit-user-select: none;
-    user-select: none;
   }
-
+  
   .marquee-row-wrapper.marquee-dragging,
   .marquee-row-wrapper:active {
     cursor: grabbing;
@@ -661,6 +659,9 @@
     }
 
     // ══════════════════════════════════════════════════════════════
+    // 2. INERTIA MARQUEE (FINAL ROBUST IMPLEMENTATION)
+    // ══════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════
     // 2. SUPERSIDE-STYLE INERTIA MARQUEE (COMPLETE REWRITE)
     // ══════════════════════════════════════════════════════════════
     class InertiaMarquee {
@@ -693,7 +694,6 @@
         // Drag state
         this.isDragging = false;
         this.dragStartX = 0;
-        this.dragStartOffset = 0;
         this.lastDragX = 0;
         this.lastDragTime = 0;
         this.dragVelocity = 0;
@@ -748,6 +748,7 @@
         this.wrapper.addEventListener('pointermove', this.onDragMove.bind(this));
         this.wrapper.addEventListener('pointerup', this.onDragEnd.bind(this));
         this.wrapper.addEventListener('pointercancel', this.onDragEnd.bind(this));
+        this.wrapper.addEventListener('pointerleave', this.onDragEnd.bind(this));
 
         // Legacy touch support (fallback for older devices)
         this.wrapper.addEventListener('touchstart', this.onTouchStart.bind(this), { passive: false });
@@ -762,10 +763,12 @@
         this.hasMoved = false;
         this.dragStartX = clientX;
         this.lastDragX = clientX;
-        this.dragStartOffset = this.offset;
         this.lastDragTime = performance.now();
         this.dragVelocity = 0;
         this.wrapper.classList.add('marquee-dragging');
+        
+        // Stop auto-scroll momentum immediately
+        this.velocity = 0;
       }
 
       // Unified drag move
@@ -777,7 +780,7 @@
         const dt = now - this.lastDragTime;
 
         // Check if user has moved enough to count as drag
-        if (Math.abs(clientX - this.dragStartX) > 8) {
+        if (Math.abs(clientX - this.dragStartX) > 5) {
           this.hasMoved = true;
         }
 
@@ -827,17 +830,15 @@
       // Touch event handlers (fallback)
       onTouchStart(e) {
         if (e.touches.length !== 1) return;
-        // Only prevent default if we're going to handle horizontal drag
-        // This allows vertical scroll to still work
         this.startDrag(e.touches[0].clientX);
       }
 
       onTouchMove(e) {
         if (e.touches.length !== 1) return;
 
-        // If user has moved horizontally, prevent scroll
+        // If we are dragging horizontally, prevent default to stop browser nav
         if (this.hasMoved) {
-          e.preventDefault();
+             if (e.cancelable) e.preventDefault(); 
         }
 
         this.moveDrag(e.touches[0].clientX);
@@ -850,62 +851,43 @@
       startAnimation() {
         const animate = () => {
           if (!this.isDragging) {
-            // Apply physics when not dragging
+            // Inertia & Friction Logic
+            // We want to decay from current velocity back to baseSpeed
+            
             const diff = this.velocity - this.baseSpeed;
-
-            if (Math.abs(diff) > 0.05) {
-              // Gradually return to base speed with friction
+            
+            if (Math.abs(diff) > 0.1) {
+              // Apply friction to the difference
+              // 0.97 means 3% speed loss per frame (smooth glide)
               this.velocity = this.baseSpeed + (diff * this.friction);
             } else {
-              // Snap to base speed when close enough
               this.velocity = this.baseSpeed;
             }
-
-            // Update offset
+            
             this.offset += this.velocity;
           }
 
-          // Seamless infinite loop
-          if (this.trackWidth > 0) {
-            while (this.offset >= this.trackWidth) {
-              this.offset -= this.trackWidth;
-            }
-            while (this.offset < 0) {
-              this.offset += this.trackWidth;
-            }
+          // Infinite Loop
+          if (this.trackWidth) {
+            while (this.offset >= this.trackWidth) this.offset -= this.trackWidth;
+            while (this.offset < 0) this.offset += this.trackWidth;
           }
 
-          // Apply transform (GPU-accelerated)
           this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-
           requestAnimationFrame(animate);
         };
-
-        animate();
-      }
-
-      destroy() {
-        if (this.resizeObserver) {
-          this.resizeObserver.disconnect();
-        }
+        
+        requestAnimationFrame(animate);
       }
     }
 
-    // Initialize all marquee rows
-    const marqueeInstances = [];
+    // Initialize
     sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
-      marqueeInstances.push(new InertiaMarquee(row));
+      new InertiaMarquee(row);
     });
-
-    // Cleanup on section unload (Shopify theme editor)
-    if (window.Shopify && window.Shopify.designMode) {
-      document.addEventListener('shopify:section:unload', (e) => {
-        if (e.detail.sectionId === '{{ section.id }}') {
-          marqueeInstances.forEach(instance => instance.destroy());
-        }
-      });
-    }
   })();
+
+
 </script>
 
 
