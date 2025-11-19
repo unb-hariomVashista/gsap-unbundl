@@ -87,7 +87,9 @@
   .starlings-hero-section {
     position: relative;
     width: 100%;
-    min-height: 100vh;
+    min-height: 600px;
+    max-height: 720px;
+    height: 720px;
     background: linear-gradient(-45deg, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-1));
     background-size: 400% 400%;
     animation: neonFlow 20s ease infinite;
@@ -96,6 +98,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .starlings-hero-section {
+      height: 600px;
+      max-height: 600px;
+      min-height: 500px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .starlings-hero-section {
+      height: 500px;
+      max-height: 500px;
+      min-height: 450px;
+    }
   }
 
   .starlings-sky {
@@ -495,7 +513,7 @@
 
 {% schema %}
 {
-  "name": "Starlings Hero_2",
+  "name": "Starlings Hero",
   "settings": [
     {
       "type": "header",
@@ -692,7 +710,7 @@
   ],
   "presets": [
     {
-      "name": "Starlings Hero_2"
+      "name": "Starlings Hero"
     }
   ]
 }
