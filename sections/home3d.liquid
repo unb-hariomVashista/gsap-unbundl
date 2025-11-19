@@ -666,7 +666,10 @@
     // ══════════════════════════════════════════════════════════════
     // 2. GSAP KINETIC MARQUEE (The "Flywheel" Approach)
     // ══════════════════════════════════════════════════════════════
-    class GsapMarquee {
+    // ══════════════════════════════════════════════════════════════
+    // 2. STANDALONE KINETIC MARQUEE (No Dependencies)
+    // ══════════════════════════════════════════════════════════════
+    class KineticMarquee {
       constructor(element) {
         this.wrapper = element;
         this.track = element.querySelector('.marquee-track');
@@ -674,20 +677,17 @@
 
         // Configuration
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
-        // Base speed: pixels per tick (approx 60fps)
         const rawSpeed = parseFloat(element.dataset.speed) || 30;
-        // Convert "pixels per second" (user setting) to "pixels per tick"
-        this.baseSpeed = (rawSpeed / 60) * this.direction;
+        this.baseSpeed = (rawSpeed / 60) * this.direction; // px per frame
         
-        // Mobile adjustment: Faster, more dynamic
         if (window.innerWidth < 768) {
           this.baseSpeed *= 1.4;
         }
 
         // Physics Constants
-        this.friction = 0.96; // 0.99 = ice, 0.8 = sandpaper (for the glide)
-        this.returnForce = 0.03; // Strength of the pull back to auto-speed (lower = looser)
-        this.dragSensitivity = 1.2; // Amplifies touch input
+        this.friction = 0.96; 
+        this.returnForce = 0.03; 
+        this.dragSensitivity = 1.2;
 
         // State
         this.x = 0;
@@ -701,6 +701,8 @@
         this.dragVelocity = 0;
         this.lastDragTime = 0;
         this.hasMoved = false;
+        this.rafId = null;
+        this.lastFrameTime = 0;
         
         // Bindings
         this.tick = this.tick.bind(this);
@@ -711,15 +713,13 @@
 
       init() {
         // 1. Clone Content
-        // We need enough clones to cover the screen + buffer. 
-        // 6 is a safe bet for most card sizes.
         const content = this.track.innerHTML;
         this.track.innerHTML = content.repeat(6);
         
-        // 2. Measure Immediately (Don't wait, just assume non-zero)
+        // 2. Measure
         this.measure();
         
-        // 3. Re-measure when images load (to fix width=0 issues)
+        // 3. Re-measure on load
         const images = this.track.querySelectorAll('img');
         images.forEach(img => {
           if (!img.complete) {
@@ -728,26 +728,23 @@
         });
         window.addEventListener('resize', this.measure);
 
-        // 4. Setup Interactions
+        // 4. Setup Events
         this.setupEvents();
         
         // 5. Start Loop
-        gsap.ticker.add(this.tick);
+        this.lastFrameTime = performance.now();
+        this.rafId = requestAnimationFrame(this.tick);
       }
 
       measure() {
         const totalWidth = this.track.scrollWidth;
-        // If scrollWidth is 0 (hidden or not loaded), retry later
         if (totalWidth === 0) return;
-        
-        // We have 6 sets. The width of ONE set is total / 6.
         this.width = totalWidth / 6;
       }
 
       setupEvents() {
         const getX = (e) => e.clientX || (e.touches && e.touches[0].clientX) || 0;
 
-        // Force remove any CSS transitions that might kill physics
         this.track.style.transition = 'none';
         this.track.style.webkitTransition = 'none';
 
@@ -762,10 +759,6 @@
           this.hasMoved = false;
           
           this.wrapper.classList.add('marquee-dragging');
-          // Visual debug: Red border = Dragging
-          // this.wrapper.style.outline = '2px solid red'; 
-          
-          // Stop auto-pull temporarily
           this.velocity = 0; 
         };
 
@@ -778,10 +771,8 @@
           
           if (Math.abs(x - this.startX) > 5) this.hasMoved = true;
 
-          // 1. Move immediately
           this.x += dx;
           
-          // 2. Track velocity (Weighted Average)
           const dt = now - this.lastDragTime;
           if (dt > 0) {
             const instantV = dx / (dt / 16.6); 
@@ -797,28 +788,22 @@
           if (!this.isDragging) return;
           this.isDragging = false;
           this.wrapper.classList.remove('marquee-dragging');
-          // this.wrapper.style.outline = 'none';
           
-          // If user held still for > 100ms, kill velocity
           const timeSinceMove = Date.now() - this.lastDragTime;
           if (timeSinceMove > 100) {
             this.velocity = 0;
           }
         };
 
-        // Mouse
         this.wrapper.addEventListener('mousedown', onDown);
         window.addEventListener('mousemove', onMove, { passive: false });
-        // Use capture phase to ensure we get the event even if stopped elsewhere
         window.addEventListener('mouseup', onUp, true); 
         
-        // Touch
         this.wrapper.addEventListener('touchstart', onDown, { passive: true });
         window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('touchend', onUp, true);
         window.addEventListener('touchcancel', onUp, true);
         
-        // Click Prevention
         this.wrapper.addEventListener('click', (e) => {
           if (this.hasMoved) {
             e.preventDefault();
@@ -827,67 +812,45 @@
         }, true);
       }
 
-      tick() {
-        if (!this.width) return;
+      tick(now) {
+        // Calculate Delta Time to ensure 60fps speed regardless of refresh rate
+        const dt = Math.min((now - this.lastFrameTime) / 16.66, 4); // Cap at 4x frames to prevent huge jumps
+        this.lastFrameTime = now;
 
-        if (!this.isDragging) {
-          // ─── PHYSICS ENGINE ───
-          
-          // 1. Apply Friction (Inertia Decay)
-          // This slows down the "throw"
-          this.velocity *= this.friction;
-          
-          // 2. Apply Return Force (Auto-Scroll)
-          // This gently pulls the speed back to the target
-          const diff = this.targetVelocity - this.velocity;
-          this.velocity += diff * this.returnForce;
-          
-          // 3. Move
-          this.x += this.velocity;
+        if (this.width) {
+          if (!this.isDragging) {
+            // Physics
+            this.velocity *= Math.pow(this.friction, dt); // Time-corrected friction
+            
+            const diff = this.targetVelocity - this.velocity;
+            this.velocity += diff * (this.returnForce * dt); // Time-corrected return
+            
+            this.x += this.velocity * dt;
+          }
+
+          // Loop
+          if (this.x <= -this.width) {
+            this.x += this.width;
+          } else if (this.x >= 0) {
+            this.x -= this.width;
+          }
+
+          this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
         }
 
-        // ─── INFINITE LOOP ───
-        // Wrap x between [-width, 0]
-        // This is the standard "negative margin" marquee technique
-        if (this.x <= -this.width) {
-          this.x += this.width;
-        } else if (this.x >= 0) {
-          this.x -= this.width;
-        }
-
-        // ─── RENDER ───
-        this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
+        this.rafId = requestAnimationFrame(this.tick);
       }
     }
 
-    // Initialize with robust polling for GSAP
+    // Initialize (No GSAP check needed)
     const initMarquees = () => {
-      // If GSAP is ready, go!
-      if (typeof gsap !== 'undefined') {
-        console.log('🚀 GSAP detected, booting marquee...');
-        sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
-          if (el.dataset.gsapInit) return;
-          new GsapMarquee(el);
-          el.dataset.gsapInit = 'true';
-        });
-        return;
-      }
-
-      // If not, poll for it
-      let attempts = 0;
-      const interval = setInterval(() => {
-        attempts++;
-        if (typeof gsap !== 'undefined') {
-          clearInterval(interval);
-          initMarquees();
-        } else if (attempts > 100) { // Give up after 5 seconds
-          console.error('❌ GSAP failed to load after 5 seconds.');
-          clearInterval(interval);
-        }
-      }, 50);
+      sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
+        if (el.dataset.init) return;
+        new KineticMarquee(el);
+        el.dataset.init = 'true';
+      });
     };
 
-    // Boot
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initMarquees);
     } else {
