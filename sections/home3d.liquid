@@ -641,235 +641,117 @@
     // 2. GSAP KINETIC MARQUEE (The "Flywheel" Approach)
     // ══════════════════════════════════════════════════════════════
     // ══════════════════════════════════════════════════════════════
-    // 2. STANDALONE KINETIC MARQUEE (No Dependencies)
+    // 2. GSAP KINETIC MARQUEE (Restored & Optimized)
     // ══════════════════════════════════════════════════════════════
-    class KineticMarquee {
+    class GSAPMarquee {
       constructor(element) {
-        this.wrapper = element;
+        this.container = element;
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
-        // Configuration
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
-        const rawSpeed = parseFloat(element.dataset.speed) || 30;
-        this.baseSpeed = (rawSpeed / 60) * this.direction; // px per frame
+        this.speed = (parseFloat(element.dataset.speed) || 30) * 0.5; // Base speed
         
-        if (window.innerWidth < 768) {
-          this.baseSpeed *= 1.4;
-        }
-
-        // Physics Constants (TUNED FOR DRAMATIC INERTIA)
-        this.friction = 0.99; // Higher = slides longer (ice-like)
-        this.returnForce = 0.001; // Lower = takes longer to return to auto-scroll
-        this.dragSensitivity = 3.0; // Higher = more responsive to finger movement
-
-        // State
-        this.x = 0;
-        this.width = 0;
-        this.velocity = this.baseSpeed;
-        this.targetVelocity = this.baseSpeed;
+        // Clone content for seamless loop
+        const content = this.track.innerHTML;
+        this.track.innerHTML = content + content + content + content; // 4x duplication
         
+        this.cards = Array.from(this.track.children);
+        this.totalWidth = 0;
+        this.progress = 0;
+        this.velocity = this.speed * this.direction;
         this.isDragging = false;
         this.startX = 0;
         this.lastX = 0;
-        this.dragVelocity = 0;
-        this.lastDragTime = 0;
-        this.hasMoved = false;
-        this.rafId = null;
-        this.lastFrameTime = 0;
         
         // Bindings
-        this.tick = this.tick.bind(this);
-        this.measure = this.measure.bind(this);
+        this.update = this.update.bind(this);
+        this.onDown = this.onDown.bind(this);
+        this.onMove = this.onMove.bind(this);
+        this.onUp = this.onUp.bind(this);
+        this.resize = this.resize.bind(this);
         
         this.init();
       }
 
       init() {
-        console.log('🔧 KineticMarquee: Initializing...', this.wrapper);
-        this.wrapper.style.border = '2px solid green'; // DEBUG: Script Running
-
-        // 1. Clone Content
-        const content = this.track.innerHTML;
-        this.track.innerHTML = content.repeat(6);
+        // Measure
+        this.resize();
+        window.addEventListener('resize', this.resize);
         
-        // 2. Measure
-        this.measure();
+        // Events
+        this.container.addEventListener('mousedown', this.onDown);
+        this.container.addEventListener('touchstart', this.onDown, { passive: false });
         
-        // 3. Re-measure on load
-        const images = this.track.querySelectorAll('img');
-        images.forEach(img => {
-          if (!img.complete) {
-            img.addEventListener('load', this.measure);
-          }
-        });
-        window.addEventListener('resize', this.measure);
-
-        // 4. Setup Events
-        this.setupEvents();
+        window.addEventListener('mousemove', this.onMove);
+        window.addEventListener('touchmove', this.onMove, { passive: false });
         
-        // 5. Start Loop
-        this.lastFrameTime = performance.now();
-        this.rafId = requestAnimationFrame(this.tick);
+        window.addEventListener('mouseup', this.onUp);
+        window.addEventListener('touchend', this.onUp);
+        
+        // Start Loop
+        gsap.ticker.add(this.update);
       }
 
-      measure() {
-        const totalWidth = this.track.scrollWidth;
-        console.log('📏 KineticMarquee: Measured width:', totalWidth);
-        
-        if (totalWidth === 0) {
-            // Fallback: Estimate width based on children
-            const children = this.track.children;
-            if (children.length > 0) {
-                const childWidth = children[0].offsetWidth + 20; // 20px gap estimate
-                this.width = (childWidth * children.length) / 6;
-                console.warn('⚠️ Width was 0, using fallback:', this.width);
-            }
-            return;
-        }
-        this.width = totalWidth / 6;
+      resize() {
+        // Calculate total width of one set of items
+        // We assume items are uniform or we measure the first N items where N is original count
+        // Simpler approach: Measure entire track and divide by duplication factor (4)
+        const fullWidth = this.track.scrollWidth;
+        this.itemWidth = fullWidth / 4;
+        this.wrapWidth = this.itemWidth; 
       }
 
-      setupEvents() {
-        const getX = (e) => e.clientX || (e.touches && e.touches[0].clientX) || 0;
-
-        this.track.style.transition = 'none';
-        this.track.style.webkitTransition = 'none';
-        
-        // Ensure all children pass through pointer events
-        this.track.querySelectorAll('*').forEach(el => {
-          el.style.pointerEvents = 'none';
-        });
-
-        const onDown = (e) => {
-          if (e.type === 'mousedown' && e.button !== 0) return;
-          console.log('👇 KineticMarquee: Down', e.target);
-          
-          e.preventDefault(); // Prevent any default behavior
-          
-          this.isDragging = true;
-          this.startX = getX(e);
-          this.lastX = this.startX;
-          this.lastDragTime = Date.now();
-          this.dragVelocity = 0;
-          this.hasMoved = false;
-          
-          this.wrapper.classList.add('marquee-dragging');
-          this.velocity = 0; 
-        };
-
-        const onMove = (e) => {
-          if (!this.isDragging) return;
-          
-          e.preventDefault(); // Prevent scrolling during drag
-          
-          const x = getX(e);
-          const dx = (x - this.lastX) * this.dragSensitivity;
-          const now = Date.now();
-          
-          if (Math.abs(x - this.startX) > 5) this.hasMoved = true;
-
-          this.x += dx;
-          
-          const dt = now - this.lastDragTime;
-          if (dt > 0) {
-            const instantV = dx / (dt / 16.6); 
-            this.dragVelocity += (instantV - this.dragVelocity) * 0.4;
-          }
-          
-          this.lastX = x;
-          this.lastDragTime = now;
-          // Don't set this.velocity here, wait for release
-        };
-
-        const onUp = (e) => {
-          if (!this.isDragging) return;
-          console.log('👆 KineticMarquee: Up', this.dragVelocity);
-          this.isDragging = false;
-          this.wrapper.classList.remove('marquee-dragging');
-          this.wrapper.style.borderColor = 'green'; // DEBUG: Released
-          
-          // Apply the calculated drag velocity as the new physics velocity
-          this.velocity = this.dragVelocity * 1.5;
-
-          const timeSinceMove = Date.now() - this.lastDragTime;
-          if (timeSinceMove > 100) {
-            // If user held still before releasing, kill velocity
-            this.velocity = 0;
-          }
-        };
-
-        // Listen on BOTH wrapper AND track to catch all events
-        [this.wrapper, this.track].forEach(el => {
-          el.addEventListener('mousedown', onDown);
-          el.addEventListener('touchstart', onDown, { passive: false });
-        });
-        
-        window.addEventListener('mousemove', onMove, { passive: false });
-        window.addEventListener('mouseup', onUp, true); 
-        
-        window.addEventListener('touchmove', onMove, { passive: false });
-        window.addEventListener('touchend', onUp, true);
-        window.addEventListener('touchcancel', onUp, true);
-        
-        this.wrapper.addEventListener('click', (e) => {
-          if (this.hasMoved) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true);
+      onDown(e) {
+        this.isDragging = true;
+        this.startX = e.clientX || e.touches[0].clientX;
+        this.lastX = this.startX;
+        this.velocity = 0;
+        this.container.style.cursor = 'grabbing';
       }
 
-      tick(now) {
-        // Calculate Delta Time to ensure 60fps speed regardless of refresh rate
-        const dt = Math.min((now - this.lastFrameTime) / 16.66, 4); // Cap at 4x frames to prevent huge jumps
-        this.lastFrameTime = now;
+      onMove(e) {
+        if (!this.isDragging) return;
+        e.preventDefault(); // Prevent scroll
+        
+        const x = e.clientX || (e.touches && e.touches[0].clientX);
+        const delta = x - this.lastX;
+        this.lastX = x;
+        
+        // Direct movement
+        this.progress += delta;
+        
+        // Calculate velocity for throw
+        this.velocity = delta;
+      }
 
-        if (this.width) {
-          if (!this.isDragging) {
-            // Physics (only when not dragging)
-            const oldVelocity = this.velocity;
-            this.velocity *= Math.pow(this.friction, dt); // Time-corrected friction
-            
-            const diff = this.targetVelocity - this.velocity;
-            this.velocity += diff * (this.returnForce * dt); // Time-corrected return
-            
-            this.x += this.velocity * dt;
-            
-            // DEBUG: Log velocity changes (only when significant)
-            // if (Math.abs(oldVelocity) > 1) {
-            //   console.log('🎯 Velocity:', oldVelocity.toFixed(2), '→', this.velocity.toFixed(2), '| x:', this.x.toFixed(2));
-            // }
-          }
+      onUp() {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.container.style.cursor = 'grab';
+      }
 
-          // Loop (always check, even during drag)
-          if (this.x <= -this.width) {
-            this.x += this.width;
-          } else if (this.x >= 0) {
-            this.x -= this.width;
-          }
-
-          // ⚡ RENDER (ALWAYS, even during drag!)
-          this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
-          
-          // AGGRESSIVE DEBUG: Verify render
-          if (Math.random() < 0.01) console.log('🔄 Tick:', this.x, this.velocity);
-          
-        } else {
-          console.warn('⚠️ Width is 0, cannot animate');
-          this.measure(); // Try measuring again
+      update() {
+        if (!this.isDragging) {
+          // Apply friction to return to base speed
+          const targetSpeed = this.speed * this.direction;
+          this.velocity += (targetSpeed - this.velocity) * 0.05; // Smooth return
+          this.progress += this.velocity;
         }
 
-        this.rafId = requestAnimationFrame(this.tick);
+        // Wrap logic
+        const x = gsap.utils.wrap(-this.wrapWidth, 0, this.progress);
+        
+        // Apply
+        this.track.style.transform = `translate3d(${x}px, 0, 0)`;
       }
     }
 
-    // Initialize (No GSAP check needed)
-    // Initialize (No GSAP check needed)
+    // Initialize
     const initMarquees = () => {
       sectionEl.querySelectorAll('.marquee-row').forEach(el => {
         if (el.dataset.init) return;
-        new KineticMarquee(el);
+        new GSAPMarquee(el);
         el.dataset.init = 'true';
       });
     };
