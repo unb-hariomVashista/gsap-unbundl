@@ -677,6 +677,7 @@
       init() {
         // Measure
         this.resize();
+        setTimeout(() => this.resize(), 500); // Ensure layout is ready
         window.addEventListener('resize', this.resize);
         
         // Events
@@ -695,9 +696,11 @@
 
       resize() {
         // Calculate total width of one set of items
-        // We assume items are uniform or we measure the first N items where N is original count
-        // Simpler approach: Measure entire track and divide by duplication factor (4)
         const fullWidth = this.track.scrollWidth;
+        if (fullWidth === 0) {
+             console.warn('⚠️ GSAPMarquee: Width is 0, retrying...');
+             return;
+        }
         this.itemWidth = fullWidth / 4;
         this.wrapWidth = this.itemWidth; 
       }
