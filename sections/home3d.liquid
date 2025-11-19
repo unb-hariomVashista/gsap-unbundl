@@ -151,8 +151,6 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    z-index: 100; /* DEBUG: High Z-Index */
-    padding-top: 200px !important; /* DEBUG: Clear Header */
   }
 
   .starlings-sky {
@@ -277,8 +275,6 @@
     backface-visibility: hidden;
     transform-style: preserve-3d;
     transform: translate3d(0, 0, 0); /* Force GPU layer */
-    background: rgba(255, 0, 0, 0.2); /* DEBUG: Red Track */
-    min-height: 50px;
   }
 
   .marquee-card {
@@ -289,7 +285,7 @@
     overflow: hidden;
     text-decoration: none;
     color: white;
-    background: blue; /* DEBUG: Blue Card */
+    background: rgba(30, 41, 59, 0.6);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.1);
     transition: transform 0.3s ease, z-index 0s;
@@ -297,8 +293,6 @@
     -webkit-user-drag: none;
     margin-right: 20px;
     margin-right: var(--c-gap, 20px);
-    opacity: 1 !important;
-    visibility: visible !important;
   }
 
   .marquee-card:hover {
@@ -699,9 +693,9 @@
         }
 
         // Physics Constants (TUNED FOR DRAMATIC INERTIA)
-        this.friction = 0.98; // Higher = slides longer (ice-like)
-        this.returnForce = 0.01; // Lower = takes longer to return to auto-scroll
-        this.dragSensitivity = 2.0; // Higher = more responsive to finger movement
+        this.friction = 0.99; // Higher = slides longer (ice-like)
+        this.returnForce = 0.001; // Lower = takes longer to return to auto-scroll
+        this.dragSensitivity = 3.0; // Higher = more responsive to finger movement
 
         // State
         this.x = 0;
@@ -809,7 +803,7 @@
           
           this.lastX = x;
           this.lastDragTime = now;
-          this.velocity = this.dragVelocity;
+          this.velocity = this.dragVelocity * 1.5; // Boost throw
         };
 
         const onUp = (e) => {
