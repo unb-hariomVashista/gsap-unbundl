@@ -184,9 +184,13 @@
   }
 
   /* B. Explicitly allow interactions on marquee */
+  .starlings-sky {
+    pointer-events: none !important;
+  }
+
   .starlings-marquee-container,
   .starlings-marquee-container * {
-    pointer-events: auto;
+    pointer-events: auto !important;
   }
 
   .starlings-hero-text {
@@ -683,6 +687,7 @@
       }
 
       init() {
+        console.log('🚀 GSAPMarquee: Init called for', this.container);
         this.resize();
         // Re-measure once layout & images are ready
         window.addEventListener('load', this.resize);
@@ -705,6 +710,7 @@
 
       resize() {
         const fullWidth = this.track.scrollWidth;
+        console.log('📏 GSAPMarquee: Resize measured width:', fullWidth);
         if (!fullWidth) {
           // try again soon if first measurement is 0
           setTimeout(this.resize, 200);
@@ -755,6 +761,11 @@
       update() {
         if (!this.wrapWidth) return; // wait until we know width
 
+        if (!this._loggedOnce) {
+            console.log('🔄 GSAPMarquee: First update tick running. WrapWidth:', this.wrapWidth);
+            this._loggedOnce = true;
+        }
+
         if (!this.isDragging) {
           // Ease velocity back towards baseSpeed * direction
           const target = this.baseSpeed * this.direction;
@@ -784,6 +795,12 @@
     } else {
       initMarquees();
     }
+    
+    // Global Diagnostic
+    setTimeout(() => {
+        console.log('🔍 DIAGNOSTIC: Found marquee rows:', document.querySelectorAll('.marquee-row').length);
+        console.log('🔍 DIAGNOSTIC: GSAP available?', typeof gsap !== 'undefined');
+    }, 2000);
   })();
 </script>
 
