@@ -858,6 +858,12 @@
 
     // Initialize
     const initMarquees = () => {
+      if (typeof gsap === 'undefined') {
+        console.warn('GSAP not loaded yet, retrying...');
+        setTimeout(initMarquees, 100);
+        return;
+      }
+      
       sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
         if (el.dataset.gsapInit) return;
         new GsapMarquee(el);
