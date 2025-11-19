@@ -860,25 +860,38 @@
       }
     }
 
-    // Initialize
+    // Initialize with robust polling for GSAP
     const initMarquees = () => {
-      if (typeof gsap === 'undefined') {
-        console.warn('GSAP not loaded yet, retrying...');
-        setTimeout(initMarquees, 100);
+      // If GSAP is ready, go!
+      if (typeof gsap !== 'undefined') {
+        console.log('🚀 GSAP detected, booting marquee...');
+        sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
+          if (el.dataset.gsapInit) return;
+          new GsapMarquee(el);
+          el.dataset.gsapInit = 'true';
+        });
         return;
       }
-      
-      sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
-        if (el.dataset.gsapInit) return;
-        new GsapMarquee(el);
-        el.dataset.gsapInit = 'true';
-      });
+
+      // If not, poll for it
+      let attempts = 0;
+      const interval = setInterval(() => {
+        attempts++;
+        if (typeof gsap !== 'undefined') {
+          clearInterval(interval);
+          initMarquees();
+        } else if (attempts > 100) { // Give up after 5 seconds
+          console.error('❌ GSAP failed to load after 5 seconds.');
+          clearInterval(interval);
+        }
+      }, 50);
     };
 
-    // Boot immediately AND on load to be safe
-    initMarquees();
-    if (document.readyState !== 'complete') {
-      window.addEventListener('load', initMarquees);
+    // Boot
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMarquees);
+    } else {
+      initMarquees();
     }
   })();
 </script>
