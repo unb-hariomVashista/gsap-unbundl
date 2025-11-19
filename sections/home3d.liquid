@@ -670,124 +670,142 @@
         
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
-        this.cloneMultiplier = 12; 
-        this.offset = 0;
         
-        this.baseVelocity = this.speed * 0.05 * this.direction;
+        // Mobile gets 2x speed boost
+        const isMobile = window.innerWidth < 768;
+        const speedMultiplier = isMobile ? 2 : 1;
+        
+        this.cloneMultiplier = 12;
+        this.offset = 0;
+        this.baseVelocity = this.speed * 0.05 * this.direction * speedMultiplier;
         this.velocity = this.baseVelocity;
         
         this.dragging = false;
-        this.lastDragX = 0;
-        this.lastDragTime = 0;
-        this.dragVelocity = 0;
+        this.lastPointerX = 0;
+        this.lastPointerTime = 0;
+        this.velocitySamples = [];
         this.activePointer = null;
         
         this.setupClones();
         this.bindEvents();
-        this.loop = this.loop.bind(this);
-        requestAnimationFrame(this.loop);
+        this.animate();
       }
 
       setupClones() {
         const template = this.track.innerHTML;
         if (!template.trim()) return;
         this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
-        const measure = () => {
+        
+        requestAnimationFrame(() => {
           this.trackWidth = this.track.scrollWidth / this.cloneMultiplier;
-          if (!this.trackWidth) requestAnimationFrame(measure);
-        };
-        requestAnimationFrame(measure);
+        });
       }
 
       bindEvents() {
-        this.wrapper.addEventListener('pointerdown', e => {
+        this.wrapper.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           this.activePointer = e.pointerId;
-          this.start(e.clientX);
-          if (this.wrapper.setPointerCapture) {
-            this.wrapper.setPointerCapture(e.pointerId);
-          }
+          this.onDragStart(e.clientX);
+          this.wrapper.setPointerCapture?.(e.pointerId);
         });
 
-        this.wrapper.addEventListener('pointermove', e => {
+        this.wrapper.addEventListener('pointermove', (e) => {
           if (this.activePointer !== e.pointerId) return;
-          this.move(e.clientX);
+          this.onDragMove(e.clientX);
           e.preventDefault();
         });
 
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
-          this.wrapper.addEventListener(evt, e => {
+          this.wrapper.addEventListener(evt, (e) => {
             if (this.activePointer !== e.pointerId) return;
-            if (this.wrapper.releasePointerCapture) {
-              this.wrapper.releasePointerCapture(e.pointerId);
-            }
+            this.wrapper.releasePointerCapture?.(e.pointerId);
             this.activePointer = null;
-            this.end();
+            this.onDragEnd();
           });
         });
       }
 
-      start(x) {
+      onDragStart(x) {
         this.dragging = true;
-        this.lastDragX = x;
-        this.lastDragTime = performance.now();
-        this.dragVelocity = 0;
+        this.lastPointerX = x;
+        this.lastPointerTime = performance.now();
+        this.velocitySamples = [];
         this.wrapper.classList.add('marquee-dragging');
       }
 
-      move(x) {
+      onDragMove(x) {
         if (!this.dragging) return;
-        const now = performance.now();
-        const dx = x - this.lastDragX;
-        const dt = Math.max(now - this.lastDragTime, 1);
         
-        // Update offset immediately  
+        const now = performance.now();
+        const dx = x - this.lastPointerX;
+        const dt = now - this.lastPointerTime;
+        
+        // Move the track immediately
         this.offset -= dx;
         
-        // Calculate velocity continuously (px per millisecond)
-        const instantVelocity = dx / dt;
-        // Convert to px per frame and amplify
-        this.dragVelocity = -instantVelocity * 20;
+        // Store velocity samples (keep last 5)
+        if (dt > 0) {
+          this.velocitySamples.push({ dx, dt, time: now });
+          if (this.velocitySamples.length > 5) {
+            this.velocitySamples.shift();
+          }
+        }
         
-        this.lastDragX = x;
-        this.lastDragTime = now;
+        this.lastPointerX = x;
+        this.lastPointerTime = now;
       }
 
-      end() {
+      onDragEnd() {
         if (!this.dragging) return;
         this.dragging = false;
         this.wrapper.classList.remove('marquee-dragging');
         
-        // Use the drag velocity directly - it's already amplified
-        this.velocity = this.dragVelocity;
+        // Calculate velocity from recent samples (last 100ms)
+        const now = performance.now();
+        const recentSamples = this.velocitySamples.filter(s => now - s.time < 100);
+        
+        if (recentSamples.length >= 2) {
+          // Sum up all movement
+          const totalDx = recentSamples.reduce((sum, s) => sum + s.dx, 0);
+          const totalDt = recentSamples.reduce((sum, s) => sum + s.dt, 0);
+          
+          if (totalDt > 0) {
+            // Calculate px per millisecond, convert to px per frame (16ms), and amplify
+            const pxPerMs = totalDx / totalDt;
+            const pxPerFrame = pxPerMs * 16;
+            // Negate because we subtract dx from offset
+            this.velocity = -pxPerFrame * 3; // 3x amplification for good throw feel
+          }
+        }
       }
 
-      loop() {
+      animate() {
         if (!this.track) return;
         
+        // Only auto-advance when not dragging
         if (!this.dragging) {
-          // Apply strong friction to slow down
-          this.velocity *= 0.95;
+          // Apply friction
+          const friction = 0.94;
+          this.velocity *= friction;
           
-          // If velocity gets close to base, snap to it
-          if (Math.abs(this.velocity - this.baseVelocity) < 0.3) {
+          // Snap to base velocity when close
+          if (Math.abs(this.velocity - this.baseVelocity) < 0.2) {
             this.velocity = this.baseVelocity;
           }
           
           this.offset += this.velocity;
         }
-
-        // Infinite Scroll Logic
+        
+        // Handle infinite wrapping
         if (this.trackWidth) {
-          if (this.offset >= this.trackWidth) {
-            this.offset -= this.trackWidth;
-          } else if (this.offset <= 0) {
-            this.offset += this.trackWidth;
-          }
+          while (this.offset >= this.trackWidth) this.offset -= this.trackWidth;
+          while (this.offset < 0) this.offset += this.trackWidth;
         }
-
+        
+        // Apply transform
         this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-        requestAnimationFrame(this.loop);
+        
+        requestAnimationFrame(() => this.animate());
       }
     }
 
