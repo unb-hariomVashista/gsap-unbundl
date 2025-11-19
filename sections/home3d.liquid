@@ -659,7 +659,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. GSAP INERTIA MARQUEE (The "Contra Approach")
+    // 2. GSAP KINETIC MARQUEE (The "Flywheel" Approach)
     // ══════════════════════════════════════════════════════════════
     class GsapMarquee {
       constructor(element) {
@@ -667,14 +667,29 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
+        // Configuration
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * (window.innerWidth < 768 ? 1.5 : 1);
+        // Base speed: pixels per tick (approx 60fps)
+        const rawSpeed = parseFloat(element.dataset.speed) || 30;
+        // Convert "pixels per second" (user setting) to "pixels per tick"
+        this.baseSpeed = (rawSpeed / 60) * this.direction;
         
+        // Mobile adjustment: Faster, more dynamic
+        if (window.innerWidth < 768) {
+          this.baseSpeed *= 1.4;
+        }
+
+        // Physics Constants
+        this.friction = 0.96; // 0.99 = ice, 0.8 = sandpaper (for the glide)
+        this.returnForce = 0.03; // Strength of the pull back to auto-speed (lower = looser)
+        this.dragSensitivity = 1.2; // Amplifies touch input
+
         // State
         this.x = 0;
         this.width = 0;
-        this.velocity = this.baseSpeed * this.direction;
-        this.targetVelocity = this.baseSpeed * this.direction;
+        this.velocity = this.baseSpeed;
+        this.targetVelocity = this.baseSpeed;
+        
         this.isDragging = false;
         this.startX = 0;
         this.lastX = 0;
@@ -682,98 +697,93 @@
         this.lastDragTime = 0;
         this.hasMoved = false;
         
+        // Bindings
+        this.tick = this.tick.bind(this);
+        this.measure = this.measure.bind(this);
+        
         this.init();
       }
 
       init() {
-        // 1. Clone Content for seamless loop
-        // Ensure we have enough content to fill 2x screen width minimum
+        // 1. Clone Content
+        // We need enough clones to cover the screen + buffer. 
+        // 6 is a safe bet for most card sizes.
         const content = this.track.innerHTML;
         this.track.innerHTML = content.repeat(6);
         
-        // 2. Wait for images to load before measuring
-        const images = this.track.querySelectorAll('img');
-        let loaded = 0;
-        const onImageLoad = () => {
-          loaded++;
-          if (loaded >= images.length) this.measure();
-        };
+        // 2. Measure Immediately (Don't wait, just assume non-zero)
+        this.measure();
         
-        if (images.length > 0) {
-          images.forEach(img => {
-            if (img.complete) onImageLoad();
-            else img.addEventListener('load', onImageLoad);
-          });
-        } else {
-          this.measure();
-        }
+        // 3. Re-measure when images load (to fix width=0 issues)
+        const images = this.track.querySelectorAll('img');
+        images.forEach(img => {
+          if (!img.complete) {
+            img.addEventListener('load', this.measure);
+          }
+        });
+        window.addEventListener('resize', this.measure);
 
-        // 3. Setup Events
+        // 4. Setup Interactions
         this.setupEvents();
         
-        // 4. Start GSAP Ticker
-        gsap.ticker.add(this.tick.bind(this));
-        
-        // 5. Handle Resize
-        window.addEventListener('resize', () => {
-          this.measure();
-          // Recalculate speed for mobile/desktop switch
-          const isMobile = window.innerWidth < 768;
-          const speedMult = isMobile ? 1.5 : 1;
-          const base = parseFloat(this.wrapper.dataset.speed) || 30;
-          this.targetVelocity = base * speedMult * this.direction;
-        });
+        // 5. Start Loop
+        gsap.ticker.add(this.tick);
       }
 
       measure() {
-        // Calculate the width of ONE set of items
-        // We assume the track has N clones. 
-        // Total width / 6 = Single Width.
         const totalWidth = this.track.scrollWidth;
-        this.width = totalWidth / 6;
+        // If scrollWidth is 0 (hidden or not loaded), retry later
+        if (totalWidth === 0) return;
         
-        // Guard against 0 width
-        if (this.width <= 0) this.width = 1; 
+        // We have 6 sets. The width of ONE set is total / 6.
+        this.width = totalWidth / 6;
       }
 
       setupEvents() {
+        const getX = (e) => e.clientX || (e.touches && e.touches[0].clientX) || 0;
+
         const onDown = (e) => {
-          if (e.button !== 0 && e.type !== 'touchstart') return;
+          // Allow touch or left mouse
+          if (e.type === 'mousedown' && e.button !== 0) return;
+          
           this.isDragging = true;
-          this.startX = e.clientX || e.touches[0].clientX;
+          this.startX = getX(e);
           this.lastX = this.startX;
           this.lastDragTime = Date.now();
           this.dragVelocity = 0;
+          this.hasMoved = false;
+          
           this.wrapper.classList.add('marquee-dragging');
           
-          // Prevent click if dragged
-          this.hasMoved = false;
+          // Stop auto-pull temporarily
+          this.velocity = 0; 
         };
 
         const onMove = (e) => {
           if (!this.isDragging) return;
-          const x = e.clientX || e.touches[0].clientX;
-          const dx = x - this.lastX;
+          
+          const x = getX(e);
+          const dx = (x - this.lastX) * this.dragSensitivity;
           const now = Date.now();
-          const dt = now - this.lastDragTime;
           
           if (Math.abs(x - this.startX) > 5) this.hasMoved = true;
 
-          // Update position directly
-          this.x += dx; // Dragging moves the track
+          // 1. Move immediately
+          this.x += dx;
           
-          // Calculate velocity (pixels per frame approx)
-          // GSAP ticker runs at ~60fps (16ms). 
-          // We want velocity in px/frame.
+          // 2. Track velocity (Weighted Average for smoothness)
+          // This prevents one "bad" frame from killing inertia
+          const dt = now - this.lastDragTime;
           if (dt > 0) {
-             // Normalize to ~60fps
-             this.dragVelocity = dx / (dt / 16); 
+            const instantV = dx / (dt / 16.6); // px per frame
+            // Blend 40% new, 60% old
+            this.dragVelocity += (instantV - this.dragVelocity) * 0.4;
           }
           
           this.lastX = x;
           this.lastDragTime = now;
           
-          // Override physics velocity while dragging
+          // Keep physics velocity synced for the release
           this.velocity = this.dragVelocity;
         };
 
@@ -782,8 +792,11 @@
           this.isDragging = false;
           this.wrapper.classList.remove('marquee-dragging');
           
-          // On release, we leave 'this.velocity' at the last drag velocity.
-          // The tick() function will naturally decay it back to targetVelocity.
+          // If user held still for > 100ms, kill velocity
+          const timeSinceMove = Date.now() - this.lastDragTime;
+          if (timeSinceMove > 100) {
+            this.velocity = 0;
+          }
         };
 
         // Mouse
@@ -796,7 +809,7 @@
         window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('touchend', onUp);
         
-        // Click prevention
+        // Click Prevention
         this.wrapper.addEventListener('click', (e) => {
           if (this.hasMoved) {
             e.preventDefault();
@@ -809,25 +822,31 @@
         if (!this.width) return;
 
         if (!this.isDragging) {
-          // Inertia Physics: Smoothly blend current velocity to target velocity
-          // Factor 0.05 = smooth, 0.1 = snappy
-          this.velocity += (this.targetVelocity - this.velocity) * 0.05;
+          // ─── PHYSICS ENGINE ───
           
-          // Apply velocity
+          // 1. Apply Friction (Inertia Decay)
+          // This slows down the "throw"
+          this.velocity *= this.friction;
+          
+          // 2. Apply Return Force (Auto-Scroll)
+          // This gently pulls the speed back to the target
+          const diff = this.targetVelocity - this.velocity;
+          this.velocity += diff * this.returnForce;
+          
+          // 3. Move
           this.x += this.velocity;
         }
 
-        // Infinite Loop Logic (Wrap)
-        // If we moved too far left (negative), add width
+        // ─── INFINITE LOOP ───
+        // Wrap x between [-width, 0]
+        // This is the standard "negative margin" marquee technique
         if (this.x <= -this.width) {
           this.x += this.width;
-        }
-        // If we moved too far right (positive), subtract width
-        if (this.x >= 0) {
+        } else if (this.x >= 0) {
           this.x -= this.width;
         }
 
-        // Render
+        // ─── RENDER ───
         this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
       }
     }
@@ -835,17 +854,17 @@
     // Initialize
     const initMarquees = () => {
       sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
-        // Prevent double init
         if (el.dataset.gsapInit) return;
         new GsapMarquee(el);
         el.dataset.gsapInit = 'true';
       });
     };
 
-    // Boot
-    if (document.readyState === 'complete') initMarquees();
-    else window.addEventListener('load', initMarquees);
-    
+    // Boot immediately AND on load to be safe
+    initMarquees();
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', initMarquees);
+    }
   })();
 </script>
 
