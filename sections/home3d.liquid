@@ -670,92 +670,72 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
-        this.cloneMultiplier = 10;
-        this.touchEventsAvailable =
-          'ontouchstart' in window || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+        // Prevent native drag on images/links
+        this.track.querySelectorAll('img, a').forEach(el => {
+          el.setAttribute('draggable', 'false');
+        });
+
+        // Configuration
         const direction = element.dataset.direction || 'left';
         this.direction = direction === 'right' ? -1 : 1;
-        this.baseSpeedSetting = parseFloat(element.dataset.speed) || 30;
+        const baseSpeed = parseFloat(element.dataset.speed) || 30;
+        const isMobile = window.innerWidth < 768;
 
-        this.isMobile = window.matchMedia('(max-width: 768px)').matches;
-        this.baseAutoSpeed = 0;
-        this.offset = 0;
-        this.trackWidth = 0;
-        this.currentVelocity = 0;
-        this.dragVelocity = 0;
-        this.friction = 0.94;
-        this.velocitySmoothing = 0.45;
-        this.moveThreshold = 6;
+        // Base auto-scroll speed (px per second)
+        // Mobile gets 2.5x boost for smoother feel
+        const pxPerSecond = baseSpeed * (isMobile ? 2.5 : 1);
+        this.baseSpeed = (pxPerSecond / 60) * this.direction; // Convert to px per frame (60fps)
 
+        // Physics state
+        this.velocity = this.baseSpeed; // Current velocity (px per frame)
+        this.offset = 0; // Current scroll position
+        this.trackWidth = 0; // Width of one full loop
+
+        // Drag state
         this.isDragging = false;
-        this.hasMoved = false;
         this.dragStartX = 0;
         this.lastDragX = 0;
         this.lastDragTime = 0;
-        this.touchFallbackActive = false;
-        this.lastFrameTime = performance.now();
+        this.dragVelocity = 0;
+        this.hasMoved = false;
 
-        this.updateBaseSpeed();
-        this.buildLoop();
-        this.disableNativeDragging();
-        this.calculateTrackWidth();
+        // Friction & easing
+        this.friction = 0.97; // Applied when returning to base speed
+        this.dragDamping = 0.15; // Smoothing during drag
 
-        this.handlePointerDown = this.handlePointerDown.bind(this);
-        this.handlePointerMove = this.handlePointerMove.bind(this);
-        this.handlePointerUp = this.handlePointerUp.bind(this);
-        this.handleTouchStart = this.handleTouchStart.bind(this);
-        this.handleTouchMove = this.handleTouchMove.bind(this);
-        this.handleTouchEnd = this.handleTouchEnd.bind(this);
-        this.onResize = this.onResize.bind(this);
-        this.animate = this.animate.bind(this);
-
-        this.setupEvents();
+        // Setup
+        this.cloneMultiplier = 12;
+        this.setupClones();
+        this.setupEventListeners();
         this.startAnimation();
-      }
 
-      buildLoop() {
-        const template = this.track.innerHTML.trim();
-        if (!template) return;
-        let markup = '';
-        for (let i = 0; i < this.cloneMultiplier; i++) {
-          markup += template;
-        }
-        this.track.innerHTML = markup;
-      }
-
-      disableNativeDragging() {
-        this.track.querySelectorAll('a, img').forEach(el => {
-          el.setAttribute('draggable', 'false');
+        // Recalculate width on resize
+        this.resizeObserver = new ResizeObserver(() => {
+          this.calculateTrackWidth();
         });
+        this.resizeObserver.observe(this.track);
       }
 
-      updateBaseSpeed() {
-        const mobileBoost = this.isMobile ? 1.35 : 1;
-        const pxPerSecond = this.baseSpeedSetting * mobileBoost;
-        this.baseAutoSpeed = pxPerSecond * this.direction;
-        if (!this.isDragging) {
-          this.currentVelocity = this.baseAutoSpeed;
-        }
+      setupClones() {
+        const template = this.track.innerHTML;
+        if (!template.trim()) return;
+
+        // Clone content multiple times for seamless loop
+        this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
+
+        // Calculate track width after DOM update
+        requestAnimationFrame(() => {
+          this.calculateTrackWidth();
+        });
       }
 
       calculateTrackWidth() {
         const totalWidth = this.track.scrollWidth;
-        if (!totalWidth) return;
         this.trackWidth = totalWidth / this.cloneMultiplier;
-        this.normalizeOffset();
-        this.applyTransform();
       }
 
-      normalizeOffset() {
-        if (!this.trackWidth) return;
-        this.offset = ((this.offset % this.trackWidth) + this.trackWidth) % this.trackWidth;
-      }
-
-      applyTransform() {
-        this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-      }
-
-      setupEvents() {
+      setupEventListeners() {
+        // Prevent click navigation if dragged
         this.track.addEventListener('click', (e) => {
           if (this.hasMoved) {
             e.preventDefault();
@@ -763,75 +743,21 @@
           }
         }, true);
 
-        this.wrapper.addEventListener('pointerdown', this.handlePointerDown);
-        this.wrapper.addEventListener('pointermove', this.handlePointerMove);
-        this.wrapper.addEventListener('pointerup', this.handlePointerUp);
-        this.wrapper.addEventListener('pointercancel', this.handlePointerUp);
-        this.wrapper.addEventListener('pointerleave', this.handlePointerUp);
+        // Desktop + modern mobile (pointer events)
+        this.wrapper.addEventListener('pointerdown', this.onDragStart.bind(this));
+        this.wrapper.addEventListener('pointermove', this.onDragMove.bind(this));
+        this.wrapper.addEventListener('pointerup', this.onDragEnd.bind(this));
+        this.wrapper.addEventListener('pointercancel', this.onDragEnd.bind(this));
+        this.wrapper.addEventListener('pointerleave', this.onDragEnd.bind(this));
 
-        this.wrapper.addEventListener('touchstart', this.handleTouchStart, { passive: true });
-        this.wrapper.addEventListener('touchmove', this.handleTouchMove, { passive: false });
-        this.wrapper.addEventListener('touchend', this.handleTouchEnd);
-        this.wrapper.addEventListener('touchcancel', this.handleTouchEnd);
-
-        if (window.ResizeObserver) {
-          this.resizeObserver = new ResizeObserver(() => this.calculateTrackWidth());
-          this.resizeObserver.observe(this.track);
-        }
-        window.addEventListener('resize', this.onResize);
+        // Legacy touch support (fallback for older devices)
+        this.wrapper.addEventListener('touchstart', this.onTouchStart.bind(this), { passive: false });
+        this.wrapper.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: false });
+        this.wrapper.addEventListener('touchend', this.onTouchEnd.bind(this));
+        this.wrapper.addEventListener('touchcancel', this.onTouchEnd.bind(this));
       }
 
-      handlePointerDown(e) {
-        if (this.touchEventsAvailable && e.pointerType === 'touch') return;
-        if (typeof e.button !== 'undefined' && e.button !== 0) return;
-        this.startDrag(e.clientX);
-        if (this.wrapper.setPointerCapture && typeof e.pointerId !== 'undefined') {
-          try {
-            this.wrapper.setPointerCapture(e.pointerId);
-          } catch (err) {}
-        }
-      }
-
-      handlePointerMove(e) {
-        if (this.touchEventsAvailable && e.pointerType === 'touch') return;
-        if (!this.isDragging) return;
-        this.moveDrag(e.clientX);
-      }
-
-      handlePointerUp(e) {
-        if (this.touchEventsAvailable && e.pointerType === 'touch') return;
-        if (!this.isDragging) return;
-        this.endDrag();
-        if (
-          this.wrapper.releasePointerCapture &&
-          typeof e.pointerId !== 'undefined' &&
-          this.wrapper.hasPointerCapture &&
-          this.wrapper.hasPointerCapture(e.pointerId)
-        ) {
-          this.wrapper.releasePointerCapture(e.pointerId);
-        }
-      }
-
-      handleTouchStart(e) {
-        if (!this.touchEventsAvailable || e.touches.length !== 1) return;
-        this.touchFallbackActive = true;
-        this.startDrag(e.touches[0].clientX);
-      }
-
-      handleTouchMove(e) {
-        if (!this.touchFallbackActive || e.touches.length !== 1) return;
-        if (this.hasMoved && e.cancelable) {
-          e.preventDefault();
-        }
-        this.moveDrag(e.touches[0].clientX);
-      }
-
-      handleTouchEnd() {
-        if (!this.touchFallbackActive) return;
-        this.touchFallbackActive = false;
-        this.endDrag();
-      }
-
+      // Unified drag start
       startDrag(clientX) {
         this.isDragging = true;
         this.hasMoved = false;
@@ -840,76 +766,118 @@
         this.lastDragTime = performance.now();
         this.dragVelocity = 0;
         this.wrapper.classList.add('marquee-dragging');
-        this.currentVelocity = 0;
+        
+        // Stop auto-scroll momentum immediately
+        this.velocity = 0;
       }
 
+      // Unified drag move
       moveDrag(clientX) {
         if (!this.isDragging) return;
+
         const now = performance.now();
         const dx = clientX - this.lastDragX;
         const dt = now - this.lastDragTime;
 
-        if (Math.abs(clientX - this.dragStartX) > this.moveThreshold) {
+        // Check if user has moved enough to count as drag
+        if (Math.abs(clientX - this.dragStartX) > 5) {
           this.hasMoved = true;
         }
 
+        // Update offset immediately (inverted because we're scrolling content)
         this.offset -= dx;
-        this.normalizeOffset();
 
+        // Calculate drag velocity for inertia (px per frame)
         if (dt > 0) {
-          const instantVelocity = -(dx / dt) * 1000;
-          this.dragVelocity =
-            this.dragVelocity * (1 - this.velocitySmoothing) +
-            instantVelocity * this.velocitySmoothing;
-          this.currentVelocity = this.dragVelocity;
+          const instantVelocity = -(dx / dt) * 16.67; // Convert to px per frame (60fps)
+          // Smooth velocity with damping
+          this.dragVelocity = this.dragVelocity * (1 - this.dragDamping) + instantVelocity * this.dragDamping;
         }
 
         this.lastDragX = clientX;
         this.lastDragTime = now;
-        this.applyTransform();
       }
 
+      // Unified drag end
       endDrag() {
         if (!this.isDragging) return;
+
         this.isDragging = false;
         this.wrapper.classList.remove('marquee-dragging');
-        this.currentVelocity = this.dragVelocity;
-        this.dragVelocity = 0;
+
+        // Start with drag velocity for inertia effect
+        this.velocity = this.dragVelocity;
       }
 
-      onResize() {
-        const nextIsMobile = window.matchMedia('(max-width: 768px)').matches;
-        if (nextIsMobile !== this.isMobile) {
-          this.isMobile = nextIsMobile;
-          this.updateBaseSpeed();
+      // Pointer event handlers
+      onDragStart(e) {
+        if (e.button !== 0) return;
+        this.startDrag(e.clientX);
+        this.wrapper.setPointerCapture(e.pointerId);
+      }
+
+      onDragMove(e) {
+        this.moveDrag(e.clientX);
+      }
+
+      onDragEnd(e) {
+        this.endDrag();
+        if (this.wrapper.hasPointerCapture(e.pointerId)) {
+          this.wrapper.releasePointerCapture(e.pointerId);
         }
-        this.calculateTrackWidth();
+      }
+
+      // Touch event handlers (fallback)
+      onTouchStart(e) {
+        if (e.touches.length !== 1) return;
+        this.startDrag(e.touches[0].clientX);
+      }
+
+      onTouchMove(e) {
+        if (e.touches.length !== 1) return;
+
+        // If we are dragging horizontally, prevent default to stop browser nav
+        if (this.hasMoved) {
+             if (e.cancelable) e.preventDefault(); 
+        }
+
+        this.moveDrag(e.touches[0].clientX);
+      }
+
+      onTouchEnd(e) {
+        this.endDrag();
       }
 
       startAnimation() {
-        this.lastFrameTime = performance.now();
-        this.rafId = requestAnimationFrame(this.animate);
-      }
-
-      animate(now) {
-        const delta = Math.min((now - this.lastFrameTime) / 1000, 0.08);
-        this.lastFrameTime = now;
-
-        if (!this.isDragging) {
-          const diff = this.currentVelocity - this.baseAutoSpeed;
-          if (Math.abs(diff) > 0.1) {
-            const decay = Math.pow(this.friction, delta * 60);
-            this.currentVelocity = this.baseAutoSpeed + diff * decay;
-          } else {
-            this.currentVelocity = this.baseAutoSpeed;
+        const animate = () => {
+          if (!this.isDragging) {
+            // Inertia & Friction Logic
+            // We want to decay from current velocity back to baseSpeed
+            
+            const diff = this.velocity - this.baseSpeed;
+            
+            if (Math.abs(diff) > 0.1) {
+              // Apply friction to the difference
+              // 0.97 means 3% speed loss per frame (smooth glide)
+              this.velocity = this.baseSpeed + (diff * this.friction);
+            } else {
+              this.velocity = this.baseSpeed;
+            }
+            
+            this.offset += this.velocity;
           }
 
-          this.offset += this.currentVelocity * delta;
-          this.normalizeOffset();
-        }
+          // Infinite Loop
+          if (this.trackWidth) {
+            while (this.offset >= this.trackWidth) this.offset -= this.trackWidth;
+            while (this.offset < 0) this.offset += this.trackWidth;
+          }
 
-        this.applyTransform();
-        this.rafId = requestAnimationFrame(this.animate);
+          this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
+          requestAnimationFrame(animate);
+        };
+        
+        requestAnimationFrame(animate);
       }
     }
 
