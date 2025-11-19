@@ -308,6 +308,9 @@
     height: 100%;
     object-fit: cover;
     transition: transform 0.5s ease;
+    pointer-events: none; /* PREVENT NATIVE IMAGE DRAG */
+    -webkit-user-drag: none;
+    user-select: none;
   }
 
   .marquee-card:hover .card-image img {
