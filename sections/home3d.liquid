@@ -374,14 +374,14 @@
 
       const config = {
         perception: 64,
-        separation: 30,
-        cohesion: 0.005,
-        alignment: 0.08,
-        separationForce: 0.12,
+        separation: 22,
+        cohesion: 0.006,
+        alignment: 0.045,
+        separationForce: 0.08,
         centerForce: 0.00045,
         altitudeForce: 0.0009,
-        maxSpeed: isMobile ? 4.0 : 6.0,
-        maxForce: 0.15,
+        maxSpeed: isMobile ? 2.4 : 3.6,
+        maxForce: 0.085,
         mouseRepulsion: 220,
         mouseForce: 0.7,
         color: '{{ section.settings.bird_color | default: "#ffffff" }}',
@@ -409,7 +409,7 @@
       function syncDeviceConfig() {
         isMobile = window.innerWidth < 768;
         config.radius = isMobile ? 1.2 : 1.9;
-        config.maxSpeed = isMobile ? 4.0 : 6.0;
+        config.maxSpeed = isMobile ? 2.4 : 3.6;
         config.mouseRepulsion = isMobile ? 160 : 220;
         config.glow = isMobile ? 3 : 7;
       }
@@ -418,7 +418,7 @@
         const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
         const bandHeight = height * (CLOUD_MAX - CLOUD_MIN);
         const area = width * Math.max(bandHeight, 1);
-        const base = isMobile ? 450 : 850; // Doubled density
+        const base = isMobile ? 220 : 420;
         const density = Math.min(Math.max(area / 420000, 0.6), 1.4);
         return Math.round(base * density * densityMult);
       }
