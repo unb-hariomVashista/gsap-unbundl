@@ -830,12 +830,18 @@
         if (this.width) {
           if (!this.isDragging) {
             // Physics
+            const oldVelocity = this.velocity;
             this.velocity *= Math.pow(this.friction, dt); // Time-corrected friction
             
             const diff = this.targetVelocity - this.velocity;
             this.velocity += diff * (this.returnForce * dt); // Time-corrected return
             
             this.x += this.velocity * dt;
+            
+            // DEBUG: Log velocity changes (only when significant)
+            if (Math.abs(oldVelocity) > 1) {
+              console.log('🎯 Velocity:', oldVelocity.toFixed(2), '→', this.velocity.toFixed(2), '| x:', this.x.toFixed(2));
+            }
           }
 
           // Loop
@@ -846,6 +852,8 @@
           }
 
           this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
+        } else {
+          console.warn('⚠️ Width is 0, cannot animate');
         }
 
         this.rafId = requestAnimationFrame(this.tick);
