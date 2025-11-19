@@ -276,7 +276,8 @@
     display: flex !important;
     flex-wrap: nowrap;
     width: max-content !important; /* Ensure track takes full width of children */
-    gap: var(--gap);
+    width: max-content !important; /* Ensure track takes full width of children */
+    gap: var(--c-gap);
     /* will-change: transform; REMOVED to prevent caching issues */
     transform-style: preserve-3d;
     transform: translate3d(0,0,0);
@@ -814,6 +815,21 @@
     // Initialize
     const initMarquees = () => {
       sectionEl.querySelectorAll('.marquee-row').forEach(el => {
+        // If already initialized, we might need to kill the old one? 
+        // For now, simple re-init logic:
+        if (el.dataset.init === 'true') {
+             // Ideally we would destroy the old instance, but since we don't have a registry,
+             // we rely on the fact that the DOM is likely replaced or we just attach new listeners.
+             // Actually, Shopify replaces the WHOLE section HTML on change, so we just need to run init.
+             // But if it's just a setting change that doesn't reload HTML (rare in this context), we might duplicate.
+             // Safe bet: The sectionEl reference is to the OLD section if replaced. 
+             // We need to re-query the section if we are inside a global script?
+             // Wait, this script is INSIDE the section. So it re-runs automatically on section reload!
+             
+             // HOWEVER, if we are just changing a setting that triggers a re-render, the script tag re-runs.
+             // So we just need to make sure we don't double-init on the *same* load.
+        }
+        
         if (el.dataset.init) return;
         new GSAPMarquee(el);
         el.dataset.init = 'true';
@@ -825,6 +841,15 @@
     } else {
       initMarquees();
     }
+    
+    // Shopify Theme Editor Support
+    document.addEventListener('shopify:section:load', (e) => {
+        if (e.target.id === 'starlings-{{ section.id }}') {
+            // The script inside the section might not re-run if it's just moved, 
+            // but usually it does. If it doesn't, we trigger it here.
+            initMarquees();
+        }
+    });
   })();
 </script>
 
