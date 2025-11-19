@@ -670,221 +670,237 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
-        // Prevent native drag on images/links
-        this.track.querySelectorAll('img, a').forEach(el => {
-          el.setAttribute('draggable', 'false');
-        });
+        // ── Config ──
+        this.direction = element.dataset.direction === 'right' ? -1 : 1;
+        this.baseSpeedSetting = parseFloat(element.dataset.speed) || 30;
+        this.cloneMultiplier = 6; // Ensure enough width for seamless loop
+        this.friction = 0.96; // Inertia decay (0-1, higher = longer glide)
+        this.dragDamping = 0.6; // Smooth out jittery drag inputs
 
-        // Configuration
-        const direction = element.dataset.direction || 'left';
-        this.direction = direction === 'right' ? -1 : 1;
-        const baseSpeed = parseFloat(element.dataset.speed) || 30;
-        const isMobile = window.innerWidth < 768;
-
-        // Base auto-scroll speed (px per second)
-        // Mobile gets 2.5x boost for smoother feel
-        const pxPerSecond = baseSpeed * (isMobile ? 2.5 : 1);
-        this.baseSpeed = (pxPerSecond / 60) * this.direction; // Convert to px per frame (60fps)
-
-        // Physics state
-        this.velocity = this.baseSpeed; // Current velocity (px per frame)
-        this.offset = 0; // Current scroll position
-        this.trackWidth = 0; // Width of one full loop
-
-        // Drag state
+        // ── State ──
+        this.offset = 0;
+        this.trackWidth = 0;
         this.isDragging = false;
-        this.dragStartX = 0;
-        this.lastDragX = 0;
+        this.hasMoved = false;
+        this.rafId = null;
+        this.lastTime = 0;
+        
+        // Velocity (Pixels per second)
+        // Positive = Moving Left (offset increases)
+        // Negative = Moving Right (offset decreases)
+        this.currentVelocity = 0;
+        this.targetSpeed = 0;
+        
+        // Drag State
+        this.startX = 0;
+        this.lastX = 0;
         this.lastDragTime = 0;
         this.dragVelocity = 0;
-        this.hasMoved = false;
 
-        // Friction & easing
-        this.friction = 0.97; // Applied when returning to base speed
-        this.dragDamping = 0.15; // Smoothing during drag
+        // ── Bindings ──
+        this.animate = this.animate.bind(this);
+        this.handlePointerDown = this.handlePointerDown.bind(this);
+        this.handlePointerMove = this.handlePointerMove.bind(this);
+        this.handlePointerUp = this.handlePointerUp.bind(this);
+        this.handleResize = this.handleResize.bind(this);
+        this.handleClick = this.handleClick.bind(this);
 
-        // Setup
-        this.cloneMultiplier = 12;
+        this.init();
+      }
+
+      init() {
         this.setupClones();
-        this.setupEventListeners();
+        this.calculateDimensions();
+        this.updateTargetSpeed();
+        this.addEventListeners();
         this.startAnimation();
-
-        // Recalculate width on resize
-        this.resizeObserver = new ResizeObserver(() => {
-          this.calculateTrackWidth();
-        });
-        this.resizeObserver.observe(this.track);
       }
 
       setupClones() {
-        const template = this.track.innerHTML;
-        if (!template.trim()) return;
-
-        // Clone content multiple times for seamless loop
-        this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
-
-        // Calculate track width after DOM update
-        requestAnimationFrame(() => {
-          this.calculateTrackWidth();
+        // Clone content to ensure infinite scroll without gaps
+        const content = this.track.innerHTML;
+        // 6x clones usually sufficient for HD screens. 
+        // Could be dynamic based on width, but this is safe.
+        this.track.innerHTML = content.repeat(this.cloneMultiplier);
+        
+        // Prevent native drag on images/links to avoid conflict
+        this.track.querySelectorAll('img, a').forEach(el => {
+          el.setAttribute('draggable', 'false');
         });
       }
 
-      calculateTrackWidth() {
+      calculateDimensions() {
+        // Calculate single set width
         const totalWidth = this.track.scrollWidth;
-        this.trackWidth = totalWidth / this.cloneMultiplier;
+        if (totalWidth > 0) {
+          this.trackWidth = totalWidth / this.cloneMultiplier;
+        }
       }
 
-      setupEventListeners() {
-        // Prevent click navigation if dragged
-        this.track.addEventListener('click', (e) => {
-          if (this.hasMoved) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        }, true);
-
-        // Desktop + modern mobile (pointer events)
-        this.wrapper.addEventListener('pointerdown', this.onDragStart.bind(this));
-        this.wrapper.addEventListener('pointermove', this.onDragMove.bind(this));
-        this.wrapper.addEventListener('pointerup', this.onDragEnd.bind(this));
-        this.wrapper.addEventListener('pointercancel', this.onDragEnd.bind(this));
-        this.wrapper.addEventListener('pointerleave', this.onDragEnd.bind(this));
-
-        // Legacy touch support (fallback for older devices)
-        this.wrapper.addEventListener('touchstart', this.onTouchStart.bind(this), { passive: false });
-        this.wrapper.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: false });
-        this.wrapper.addEventListener('touchend', this.onTouchEnd.bind(this));
-        this.wrapper.addEventListener('touchcancel', this.onTouchEnd.bind(this));
+      updateTargetSpeed() {
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        // Superside behavior: slightly faster on mobile for impact
+        const mobileBoost = isMobile ? 1.4 : 1.0;
+        this.targetSpeed = this.baseSpeedSetting * mobileBoost * this.direction;
+        
+        // If starting up, set current velocity immediately
+        if (!this.isDragging && this.currentVelocity === 0) {
+          this.currentVelocity = this.targetSpeed;
+        }
       }
 
-      // Unified drag start
-      startDrag(clientX) {
+      addEventListeners() {
+        // Pointer events handle both Mouse and Touch (with touch-action: pan-y in CSS)
+        this.wrapper.addEventListener('pointerdown', this.handlePointerDown);
+        this.wrapper.addEventListener('pointermove', this.handlePointerMove);
+        this.wrapper.addEventListener('pointerup', this.handlePointerUp);
+        this.wrapper.addEventListener('pointercancel', this.handlePointerUp);
+        this.wrapper.addEventListener('pointerleave', this.handlePointerUp);
+        
+        // Prevent click navigation if user was dragging
+        this.wrapper.addEventListener('click', this.handleClick, true);
+        
+        window.addEventListener('resize', this.handleResize);
+      }
+
+      handleResize() {
+        this.calculateDimensions();
+        this.updateTargetSpeed();
+      }
+
+      handleClick(e) {
+        if (this.hasMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+
+      handlePointerDown(e) {
+        // Only primary button (left click or touch)
+        if (e.button !== 0) return;
+        
         this.isDragging = true;
         this.hasMoved = false;
-        this.dragStartX = clientX;
-        this.lastDragX = clientX;
+        this.startX = e.clientX;
+        this.lastX = e.clientX;
         this.lastDragTime = performance.now();
         this.dragVelocity = 0;
-        this.wrapper.classList.add('marquee-dragging');
         
-        // Stop auto-scroll momentum immediately
-        this.velocity = 0;
+        // Capture pointer to track outside element
+        this.wrapper.setPointerCapture(e.pointerId);
+        this.wrapper.classList.add('marquee-dragging');
       }
 
-      // Unified drag move
-      moveDrag(clientX) {
+      handlePointerMove(e) {
         if (!this.isDragging) return;
-
+        
+        const x = e.clientX;
+        const dx = x - this.lastX;
         const now = performance.now();
-        const dx = clientX - this.lastDragX;
-        const dt = now - this.lastDragTime;
-
-        // Check if user has moved enough to count as drag
-        if (Math.abs(clientX - this.dragStartX) > 5) {
+        const dt = now - this.lastDragTime; // ms
+        
+        // Threshold to distinguish click vs drag
+        if (Math.abs(x - this.startX) > 6) {
           this.hasMoved = true;
         }
 
-        // Update offset immediately (inverted because we're scrolling content)
+        // Move track immediately
+        // Dragging RIGHT (dx > 0) -> Track moves RIGHT -> Offset DECREASES
         this.offset -= dx;
-
-        // Calculate drag velocity for inertia (px per frame)
+        
+        // Calculate Velocity (px/sec)
+        // We smooth it to avoid jitter from irregular event firing
         if (dt > 0) {
-          const instantVelocity = -(dx / dt) * 16.67; // Convert to px per frame (60fps)
-          // Smooth velocity with damping
-          this.dragVelocity = this.dragVelocity * (1 - this.dragDamping) + instantVelocity * this.dragDamping;
+          // Velocity = -dx / (dt/1000)
+          // Why negative? Because offset decreases when dx is positive.
+          const instantV = -dx / (dt / 1000);
+          
+          // Simple low-pass filter for velocity
+          this.dragVelocity = (this.dragVelocity * this.dragDamping) + (instantV * (1 - this.dragDamping));
         }
 
-        this.lastDragX = clientX;
+        this.lastX = x;
         this.lastDragTime = now;
+        
+        // Normalize immediately for visual smoothness
+        this.normalizeOffset();
+        this.render();
       }
 
-      // Unified drag end
-      endDrag() {
+      handlePointerUp(e) {
         if (!this.isDragging) return;
-
+        
         this.isDragging = false;
         this.wrapper.classList.remove('marquee-dragging');
-
-        // Start with drag velocity for inertia effect
-        this.velocity = this.dragVelocity;
-      }
-
-      // Pointer event handlers
-      onDragStart(e) {
-        if (e.button !== 0) return;
-        this.startDrag(e.clientX);
-        this.wrapper.setPointerCapture(e.pointerId);
-      }
-
-      onDragMove(e) {
-        this.moveDrag(e.clientX);
-      }
-
-      onDragEnd(e) {
-        this.endDrag();
-        if (this.wrapper.hasPointerCapture(e.pointerId)) {
-          this.wrapper.releasePointerCapture(e.pointerId);
+        this.wrapper.releasePointerCapture(e.pointerId);
+        
+        // Transfer drag velocity to physics velocity
+        // If user stops moving before release, velocity should be 0.
+        // Check time since last move
+        const now = performance.now();
+        if (now - this.lastDragTime > 100) {
+          // If held still for 100ms, drop velocity
+          this.currentVelocity = 0;
+        } else {
+          this.currentVelocity = this.dragVelocity;
         }
       }
 
-      // Touch event handlers (fallback)
-      onTouchStart(e) {
-        if (e.touches.length !== 1) return;
-        this.startDrag(e.touches[0].clientX);
+      normalizeOffset() {
+        if (this.trackWidth <= 0) return;
+        // Wrap offset to keep it within [0, trackWidth)
+        this.offset = ((this.offset % this.trackWidth) + this.trackWidth) % this.trackWidth;
       }
 
-      onTouchMove(e) {
-        if (e.touches.length !== 1) return;
+      render() {
+        this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
+      }
 
-        // If we are dragging horizontally, prevent default to stop browser nav
-        if (this.hasMoved) {
-             if (e.cancelable) e.preventDefault(); 
+      animate(now) {
+        if (!this.lastTime) this.lastTime = now;
+        // Cap dt to prevent huge jumps if tab was inactive
+        const dt = Math.min((now - this.lastTime) / 1000, 0.1); 
+        this.lastTime = now;
+
+        if (!this.isDragging) {
+          // Physics: Smoothly blend currentVelocity towards targetSpeed
+          // This creates the "inertia" effect that settles back to auto-scroll
+          
+          // Frame-rate independent damping
+          // factor 0.95 at 60fps ~ 0.95^(dt*60)
+          const damping = Math.pow(this.friction, dt * 60);
+          
+          this.currentVelocity = this.targetSpeed + (this.currentVelocity - this.targetSpeed) * damping;
+          
+          // Apply velocity to position
+          this.offset += this.currentVelocity * dt;
+          
+          this.normalizeOffset();
+          this.render();
         }
 
-        this.moveDrag(e.touches[0].clientX);
-      }
-
-      onTouchEnd(e) {
-        this.endDrag();
+        this.rafId = requestAnimationFrame(this.animate);
       }
 
       startAnimation() {
-        const animate = () => {
-          if (!this.isDragging) {
-            // Inertia & Friction Logic
-            // We want to decay from current velocity back to baseSpeed
-            
-            const diff = this.velocity - this.baseSpeed;
-            
-            if (Math.abs(diff) > 0.1) {
-              // Apply friction to the difference
-              // 0.97 means 3% speed loss per frame (smooth glide)
-              this.velocity = this.baseSpeed + (diff * this.friction);
-            } else {
-              this.velocity = this.baseSpeed;
-            }
-            
-            this.offset += this.velocity;
-          }
-
-          // Infinite Loop
-          if (this.trackWidth) {
-            while (this.offset >= this.trackWidth) this.offset -= this.trackWidth;
-            while (this.offset < 0) this.offset += this.trackWidth;
-          }
-
-          this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-          requestAnimationFrame(animate);
-        };
-        
-        requestAnimationFrame(animate);
+        this.rafId = requestAnimationFrame(this.animate);
       }
     }
 
     // Initialize
-    sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
-      new InertiaMarquee(row);
+    document.addEventListener('DOMContentLoaded', () => {
+      const rows = sectionEl.querySelectorAll('.marquee-row-wrapper');
+      rows.forEach(row => new InertiaMarquee(row));
     });
+    // Also init immediately if DOM is ready (Shopify editor support)
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+       sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
+         if (!row.dataset.marqueeInited) {
+            new InertiaMarquee(row);
+            row.dataset.marqueeInited = 'true';
+         }
+       });
+    }
   })();
 
 
