@@ -777,35 +777,10 @@
 
     // Initialize
     const initMarquees = () => {
-      // Create Debug Panel
-      let debugEl = document.getElementById('marquee-debug');
-      if (!debugEl) {
-        debugEl = document.createElement('div');
-        debugEl.id = 'marquee-debug';
-        debugEl.style.cssText = 'position:fixed; bottom:10px; right:10px; background:rgba(0,0,0,0.8); color:#0f0; padding:10px; font-family:monospace; z-index:9999; pointer-events:none; font-size:12px; border:1px solid #0f0;';
-        document.body.appendChild(debugEl);
-      }
-
-      sectionEl.querySelectorAll('.marquee-row').forEach((el, i) => {
+      sectionEl.querySelectorAll('.marquee-row').forEach(el => {
         if (el.dataset.init) return;
-        const m = new GSAPMarquee(el);
+        new GSAPMarquee(el);
         el.dataset.init = 'true';
-        
-        // Hook into update for debug
-        const originalUpdate = m.update;
-        m.update = () => {
-            originalUpdate();
-            if (i === 0) { // Only debug the first row
-                debugEl.innerHTML = `
-                  <strong>Marquee Debug</strong><br>
-                  Vel: ${m.velocity.toFixed(2)}<br>
-                  Prog: ${m.progress.toFixed(0)}<br>
-                  Wrap: ${m.wrapWidth}<br>
-                  Drag: ${m.isDragging}<br>
-                  X: ${m.track.style.transform}
-                `;
-            }
-        };
       });
     };
 
