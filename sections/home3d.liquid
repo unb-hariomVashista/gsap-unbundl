@@ -86,44 +86,40 @@
     </div>
 
     <div class="starlings-marquee-container">
-      <!-- Top Row: Left -->
-      <div class="marquee-row-wrapper" data-direction="left" data-speed="{{ section.settings.speed_top }}">
+      <!-- Top Row -->
+      <div class="marquee-row" data-direction="left" data-speed="{{ section.settings.speed_top }}">
         <div class="marquee-track">
           {% for block in section.blocks %}
-            <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
-              <div class="card-image">
-                {% if block.settings.image != blank %}
-                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy' }}
-                {% else %}
-                  <div class="placeholder-image"></div>
-                {% endif %}
+            <div class="marquee-card">
+              {% if block.settings.image != blank %}
+                {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
+              {% else %}
+                <div class="card-placeholder"></div>
+              {% endif %}
+              <div class="card-content">
+                <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
               </div>
-              <div class="card-info">
-                <span class="card-title">{{ block.settings.title | default: 'Case Study' }}</span>
-                <span class="card-arrow">→</span>
-              </div>
-            </a>
+              <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
+            </div>
           {% endfor %}
         </div>
       </div>
 
-      <!-- Bottom Row: Right -->
-      <div class="marquee-row-wrapper" data-direction="right" data-speed="{{ section.settings.speed_bottom }}">
+      <!-- Bottom Row -->
+      <div class="marquee-row" data-direction="right" data-speed="{{ section.settings.speed_bottom }}">
         <div class="marquee-track">
           {% for block in section.blocks reversed %}
-            <a href="{{ block.settings.link | default: '#' }}" class="marquee-card">
-              <div class="card-image">
-                {% if block.settings.image != blank %}
-                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy' }}
-                {% else %}
-                  <div class="placeholder-image"></div>
-                {% endif %}
+            <div class="marquee-card">
+              {% if block.settings.image != blank %}
+                {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
+              {% else %}
+                <div class="card-placeholder"></div>
+              {% endif %}
+              <div class="card-content">
+                <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
               </div>
-              <div class="card-info">
-                <span class="card-title">{{ block.settings.title | default: 'Case Study' }}</span>
-                <span class="card-arrow">→</span>
-              </div>
-            </a>
+              <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
+            </div>
           {% endfor %}
         </div>
       </div>
@@ -240,41 +236,39 @@
   }
 
   /* Marquee Styles */
+  /* REWRITTEN MARQUEE STYLES */
   .starlings-marquee-container {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
+    width: 100%;
+    position: relative;
+    z-index: 5;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    pointer-events: auto;
-    /* mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); */
-    /* -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); */
-    z-index: 20;
-    position: relative;
+    gap: 30px;
+    padding: 40px 0;
+    overflow: hidden; /* Ensure no scrollbars on body */
   }
 
-  .marquee-row-wrapper {
+  .marquee-row {
     width: 100%;
-    overflow: visible;
+    overflow: visible; /* Allow track to be seen, parent container hides overflow */
+    display: flex;
+    user-select: none;
+    -webkit-user-select: none;
     cursor: grab;
-    touch-action: pan-y;
-    padding: 10px 0;
+    touch-action: pan-y; /* Allow vertical scroll, handle horizontal in JS */
   }
-  
-  .marquee-row-wrapper.marquee-dragging,
-  .marquee-row-wrapper:active {
+
+  .marquee-row:active {
     cursor: grabbing;
   }
 
   .marquee-track {
     display: flex;
-    gap: 0 !important;
-    padding: 0;
+    flex-wrap: nowrap;
     width: max-content;
+    gap: var(--c-gap);
     will-change: transform;
-    backface-visibility: hidden;
-    transform-style: preserve-3d;
-    transform: translate3d(0, 0, 0); /* Force GPU layer */
+    transform: translate3d(0,0,0);
   }
 
   .marquee-card {
@@ -282,89 +276,61 @@
     flex: 0 0 var(--c-w-d);
     height: var(--c-h);
     border-radius: var(--c-r);
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     overflow: hidden;
-    text-decoration: none;
-    color: white;
-    background: rgba(30, 41, 59, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.1);
-    transition: transform 0.3s ease, z-index 0s;
-    user-select: none;
-    -webkit-user-drag: none;
-    margin-right: 20px;
-    margin-right: var(--c-gap, 20px);
+    transition: transform 0.3s ease, border-color 0.3s ease;
   }
 
   .marquee-card:hover {
-    z-index: 10;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    border-color: rgba(255,255,255,0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+    z-index: 2;
   }
 
-  .card-image {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    pointer-events: none;
-  }
-
-  .card-image img {
+  .card-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s ease;
-    pointer-events: none; /* PREVENT NATIVE IMAGE DRAG */
-    -webkit-user-drag: none;
-    user-select: none;
+    pointer-events: none;
   }
 
-  .marquee-card:hover .card-image img {
-    /* No zoom */
-  }
-
-  .placeholder-image {
+  .card-placeholder {
     width: 100%;
     height: 100%;
-    background: linear-gradient(45deg, #334155, #475569);
+    background: linear-gradient(135deg, #1e293b, #0f172a);
   }
 
-  .card-info {
+  .card-content {
     position: absolute;
     bottom: 0;
     left: 0;
-    right: 0;
-    padding: 1.25rem;
+    width: 100%;
+    padding: 15px;
     background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  
-  .marquee-card:hover .card-info {
-    opacity: 1;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
   }
 
-  .card-title {
+  .marquee-card:hover .card-content {
+    transform: translateY(0);
+  }
+
+  .card-label {
+    color: white;
     font-weight: 600;
     font-size: 1rem;
   }
 
+  .card-link {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+
   @media (max-width: 768px) {
-    .starlings-content-wrapper {
-      padding-top: 60px;
-      padding-inline: 1.5rem;
-    }
     .marquee-card {
       flex: 0 0 var(--c-w-m);
-      height: calc(var(--c-h) * 0.8);
-    }
-    .card-info {
-      padding: 0.75rem;
-    }
-    .card-title {
-      font-size: 0.875rem;
     }
   }
 </style>
@@ -884,8 +850,9 @@
     }
 
     // Initialize (No GSAP check needed)
+    // Initialize (No GSAP check needed)
     const initMarquees = () => {
-      sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
+      sectionEl.querySelectorAll('.marquee-row').forEach(el => {
         if (el.dataset.init) return;
         new KineticMarquee(el);
         el.dataset.init = 'true';
