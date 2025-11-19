@@ -664,7 +664,7 @@
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
         // Base speed (px per frame-ish). Tune per taste.
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.4;
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.1;
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
@@ -740,7 +740,7 @@
         const delta = x - this.lastX;
         this.lastX = x;
 
-        const dragFactor = 2.5; // how "responsive" drag feels
+        const dragFactor = 1.5; // 1.5x movement for responsive feel
         this.progress += delta * dragFactor;
         this.velocity = delta * dragFactor; // store last drag speed for inertia
       }
