@@ -266,7 +266,9 @@
 
   .marquee-track {
     display: flex;
-    gap: max(var(--c-gap), 20px); /* Hardcoded fallback */
+    /* Force gap - double declaration for browser compatibility */
+    gap: 20px !important;
+    gap: var(--c-gap, 20px) !important;
     padding: 0;
     width: max-content;
     will-change: transform;
@@ -737,17 +739,15 @@
         if (!this.dragging) return;
         const now = performance.now();
         const dx = x - this.lastDragX;
-        const dt = now - this.lastDragTime;
+        const dt = Math.max(now - this.lastDragTime, 1);
         
-        // Update offset immediately
+        // Update offset immediately  
         this.offset -= dx;
         
-        // Calculate instantaneous velocity
-        if (dt > 0) {
-          // Smooth the velocity calculation
-          const newVelocity = -(dx / dt) * 16; // Convert to px per frame
-          this.dragVelocity = this.dragVelocity * 0.7 + newVelocity * 0.3; // Smooth
-        }
+        // Calculate velocity continuously (px per millisecond)
+        const instantVelocity = dx / dt;
+        // Convert to px per frame and amplify
+        this.dragVelocity = -instantVelocity * 20;
         
         this.lastDragX = x;
         this.lastDragTime = now;
@@ -758,21 +758,19 @@
         this.dragging = false;
         this.wrapper.classList.remove('marquee-dragging');
         
-        // Apply the drag velocity as the new velocity
-        // Multiply by a factor to make the throw more pronounced
-        this.velocity = this.dragVelocity * 2.5;
+        // Use the drag velocity directly - it's already amplified
+        this.velocity = this.dragVelocity;
       }
 
       loop() {
         if (!this.track) return;
         
         if (!this.dragging) {
-          // Apply friction - gradually slow down to base velocity
-          const friction = 0.96; // Higher = more slippery (0.95-0.98 range)
-          this.velocity *= friction;
+          // Apply strong friction to slow down
+          this.velocity *= 0.95;
           
           // If velocity gets close to base, snap to it
-          if (Math.abs(this.velocity - this.baseVelocity) < 0.5) {
+          if (Math.abs(this.velocity - this.baseVelocity) < 0.3) {
             this.velocity = this.baseVelocity;
           }
           
