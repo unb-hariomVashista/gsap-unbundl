@@ -361,15 +361,14 @@
   }
 </style>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script>
   (function() {
     const sectionEl = document.getElementById('starlings-{{ section.id }}');
     if (!sectionEl) return;
-    
-    const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
 
     // ══════════════════════════════════════════════════════════════
-    // 1. CLOUD OF DOTS (Unchanged)
+    // 1. CLOUD OF DOTS (Restored)
     // ══════════════════════════════════════════════════════════════
     const canvas = document.getElementById('canvas-{{ section.id }}');
     if (canvas) {
@@ -429,6 +428,7 @@
       }
 
       function calculateBirdCount() {
+        const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
         const bandHeight = height * (CLOUD_MAX - CLOUD_MIN);
         const area = width * Math.max(bandHeight, 1);
         const base = isMobile ? 220 : 420;
@@ -659,251 +659,194 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. INERTIA MARQUEE (FINAL ROBUST IMPLEMENTATION)
+    // 2. GSAP INERTIA MARQUEE (The "Contra Approach")
     // ══════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════
-    // 2. SUPERSIDE-STYLE INERTIA MARQUEE (COMPLETE REWRITE)
-    // ══════════════════════════════════════════════════════════════
-    class InertiaMarquee {
+    class GsapMarquee {
       constructor(element) {
         this.wrapper = element;
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
-        // ── Config ──
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
-        this.baseSpeedSetting = parseFloat(element.dataset.speed) || 30;
-        this.cloneMultiplier = 6; // Ensure enough width for seamless loop
-        this.friction = 0.96; // Inertia decay (0-1, higher = longer glide)
-        this.dragDamping = 0.6; // Smooth out jittery drag inputs
-
-        // ── State ──
-        this.offset = 0;
-        this.trackWidth = 0;
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * (window.innerWidth < 768 ? 1.5 : 1);
+        
+        // State
+        this.x = 0;
+        this.width = 0;
+        this.velocity = this.baseSpeed * this.direction;
+        this.targetVelocity = this.baseSpeed * this.direction;
         this.isDragging = false;
-        this.hasMoved = false;
-        this.rafId = null;
-        this.lastTime = 0;
-        
-        // Velocity (Pixels per second)
-        // Positive = Moving Left (offset increases)
-        // Negative = Moving Right (offset decreases)
-        this.currentVelocity = 0;
-        this.targetSpeed = 0;
-        
-        // Drag State
         this.startX = 0;
         this.lastX = 0;
-        this.lastDragTime = 0;
         this.dragVelocity = 0;
-
-        // ── Bindings ──
-        this.animate = this.animate.bind(this);
-        this.handlePointerDown = this.handlePointerDown.bind(this);
-        this.handlePointerMove = this.handlePointerMove.bind(this);
-        this.handlePointerUp = this.handlePointerUp.bind(this);
-        this.handleResize = this.handleResize.bind(this);
-        this.handleClick = this.handleClick.bind(this);
-
+        this.lastDragTime = 0;
+        this.hasMoved = false;
+        
         this.init();
       }
 
       init() {
-        this.setupClones();
-        this.calculateDimensions();
-        this.updateTargetSpeed();
-        this.addEventListeners();
-        this.startAnimation();
-      }
-
-      setupClones() {
-        // Clone content to ensure infinite scroll without gaps
+        // 1. Clone Content for seamless loop
+        // Ensure we have enough content to fill 2x screen width minimum
         const content = this.track.innerHTML;
-        // 6x clones usually sufficient for HD screens. 
-        // Could be dynamic based on width, but this is safe.
-        this.track.innerHTML = content.repeat(this.cloneMultiplier);
+        this.track.innerHTML = content.repeat(6);
         
-        // Prevent native drag on images/links to avoid conflict
-        this.track.querySelectorAll('img, a').forEach(el => {
-          el.setAttribute('draggable', 'false');
+        // 2. Wait for images to load before measuring
+        const images = this.track.querySelectorAll('img');
+        let loaded = 0;
+        const onImageLoad = () => {
+          loaded++;
+          if (loaded >= images.length) this.measure();
+        };
+        
+        if (images.length > 0) {
+          images.forEach(img => {
+            if (img.complete) onImageLoad();
+            else img.addEventListener('load', onImageLoad);
+          });
+        } else {
+          this.measure();
+        }
+
+        // 3. Setup Events
+        this.setupEvents();
+        
+        // 4. Start GSAP Ticker
+        gsap.ticker.add(this.tick.bind(this));
+        
+        // 5. Handle Resize
+        window.addEventListener('resize', () => {
+          this.measure();
+          // Recalculate speed for mobile/desktop switch
+          const isMobile = window.innerWidth < 768;
+          const speedMult = isMobile ? 1.5 : 1;
+          const base = parseFloat(this.wrapper.dataset.speed) || 30;
+          this.targetVelocity = base * speedMult * this.direction;
         });
       }
 
-      calculateDimensions() {
-        // Calculate single set width
+      measure() {
+        // Calculate the width of ONE set of items
+        // We assume the track has N clones. 
+        // Total width / 6 = Single Width.
         const totalWidth = this.track.scrollWidth;
-        if (totalWidth > 0) {
-          this.trackWidth = totalWidth / this.cloneMultiplier;
-        }
+        this.width = totalWidth / 6;
+        
+        // Guard against 0 width
+        if (this.width <= 0) this.width = 1; 
       }
 
-      updateTargetSpeed() {
-        const isMobile = window.matchMedia('(max-width: 768px)').matches;
-        // Superside behavior: slightly faster on mobile for impact
-        const mobileBoost = isMobile ? 1.4 : 1.0;
-        this.targetSpeed = this.baseSpeedSetting * mobileBoost * this.direction;
-        
-        // If starting up, set current velocity immediately
-        if (!this.isDragging && this.currentVelocity === 0) {
-          this.currentVelocity = this.targetSpeed;
-        }
-      }
-
-      addEventListeners() {
-        // Pointer events handle both Mouse and Touch (with touch-action: pan-y in CSS)
-        this.wrapper.addEventListener('pointerdown', this.handlePointerDown);
-        this.wrapper.addEventListener('pointermove', this.handlePointerMove);
-        this.wrapper.addEventListener('pointerup', this.handlePointerUp);
-        this.wrapper.addEventListener('pointercancel', this.handlePointerUp);
-        this.wrapper.addEventListener('pointerleave', this.handlePointerUp);
-        
-        // Prevent click navigation if user was dragging
-        this.wrapper.addEventListener('click', this.handleClick, true);
-        
-        window.addEventListener('resize', this.handleResize);
-      }
-
-      handleResize() {
-        this.calculateDimensions();
-        this.updateTargetSpeed();
-      }
-
-      handleClick(e) {
-        if (this.hasMoved) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-
-      handlePointerDown(e) {
-        // Only primary button (left click or touch)
-        if (e.button !== 0) return;
-        
-        this.isDragging = true;
-        this.hasMoved = false;
-        this.startX = e.clientX;
-        this.lastX = e.clientX;
-        this.lastDragTime = performance.now();
-        this.dragVelocity = 0;
-        
-        // Capture pointer to track outside element
-        this.wrapper.setPointerCapture(e.pointerId);
-        this.wrapper.classList.add('marquee-dragging');
-      }
-
-      handlePointerMove(e) {
-        if (!this.isDragging) return;
-        
-        const x = e.clientX;
-        const dx = x - this.lastX;
-        const now = performance.now();
-        const dt = now - this.lastDragTime; // ms
-        
-        // Threshold to distinguish click vs drag
-        if (Math.abs(x - this.startX) > 6) {
-          this.hasMoved = true;
-        }
-
-        // Move track immediately
-        // Dragging RIGHT (dx > 0) -> Track moves RIGHT -> Offset DECREASES
-        this.offset -= dx;
-        
-        // Calculate Velocity (px/sec)
-        // We smooth it to avoid jitter from irregular event firing
-        if (dt > 0) {
-          // Velocity = -dx / (dt/1000)
-          // Why negative? Because offset decreases when dx is positive.
-          const instantV = -dx / (dt / 1000);
+      setupEvents() {
+        const onDown = (e) => {
+          if (e.button !== 0 && e.type !== 'touchstart') return;
+          this.isDragging = true;
+          this.startX = e.clientX || e.touches[0].clientX;
+          this.lastX = this.startX;
+          this.lastDragTime = Date.now();
+          this.dragVelocity = 0;
+          this.wrapper.classList.add('marquee-dragging');
           
-          // Simple low-pass filter for velocity
-          this.dragVelocity = (this.dragVelocity * this.dragDamping) + (instantV * (1 - this.dragDamping));
-        }
+          // Prevent click if dragged
+          this.hasMoved = false;
+        };
 
-        this.lastX = x;
-        this.lastDragTime = now;
+        const onMove = (e) => {
+          if (!this.isDragging) return;
+          const x = e.clientX || e.touches[0].clientX;
+          const dx = x - this.lastX;
+          const now = Date.now();
+          const dt = now - this.lastDragTime;
+          
+          if (Math.abs(x - this.startX) > 5) this.hasMoved = true;
+
+          // Update position directly
+          this.x += dx; // Dragging moves the track
+          
+          // Calculate velocity (pixels per frame approx)
+          // GSAP ticker runs at ~60fps (16ms). 
+          // We want velocity in px/frame.
+          if (dt > 0) {
+             // Normalize to ~60fps
+             this.dragVelocity = dx / (dt / 16); 
+          }
+          
+          this.lastX = x;
+          this.lastDragTime = now;
+          
+          // Override physics velocity while dragging
+          this.velocity = this.dragVelocity;
+        };
+
+        const onUp = () => {
+          if (!this.isDragging) return;
+          this.isDragging = false;
+          this.wrapper.classList.remove('marquee-dragging');
+          
+          // On release, we leave 'this.velocity' at the last drag velocity.
+          // The tick() function will naturally decay it back to targetVelocity.
+        };
+
+        // Mouse
+        this.wrapper.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
         
-        // Normalize immediately for visual smoothness
-        this.normalizeOffset();
-        this.render();
-      }
-
-      handlePointerUp(e) {
-        if (!this.isDragging) return;
+        // Touch
+        this.wrapper.addEventListener('touchstart', onDown, { passive: true });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
         
-        this.isDragging = false;
-        this.wrapper.classList.remove('marquee-dragging');
-        this.wrapper.releasePointerCapture(e.pointerId);
-        
-        // Transfer drag velocity to physics velocity
-        // If user stops moving before release, velocity should be 0.
-        // Check time since last move
-        const now = performance.now();
-        if (now - this.lastDragTime > 100) {
-          // If held still for 100ms, drop velocity
-          this.currentVelocity = 0;
-        } else {
-          this.currentVelocity = this.dragVelocity;
-        }
+        // Click prevention
+        this.wrapper.addEventListener('click', (e) => {
+          if (this.hasMoved) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
       }
 
-      normalizeOffset() {
-        if (this.trackWidth <= 0) return;
-        // Wrap offset to keep it within [0, trackWidth)
-        this.offset = ((this.offset % this.trackWidth) + this.trackWidth) % this.trackWidth;
-      }
-
-      render() {
-        this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-      }
-
-      animate(now) {
-        if (!this.lastTime) this.lastTime = now;
-        // Cap dt to prevent huge jumps if tab was inactive
-        const dt = Math.min((now - this.lastTime) / 1000, 0.1); 
-        this.lastTime = now;
+      tick() {
+        if (!this.width) return;
 
         if (!this.isDragging) {
-          // Physics: Smoothly blend currentVelocity towards targetSpeed
-          // This creates the "inertia" effect that settles back to auto-scroll
+          // Inertia Physics: Smoothly blend current velocity to target velocity
+          // Factor 0.05 = smooth, 0.1 = snappy
+          this.velocity += (this.targetVelocity - this.velocity) * 0.05;
           
-          // Frame-rate independent damping
-          // factor 0.95 at 60fps ~ 0.95^(dt*60)
-          const damping = Math.pow(this.friction, dt * 60);
-          
-          this.currentVelocity = this.targetSpeed + (this.currentVelocity - this.targetSpeed) * damping;
-          
-          // Apply velocity to position
-          this.offset += this.currentVelocity * dt;
-          
-          this.normalizeOffset();
-          this.render();
+          // Apply velocity
+          this.x += this.velocity;
         }
 
-        this.rafId = requestAnimationFrame(this.animate);
-      }
+        // Infinite Loop Logic (Wrap)
+        // If we moved too far left (negative), add width
+        if (this.x <= -this.width) {
+          this.x += this.width;
+        }
+        // If we moved too far right (positive), subtract width
+        if (this.x >= 0) {
+          this.x -= this.width;
+        }
 
-      startAnimation() {
-        this.rafId = requestAnimationFrame(this.animate);
+        // Render
+        this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
       }
     }
 
     // Initialize
-    document.addEventListener('DOMContentLoaded', () => {
-      const rows = sectionEl.querySelectorAll('.marquee-row-wrapper');
-      rows.forEach(row => new InertiaMarquee(row));
-    });
-    // Also init immediately if DOM is ready (Shopify editor support)
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-       sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
-         if (!row.dataset.marqueeInited) {
-            new InertiaMarquee(row);
-            row.dataset.marqueeInited = 'true';
-         }
-       });
-    }
+    const initMarquees = () => {
+      sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(el => {
+        // Prevent double init
+        if (el.dataset.gsapInit) return;
+        new GsapMarquee(el);
+        el.dataset.gsapInit = 'true';
+      });
+    };
+
+    // Boot
+    if (document.readyState === 'complete') initMarquees();
+    else window.addEventListener('load', initMarquees);
+    
   })();
-
-
 </script>
 
 
