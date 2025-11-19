@@ -747,8 +747,11 @@
       setupEvents() {
         const getX = (e) => e.clientX || (e.touches && e.touches[0].clientX) || 0;
 
+        // Force remove any CSS transitions that might kill physics
+        this.track.style.transition = 'none';
+        this.track.style.webkitTransition = 'none';
+
         const onDown = (e) => {
-          // Allow touch or left mouse
           if (e.type === 'mousedown' && e.button !== 0) return;
           
           this.isDragging = true;
@@ -759,6 +762,8 @@
           this.hasMoved = false;
           
           this.wrapper.classList.add('marquee-dragging');
+          // Visual debug: Red border = Dragging
+          // this.wrapper.style.outline = '2px solid red'; 
           
           // Stop auto-pull temporarily
           this.velocity = 0; 
@@ -776,26 +781,23 @@
           // 1. Move immediately
           this.x += dx;
           
-          // 2. Track velocity (Weighted Average for smoothness)
-          // This prevents one "bad" frame from killing inertia
+          // 2. Track velocity (Weighted Average)
           const dt = now - this.lastDragTime;
           if (dt > 0) {
-            const instantV = dx / (dt / 16.6); // px per frame
-            // Blend 40% new, 60% old
+            const instantV = dx / (dt / 16.6); 
             this.dragVelocity += (instantV - this.dragVelocity) * 0.4;
           }
           
           this.lastX = x;
           this.lastDragTime = now;
-          
-          // Keep physics velocity synced for the release
           this.velocity = this.dragVelocity;
         };
 
-        const onUp = () => {
+        const onUp = (e) => {
           if (!this.isDragging) return;
           this.isDragging = false;
           this.wrapper.classList.remove('marquee-dragging');
+          // this.wrapper.style.outline = 'none';
           
           // If user held still for > 100ms, kill velocity
           const timeSinceMove = Date.now() - this.lastDragTime;
@@ -806,13 +808,15 @@
 
         // Mouse
         this.wrapper.addEventListener('mousedown', onDown);
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onUp);
+        window.addEventListener('mousemove', onMove, { passive: false });
+        // Use capture phase to ensure we get the event even if stopped elsewhere
+        window.addEventListener('mouseup', onUp, true); 
         
         // Touch
         this.wrapper.addEventListener('touchstart', onDown, { passive: true });
         window.addEventListener('touchmove', onMove, { passive: false });
-        window.addEventListener('touchend', onUp);
+        window.addEventListener('touchend', onUp, true);
+        window.addEventListener('touchcancel', onUp, true);
         
         // Click Prevention
         this.wrapper.addEventListener('click', (e) => {
