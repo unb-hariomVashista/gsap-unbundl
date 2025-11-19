@@ -9,6 +9,31 @@
  */
 {
   "sections": {
+    "hero3d_CUVKM4": {
+      "type": "Hero3d",
+      "name": "Unbundl Celestial Flow",
+      "settings": {
+        "headline": "AI Excellence Redefined",
+        "subtitle": "Where cutting-edge technology meets creative vision.",
+        "xl": 104,
+        "l": 22,
+        "m": 38,
+        "s": 14,
+        "gutter_d": 120,
+        "gutter_m": 20,
+        "content_pad": 32,
+        "vertical_align": "center",
+        "bg_from": "#111145",
+        "bg_to": "#07081D",
+        "enable_canvas_bg": true,
+        "canvas_line_alpha_x100": 8,
+        "canvas_accum_fade_x100": 5,
+        "canvas_bg_fade_x100": 10,
+        "canvas_bloom_blur": 12,
+        "canvas_bloom_alpha_x100": 90,
+        "canvas_density": 3
+      }
+    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -745,6 +770,7 @@
     }
   },
   "order": [
+    "hero3d_CUVKM4",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",

@@ -114,6 +114,34 @@
         "speed_bottom": 10
       }
     },
+    "client_logo_marquee_LjUkPx": {
+      "type": "client-logo-marquee",
+      "name": "Client Logo Marquee",
+      "settings": {
+        "eyebrow": "OUR CLIENTS",
+        "heading": "From startups to giants —\nWe deliver.",
+        "background_color": "#0B0E1C",
+        "text_color": "#FFFFFF",
+        "accent_color": "#6A83FF",
+        "padding_y": 100,
+        "padding_x": 20,
+        "content_max_width": 1200,
+        "logo_gap": 80,
+        "logo_height_desktop": 60,
+        "logo_height_mobile": 40,
+        "animation_mode": "continuous",
+        "row1_duration": 120,
+        "row2_duration": 140,
+        "reverse_second_row": true,
+        "pause_on_hover": true,
+        "enable_inertia": true,
+        "inertia_multiplier": 2,
+        "enable_edge_blur": true,
+        "blur_color": "#0B0E1C",
+        "blur_width": 120,
+        "blur_strength": 24
+      }
+    },
     "hero_uiux_6thqqV": {
       "type": "hero-uiux",
       "disabled": true,
@@ -784,6 +812,7 @@
   },
   "order": [
     "home3d_zJb3mU",
+    "client_logo_marquee_LjUkPx",
     "hero_uiux_6thqqV",
     "custom_partners_section_7hmANy",
     "custom_clients_list_k8QYdR",
