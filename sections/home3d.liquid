@@ -648,9 +648,6 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. GSAP KINETIC MARQUEE (The "Flywheel" Approach)
-    // ══════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════
     // 2. GSAP KINETIC MARQUEE (Restored & Optimized)
     // ══════════════════════════════════════════════════════════════
     class GSAPMarquee {
@@ -687,7 +684,7 @@
       }
 
       init() {
-        console.log('🚀 GSAPMarquee: Init called for', this.container);
+        // Measure
         this.resize();
         // Re-measure once layout & images are ready
         window.addEventListener('load', this.resize);
@@ -709,8 +706,8 @@
       }
 
       resize() {
+        // Calculate total width of one set of items
         const fullWidth = this.track.scrollWidth;
-        console.log('📏 GSAPMarquee: Resize measured width:', fullWidth);
         if (!fullWidth) {
           // try again soon if first measurement is 0
           setTimeout(this.resize, 200);
@@ -728,7 +725,6 @@
       }
 
       onDown(e) {
-        console.log('Drag start on row', this.container.dataset.direction);
         e.preventDefault(); // prevent scroll on touch
         this.isDragging = true;
         this.startX = this.getClientX(e);
@@ -761,11 +757,6 @@
       update() {
         if (!this.wrapWidth) return; // wait until we know width
 
-        if (!this._loggedOnce) {
-            console.log('🔄 GSAPMarquee: First update tick running. WrapWidth:', this.wrapWidth);
-            this._loggedOnce = true;
-        }
-
         if (!this.isDragging) {
           // Ease velocity back towards baseSpeed * direction
           const target = this.baseSpeed * this.direction;
@@ -795,12 +786,6 @@
     } else {
       initMarquees();
     }
-    
-    // Global Diagnostic
-    setTimeout(() => {
-        console.log('🔍 DIAGNOSTIC: Found marquee rows:', document.querySelectorAll('.marquee-row').length);
-        console.log('🔍 DIAGNOSTIC: GSAP available?', typeof gsap !== 'undefined');
-    }, 2000);
   })();
 </script>
 
