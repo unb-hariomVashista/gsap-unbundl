@@ -715,6 +715,9 @@
       }
 
       init() {
+        console.log('🔧 KineticMarquee: Initializing...', this.wrapper);
+        this.wrapper.style.border = '2px solid green'; // DEBUG: Script Running
+
         // 1. Clone Content
         const content = this.track.innerHTML;
         this.track.innerHTML = content.repeat(6);
@@ -753,6 +756,7 @@
 
         const onDown = (e) => {
           if (e.type === 'mousedown' && e.button !== 0) return;
+          console.log('👇 KineticMarquee: Down');
           
           this.isDragging = true;
           this.startX = getX(e);
@@ -762,6 +766,7 @@
           this.hasMoved = false;
           
           this.wrapper.classList.add('marquee-dragging');
+          this.wrapper.style.borderColor = 'red'; // DEBUG: Dragging
           this.velocity = 0; 
         };
 
@@ -789,8 +794,10 @@
 
         const onUp = (e) => {
           if (!this.isDragging) return;
+          console.log('👆 KineticMarquee: Up', this.dragVelocity);
           this.isDragging = false;
           this.wrapper.classList.remove('marquee-dragging');
+          this.wrapper.style.borderColor = 'green'; // DEBUG: Released
           
           const timeSinceMove = Date.now() - this.lastDragTime;
           if (timeSinceMove > 100) {
