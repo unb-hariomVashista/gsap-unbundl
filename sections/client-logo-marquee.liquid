@@ -40,7 +40,8 @@
     { "type": "checkbox", "id": "reverse_second_row", "label": "Reverse Row 2 direction", "default": true },
     { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
     { "type": "checkbox", "id": "enable_inertia", "label": "Enable inertia on drag/scroll", "default": true },
-    { "type": "range", "id": "inertia_multiplier", "label": "Inertia boost", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "range", "id": "inertia_multiplier", "label": "Inertia boost", "min": 1, "max": 4, "step": 0.1, "default": 2 },
+    { "type": "range", "id": "entrance_boost", "label": "Entrance Speed Boost", "min": 0, "max": 5, "step": 0.5, "default": 2.5 },
 
     { "type": "header", "content": "Edge Blur" },
     { "type": "checkbox", "id": "enable_edge_blur", "label": "Fade logos on the sides", "default": true },
@@ -67,6 +68,7 @@
 {% assign pause_on_hover = section.settings.pause_on_hover | default: true %}
 {% assign inertia_enabled = section.settings.enable_inertia | default: true %}
 {% assign inertia_multiplier = section.settings.inertia_multiplier | default: 2 %}
+{% assign entrance_boost = section.settings.entrance_boost | default: 2.5 %}
 {% assign blur_enabled = section.settings.enable_edge_blur | default: true %}
 {% assign blur_width = section.settings.blur_width | default: 120 %}
 {% assign blur_strength = section.settings.blur_strength | default: 24 %}
@@ -81,6 +83,7 @@
   data-pause-on-hover="{{ pause_on_hover }}"
   data-enable-inertia="{{ inertia_enabled }}"
   data-inertia-multiplier="{{ inertia_multiplier }}"
+  data-entrance-boost="{{ entrance_boost }}"
   data-edge-blur="{{ blur_enabled }}"
   style="
     --clm-bg: {{ bg_color }};
@@ -336,24 +339,20 @@
           boost(delta * 0.06); // Increased sensitivity
         };
 
-        // Scroll-based boost
-        let lastScrollY = window.scrollY;
-        const onScroll = () => {
-          const scrollY = window.scrollY;
-          const scrollDelta = scrollY - lastScrollY;
-          lastScrollY = scrollY;
+        const entranceBoostVal = parseFloat(section.dataset.entranceBoost) || 2.5;
 
-          const rect = section.getBoundingClientRect();
-          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-          
-          // Higher threshold (4px) to ignore micro-scrolls
-          if (isVisible && Math.abs(scrollDelta) > 4) {
-             // Gentler boost factor (0.015) and capped at 0.5 max boost per frame
-             const boostAmount = Math.min(0.5, Math.abs(scrollDelta) * 0.015);
-             boost(boostAmount);
-          }
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
+        // Scroll-based boost REMOVED. Replaced with IntersectionObserver for Entrance Boost.
+        
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && entranceBoostVal > 0) {
+              // Trigger boost when entering viewport
+              boost(entranceBoostVal);
+            }
+          });
+        }, { threshold: 0.2 }); // Trigger when 20% visible
+        
+        observer.observe(section);
 
         const onPointerUp = (event) => {
           if (!isPointerDown) return;
