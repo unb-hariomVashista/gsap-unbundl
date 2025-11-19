@@ -370,7 +370,7 @@
     const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
 
     // ══════════════════════════════════════════════════════════════
-    // 1. CLOUD OF DOTS
+    // 1. CLOUD OF DOTS (Unchanged)
     // ══════════════════════════════════════════════════════════════
     const canvas = document.getElementById('canvas-{{ section.id }}');
     if (canvas) {
@@ -660,7 +660,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. INERTIA MARQUEE (HISTORY-BASED PHYSICS)
+    // 2. INERTIA MARQUEE (FINAL ROBUST IMPLEMENTATION)
     // ══════════════════════════════════════════════════════════════
     class InertiaMarquee {
       constructor(element) {
@@ -668,24 +668,31 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
         
+        // Prevent native drag on images/links
+        this.track.querySelectorAll('img, a').forEach(el => {
+          el.setAttribute('draggable', 'false');
+        });
+
+        // Configuration
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
-        
-        // Mobile gets 2x speed boost
         const isMobile = window.innerWidth < 768;
-        const speedMultiplier = isMobile ? 2 : 1;
+        const speedMultiplier = isMobile ? 2.5 : 1; // Boost mobile speed
         
         this.cloneMultiplier = 12;
         this.offset = 0;
         this.baseVelocity = this.speed * 0.05 * this.direction * speedMultiplier;
         this.velocity = this.baseVelocity;
         
-        this.dragging = false;
-        this.lastPointerX = 0;
-        this.lastPointerTime = 0;
-        this.velocitySamples = [];
-        this.activePointer = null;
-        
+        // Physics State
+        this.isDragging = false;
+        this.startX = 0;
+        this.lastX = 0;
+        this.lastTime = 0;
+        this.velocityHistory = [];
+        this.rafId = null;
+        this.hasMoved = false;
+
         this.setupClones();
         this.bindEvents();
         this.animate();
@@ -696,123 +703,117 @@
         if (!template.trim()) return;
         this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
         
+        // Wait for layout
         requestAnimationFrame(() => {
           this.trackWidth = this.track.scrollWidth / this.cloneMultiplier;
         });
       }
 
       bindEvents() {
+        // Prevent clicks if dragged
+        this.track.addEventListener('click', (e) => {
+          if (this.hasMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
         this.wrapper.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          this.activePointer = e.pointerId;
-          this.onDragStart(e.clientX);
-          this.wrapper.setPointerCapture?.(e.pointerId);
+          if (e.button !== 0) return; // Left click only
+          this.isDragging = true;
+          this.hasMoved = false;
+          this.startX = e.clientX;
+          this.lastX = e.clientX;
+          this.lastTime = performance.now();
+          this.velocityHistory = [];
+          
+          this.wrapper.setPointerCapture(e.pointerId);
+          this.wrapper.classList.add('marquee-dragging');
         });
 
         this.wrapper.addEventListener('pointermove', (e) => {
-          if (this.activePointer !== e.pointerId) return;
-          this.onDragMove(e.clientX);
-          e.preventDefault();
-        });
-
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
-          this.wrapper.addEventListener(evt, (e) => {
-            if (this.activePointer !== e.pointerId) return;
-            this.wrapper.releasePointerCapture?.(e.pointerId);
-            this.activePointer = null;
-            this.onDragEnd();
-          });
-        });
-      }
-
-      onDragStart(x) {
-        this.dragging = true;
-        this.lastPointerX = x;
-        this.lastPointerTime = performance.now();
-        this.velocitySamples = [];
-        this.wrapper.classList.add('marquee-dragging');
-      }
-
-      onDragMove(x) {
-        if (!this.dragging) return;
-        
-        const now = performance.now();
-        const dx = x - this.lastPointerX;
-        const dt = now - this.lastPointerTime;
-        
-        // Move the track immediately
-        this.offset -= dx;
-        
-        // Store velocity samples (keep last 5)
-        if (dt > 0) {
-          this.velocitySamples.push({ dx, dt, time: now });
-          if (this.velocitySamples.length > 5) {
-            this.velocitySamples.shift();
-          }
-        }
-        
-        this.lastPointerX = x;
-        this.lastPointerTime = now;
-      }
-
-      onDragEnd() {
-        if (!this.dragging) return;
-        this.dragging = false;
-        this.wrapper.classList.remove('marquee-dragging');
-        
-        // Calculate velocity from recent samples (last 100ms)
-        const now = performance.now();
-        const recentSamples = this.velocitySamples.filter(s => now - s.time < 100);
-        
-        if (recentSamples.length >= 2) {
-          // Sum up all movement
-          const totalDx = recentSamples.reduce((sum, s) => sum + s.dx, 0);
-          const totalDt = recentSamples.reduce((sum, s) => sum + s.dt, 0);
+          if (!this.isDragging) return;
           
-          if (totalDt > 0) {
-            // Calculate px per millisecond, convert to px per frame (16ms), and amplify
-            const pxPerMs = totalDx / totalDt;
-            const pxPerFrame = pxPerMs * 16;
-            // Negate because we subtract dx from offset
-            this.velocity = -pxPerFrame * 3; // 3x amplification for good throw feel
+          const x = e.clientX;
+          const now = performance.now();
+          const dx = x - this.lastX;
+          const dt = now - this.lastTime;
+
+          if (Math.abs(x - this.startX) > 5) {
+            this.hasMoved = true;
           }
-        }
+
+          // Move immediately
+          this.offset -= dx;
+
+          // Record velocity
+          if (dt > 0) {
+            this.velocityHistory.push({ dx, dt, time: now });
+            // Keep last 100ms
+            this.velocityHistory = this.velocityHistory.filter(s => now - s.time < 100);
+          }
+
+          this.lastX = x;
+          this.lastTime = now;
+        });
+
+        const stopDrag = () => {
+          if (!this.isDragging) return;
+          this.isDragging = false;
+          this.wrapper.classList.remove('marquee-dragging');
+
+          // Calculate throw velocity
+          const now = performance.now();
+          const recent = this.velocityHistory.filter(s => now - s.time < 100);
+          
+          if (recent.length > 0) {
+            const totalDx = recent.reduce((sum, s) => sum + s.dx, 0);
+            const totalDt = recent.reduce((sum, s) => sum + s.dt, 0);
+            
+            if (totalDt > 0) {
+              const pxPerMs = totalDx / totalDt;
+              // Amplify significantly for "throw" feel
+              this.velocity = -(pxPerMs * 16) * 4; 
+            }
+          }
+        };
+
+        this.wrapper.addEventListener('pointerup', stopDrag);
+        this.wrapper.addEventListener('pointercancel', stopDrag);
+        this.wrapper.addEventListener('pointerleave', stopDrag);
       }
 
       animate() {
-        if (!this.track) return;
-        
-        // Only auto-advance when not dragging
-        if (!this.dragging) {
-          // Apply friction
-          const friction = 0.94;
-          this.velocity *= friction;
-          
-          // Snap to base velocity when close
-          if (Math.abs(this.velocity - this.baseVelocity) < 0.2) {
+        if (!this.isDragging) {
+          // Friction (0.97 = smooth long glide)
+          this.velocity *= 0.97;
+
+          // Return to base velocity
+          const diff = this.baseVelocity - this.velocity;
+          if (Math.abs(diff) < 0.1) {
             this.velocity = this.baseVelocity;
+          } else {
+            // Gentle pull towards base velocity
+            this.velocity += diff * 0.01;
           }
-          
+
           this.offset += this.velocity;
         }
-        
-        // Handle infinite wrapping
+
+        // Infinite Loop
         if (this.trackWidth) {
           while (this.offset >= this.trackWidth) this.offset -= this.trackWidth;
           while (this.offset < 0) this.offset += this.trackWidth;
         }
-        
-        // Apply transform
+
         this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-        
-        requestAnimationFrame(() => this.animate());
+        this.rafId = requestAnimationFrame(() => this.animate());
       }
     }
 
+    // Initialize
     sectionEl.querySelectorAll('.marquee-row-wrapper').forEach(row => {
-      if (row.querySelector('.marquee-track')) {
-        new InertiaMarquee(row);
-      }
+      new InertiaMarquee(row);
     });
   })();
 </script>
