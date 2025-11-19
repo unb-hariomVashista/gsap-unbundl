@@ -11,84 +11,6 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "home3d_DKt8GR": {
-      "type": "home3d",
-      "blocks": {
-        "card_GXmkF8": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/person-stands-on-rocks-poking-out-of-the-ocean-shoreline.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_maFmdF": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/small-business-interior.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_3XxmbY": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/SEO_ded53588-320c-4df4-851e-12c718aa1cb1.webp",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_7BmXUD": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/full_funnel_zepto_ads_marketing.png",
-            "title": "Project",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "card_GXmkF8",
-        "card_maFmdF",
-        "card_3XxmbY",
-        "card_7BmXUD"
-      ],
-      "name": "Starlings Gestalt",
-      "settings": {
-        "padding_top": 60,
-        "padding_bottom": 60,
-        "content_max_width": 1400,
-        "content_gap": 60,
-        "text_alignment": "left",
-        "heading_size_desktop": 80,
-        "heading_size_mobile": 40,
-        "subcopy_size": 18,
-        "neon_color_1": "#2e026d",
-        "neon_color_2": "#15162c",
-        "neon_color_3": "#020617",
-        "text_color": "#ffffff",
-        "pretitle_color": "#3b82f6",
-        "heading_color": "#ffffff",
-        "subcopy_color": "#cbd5e1",
-        "cta_bg_color": "#3b82f6",
-        "cta_text_color": "#ffffff",
-        "bird_color": "#ffffff",
-        "bird_density": 1.9,
-        "pretitle": "Welcome",
-        "heading": "A Starling's Flight",
-        "subcopy": "A starling's flight...",
-        "cta_label": "Explore",
-        "cta_link": "",
-        "cta_radius": 30,
-        "card_width_desktop": 220,
-        "card_width_mobile": 120,
-        "card_height": 150,
-        "card_radius": 20,
-        "card_spacing_px": 24,
-        "speed_top": 40,
-        "speed_bottom": 40
-      }
-    },
     "header": {
       "type": "header",
       "disabled": true,
@@ -155,7 +77,6 @@
     }
   },
   "order": [
-    "home3d_DKt8GR",
     "header",
     "aiheader_jWYM7x"
   ]
