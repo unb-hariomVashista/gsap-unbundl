@@ -266,9 +266,7 @@
 
   .marquee-track {
     display: flex;
-    /* Force gap - double declaration for browser compatibility */
-    gap: 20px !important;
-    gap: var(--c-gap, 20px) !important;
+    gap: 0 !important;
     padding: 0;
     width: max-content;
     will-change: transform;
@@ -288,6 +286,8 @@
     transition: transform 0.3s ease, z-index 0s;
     user-select: none;
     -webkit-user-drag: none;
+    margin-right: 20px;
+    margin-right: var(--c-gap, 20px);
   }
 
   .marquee-card:hover {
@@ -677,20 +677,20 @@
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
         const isMobile = window.innerWidth < 768;
-        const speedMultiplier = isMobile ? 2.5 : 1; // Boost mobile speed
+        
+        // Target speed (pixels per frame)
+        // Mobile gets 2.5x boost
+        this.targetSpeed = (this.speed * 0.05 * this.direction) * (isMobile ? 2.5 : 1);
+        this.velocity = this.targetSpeed;
         
         this.cloneMultiplier = 12;
         this.offset = 0;
-        this.baseVelocity = this.speed * 0.05 * this.direction * speedMultiplier;
-        this.velocity = this.baseVelocity;
         
         // Physics State
         this.isDragging = false;
         this.startX = 0;
         this.lastX = 0;
         this.lastTime = 0;
-        this.velocityHistory = [];
-        this.rafId = null;
         this.hasMoved = false;
 
         this.setupClones();
@@ -703,7 +703,6 @@
         if (!template.trim()) return;
         this.track.innerHTML = new Array(this.cloneMultiplier).fill(template).join('');
         
-        // Wait for layout
         requestAnimationFrame(() => {
           this.trackWidth = this.track.scrollWidth / this.cloneMultiplier;
         });
@@ -719,13 +718,15 @@
         }, true);
 
         this.wrapper.addEventListener('pointerdown', (e) => {
-          if (e.button !== 0) return; // Left click only
+          if (e.button !== 0) return;
           this.isDragging = true;
           this.hasMoved = false;
           this.startX = e.clientX;
           this.lastX = e.clientX;
           this.lastTime = performance.now();
-          this.velocityHistory = [];
+          
+          // Stop auto-scroll immediately on touch
+          this.velocity = 0;
           
           this.wrapper.setPointerCapture(e.pointerId);
           this.wrapper.classList.add('marquee-dragging');
@@ -746,11 +747,13 @@
           // Move immediately
           this.offset -= dx;
 
-          // Record velocity
+          // Calculate instantaneous velocity (pixels per frame)
           if (dt > 0) {
-            this.velocityHistory.push({ dx, dt, time: now });
-            // Keep last 100ms
-            this.velocityHistory = this.velocityHistory.filter(s => now - s.time < 100);
+             // Velocity = dx / dt (px/ms) * 16ms (1 frame)
+             // We smooth it slightly to avoid jitter
+             const instantV = -(dx / dt) * 16;
+             // Blend with previous velocity for smoothness
+             this.velocity = (this.velocity * 0.5) + (instantV * 0.5);
           }
 
           this.lastX = x;
@@ -761,21 +764,9 @@
           if (!this.isDragging) return;
           this.isDragging = false;
           this.wrapper.classList.remove('marquee-dragging');
-
-          // Calculate throw velocity
-          const now = performance.now();
-          const recent = this.velocityHistory.filter(s => now - s.time < 100);
           
-          if (recent.length > 0) {
-            const totalDx = recent.reduce((sum, s) => sum + s.dx, 0);
-            const totalDt = recent.reduce((sum, s) => sum + s.dt, 0);
-            
-            if (totalDt > 0) {
-              const pxPerMs = totalDx / totalDt;
-              // Amplify significantly for "throw" feel
-              this.velocity = -(pxPerMs * 16) * 4; 
-            }
-          }
+          // On release, we keep the current velocity (inertia)
+          // and let the animate loop handle friction
         };
 
         this.wrapper.addEventListener('pointerup', stopDrag);
@@ -785,18 +776,19 @@
 
       animate() {
         if (!this.isDragging) {
-          // Friction (0.97 = smooth long glide)
-          this.velocity *= 0.97;
-
-          // Return to base velocity
-          const diff = this.baseVelocity - this.velocity;
-          if (Math.abs(diff) < 0.1) {
-            this.velocity = this.baseVelocity;
+          // Friction Logic
+          // We want to decay from current velocity back to targetSpeed
+          
+          const diff = this.velocity - this.targetSpeed;
+          
+          if (Math.abs(diff) > 0.1) {
+            // Apply friction to the difference
+            // 0.95 means 5% speed loss per frame (smooth glide)
+            this.velocity = this.targetSpeed + (diff * 0.95);
           } else {
-            // Gentle pull towards base velocity
-            this.velocity += diff * 0.01;
+            this.velocity = this.targetSpeed;
           }
-
+          
           this.offset += this.velocity;
         }
 
@@ -807,7 +799,7 @@
         }
 
         this.track.style.transform = `translate3d(${-this.offset}px, 0, 0)`;
-        this.rafId = requestAnimationFrame(() => this.animate());
+        requestAnimationFrame(() => this.animate());
       }
     }
 
