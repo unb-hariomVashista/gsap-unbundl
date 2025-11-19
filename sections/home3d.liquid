@@ -266,7 +266,7 @@
 
   .marquee-track {
     display: flex;
-    gap: var(--c-gap);
+    gap: max(var(--c-gap), 20px); /* Hardcoded fallback */
     padding: 0;
     width: max-content;
     will-change: transform;
@@ -666,19 +666,18 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
         
-        // Direction: 'right' means content moves TO the right (positive translate)
-        // 'left' means content moves TO the left (negative translate)
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
         this.speed = parseFloat(element.dataset.speed) || 30;
         this.cloneMultiplier = 12; 
         this.offset = 0;
         
-        // Base velocity: positive for left, negative for right
         this.baseVelocity = this.speed * 0.05 * this.direction;
         this.velocity = this.baseVelocity;
         
         this.dragging = false;
-        this.history = []; // [time, x]
+        this.lastDragX = 0;
+        this.lastDragTime = 0;
+        this.dragVelocity = 0;
         this.activePointer = null;
         
         this.setupClones();
@@ -728,23 +727,30 @@
 
       start(x) {
         this.dragging = true;
-        this.velocity = 0;
-        this.history = [[performance.now(), x]];
+        this.lastDragX = x;
+        this.lastDragTime = performance.now();
+        this.dragVelocity = 0;
         this.wrapper.classList.add('marquee-dragging');
       }
 
       move(x) {
         if (!this.dragging) return;
         const now = performance.now();
+        const dx = x - this.lastDragX;
+        const dt = now - this.lastDragTime;
         
-        // Track history for throw calculation
-        this.history.push([now, x]);
-        if (this.history.length > 5) this.history.shift(); // Keep last 5 samples
-        
-        // Instant movement
-        const lastX = this.history[this.history.length - 2][1];
-        const dx = x - lastX;
+        // Update offset immediately
         this.offset -= dx;
+        
+        // Calculate instantaneous velocity
+        if (dt > 0) {
+          // Smooth the velocity calculation
+          const newVelocity = -(dx / dt) * 16; // Convert to px per frame
+          this.dragVelocity = this.dragVelocity * 0.7 + newVelocity * 0.3; // Smooth
+        }
+        
+        this.lastDragX = x;
+        this.lastDragTime = now;
       }
 
       end() {
@@ -752,43 +758,21 @@
         this.dragging = false;
         this.wrapper.classList.remove('marquee-dragging');
         
-        // Calculate throw velocity from history
-        const now = performance.now();
-        // Filter history to last 100ms
-        const recentHistory = this.history.filter(p => now - p[0] < 100);
-        
-        if (recentHistory.length >= 2) {
-          const first = recentHistory[0];
-          const last = recentHistory[recentHistory.length - 1];
-          const dt = last[0] - first[0];
-          const dx = last[1] - first[1];
-          
-          if (dt > 0) {
-            // Velocity in px/frame (approx 16ms)
-            // Multiplier for "throw" feel
-            this.velocity = -(dx / dt) * 16;
-          } else {
-            this.velocity = this.baseVelocity;
-          }
-        } else {
-          this.velocity = this.baseVelocity;
-        }
+        // Apply the drag velocity as the new velocity
+        // Multiply by a factor to make the throw more pronounced
+        this.velocity = this.dragVelocity * 2.5;
       }
 
       loop() {
         if (!this.track) return;
         
         if (!this.dragging) {
-          // Physics: Friction decay towards base velocity
-          // If velocity is far from base, decay slowly (slide)
-          // If close, blend quickly
+          // Apply friction - gradually slow down to base velocity
+          const friction = 0.96; // Higher = more slippery (0.95-0.98 range)
+          this.velocity *= friction;
           
-          const diff = this.baseVelocity - this.velocity;
-          
-          if (Math.abs(diff) > 0.1) {
-            // Apply friction (0.95 = slippery, 0.8 = sticky)
-            this.velocity += diff * 0.05;
-          } else {
+          // If velocity gets close to base, snap to it
+          if (Math.abs(this.velocity - this.baseVelocity) < 0.5) {
             this.velocity = this.baseVelocity;
           }
           
