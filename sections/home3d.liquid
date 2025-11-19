@@ -756,10 +756,17 @@
 
         this.track.style.transition = 'none';
         this.track.style.webkitTransition = 'none';
+        
+        // Ensure all children pass through pointer events
+        this.track.querySelectorAll('*').forEach(el => {
+          el.style.pointerEvents = 'none';
+        });
 
         const onDown = (e) => {
           if (e.type === 'mousedown' && e.button !== 0) return;
-          console.log('👇 KineticMarquee: Down');
+          console.log('👇 KineticMarquee: Down', e.target);
+          
+          e.preventDefault(); // Prevent any default behavior
           
           this.isDragging = true;
           this.startX = getX(e);
@@ -775,6 +782,8 @@
 
         const onMove = (e) => {
           if (!this.isDragging) return;
+          
+          e.preventDefault(); // Prevent scrolling during drag
           
           const x = getX(e);
           const dx = (x - this.lastX) * this.dragSensitivity;
@@ -808,11 +817,15 @@
           }
         };
 
-        this.wrapper.addEventListener('mousedown', onDown);
+        // Listen on BOTH wrapper AND track to catch all events
+        [this.wrapper, this.track].forEach(el => {
+          el.addEventListener('mousedown', onDown);
+          el.addEventListener('touchstart', onDown, { passive: false });
+        });
+        
         window.addEventListener('mousemove', onMove, { passive: false });
         window.addEventListener('mouseup', onUp, true); 
         
-        this.wrapper.addEventListener('touchstart', onDown, { passive: true });
         window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('touchend', onUp, true);
         window.addEventListener('touchcancel', onUp, true);
