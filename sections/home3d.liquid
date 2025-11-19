@@ -832,7 +832,7 @@
 
         if (this.width) {
           if (!this.isDragging) {
-            // Physics
+            // Physics (only when not dragging)
             const oldVelocity = this.velocity;
             this.velocity *= Math.pow(this.friction, dt); // Time-corrected friction
             
@@ -847,13 +847,14 @@
             }
           }
 
-          // Loop
+          // Loop (always check, even during drag)
           if (this.x <= -this.width) {
             this.x += this.width;
           } else if (this.x >= 0) {
             this.x -= this.width;
           }
 
+          // ⚡ RENDER (ALWAYS, even during drag!)
           this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
         } else {
           console.warn('⚠️ Width is 0, cannot animate');
