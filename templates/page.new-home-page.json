@@ -9,6 +9,84 @@
  */
 {
   "sections": {
+    "home3d_DXTGf7": {
+      "type": "home3d",
+      "blocks": {
+        "card_WynfNf": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_36DmPd": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/small-business-interior.jpg",
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_LxbkTD": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/autumn-photographer-taking-picture.jpg",
+            "title": "Project",
+            "link": ""
+          }
+        },
+        "card_A9af9n": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Spon.png",
+            "title": "Project",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_WynfNf",
+        "card_36DmPd",
+        "card_LxbkTD",
+        "card_A9af9n"
+      ],
+      "name": "Starlings Gestalt",
+      "settings": {
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "content_max_width": 1400,
+        "content_gap": 60,
+        "text_alignment": "left",
+        "heading_size_desktop": 80,
+        "heading_size_mobile": 40,
+        "subcopy_size": 18,
+        "neon_color_1": "#2e026d",
+        "neon_color_2": "#15162c",
+        "neon_color_3": "#020617",
+        "text_color": "#ffffff",
+        "pretitle_color": "#3b82f6",
+        "heading_color": "#ffffff",
+        "subcopy_color": "#cbd5e1",
+        "cta_bg_color": "#3b82f6",
+        "cta_text_color": "#ffffff",
+        "bird_color": "#ffffff",
+        "bird_density": 1,
+        "pretitle": "Welcome",
+        "heading": "A Starling's Flight",
+        "subcopy": "A starling's flight...",
+        "cta_label": "Explore",
+        "cta_link": "",
+        "cta_radius": 30,
+        "card_width_desktop": 220,
+        "card_width_mobile": 120,
+        "card_height": 320,
+        "card_radius": 16,
+        "card_spacing_px": 72,
+        "speed_top": 30,
+        "speed_bottom": 35
+      }
+    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -745,6 +823,7 @@
     }
   },
   "order": [
+    "home3d_DXTGf7",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
