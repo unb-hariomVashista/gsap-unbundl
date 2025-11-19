@@ -276,7 +276,7 @@
     display: flex !important;
     flex-wrap: nowrap;
     width: max-content !important; /* Ensure track takes full width of children */
-    gap: var(--gap);
+    gap: var(--gap) !important;
     /* will-change: transform; REMOVED to prevent caching issues */
     transform-style: preserve-3d;
     transform: translate3d(0,0,0);
@@ -664,7 +664,7 @@
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
         // Base speed (px per frame-ish). Tune per taste.
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.1;
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.05;
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
@@ -673,7 +673,9 @@
         this.progress = 0;          // how far we've moved (px)
         this.velocity = this.baseSpeed * this.direction;
         this.isDragging = false;
+        this.isInteracting = false;
         this.startX = 0;
+        this.startY = 0;
         this.lastX = 0;
         this.wrapWidth = 0;
         this.rafId = null;
@@ -718,36 +720,68 @@
       }
 
       getClientX(e) {
-        if (e.touches && e.touches.length) return e.touches[0].clientX;
-        if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
-        return e.clientX;
+        return (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+      }
+
+      getClientY(e) {
+        return (e.touches && e.touches.length) ? e.touches[0].clientY : e.clientY;
       }
 
       onDown(e) {
-        e.preventDefault();
-        this.isDragging = true;
+        this.isInteracting = true;
         this.startX = this.getClientX(e);
+        this.startY = this.getClientY(e);
         this.lastX = this.startX;
-        this.velocity = 0; // stop auto motion while dragging
+        this.velocity = 0; 
+        
+        if (e.type === 'mousedown') {
+            this.isDragging = true;
+            e.preventDefault();
+        } else {
+            this.isDragging = false; // Wait for move to confirm direction
+        }
+        
         this.container.style.cursor = 'grabbing';
       }
 
       onMove(e) {
-        if (!this.isDragging) return;
-        e.preventDefault();
+        if (!this.isInteracting) return;
 
         const x = this.getClientX(e);
-        const delta = x - this.lastX;
-        this.lastX = x;
+        const y = this.getClientY(e);
 
-        const dragFactor = 1.5; // 1.5x movement for responsive feel
-        this.progress += delta * dragFactor;
-        this.velocity = delta * dragFactor; // store last drag speed for inertia
+        // Touch Direction Logic
+        if (!this.isDragging && e.type === 'touchmove') {
+            const dx = Math.abs(x - this.startX);
+            const dy = Math.abs(y - this.startY);
+            
+            if (dx > 10 && dx > dy) {
+                this.isDragging = true; // Horizontal -> Start Drag
+            } else if (dy > 10) {
+                this.isInteracting = false; // Vertical -> Cancel Drag, let scroll
+                return;
+            } else {
+                return; // Too small
+            }
+        }
+
+        if (this.isDragging) {
+            if (e.cancelable) e.preventDefault(); // Block scroll
+
+            const delta = x - this.lastX;
+            this.lastX = x;
+
+            const dragFactor = 1.0; // Reduced sensitivity
+            this.progress += delta * dragFactor;
+            this.velocity = delta * dragFactor; 
+        } else {
+            this.lastX = x; // Sync lastX to avoid jumps when drag starts
+        }
       }
 
       onUp() {
-        if (!this.isDragging) return;
         this.isDragging = false;
+        this.isInteracting = false;
         this.container.style.cursor = 'grab';
         // After this, update() uses velocity and eases back toward baseSpeed
       }
