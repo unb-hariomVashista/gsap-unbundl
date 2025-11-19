@@ -11,83 +11,6 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "home3d_bakjn3": {
-      "type": "home3d",
-      "blocks": {
-        "card_B6Uhbq": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_a8EFTJ": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/small-business-interior.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_6AeBCa": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/autumn-photographer-taking-picture.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_wzbmHi": {
-          "type": "card",
-          "settings": {
-            "title": "Project",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "card_B6Uhbq",
-        "card_a8EFTJ",
-        "card_6AeBCa",
-        "card_wzbmHi"
-      ],
-      "name": "Starlings Gestalt",
-      "settings": {
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "content_max_width": 1800,
-        "content_gap": 72,
-        "text_alignment": "center",
-        "heading_size_desktop": 58,
-        "heading_size_mobile": 40,
-        "subcopy_size": 18,
-        "neon_color_1": "#2146ff",
-        "neon_color_2": "#0f172a",
-        "neon_color_3": "#121212",
-        "text_color": "#ffffff",
-        "pretitle_color": "#ffffff",
-        "heading_color": "#ffffff",
-        "subcopy_color": "#cbd5e1",
-        "cta_bg_color": "#2146ff",
-        "cta_text_color": "#ffffff",
-        "bird_color": "#a1b1ff",
-        "bird_density": 2,
-        "pretitle": "Welcome",
-        "heading": "A Starling's Flight",
-        "subcopy": "A starling's flight...",
-        "cta_label": "Explore",
-        "cta_link": "",
-        "cta_radius": 30,
-        "card_width_desktop": 190,
-        "card_width_mobile": 130,
-        "card_height": 190,
-        "card_radius": 10,
-        "card_spacing_px": 62,
-        "speed_top": 30,
-        "speed_bottom": 35
-      }
-    },
     "header": {
       "type": "header",
       "disabled": true,
@@ -154,7 +77,6 @@
     }
   },
   "order": [
-    "home3d_bakjn3",
     "header",
     "aiheader_jWYM7x"
   ]
