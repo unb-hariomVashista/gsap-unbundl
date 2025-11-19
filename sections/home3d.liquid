@@ -180,7 +180,13 @@
     display: flex;
     flex-direction: column;
     gap: var(--gap);
-    pointer-events: none;
+    /* pointer-events: none;  ← DELETE this line */
+  }
+
+  /* B. Explicitly allow interactions on marquee */
+  .starlings-marquee-container,
+  .starlings-marquee-container * {
+    pointer-events: auto;
   }
 
   .starlings-hero-text {
@@ -649,82 +655,93 @@
         this.track = element.querySelector('.marquee-track');
         if (!this.track) return;
 
+        // Direction: top row left, bottom row right
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
-        this.speed = (parseFloat(element.dataset.speed) || 30) * 0.5; // Base speed
-        
-        // Clone content for seamless loop
+
+        // Base speed (px per tick)
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.5;
+
+        // Duplicate content for seamless loop
         const content = this.track.innerHTML;
-        this.track.innerHTML = content + content + content + content; // 4x duplication
-        
-        this.cards = Array.from(this.track.children);
-        this.totalWidth = 0;
-        this.progress = 0;
-        this.velocity = this.speed * this.direction;
+        this.track.innerHTML = content + content + content + content;
+
+        this.progress = 0;     // how far we've moved (px)
+        this.velocity = this.baseSpeed * this.direction;
         this.isDragging = false;
         this.startX = 0;
         this.lastX = 0;
-        
-        // Bindings
+        this.wrapWidth = 0;
+
+        // Bind methods
         this.update = this.update.bind(this);
         this.onDown = this.onDown.bind(this);
         this.onMove = this.onMove.bind(this);
         this.onUp = this.onUp.bind(this);
         this.resize = this.resize.bind(this);
-        
+
         this.init();
       }
 
       init() {
-        // Measure
         this.resize();
-        setTimeout(() => this.resize(), 500); // Ensure layout is ready
+        // Re-measure once layout & images are ready
+        window.addEventListener('load', this.resize);
         window.addEventListener('resize', this.resize);
-        
-        // Events
+
+        // Mouse + touch
         this.container.addEventListener('mousedown', this.onDown);
         this.container.addEventListener('touchstart', this.onDown, { passive: false });
-        
+
         window.addEventListener('mousemove', this.onMove);
         window.addEventListener('touchmove', this.onMove, { passive: false });
-        
+
         window.addEventListener('mouseup', this.onUp);
         window.addEventListener('touchend', this.onUp);
-        
-        // Start Loop
+        window.addEventListener('touchcancel', this.onUp);
+
+        // Start GSAP ticker
         gsap.ticker.add(this.update);
       }
 
       resize() {
-        // Calculate total width of one set of items
         const fullWidth = this.track.scrollWidth;
-        if (fullWidth === 0) {
-             console.warn('⚠️ GSAPMarquee: Width is 0, retrying...');
-             return;
+        if (!fullWidth) {
+          // try again soon if first measurement is 0
+          setTimeout(this.resize, 200);
+          return;
         }
-        this.itemWidth = fullWidth / 4;
-        this.wrapWidth = this.itemWidth; 
+
+        // We cloned 4x, so one "cycle" is a quarter of the full width
+        this.wrapWidth = fullWidth / 4;
+      }
+
+      getClientX(e) {
+        if (e.touches && e.touches.length) return e.touches[0].clientX;
+        if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
+        return e.clientX;
       }
 
       onDown(e) {
+        console.log('Drag start on row', this.container.dataset.direction);
+        e.preventDefault(); // prevent scroll on touch
         this.isDragging = true;
-        this.startX = e.clientX || e.touches[0].clientX;
+        this.startX = this.getClientX(e);
         this.lastX = this.startX;
-        this.velocity = 0;
+        this.velocity = 0;          // stop auto motion while dragging
         this.container.style.cursor = 'grabbing';
       }
 
       onMove(e) {
         if (!this.isDragging) return;
-        e.preventDefault(); // Prevent scroll
-        
-        const x = e.clientX || (e.touches && e.touches[0].clientX);
+        e.preventDefault();
+
+        const x = this.getClientX(e);
         const delta = x - this.lastX;
         this.lastX = x;
-        
-        // Direct movement
+
+        // Move marquee by drag delta
         this.progress += delta;
-        
-        // Calculate velocity for throw
+        // Save current drag speed for inertia
         this.velocity = delta;
       }
 
@@ -732,20 +749,23 @@
         if (!this.isDragging) return;
         this.isDragging = false;
         this.container.style.cursor = 'grab';
+        // After release, inertia uses last drag velocity and then eases back to base speed
       }
 
       update() {
+        if (!this.wrapWidth) return; // wait until we know width
+
         if (!this.isDragging) {
-          // Apply friction to return to base speed
-          const targetSpeed = this.speed * this.direction;
-          this.velocity += (targetSpeed - this.velocity) * 0.05; // Smooth return
+          // Ease velocity back towards baseSpeed * direction
+          const target = this.baseSpeed * this.direction;
+          this.velocity += (target - this.velocity) * 0.05;
           this.progress += this.velocity;
         }
 
-        // Wrap logic
-        const x = gsap.utils.wrap(-this.wrapWidth, 0, this.progress);
-        
-        // Apply
+        // Wrap progress so it loops
+        this.progress = gsap.utils.wrap(0, this.wrapWidth, this.progress);
+        const x = -this.progress; // negative to move content left as progress increases
+
         this.track.style.transform = `translate3d(${x}px, 0, 0)`;
       }
     }
