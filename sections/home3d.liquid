@@ -687,10 +687,10 @@
           this.baseSpeed *= 1.4;
         }
 
-        // Physics Constants
-        this.friction = 0.96; 
-        this.returnForce = 0.03; 
-        this.dragSensitivity = 1.2;
+        // Physics Constants (TUNED FOR DRAMATIC INERTIA)
+        this.friction = 0.98; // Higher = slides longer (ice-like)
+        this.returnForce = 0.01; // Lower = takes longer to return to auto-scroll
+        this.dragSensitivity = 2.0; // Higher = more responsive to finger movement
 
         // State
         this.x = 0;
