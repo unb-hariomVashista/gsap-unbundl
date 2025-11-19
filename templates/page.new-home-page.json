@@ -9,66 +9,6 @@
  */
 {
   "sections": {
-    "home3d_Ngm7MT": {
-      "type": "home3d",
-      "blocks": {
-        "card_KitYQh": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/rack-of-womens-clothing.jpg",
-            "title": "Project",
-            "link": ""
-          }
-        },
-        "card_3pbn4e": {
-          "type": "card",
-          "settings": {
-            "image": "shopify://shop_images/challenges_of_zepto_ads.png",
-            "title": "Project",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "card_KitYQh",
-        "card_3pbn4e"
-      ],
-      "name": "Starlings Gestalt",
-      "settings": {
-        "padding_top": 60,
-        "padding_bottom": 60,
-        "content_max_width": 1400,
-        "content_gap": 60,
-        "text_alignment": "left",
-        "heading_size_desktop": 80,
-        "heading_size_mobile": 40,
-        "subcopy_size": 18,
-        "neon_color_1": "#2e026d",
-        "neon_color_2": "#15162c",
-        "neon_color_3": "#020617",
-        "text_color": "#ffffff",
-        "pretitle_color": "#3b82f6",
-        "heading_color": "#ffffff",
-        "subcopy_color": "#cbd5e1",
-        "cta_bg_color": "#3b82f6",
-        "cta_text_color": "#ffffff",
-        "bird_color": "#ffffff",
-        "bird_density": 2,
-        "pretitle": "Welcome",
-        "heading": "A Starling's Flight",
-        "subcopy": "A starling's flight...",
-        "cta_label": "Explore",
-        "cta_link": "",
-        "cta_radius": 30,
-        "card_width_desktop": 220,
-        "card_width_mobile": 120,
-        "card_height": 230,
-        "card_radius": 34,
-        "card_spacing_px": 8,
-        "speed_top": 10,
-        "speed_bottom": 10
-      }
-    },
     "client_logo_marquee_TkcCFk": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -805,7 +745,6 @@
     }
   },
   "order": [
-    "home3d_Ngm7MT",
     "client_logo_marquee_TkcCFk",
     "scroller",
     "ai_features_spotlight_yN4pwd",
