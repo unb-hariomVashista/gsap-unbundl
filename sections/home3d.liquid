@@ -291,7 +291,6 @@
   }
 
   .marquee-card:hover {
-    transform: scale(1.05);
     z-index: 10;
     box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     border-color: rgba(255,255,255,0.3);
@@ -312,7 +311,7 @@
   }
 
   .marquee-card:hover .card-image img {
-    transform: scale(1.05);
+    /* No zoom */
   }
 
   .placeholder-image {
@@ -750,10 +749,10 @@
           // Calculate instantaneous velocity (pixels per frame)
           if (dt > 0) {
              // Velocity = dx / dt (px/ms) * 16ms (1 frame)
-             // We smooth it slightly to avoid jitter
              const instantV = -(dx / dt) * 16;
-             // Blend with previous velocity for smoothness
-             this.velocity = (this.velocity * 0.5) + (instantV * 0.5);
+             
+             // Less smoothing for more immediate response (0.3 history, 0.7 new)
+             this.velocity = (this.velocity * 0.3) + (instantV * 0.7);
           }
 
           this.lastX = x;
@@ -783,8 +782,8 @@
           
           if (Math.abs(diff) > 0.1) {
             // Apply friction to the difference
-            // 0.95 means 5% speed loss per frame (smooth glide)
-            this.velocity = this.targetSpeed + (diff * 0.95);
+            // 0.97 means 3% speed loss per frame (smoother, longer glide)
+            this.velocity = this.targetSpeed + (diff * 0.97);
           } else {
             this.velocity = this.targetSpeed;
           }
