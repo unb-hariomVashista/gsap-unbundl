@@ -41,7 +41,7 @@
     { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
     { "type": "checkbox", "id": "enable_inertia", "label": "Enable inertia on drag/scroll", "default": true },
     { "type": "range", "id": "inertia_multiplier", "label": "Inertia boost", "min": 1, "max": 4, "step": 0.1, "default": 2 },
-    { "type": "range", "id": "entrance_boost", "label": "Entrance Speed Boost", "min": 0, "max": 5, "step": 0.5, "default": 2.5 },
+    { "type": "range", "id": "entrance_boost", "label": "Entrance Speed Boost", "min": 0, "max": 5, "step": 0.5, "default": 1.0 },
 
     { "type": "header", "content": "Edge Blur" },
     { "type": "checkbox", "id": "enable_edge_blur", "label": "Fade logos on the sides", "default": true },
@@ -68,7 +68,7 @@
 {% assign pause_on_hover = section.settings.pause_on_hover | default: true %}
 {% assign inertia_enabled = section.settings.enable_inertia | default: true %}
 {% assign inertia_multiplier = section.settings.inertia_multiplier | default: 2 %}
-{% assign entrance_boost = section.settings.entrance_boost | default: 2.5 %}
+{% assign entrance_boost = section.settings.entrance_boost | default: 1.2 %}
 {% assign blur_enabled = section.settings.enable_edge_blur | default: true %}
 {% assign blur_width = section.settings.blur_width | default: 120 %}
 {% assign blur_strength = section.settings.blur_strength | default: 24 %}
@@ -293,7 +293,7 @@
       if (!tracks.length) return;
 
       const maxBoost = Math.max(1, parseFloat(section.dataset.inertiaMultiplier) || 1);
-      const friction = 0.9;
+      const friction = 0.94; // Slower decay for smoother feel
 
       tracks.forEach((track) => {
         let velocity = 0;
@@ -339,14 +339,23 @@
           boost(delta * 0.06); // Increased sensitivity
         };
 
-        const entranceBoostVal = parseFloat(section.dataset.entranceBoost) || 2.5;
+        const entranceBoostVal = parseFloat(section.dataset.entranceBoost) || 1.2;
 
-        // Entrance boost: trigger when section enters viewport
+        // Entrance boost: smooth ramp-up when section enters viewport
         const observer = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting && entranceBoostVal > 0) {
-              // Trigger boost for this specific track
-              boost(entranceBoostVal);
+              // Gradual boost ramp instead of instant spike
+              let currentBoost = 0;
+              const rampSteps = 12;
+              const rampInterval = setInterval(() => {
+                if (currentBoost < entranceBoostVal) {
+                  currentBoost += entranceBoostVal / rampSteps;
+                  boost(entranceBoostVal / rampSteps);
+                } else {
+                  clearInterval(rampInterval);
+                }
+              }, 40); // 40ms intervals for smooth 480ms ramp
             }
           });
         }, { threshold: 0.2 });
