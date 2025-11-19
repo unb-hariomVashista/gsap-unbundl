@@ -1,9 +1,9 @@
 {% comment %}
   ═══════════════════════════════════════════════════════════════════════
-  FLIGHT OF STARLINGS - NEON FLOW (MOMENTUM MARQUEE)
+  FLIGHT OF STARLINGS - NEON FLOW (TRUE INERTIA)
   ═══════════════════════════════════════════════════════════════════════
   - Visuals: Neon Gradient Background + Fluid Dots
-  - Marquee: Functional Gap, Infinite Momentum Scroll
+  - Marquee: Functional Gap (Forced), History-based Inertia
   - Direction: Top -> Left, Bottom -> Right
 {% endcomment %}
 
@@ -26,7 +26,8 @@
   assign c_w_mobile = section.settings.card_width_mobile | default: 120
   assign c_h = section.settings.card_height | default: 320
   assign c_r = section.settings.card_radius | default: 16
-  assign c_gap = section.settings.card_gap | default: 20
+  # Renamed setting to force reset of gap value
+  assign c_gap = section.settings.card_spacing_px | default: 20
 %}
 
 <section id="starlings-{{ section.id }}" class="starlings-section"
@@ -265,7 +266,7 @@
 
   .marquee-track {
     display: flex;
-    gap: var(--c-gap); /* Functional Gap Restored */
+    gap: var(--c-gap);
     padding: 0;
     width: max-content;
     will-change: transform;
@@ -657,7 +658,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 2. INERTIA MARQUEE (MOMENTUM + FUNCTIONAL GAP)
+    // 2. INERTIA MARQUEE (HISTORY-BASED PHYSICS)
     // ══════════════════════════════════════════════════════════════
     class InertiaMarquee {
       constructor(element) {
@@ -677,9 +678,7 @@
         this.velocity = this.baseVelocity;
         
         this.dragging = false;
-        this.dragVelocity = 0;
-        this.lastX = 0;
-        this.lastTime = 0;
+        this.history = []; // [time, x]
         this.activePointer = null;
         
         this.setupClones();
@@ -729,52 +728,70 @@
 
       start(x) {
         this.dragging = true;
-        this.lastX = x;
-        this.lastTime = performance.now();
         this.velocity = 0;
-        this.dragVelocity = 0;
+        this.history = [[performance.now(), x]];
         this.wrapper.classList.add('marquee-dragging');
       }
 
       move(x) {
         if (!this.dragging) return;
         const now = performance.now();
-        const dx = x - this.lastX;
-        const dt = now - this.lastTime || 16;
         
-        // Move immediately
+        // Track history for throw calculation
+        this.history.push([now, x]);
+        if (this.history.length > 5) this.history.shift(); // Keep last 5 samples
+        
+        // Instant movement
+        const lastX = this.history[this.history.length - 2][1];
+        const dx = x - lastX;
         this.offset -= dx;
-        
-        // Calculate throw velocity with higher sensitivity
-        // Multiply by 2.5 for more "throw" power
-        this.dragVelocity = -(dx / dt) * 24;
-        
-        this.lastX = x;
-        this.lastTime = now;
       }
 
       end() {
         if (!this.dragging) return;
         this.dragging = false;
-        
-        // Check if drag was recent enough to count as a throw
-        const now = performance.now();
-        if (now - this.lastTime < 100) {
-           this.velocity = this.dragVelocity;
-        } else {
-           this.velocity = this.baseVelocity;
-        }
-        
         this.wrapper.classList.remove('marquee-dragging');
+        
+        // Calculate throw velocity from history
+        const now = performance.now();
+        // Filter history to last 100ms
+        const recentHistory = this.history.filter(p => now - p[0] < 100);
+        
+        if (recentHistory.length >= 2) {
+          const first = recentHistory[0];
+          const last = recentHistory[recentHistory.length - 1];
+          const dt = last[0] - first[0];
+          const dx = last[1] - first[1];
+          
+          if (dt > 0) {
+            // Velocity in px/frame (approx 16ms)
+            // Multiplier for "throw" feel
+            this.velocity = -(dx / dt) * 16;
+          } else {
+            this.velocity = this.baseVelocity;
+          }
+        } else {
+          this.velocity = this.baseVelocity;
+        }
       }
 
       loop() {
         if (!this.track) return;
         
         if (!this.dragging) {
-          // Smooth friction to return to base speed
-          // 0.02 is lower friction -> longer slide
-          this.velocity += (this.baseVelocity - this.velocity) * 0.02;
+          // Physics: Friction decay towards base velocity
+          // If velocity is far from base, decay slowly (slide)
+          // If close, blend quickly
+          
+          const diff = this.baseVelocity - this.velocity;
+          
+          if (Math.abs(diff) > 0.1) {
+            // Apply friction (0.95 = slippery, 0.8 = sticky)
+            this.velocity += diff * 0.05;
+          } else {
+            this.velocity = this.baseVelocity;
+          }
+          
           this.offset += this.velocity;
         }
 
@@ -1060,7 +1077,7 @@
     },
     {
       "type": "range",
-      "id": "card_gap",
+      "id": "card_spacing_px",
       "min": 0,
       "max": 100,
       "step": 2,
