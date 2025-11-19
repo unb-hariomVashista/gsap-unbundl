@@ -273,11 +273,12 @@
   }
 
   .marquee-track {
-    display: flex;
+    display: flex !important;
     flex-wrap: nowrap;
-    width: max-content;
-    gap: var(--c-gap);
-    will-change: transform;
+    width: max-content !important; /* Ensure track takes full width of children */
+    gap: var(--gap);
+    /* will-change: transform; REMOVED to prevent caching issues */
+    transform-style: preserve-3d;
     transform: translate3d(0,0,0);
   }
 
@@ -766,7 +767,8 @@
           this.progress = ((this.progress % w) + w) % w;
 
           const x = -this.progress;
-          this.track.style.transform = `translate3d(${x}px, 0, 0)`;
+          // FORCE the transform with !important to override any conflicts
+          this.track.style.setProperty('transform', `translate3d(${x}px, 0, 0)`, 'important');
         }
 
         this.rafId = requestAnimationFrame(this.update);
