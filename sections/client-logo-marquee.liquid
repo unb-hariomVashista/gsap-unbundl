@@ -333,8 +333,25 @@
           if (!isPointerDown) return;
           const delta = event.clientX - lastX;
           lastX = event.clientX;
-          boost(delta * 0.02);
+          boost(delta * 0.06); // Increased sensitivity
         };
+
+        // Scroll-based boost
+        let lastScrollY = window.scrollY;
+        const onScroll = () => {
+          const scrollY = window.scrollY;
+          const scrollDelta = scrollY - lastScrollY;
+          lastScrollY = scrollY;
+
+          const rect = section.getBoundingClientRect();
+          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+          
+          if (isVisible && Math.abs(scrollDelta) > 1) {
+             // Always boost forward speed regardless of scroll direction
+             boost(Math.abs(scrollDelta) * 0.04);
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
 
         const onPointerUp = (event) => {
           if (!isPointerDown) return;
