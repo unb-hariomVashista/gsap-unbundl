@@ -715,7 +715,18 @@
 
       measure() {
         const totalWidth = this.track.scrollWidth;
-        if (totalWidth === 0) return;
+        console.log('📏 KineticMarquee: Measured width:', totalWidth);
+        
+        if (totalWidth === 0) {
+            // Fallback: Estimate width based on children
+            const children = this.track.children;
+            if (children.length > 0) {
+                const childWidth = children[0].offsetWidth + 20; // 20px gap estimate
+                this.width = (childWidth * children.length) / 6;
+                console.warn('⚠️ Width was 0, using fallback:', this.width);
+            }
+            return;
+        }
         this.width = totalWidth / 6;
       }
 
@@ -827,9 +838,9 @@
             this.x += this.velocity * dt;
             
             // DEBUG: Log velocity changes (only when significant)
-            if (Math.abs(oldVelocity) > 1) {
-              console.log('🎯 Velocity:', oldVelocity.toFixed(2), '→', this.velocity.toFixed(2), '| x:', this.x.toFixed(2));
-            }
+            // if (Math.abs(oldVelocity) > 1) {
+            //   console.log('🎯 Velocity:', oldVelocity.toFixed(2), '→', this.velocity.toFixed(2), '| x:', this.x.toFixed(2));
+            // }
           }
 
           // Loop (always check, even during drag)
@@ -841,8 +852,13 @@
 
           // ⚡ RENDER (ALWAYS, even during drag!)
           this.track.style.transform = `translate3d(${this.x}px, 0, 0)`;
+          
+          // AGGRESSIVE DEBUG: Verify render
+          if (Math.random() < 0.01) console.log('🔄 Tick:', this.x, this.velocity);
+          
         } else {
           console.warn('⚠️ Width is 0, cannot animate');
+          this.measure(); // Try measuring again
         }
 
         this.rafId = requestAnimationFrame(this.tick);
