@@ -482,6 +482,11 @@
       }
 
       function handlePointer(e) {
+        // Fix: Do not interact with flocks if cursor is over the marquee
+        if (e.target.closest('.starlings-marquee-container')) {
+          resetMouse();
+          return;
+        }
         setMouseFromEvent(e);
       }
 
