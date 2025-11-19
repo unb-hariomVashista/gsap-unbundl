@@ -234,13 +234,13 @@
     let isMobile = window.innerWidth < 768;
     let lastFrame = 0;
     const frameInterval = 1000 / 60;
-    const CLOUD_MIN = 0.08;
-    const CLOUD_MAX = 0.6;
+    const CLOUD_MIN = 0.05; // Expanded range for more clouds
+    const CLOUD_MAX = 0.75;
 
     const config = {
       perception: 64,
       separation: 22,
-      cohesion: 0.006,
+      cohesion: 0.012, // Increased for tighter cloud formations
       alignment: 0.045,
       separationForce: 0.08,
       centerForce: 0.00045,
@@ -283,7 +283,7 @@
       const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
       const bandHeight = height * (CLOUD_MAX - CLOUD_MIN);
       const area = width * Math.max(bandHeight, 1);
-      const base = isMobile ? 220 : 420;
+      const base = isMobile ? 350 : 650; // Increased density
       const density = Math.min(Math.max(area / 420000, 0.6), 1.4);
       return Math.round(base * density * densityMult);
     }
@@ -532,7 +532,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "min": 0,
+      "min": 60,
       "max": 200,
       "step": 10,
       "unit": "px",
