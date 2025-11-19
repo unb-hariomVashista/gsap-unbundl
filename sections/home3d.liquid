@@ -803,7 +803,7 @@
           
           this.lastX = x;
           this.lastDragTime = now;
-          this.velocity = this.dragVelocity * 1.5; // Boost throw
+          // Don't set this.velocity here, wait for release
         };
 
         const onUp = (e) => {
@@ -813,8 +813,12 @@
           this.wrapper.classList.remove('marquee-dragging');
           this.wrapper.style.borderColor = 'green'; // DEBUG: Released
           
+          // Apply the calculated drag velocity as the new physics velocity
+          this.velocity = this.dragVelocity * 1.5;
+
           const timeSinceMove = Date.now() - this.lastDragTime;
           if (timeSinceMove > 100) {
+            // If user held still before releasing, kill velocity
             this.velocity = 0;
           }
         };
