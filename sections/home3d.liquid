@@ -276,7 +276,7 @@
     display: flex !important;
     flex-wrap: nowrap;
     width: max-content !important; /* Ensure track takes full width of children */
-    gap: var(--gap) !important;
+    gap: var(--gap);
     /* will-change: transform; REMOVED to prevent caching issues */
     transform-style: preserve-3d;
     transform: translate3d(0,0,0);
@@ -663,8 +663,10 @@
         // Direction: top row left, bottom row right
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
-        // Base speed (px per frame-ish). Tune per taste.
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.05;
+        // Base speed (px per frame-ish). 
+        // Use the raw value from settings, scaled down slightly for frame-based logic
+        const rawSpeed = parseFloat(element.dataset.speed) || 30;
+        this.baseSpeed = rawSpeed * 0.05;
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
