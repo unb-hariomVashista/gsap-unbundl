@@ -659,8 +659,8 @@
         // Direction: top row left, bottom row right
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
-        // Base speed (px per tick)
-        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 0.5;
+        // Base speed (px per tick) - BOOSTED
+        this.baseSpeed = (parseFloat(element.dataset.speed) || 30) * 2.0;
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
@@ -742,9 +742,10 @@
         this.lastX = x;
 
         // Move marquee by drag delta
-        this.progress += delta;
+        const dragFactor = 3.0; // Super responsive
+        this.progress += delta * dragFactor;
         // Save current drag speed for inertia
-        this.velocity = delta;
+        this.velocity = delta * dragFactor;
       }
 
       onUp() {
@@ -760,7 +761,7 @@
         if (!this.isDragging) {
           // Ease velocity back towards baseSpeed * direction
           const target = this.baseSpeed * this.direction;
-          this.velocity += (target - this.velocity) * 0.05;
+          this.velocity += (target - this.velocity) * 0.02; // Lower friction = longer slide
           this.progress += this.velocity;
         }
 
