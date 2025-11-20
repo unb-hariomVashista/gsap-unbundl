@@ -250,49 +250,71 @@
 .ub-ham--open span:nth-child(3){ transform:translate(-50%, -10%) rotate(-45deg); }
 
 /* ===== Scrim & Mega ===== */
-.ub-scrim{ position:fixed; inset:0; background:rgba(7,8,29,.46); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 3); }
-.ub-scrim--show{ opacity:1; visibility:visible; }
+.ub-scrim{
+  position:fixed;
+  inset:0;
+  background:rgba(7,8,29,.65);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity var(--t), visibility var(--t);
+  z-index:calc(var(--z) - 3);
+  pointer-events:none;
+}
+.ub-scrim--show{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
 
 /* Mega: fixed dropdown, spacious & minimalist */
 .ub-mega{
-  position:fixed; left:0; right:0; top:var(--header-h,80px);
-  min-height:0; height:auto;
-  opacity:0; visibility:hidden; pointer-events:none;
+  position:fixed;
+  left:0;
+  right:0;
+  top:var(--header-h,80px);
+  min-height:0;
+  height:auto;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
   transform:translateY(-10px);
   transition:opacity .3s ease, visibility .3s ease, transform .3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  z-index:calc(var(--z) - 2);
+  z-index:calc(var(--z) - 1);
   padding:0 10px;
   /* FULLY OPAQUE DARK BACKGROUND - NO TRANSPARENCY */
-  background: #0B0F1C !important;
+  background:transparent !important;
 }
-.ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
-
-/* Force opaque background when header is transparent */
-.ub-header--transparent .ub-mega {
-  background: #0B0F1C !important;
+.ub-mega--open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translateY(0);
 }
 
 .ub-mega__sheet{
-  width:100%; max-width:100%;
+  width:100%;
+  max-width:100%;
   /* Default to dark background for transparent header state */
-  background: #0B0F1C; 
-  color: #FFFFFF;
+  background:#0B0F1C !important;
+  color:#FFFFFF !important;
   border-radius:0 0 24px 24px;
-  box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-top: none;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,0.6);
+  border:1px solid rgba(255,255,255,0.06);
+  border-top:none;
   padding:40px 0 60px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  opacity:1 !important;
 }
 
 /* Light theme override when header is light */
-.ub-header--light .ub-mega__sheet {
-  background: var(--bg-light);
-  color: var(--txt-light);
-  box-shadow: 0 20px 60px -10px rgba(0,0,0,0.15);
-  border: none;
+.ub-header--light .ub-mega__sheet{
+  background:var(--bg-light) !important;
+  color:var(--txt-light) !important;
+  box-shadow:0 20px 60px -10px rgba(0,0,0,0.15);
+  border:1px solid rgba(0,0,0,0.06);
+  opacity:1 !important;
 }
 
 
@@ -360,7 +382,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 /* ===== Drawer ===== */
 .ub-drawer{
   position:fixed; inset:0; transform:translateX(-100%); transition:transform var(--t);
-  background:var(--bg-dark); color:var(--txt-dark); z-index:calc(var(--z) + 3);
+  background:#07081D; color:var(--txt-dark); z-index:calc(var(--z) + 3);
   padding:84px 22px 24px;
   overflow-y: scroll;
 }
@@ -444,37 +466,46 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 }
 
 /* CRITICAL OVERRIDE: Force Opaque Dark Menu on Transparent Header */
-.ub-header.ub-header--transparent .ub-mega__sheet {
-  background-color: #0B0F1C !important;
-  background: #0B0F1C !important;
-  backdrop-filter: none !important; /* Remove any glass effect */
-  opacity: 1 !important;
-  color: #FFFFFF !important;
-  border: 1px solid rgba(255,255,255,0.08) !important;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5) !important;
+.ub-header--transparent .ub-mega__sheet,
+.ub-header--dark .ub-mega__sheet{
+  background:#0B0F1C !important;
+  color:#FFFFFF !important;
+  border:1px solid rgba(255,255,255,0.08) !important;
+  box-shadow:0 25px 50px -12px rgba(0,0,0,0.5) !important;
+  opacity:1 !important;
+  backdrop-filter:none !important;
 }
 
-.ub-header.ub-header--transparent .ub-mega__top {
-  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+.ub-header--transparent .ub-mega__top,
+.ub-header--dark .ub-mega__top{
+  border-bottom:1px solid rgba(255,255,255,0.08) !important;
 }
 
-.ub-header.ub-header--transparent .ub-mega__sheet a,
-.ub-header.ub-header--transparent .ub-mega__sheet h4,
-.ub-header.ub-header--transparent .ub-mega__sheet .ub-mega__title,
-.ub-header.ub-header--transparent .ub-mega__sheet .ub-mega__close {
-  color: #FFFFFF !important;
+.ub-header--transparent .ub-mega__sheet a,
+.ub-header--transparent .ub-mega__sheet h4,
+.ub-header--transparent .ub-mega__sheet .ub-mega__title,
+.ub-header--transparent .ub-mega__sheet .ub-mega__close,
+.ub-header--dark .ub-mega__sheet a,
+.ub-header--dark .ub-mega__sheet h4,
+.ub-header--dark .ub-mega__sheet .ub-mega__title,
+.ub-header--dark .ub-mega__sheet .ub-mega__close{
+  color:#FFFFFF !important;
 }
 
-.ub-header.ub-header--transparent .ub-mega__col h4 {
-  opacity: 0.6 !important;
+.ub-header--transparent .ub-mega__col h4,
+.ub-header--dark .ub-mega__col h4{
+  opacity:0.6 !important;
 }
 
-.ub-header.ub-header--transparent .ub-mega__col a {
-  opacity: 0.9 !important;
+.ub-header--transparent .ub-mega__col a,
+.ub-header--dark .ub-mega__col a{
+  opacity:0.9 !important;
 }
-.ub-header.ub-header--transparent .ub-mega__col a:hover {
-  opacity: 1 !important;
-  color: var(--cta-primary) !important;
+
+.ub-header--transparent .ub-mega__col a:hover,
+.ub-header--dark .ub-mega__col a:hover{
+  opacity:1 !important;
+  color:var(--cta-primary) !important;
 }
 
 {%- endstyle -%}
@@ -744,6 +775,9 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   sections.forEach(sec => io.observe(sec));
   addEventListener('scroll', rescan, { passive:true });
   document.addEventListener('DOMContentLoaded', rescan);
+
+  // CRITICAL: Apply theme immediately on load, don't wait
+  rescan();
   setTimeout(rescan, 50);
 
   /* Hide header on scroll down (unless drawer open) */
@@ -852,7 +886,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     { "type": "image_picker", "id": "logo_hover", "label": "Logo (hover state)" },
     { "type": "image_picker", "id": "logo_hover_light", "label": "Logo (wordmark) for LIGHT header" },
     { "type": "text", "id": "logo_alt", "label": "Logo alt" },
-    { "type": "range", "id": "logo_size", "min": 40, "max": 300, "step": 10, "default": 120, "label": "Logo width (px)" },
+    { "type": "range", "id": "logo_size", "min": 40, "max": 300, "step": 10, "default": 60, "label": "Logo width (px)" },
     { "type": "range", "id": "logo_reveal_width", "min": 80, "max": 320, "step": 5, "default": 180, "label": "Logo reveal width (px)" },
     { "type": "range", "id": "horizontal_padding", "min": 16, "max": 96, "step": 4, "default": 32, "label": "Horizontal padding" },
     { "type": "range", "id": "vertical_padding", "min": 8, "max": 64, "step": 2, "default": 18, "label": "Vertical padding" },
