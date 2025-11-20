@@ -368,18 +368,23 @@
 
   /**
    * Scroll-Based Speed Controller
-   * Subtle acceleration on scroll down, reversal on scroll up
+   * Cumulative acceleration while scrolling, reverses on direction change
    */
   class ScrollSpeedController {
     constructor(track) {
       this.track = track;
       this.row = track.closest('[data-row]');
-      this.baseDirection = this.row.classList.contains('clm-row--reverse') ? 1 : -1;
+      this.isReverse = this.row.classList.contains('clm-row--reverse');
       
-      this.speedMultiplier = 1;
+      // Speed control
+      this.speedBoost = 0; // Accumulated boost (-0.25 to +0.25)
       this.lastScrollY = window.scrollY;
-      this.scrollVelocity = 0;
       this.isVisible = false;
+      
+      // Config
+      this.maxBoost = 0.25; // 25% max acceleration
+      this.boostRate = 0.008; // How fast to accumulate
+      this.decayRate = 0.92; // How fast to return to normal
       
       this.rafId = null;
       
@@ -415,35 +420,47 @@
       const scrollDelta = scrollY - this.lastScrollY;
       this.lastScrollY = scrollY;
       
-      // Calculate scroll velocity (positive = down, negative = up)
-      this.scrollVelocity = scrollDelta;
+      // Only process if there's actual scroll movement
+      if (Math.abs(scrollDelta) < 0.5) return;
+      
+      // Accumulate boost based on scroll direction
+      if (scrollDelta > 0) {
+        // Scrolling DOWN
+        // Top row (left): speed up = positive boost
+        // Bottom row (right/reverse): speed up = positive boost
+        this.speedBoost += scrollDelta * this.boostRate;
+      } else {
+        // Scrolling UP
+        // Reverse the boost (slow down/reverse)
+        this.speedBoost += scrollDelta * this.boostRate;
+      }
+      
+      // Clamp boost to max range
+      this.speedBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.speedBoost));
     }
 
     tick() {
-      // Apply subtle speed change based on scroll direction
-      if (Math.abs(this.scrollVelocity) > 0.5) {
-        // Scroll down: speed up slightly
-        if (this.scrollVelocity > 0) {
-          this.speedMultiplier = 1 + (Math.min(Math.abs(this.scrollVelocity), 20) * 0.02);
-        }
-        // Scroll up: reverse direction slightly
-        else {
-          this.speedMultiplier = 1 - (Math.min(Math.abs(this.scrollVelocity), 20) * 0.015);
-        }
+      // Apply decay when not scrolling (ease back to normal)
+      this.speedBoost *= this.decayRate;
+      
+      // Stop at very small values
+      if (Math.abs(this.speedBoost) < 0.001) {
+        this.speedBoost = 0;
       }
       
-      // Decay velocity
-      this.scrollVelocity *= 0.9;
+      // Calculate final speed multiplier (1.0 = normal, 1.25 = max, 0.75 = min)
+      const speedMultiplier = 1 + this.speedBoost;
       
-      // Ease speed multiplier back to 1
-      this.speedMultiplier += (1 - this.speedMultiplier) * 0.1;
-      
-      // Apply to animation
+      // Apply to animation duration
       const rowNum = this.row.dataset.row;
-      const finalMultiplier = Math.max(0.3, Math.min(2, this.speedMultiplier));
       
-      this.track.style.animationDuration = 
-        `calc(var(--clm-row${rowNum}-dur) / ${finalMultiplier.toFixed(3)})`;
+      if (Math.abs(this.speedBoost) > 0.001) {
+        this.track.style.animationDuration = 
+          `calc(var(--clm-row${rowNum}-dur) / ${speedMultiplier.toFixed(4)})`;
+      } else {
+        // Reset to default when boost is zero
+        this.track.style.animationDuration = '';
+      }
       
       this.rafId = requestAnimationFrame(this.tick);
     }
