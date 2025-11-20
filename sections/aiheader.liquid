@@ -262,9 +262,8 @@
   transition:opacity .3s ease, visibility .3s ease, transform .3s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index:calc(var(--z) - 2);
   padding:0 10px;
-  /* Add background to prevent bleed-through */
-  background: rgba(11, 15, 28, 0.98);
-  backdrop-filter: blur(10px);
+  /* FULLY OPAQUE DARK BACKGROUND - NO TRANSPARENCY */
+  background: #0B0F1C !important;
 }
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
 
