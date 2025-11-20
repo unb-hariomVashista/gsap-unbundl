@@ -276,14 +276,16 @@
   overflow: hidden;
 }
 
-/* Force dark theme for transparent header */
-.ub-header--transparent .ub-mega__sheet,
-html[data-ub-theme="dark"] .ub-mega__sheet {
-  background: #0B0F1C !important; /* Deep dark background */
+/* Force dark theme for transparent header - High Specificity */
+.ub-header.ub-header--transparent .ub-mega .ub-mega__sheet,
+html[data-ub-theme="dark"] .ub-mega .ub-mega__sheet {
+  background-color: #0B0F1C !important; /* Deep dark background */
+  background: #0B0F1C !important;
   color: #FFFFFF !important;
   box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6) !important;
   border: 1px solid rgba(255,255,255,0.06) !important;
   border-top: none !important;
+  opacity: 1 !important;
 }
 
 .ub-mega__top{
