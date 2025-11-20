@@ -752,10 +752,10 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   const applyTheme = (t) => {
     if (scrollY < topThreshold) {
       if (!allowTransparentTop) {
-        t = 'dark';
+        t = 'light';
       } else {
         const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
-        t = (guessTheme(sample) === 'light') ? 'light' :
+        t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
       }
     }
     header.classList.remove('ub-header--transparent','ub-header--light','ub-header--dark');
