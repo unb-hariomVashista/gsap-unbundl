@@ -377,16 +377,16 @@
       this.isReverse = this.row.classList.contains('clm-row--reverse');
       
       // Speed control
-      this.speedBoost = 0; // Accumulated boost (-0.25 to +0.25)
+      this.speedBoost = 0; // Accumulated boost (-0.15 to +0.15)
       this.targetBoost = 0; // Target boost for smooth interpolation
       this.lastScrollY = window.scrollY;
       this.isVisible = false;
       
-      // Config - tuned for smoothness
-      this.maxBoost = 0.25; // 25% max acceleration
-      this.boostRate = 0.003; // Slower accumulation for smoothness
-      this.decayRate = 0.95; // Gentler decay
-      this.lerpFactor = 0.08; // Smooth interpolation
+      // Hardcoded config - very slow and subtle
+      this.maxBoost = 0.15; // Max 15% acceleration (reduced from 25%)
+      this.boostRate = 0.0015; // Very slow accumulation
+      this.decayRate = 0.97; // Very gentle decay
+      this.lerpFactor = 0.05; // Extra smooth interpolation
       
       this.rafId = null;
       
