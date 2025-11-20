@@ -265,27 +265,36 @@
     gap: var(--clm-gap);
     align-items: center;
     width: max-content;
-    /* JS-controlled transform for physics-based scrolling */
-    transform: translate3d(0, 0, 0);
-    will-change: transform;
+    animation: clm-scroll linear infinite;
+    animation-play-state: running;
+  }
+
+  .clm-row--1 .clm-track {
+    animation-duration: var(--clm-row1-dur);
+  }
+
+  .clm-row--2 .clm-track {
+    animation-duration: var(--clm-row2-dur);
+  }
+
+  .clm-row--reverse .clm-track {
+    animation-direction: reverse;
   }
 
   /* Pause on hover */
   .clm-section[data-pause-on-hover="true"] .clm-row:hover .clm-track {
-    /* Handled by JS */
+    animation-play-state: paused;
   }
 
-  /* Static mode - disable JS */
+  /* Static mode */
   .clm-section[data-animation-mode="static"] .clm-track {
-    transform: none;
-    will-change: auto;
+    animation: none;
   }
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     .clm-track {
-      transform: none;
-      will-change: auto;
+      animation: none;
     }
   }
 
@@ -354,180 +363,87 @@
   const section = document.getElementById('clm-' + SECTION_ID);
   if (!section) return;
 
-  const rows = section.querySelectorAll('[data-row]');
-  if (!rows.length) return;
+  const tracks = section.querySelectorAll('[data-track]');
+  if (!tracks.length) return;
 
   /**
-   * Physics-Based Inertia Marquee Controller
-   * Implements momentum scrolling with drag interaction
+   * Scroll-Based Speed Controller
+   * Subtle acceleration on scroll down, reversal on scroll up
    */
-  class InertiaMarquee {
-    constructor(rowElement, rowIndex) {
-      this.row = rowElement;
-      this.track = rowElement.querySelector('[data-track]');
-      this.rowIndex = rowIndex;
+  class ScrollSpeedController {
+    constructor(track) {
+      this.track = track;
+      this.row = track.closest('[data-row]');
+      this.baseDirection = this.row.classList.contains('clm-row--reverse') ? 1 : -1;
       
-      // Physics properties
-      this.position = 0;
-      this.velocity = 0;
-      this.targetVelocity = 0;
+      this.speedMultiplier = 1;
+      this.lastScrollY = window.scrollY;
+      this.scrollVelocity = 0;
+      this.isVisible = false;
       
-      // Base auto-scroll speed (from duration setting)
-      const duration = parseFloat(this.track.dataset.duration) || 120;
-      const isReverse = this.row.classList.contains('clm-row--reverse');
-      this.baseSpeed = (isReverse ? 1 : -1) * (1000 / duration); // px per second
-      
-      // Drag state
-      this.isDragging = false;
-      this.dragStartX = 0;
-      this.dragStartY = 0;
-      this.lastDragX = 0;
-      this.lastDragTime = 0;
-      this.dragVelocity = 0;
-      
-      // Config
-      this.config = {
-        friction: 0.95,           // Smooth deceleration
-        dragMultiplier: 1.2,      // Drag sensitivity
-        velocitySmoothing: 0.15,  // Velocity easing
-        minVelocity: 0.01,        // Stop threshold
-        maxVelocity: 5000         // Speed cap
-      };
-      
-      // Looping
-      this.wrapWidth = 0;
-      
-      // RAF
       this.rafId = null;
       
       this.init();
     }
 
     init() {
-      // Bind methods
       this.tick = this.tick.bind(this);
-      this.onPointerDown = this.onPointerDown.bind(this);
-      this.onPointerMove = this.onPointerMove.bind(this);
-      this.onPointerUp = this.onPointerUp.bind(this);
-      this.onPointerCancel = this.onPointerCancel.bind(this);
+      this.onScroll = this.onScroll.bind(this);
       
-      // Measure track width for looping
-      this.measureTrack();
-      window.addEventListener('resize', () => this.measureTrack());
+      // Setup visibility observer
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            this.isVisible = entry.isIntersecting;
+          });
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(section);
       
-      // Event listeners
-      this.row.addEventListener('pointerdown', this.onPointerDown);
-      window.addEventListener('pointermove', this.onPointerMove);
-      window.addEventListener('pointerup', this.onPointerUp);
-      window.addEventListener('pointercancel', this.onPointerCancel);
+      // Listen to scroll
+      window.addEventListener('scroll', this.onScroll, { passive: true });
       
-      // Prevent accidental clicks on drag
-      this.row.addEventListener('click', (e) => {
-        if (Math.abs(this.dragVelocity) > 50) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }, { capture: true });
-      
-      // Start animation loop
-      this.velocity = this.baseSpeed;
+      // Start RAF loop
       this.rafId = requestAnimationFrame(this.tick);
     }
 
-    measureTrack() {
-      // Track is duplicated 2x, so wrap at 50%
-      const fullWidth = this.track.scrollWidth;
-      this.wrapWidth = fullWidth / 2;
-    }
-
-    onPointerDown(e) {
-      // Only handle left mouse button or touch
-      if (e.button && e.button !== 0) return;
+    onScroll() {
+      if (!this.isVisible) return;
       
-      this.isDragging = true;
-      this.dragStartX = e.clientX;
-      this.dragStartY = e.clientY;
-      this.lastDragX = e.clientX;
-      this.lastDragTime = performance.now();
-      this.dragVelocity = 0;
+      const scrollY = window.scrollY;
+      const scrollDelta = scrollY - this.lastScrollY;
+      this.lastScrollY = scrollY;
       
-      this.row.style.cursor = 'grabbing';
-      
-      try {
-        this.row.setPointerCapture(e.pointerId);
-      } catch (err) {
-        // Ignore
-      }
-    }
-
-    onPointerMove(e) {
-      if (!this.isDragging) return;
-      
-      const now = performance.now();
-      const dt = Math.max(now - this.lastDragTime, 1);
-      const dx = e.clientX - this.lastDragX;
-      
-      // Calculate instantaneous velocity
-      this.dragVelocity = (dx / dt) * 16.67; // Normalize to 60fps
-      
-      // Apply drag to position
-      this.position += dx * this.config.dragMultiplier;
-      
-      this.lastDragX = e.clientX;
-      this.lastDragTime = now;
-    }
-
-    onPointerUp(e) {
-      if (!this.isDragging) return;
-      
-      this.isDragging = false;
-      this.row.style.cursor = '';
-      
-      // Apply drag velocity as momentum
-      this.velocity = this.dragVelocity * this.config.dragMultiplier;
-      
-      try {
-        this.row.releasePointerCapture(e.pointerId);
-      } catch (err) {
-        // Ignore
-      }
-    }
-
-    onPointerCancel(e) {
-      this.onPointerUp(e);
+      // Calculate scroll velocity (positive = down, negative = up)
+      this.scrollVelocity = scrollDelta;
     }
 
     tick() {
-      // If not dragging, ease velocity back toward base speed
-      if (!this.isDragging) {
-        // Smooth transition to base speed
-        this.targetVelocity = this.baseSpeed;
-        this.velocity += (this.targetVelocity - this.velocity) * this.config.velocitySmoothing;
-        
-        // Apply friction to slow down momentum
-        if (Math.abs(this.velocity - this.baseSpeed) > 0.1) {
-          this.velocity *= this.config.friction;
+      // Apply subtle speed change based on scroll direction
+      if (Math.abs(this.scrollVelocity) > 0.5) {
+        // Scroll down: speed up slightly
+        if (this.scrollVelocity > 0) {
+          this.speedMultiplier = 1 + (Math.min(Math.abs(this.scrollVelocity), 20) * 0.02);
         }
-        
-        // Clamp velocity
-        this.velocity = Math.max(
-          -this.config.maxVelocity,
-          Math.min(this.config.maxVelocity, this.velocity)
-        );
+        // Scroll up: reverse direction slightly
+        else {
+          this.speedMultiplier = 1 - (Math.min(Math.abs(this.scrollVelocity), 20) * 0.015);
+        }
       }
       
-      // Update position
-      this.position += this.velocity;
+      // Decay velocity
+      this.scrollVelocity *= 0.9;
       
-      // Wrap position for infinite loop
-      if (this.wrapWidth > 0) {
-        // Normalize position to [0, wrapWidth)
-        this.position = ((this.position % this.wrapWidth) + this.wrapWidth) % this.wrapWidth;
-      }
+      // Ease speed multiplier back to 1
+      this.speedMultiplier += (1 - this.speedMultiplier) * 0.1;
       
-      // Apply transform (GPU-accelerated)
-      const x = -this.position;
-      this.track.style.transform = `translate3d(${x}px, 0, 0)`;
+      // Apply to animation
+      const rowNum = this.row.dataset.row;
+      const finalMultiplier = Math.max(0.3, Math.min(2, this.speedMultiplier));
+      
+      this.track.style.animationDuration = 
+        `calc(var(--clm-row${rowNum}-dur) / ${finalMultiplier.toFixed(3)})`;
       
       this.rafId = requestAnimationFrame(this.tick);
     }
@@ -536,24 +452,20 @@
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
       }
-      
-      this.row.removeEventListener('pointerdown', this.onPointerDown);
-      window.removeEventListener('pointermove', this.onPointerMove);
-      window.removeEventListener('pointerup', this.onPointerUp);
-      window.removeEventListener('pointercancel', this.onPointerCancel);
+      window.removeEventListener('scroll', this.onScroll);
     }
   }
 
-  // Initialize controllers for each row
+  // Initialize controllers
   const controllers = [];
-  rows.forEach((row, index) => {
-    controllers.push(new InertiaMarquee(row, index));
+  tracks.forEach((track) => {
+    controllers.push(new ScrollSpeedController(track));
   });
 
-  // Cleanup on section unload (Shopify Theme Editor)
+  // Cleanup
   document.addEventListener('shopify:section:unload', (event) => {
     if (event.detail.sectionId === SECTION_ID) {
-      controllers.forEach((controller) => controller.destroy());
+      controllers.forEach((c) => c.destroy());
     }
   });
 })();
