@@ -8,6 +8,9 @@
   - Drawer theme: dark | light | auto
 {% endcomment %}
 
+{% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
+{% assign _cta_text = section.settings.cta_text | default: 'CONTACT US' %}
+
 {%- style -%}
 /* ===== Tokens ===== */
 :root{
@@ -94,15 +97,12 @@
   z-index:3;
 }
 /* On hover/focus: play reveal */
-  {% if page.handle != 'shopify-development-agency-india' %}
-
 .ub-logo:hover .logo--word,
 .ub-logo:focus-visible .logo--word{ --reveal:1; opacity:1; transform:translateY(-50%) translateX(0) scaleX(1); }
 .ub-logo:hover .logo--mark,
 .ub-logo:focus-visible .logo--mark{ opacity:0; transform:scale(.985); }
 /* default: hide both, then show per header state */
 .logo--mark--light, .logo--mark--dark{ display:none; }
-{% endif %}
 
 /* white header → show blue mark */
 .ub-header--light .logo--mark--light{ display:block; }
@@ -220,7 +220,7 @@
 .ub-header--transparent .ub-cta:hover::after{ transform:scaleX(1); }
 
 /* Drawer CTA = full width, same animation */
-.ub-drawer .ub-cta{ display:block; width:100%; text-align:center; margin:0 0 18px; }
+.ub-drawer .ub-cta:not(.ub-drawer__cta){ display:block; width:100%; text-align:center; margin:0 0 18px; }
 
 /* ===== Hamburger ===== */
 .ub-ham{ display:none; position:relative; width:{{ section.settings.hamburger_size | default: 30 }}px; height:{{ section.settings.hamburger_size | default: 30 }}px; border:none; background:none; }
@@ -236,7 +236,7 @@
 
   /* Hide desktop bits on mobile */
   .ub-nav{ display:none; }
-  .ub-cta{ display:none !important; }
+  .ub-header__inner > .ub-cta{ display:none !important; }
 }
 
 .ub-ham span{ position:absolute; left:50%; width:74%; height:{{ section.settings.hamburger_line_height | default: 2 }}px; border-radius:2px; transform:translateX(-50%); transition:transform var(--t), opacity var(--t), background var(--t); }
@@ -253,74 +253,98 @@
 .ub-scrim{ position:fixed; inset:0; background:rgba(7,8,29,.46); opacity:0; visibility:hidden; transition:opacity var(--t), visibility var(--t); z-index:calc(var(--z) - 3); }
 .ub-scrim--show{ opacity:1; visibility:visible; }
 
-/* Mega: fixed dropdown, tall enough to reach scrim */
+/* Mega: fixed dropdown, spacious & minimalist */
 .ub-mega{
   position:fixed; left:0; right:0; top:var(--header-h,80px);
-  min-height:0; height:max-content;
+  min-height:0; height:auto;
   opacity:0; visibility:hidden; pointer-events:none;
-  transform:translateY(-8px);
-  transition:opacity var(--t), visibility var(--t), transform var(--t);
+  transform:translateY(-10px);
+  transition:opacity .3s ease, visibility .3s ease, transform .3s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index:calc(var(--z) - 2);
-  padding:0 var(--px);
+  padding:0 10px; /* Slight inset for floating feel */
 }
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
+
 .ub-mega__sheet{
-  width:100%; background:var(--bg-light); color:var(--txt-light);
-  border-radius:18px; box-shadow:var(--shadow-light);
-  padding:20px 0 36px;
+  width:100%; max-width:100%;
+  background:var(--bg-light); color:var(--txt-light);
+  border-radius:0 0 24px 24px; /* Soft bottom corners */
+  box-shadow:0 20px 60px -10px rgba(0,0,0,0.15);
+  padding:40px 0 60px; /* Generous vertical space */
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
 }
-html[data-ub-theme="dark"] .ub-mega__sheet{
-  background:var(--bg-dark); color:var(--txt-dark);
-  box-shadow:none; border:1px solid rgba(255,255,255,.08);
+
+/* Force dark theme for transparent header */
+.ub-header--transparent .ub-mega__sheet,
+html[data-ub-theme="dark"] .ub-mega__sheet {
+  background: #0B0F1C; /* Deep dark background */
+  color: #FFFFFF;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-top: none;
 }
 
 .ub-mega__top{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:16px clamp(16px, 6vw, var(--px));
-  border-bottom:1px solid rgba(0,0,0,.08);
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:0 clamp(24px, 6vw, var(--px)) 30px;
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  margin-bottom: 30px;
 }
-html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,255,.12); }
-.ub-mega__title{ font:800 20px/1.2 'Mulish',sans-serif; letter-spacing:.01em; }
+.ub-header--transparent .ub-mega__top,
+html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,255,0.06); }
+
+.ub-mega__title{ font:800 24px/1.1 'Mulish',sans-serif; letter-spacing:-0.01em; opacity: 0.9; }
+
 .ub-mega__close{
   appearance:none; border:1px solid currentColor; background:transparent;
-  color:inherit; width:36px; height:36px; border-radius:10px; cursor:pointer;
+  color:inherit; width:40px; height:40px; border-radius:50%; cursor:pointer;
+  display: grid; place-items: center; opacity: 0.6; transition: opacity .2s, transform .2s;
 }
-.ub-mega__close:hover{ transform:translateY(-1px); }
+.ub-mega__close:hover{ opacity: 1; transform: rotate(90deg); }
 
 .ub-mega__cta{
   font:var(--cta-weight) 14px/1 'Mulish',sans-serif; border-radius:var(--cta-radius);
-  padding:10px 14px; text-decoration:none;
+  padding:12px 20px; text-decoration:none;
+  transition: all 0.2s ease;
   {% if section.settings.cta_style == 'solid' %} background:var(--u-blue-500); color:#fff; border:2px solid var(--u-blue-500); {% endif %}
   {% if section.settings.cta_style == 'outline' %} background:transparent; color:inherit; border:2px solid currentColor; {% endif %}
   {% if section.settings.cta_style == 'ghost' %} background:transparent; color:inherit; border:0; {% endif %}
 }
-.ub-mega__cta:hover{ transform:translateY(-1px); box-shadow:0 6px 22px rgba(33,70,255,.14); }
+.ub-mega__cta:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(33,70,255,.2); }
 
 .ub-mega__grid{
   max-width:{{ section.settings.max_width | default: 1400 }}px;
   margin:0 auto;
-  padding:24px clamp(16px, 6vw, var(--px)) 40px;
-  display:flex; flex-wrap:wrap; column-gap:40px; row-gap:28px;
+  padding:0 clamp(24px, 6vw, var(--px));
+  display:grid; 
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 60px 40px; /* Spacious grid */
 }
-.ub-mega__col{
-  flex:1 1 clamp(200px, 22vw, 260px);
-  min-width:200px;
+
+.ub-mega__col h4{ 
+  margin:0 0 20px; 
+  font:700 13px/1.2 'Mulish',sans-serif; 
+  text-transform: uppercase; 
+  letter-spacing: 0.08em;
+  color:currentColor; 
+  opacity:.5; 
 }
-.ub-mega__col h4{ margin:0 0 12px; font:700 17px/1.35 'Mulish',sans-serif; color:currentColor; opacity:.9; }
-.ub-mega__col h4 a{ color:inherit; text-decoration:none; }
-.ub-mega__col h4 a:hover{ color:var(--cta-primary); }
-.ub-mega__col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
-.ub-mega__col li+li{ margin-top:0; }
+
+.ub-mega__col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+
 .ub-mega__col a{
   display:flex; align-items:center;
-  font:500 14px/1.5 'Nunito Sans',sans-serif;
-  color:inherit; text-decoration:none; opacity:.92;
-  transition:color .16s ease, transform .16s ease, opacity .16s ease;
+  font:500 16px/1.4 'Mulish',sans-serif; /* Larger, cleaner font */
+  color:inherit; text-decoration:none; opacity:.85;
+  transition:color .2s ease, transform .2s ease, opacity .2s ease;
 }
-.ub-mega__col a:hover{ opacity:1; color:var(--cta-primary); transform:translateX(4px); }
-@media(max-width:1200px){ .ub-mega__col{ flex:1 1 clamp(220px, 30vw, 300px); } }
-@media(max-width:900px){ .ub-mega__col{ flex:1 1 calc(50% - 20px); } }
-@media(max-width:600px){ .ub-mega__col{ flex:1 1 100%; } }
+.ub-mega__col a:hover{ opacity:1; color:var(--cta-primary); transform:translateX(6px); }
+
+@media(max-width:1200px){ .ub-mega__grid{ gap: 40px 30px; } }
+@media(max-width:900px){ .ub-mega__grid{ grid-template-columns: repeat(2, 1fr); } }
+@media(max-width:600px){ .ub-mega__grid{ grid-template-columns: 1fr; } }
 
 /* ===== Drawer ===== */
 .ub-drawer{
@@ -352,7 +376,25 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 }
 .ub-drawer__close:before{ transform:translate(-50%,-50%) rotate(45deg); }
 .ub-drawer__close:after{ transform:translate(-50%,-50%) rotate(-45deg); }
-.ub-drawer__cta{ margin:0 0 16px 2px; display:block; width:100%; text-align:center; }
+.ub-drawer__cta{
+  display:inline-flex; align-items:center; justify-content:center;
+  align-self:flex-start;
+  width:auto; min-width:0;
+  margin:12px 0 28px;
+  padding:12px 28px;
+  border:2px solid var(--cta-primary);
+  border-radius:14px;
+  background:transparent;
+  color:var(--cta-primary);
+  letter-spacing:0.18em;
+  font:700 13px/1 'Mulish',sans-serif;
+  text-transform:uppercase;
+  transition:background .22s ease, color .22s ease, border-color .22s ease, transform .18s ease;
+}
+.ub-drawer__cta span{ display:inline-block; }
+.ub-drawer__cta:hover{ background:var(--cta-primary); color:#fff; border-color:var(--cta-primary); transform:translateY(-2px); }
+.ub-drawer--light .ub-drawer__cta{ border-color:var(--u-deep-900); color:var(--u-deep-900); }
+.ub-drawer--light .ub-drawer__cta:hover{ color:#fff; border-color:var(--cta-primary); }
 
 /* Helpers */
 .surface--dark{ background:#0B0F1C !important; color:#fff; }
@@ -394,11 +436,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 
 <div class="header-spacer"></div>
 
-<header id="ubHeader"
-  class="ub-header {% if template contains 'article' %}ub-header--dark{% else %}ub-header--transparent{% endif %}"
-  data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}"
-  data-top-threshold="50"
-  data-transparent="{% if template contains 'article' %}false{% else %}{{ section.settings.allow_transparent_top | default: true }}{% endif %}">
+<header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
   <div class="ub-header__inner">
 
   <a href="{{ routes.root_url }}"
@@ -440,15 +478,20 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     {% endif %}
   </a>
 
-  {% if page.handle == 'shopify-development-agency-india' %}
-    <img width="110" src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/shopify_plus_partner_logo_partner_white.webp?v=1760353181" alt="shopify plus partner image" />
-  {% endif %}
-
 
     <nav class="ub-nav" aria-label="Main">
       {% if section.settings.menu %}
       <ul>
         {% for link in section.settings.menu.links %}
+          {% assign skip_link = false %}
+          {% assign link_url_clean = link.url | replace: shop.url, '' | replace: '//', '/' %}
+          {% assign cta_url_clean = _cta_href | replace: shop.url, '' | replace: '//', '/' %}
+          {% assign link_title_clean = link.title | strip | downcase %}
+          {% assign cta_title_clean = _cta_text | strip | downcase %}
+          {% if link.url == _cta_href or link_url_clean == cta_url_clean or link_title_clean == cta_title_clean or link_title_clean contains 'contact' %}
+            {% assign skip_link = true %}
+          {% endif %}
+          {% unless skip_link %}
           <li>
             <a href="{{ link.url }}" class="{% if link.links != blank %}has-children{% endif %}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
             {% if link.links != blank %}
@@ -485,14 +528,14 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
               </div>
             {% endif %}
           </li>
+          {% endunless %}
         {% endfor %}
       </ul>
       {% endif %}
     </nav>
 
     {% if section.settings.show_cta %}
-      {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
-      <a href="{{ _cta_href }}" class="ub-cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
+      <a href="{{ _cta_href }}" class="ub-cta"><span>{{ _cta_text }}</span></a>
     {% endif %}
 
     <button class="ub-ham" aria-label="Open menu" aria-expanded="false" id="ubHam"><span></span><span></span><span></span></button>
@@ -503,13 +546,21 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 <div class="ub-drawer" id="ubDrawer" aria-hidden="true">
   <button class="ub-drawer__close" id="ubClose" aria-label="Close"></button>
   {% if section.settings.show_cta %}
-    {% assign _cta_href = section.settings.cta_link | default: routes.contact_url %}
-    <a href="{{ _cta_href }}" class="ub-cta ub-drawer__cta"><span>{{ section.settings.cta_text | default: 'CONTACT US' }}</span></a>
+    <a href="{{ _cta_href }}" class="ub-cta ub-drawer__cta"><span>{{ _cta_text }}</span></a>
   {% endif %}
   <nav aria-label="Mobile">
     <ul>
       {% if section.settings.menu %}
         {% for link in section.settings.menu.links %}
+          {% assign skip_link = false %}
+          {% assign link_url_clean = link.url | replace: shop.url, '' | replace: '//', '/' %}
+          {% assign cta_url_clean = _cta_href | replace: shop.url, '' | replace: '//', '/' %}
+          {% assign link_title_clean = link.title | strip | downcase %}
+          {% assign cta_title_clean = _cta_text | strip | downcase %}
+          {% if link.url == _cta_href or link_url_clean == cta_url_clean or link_title_clean == cta_title_clean or link_title_clean contains 'contact' %}
+            {% assign skip_link = true %}
+          {% endif %}
+          {% unless skip_link %}
           <li>
             {% if link.links != blank %}
               <a href="{{ link.url }}" class="m-row" data-acc="true">
@@ -548,6 +599,7 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
               </a>
             {% endif %}
           </li>
+          {% endunless %}
         {% endfor %}
       {% endif %}
     </ul>
