@@ -377,16 +377,19 @@
       this.isReverse = this.row.classList.contains('clm-row--reverse');
       
       // Speed control
-      this.speedBoost = 0; // Accumulated boost (-0.15 to +0.15)
-      this.targetBoost = 0; // Target boost for smooth interpolation
+      this.speedBoost = 0;
+      this.targetBoost = 0;
       this.lastScrollY = window.scrollY;
+      this.lastScrollTime = Date.now();
       this.isVisible = false;
       
       // Hardcoded config - very slow and subtle
-      this.maxBoost = 0.15; // Max 15% acceleration (reduced from 25%)
+      this.maxBoost = 0.15; // Max 15% acceleration
       this.boostRate = 0.0015; // Very slow accumulation
       this.decayRate = 0.97; // Very gentle decay
       this.lerpFactor = 0.05; // Extra smooth interpolation
+      this.scrollTimeout = null;
+      this.resetDelay = 1000; // Reset after 1 second of no scrolling
       
       this.rafId = null;
       
@@ -396,12 +399,17 @@
     init() {
       this.tick = this.tick.bind(this);
       this.onScroll = this.onScroll.bind(this);
+      this.resetBoost = this.resetBoost.bind(this);
       
       // Setup visibility observer
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             this.isVisible = entry.isIntersecting;
+            // Reset when leaving viewport
+            if (!entry.isIntersecting) {
+              this.resetBoost();
+            }
           });
         },
         { threshold: 0.2 }
@@ -415,21 +423,41 @@
       this.rafId = requestAnimationFrame(this.tick);
     }
 
+    resetBoost() {
+      this.targetBoost = 0;
+      this.speedBoost = 0;
+    }
+
     onScroll() {
       if (!this.isVisible) return;
       
+      const now = Date.now();
       const scrollY = window.scrollY;
       const scrollDelta = scrollY - this.lastScrollY;
+      const timeDelta = now - this.lastScrollTime;
+      
       this.lastScrollY = scrollY;
+      this.lastScrollTime = now;
+      
+      // Ignore if too much time passed (prevents jumps)
+      if (timeDelta > 100) return;
       
       // Only process if there's actual scroll movement
       if (Math.abs(scrollDelta) < 0.3) return;
       
+      // Clear existing timeout
+      if (this.scrollTimeout) {
+        clearTimeout(this.scrollTimeout);
+      }
+      
       // Accumulate target boost based on scroll direction
       this.targetBoost += scrollDelta * this.boostRate;
       
-      // Clamp target boost to max range
+      // CRITICAL: Clamp target boost to prevent runaway
       this.targetBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.targetBoost));
+      
+      // Set timeout to reset after scrolling stops
+      this.scrollTimeout = setTimeout(this.resetBoost, this.resetDelay);
     }
 
     tick() {
@@ -439,6 +467,10 @@
       // Apply decay to target when not scrolling
       this.targetBoost *= this.decayRate;
       
+      // CRITICAL: Hard clamp both values to prevent drift
+      this.targetBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.targetBoost));
+      this.speedBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.speedBoost));
+      
       // Stop at very small values
       if (Math.abs(this.targetBoost) < 0.001) {
         this.targetBoost = 0;
@@ -447,15 +479,18 @@
         this.speedBoost = 0;
       }
       
-      // Calculate final speed multiplier (1.0 = normal, 1.25 = max, 0.75 = min)
+      // Calculate final speed multiplier (1.0 = normal, 1.15 = max, 0.85 = min)
       const speedMultiplier = 1 + this.speedBoost;
+      
+      // CRITICAL: Safety clamp on final multiplier
+      const safeMult = Math.max(0.85, Math.min(1.15, speedMultiplier));
       
       // Apply to animation duration
       const rowNum = this.row.dataset.row;
       
       if (Math.abs(this.speedBoost) > 0.001) {
         this.track.style.animationDuration = 
-          `calc(var(--clm-row${rowNum}-dur) / ${speedMultiplier.toFixed(4)})`;
+          `calc(var(--clm-row${rowNum}-dur) / ${safeMult.toFixed(4)})`;
       } else {
         // Reset to default when boost is zero
         this.track.style.animationDuration = '';
@@ -467,6 +502,9 @@
     destroy() {
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
+      }
+      if (this.scrollTimeout) {
+        clearTimeout(this.scrollTimeout);
       }
       window.removeEventListener('scroll', this.onScroll);
     }
