@@ -267,6 +267,11 @@
 }
 .ub-mega--open{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
 
+/* Force opaque background when header is transparent */
+.ub-header--transparent .ub-mega {
+  background: #0B0F1C !important;
+}
+
 .ub-mega__sheet{
   width:100%; max-width:100%;
   /* Default to dark background for transparent header state */
