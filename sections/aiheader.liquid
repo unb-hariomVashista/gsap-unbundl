@@ -434,6 +434,40 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   transform: rotate(0deg);
 }
 
+/* CRITICAL OVERRIDE: Force Opaque Dark Menu on Transparent Header */
+.ub-header.ub-header--transparent .ub-mega__sheet {
+  background-color: #0B0F1C !important;
+  background: #0B0F1C !important;
+  backdrop-filter: none !important; /* Remove any glass effect */
+  opacity: 1 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5) !important;
+}
+
+.ub-header.ub-header--transparent .ub-mega__top {
+  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+.ub-header.ub-header--transparent .ub-mega__sheet a,
+.ub-header.ub-header--transparent .ub-mega__sheet h4,
+.ub-header.ub-header--transparent .ub-mega__sheet .ub-mega__title,
+.ub-header.ub-header--transparent .ub-mega__sheet .ub-mega__close {
+  color: #FFFFFF !important;
+}
+
+.ub-header.ub-header--transparent .ub-mega__col h4 {
+  opacity: 0.6 !important;
+}
+
+.ub-header.ub-header--transparent .ub-mega__col a {
+  opacity: 0.9 !important;
+}
+.ub-header.ub-header--transparent .ub-mega__col a:hover {
+  opacity: 1 !important;
+  color: var(--cta-primary) !important;
+}
+
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
