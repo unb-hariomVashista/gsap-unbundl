@@ -368,7 +368,7 @@
 
   /**
    * Scroll-Based Speed Controller
-   * Cumulative acceleration while scrolling, reverses on direction change
+   * Smooth cumulative acceleration while scrolling
    */
   class ScrollSpeedController {
     constructor(track) {
@@ -378,13 +378,15 @@
       
       // Speed control
       this.speedBoost = 0; // Accumulated boost (-0.25 to +0.25)
+      this.targetBoost = 0; // Target boost for smooth interpolation
       this.lastScrollY = window.scrollY;
       this.isVisible = false;
       
-      // Config
+      // Config - tuned for smoothness
       this.maxBoost = 0.25; // 25% max acceleration
-      this.boostRate = 0.008; // How fast to accumulate
-      this.decayRate = 0.92; // How fast to return to normal
+      this.boostRate = 0.003; // Slower accumulation for smoothness
+      this.decayRate = 0.95; // Gentler decay
+      this.lerpFactor = 0.08; // Smooth interpolation
       
       this.rafId = null;
       
@@ -421,29 +423,26 @@
       this.lastScrollY = scrollY;
       
       // Only process if there's actual scroll movement
-      if (Math.abs(scrollDelta) < 0.5) return;
+      if (Math.abs(scrollDelta) < 0.3) return;
       
-      // Accumulate boost based on scroll direction
-      if (scrollDelta > 0) {
-        // Scrolling DOWN
-        // Top row (left): speed up = positive boost
-        // Bottom row (right/reverse): speed up = positive boost
-        this.speedBoost += scrollDelta * this.boostRate;
-      } else {
-        // Scrolling UP
-        // Reverse the boost (slow down/reverse)
-        this.speedBoost += scrollDelta * this.boostRate;
-      }
+      // Accumulate target boost based on scroll direction
+      this.targetBoost += scrollDelta * this.boostRate;
       
-      // Clamp boost to max range
-      this.speedBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.speedBoost));
+      // Clamp target boost to max range
+      this.targetBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.targetBoost));
     }
 
     tick() {
-      // Apply decay when not scrolling (ease back to normal)
-      this.speedBoost *= this.decayRate;
+      // Smooth interpolation from current to target boost
+      this.speedBoost += (this.targetBoost - this.speedBoost) * this.lerpFactor;
+      
+      // Apply decay to target when not scrolling
+      this.targetBoost *= this.decayRate;
       
       // Stop at very small values
+      if (Math.abs(this.targetBoost) < 0.001) {
+        this.targetBoost = 0;
+      }
       if (Math.abs(this.speedBoost) < 0.001) {
         this.speedBoost = 0;
       }
