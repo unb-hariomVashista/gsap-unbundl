@@ -23,6 +23,7 @@
   assign padding_x = section.settings.padding_x | default: 20
   assign content_width = section.settings.content_max_width | default: 1200
   assign logo_gap = section.settings.logo_gap | default: 80
+  assign logo_gap_mobile = section.settings.logo_gap_mobile | default: 40
   assign logo_height_desktop = section.settings.logo_height_desktop | default: 60
   assign logo_height_mobile = section.settings.logo_height_mobile | default: 40
   
@@ -81,6 +82,7 @@
     --clm-px: {{ padding_x }}px;
     --clm-max-w: {{ content_width }}px;
     --clm-gap: {{ logo_gap }}px;
+    --clm-gap-m: {{ logo_gap_mobile }}px;
     --clm-logo-h-d: {{ logo_height_desktop }}px;
     --clm-logo-h-m: {{ logo_height_mobile }}px;
     --clm-eyebrow-size: {{ eyebrow_size }}px;
@@ -198,6 +200,7 @@
     line-height: 1.2;
     margin: 0;
     color: var(--clm-heading);
+    font-family: 'Mulish', sans-serif;
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -331,6 +334,10 @@
      RESPONSIVE
      ═══════════════════════════════════════════════════════════════════════ */
   @media (max-width: 768px) {
+    .clm-track {
+      gap: var(--clm-gap-m);
+    }
+
     .clm-logo img {
       max-height: var(--clm-logo-h-m);
     }
@@ -341,7 +348,7 @@
   }
 </style>
 
-{% if animation_mode == 'continuous' and inertia_enabled %}
+{% if animation_mode == 'continuous' %}
 <script>
 (function() {
   'use strict';
@@ -355,154 +362,49 @@
 
   // Configuration
   const CONFIG = {
-    maxBoost: Math.max(1, parseFloat(section.dataset.inertiaMultiplier) || 2),
-    friction: 0.94,
-    wheelSensitivity: 0.01,
-    dragSensitivity: 0.06,
-    entranceBoost: parseFloat(section.dataset.entranceBoost) || 1.0,
-    entranceRampSteps: 12,
-    entranceRampInterval: 40,
+    scrollSensitivity: 0.015,
+    maxSpeedMultiplier: 3.0,
+    friction: 0.92,
     observerThreshold: 0.2
   };
 
   /**
-   * Marquee Controller
-   * Handles physics-based inertia and entrance animation for a single track
+   * Scroll Speed Controller
+   * Speeds up marquee based on page scroll velocity
    */
-  class MarqueeController {
+  class ScrollSpeedController {
     constructor(track) {
       this.track = track;
       this.velocity = 0;
       this.rafId = null;
-      this.isPointerDown = false;
-      this.lastX = 0;
+      this.lastScrollY = window.scrollY;
+      this.isVisible = false;
       
       this.init();
     }
 
     init() {
-      // Bind methods
       this.tick = this.tick.bind(this);
-      this.handleWheel = this.handleWheel.bind(this);
-      this.onPointerDown = this.onPointerDown.bind(this);
-      this.onPointerMove = this.onPointerMove.bind(this);
-      this.onPointerUp = this.onPointerUp.bind(this);
+      this.onScroll = this.onScroll.bind(this);
 
-      // Attach listeners
-      this.track.addEventListener('wheel', this.handleWheel, { passive: true });
-      this.track.addEventListener('pointerdown', this.onPointerDown);
-      window.addEventListener('pointermove', this.onPointerMove);
-      window.addEventListener('pointerup', this.onPointerUp);
+      // Setup visibility observer
+      this.setupVisibilityObserver();
 
-      // Setup entrance animation
-      this.setupEntranceAnimation();
-    }
+      // Listen to window scroll
+      window.addEventListener('scroll', this.onScroll, { passive: true });
 
-    /**
-     * Animation loop - applies velocity and friction
-     */
-    tick() {
-      const multiplier = Math.min(
-        CONFIG.maxBoost,
-        Math.max(0.25, 1 + this.velocity)
-      );
-      
-      this.track.style.setProperty('animation-duration', 
-        `calc(var(--clm-row${this.track.closest('[data-row]').dataset.row}-dur) / ${multiplier.toFixed(3)})`
-      );
-
-      this.velocity *= CONFIG.friction;
-
-      if (Math.abs(this.velocity) < 0.01) {
-        this.track.style.removeProperty('animation-duration');
-        this.rafId = null;
-        this.velocity = 0;
-        return;
-      }
-
+      // Start animation loop
       this.rafId = requestAnimationFrame(this.tick);
     }
 
     /**
-     * Apply velocity boost
+     * Setup IntersectionObserver to track visibility
      */
-    boost(delta) {
-      this.velocity += delta;
-      this.velocity = Math.max(
-        -(CONFIG.maxBoost - 1),
-        Math.min(CONFIG.maxBoost - 1, this.velocity)
-      );
-      
-      if (!this.rafId) {
-        this.rafId = requestAnimationFrame(this.tick);
-      }
-    }
-
-    /**
-     * Handle wheel events
-     */
-    handleWheel(event) {
-      const dominantDelta = Math.abs(event.deltaY) > Math.abs(event.deltaX)
-        ? event.deltaY
-        : event.deltaX;
-      
-      this.boost(-dominantDelta * CONFIG.wheelSensitivity);
-    }
-
-    /**
-     * Handle pointer down
-     */
-    onPointerDown(event) {
-      this.isPointerDown = true;
-      this.lastX = event.clientX;
-      section.style.cursor = 'grabbing';
-      
-      try {
-        this.track.setPointerCapture(event.pointerId);
-      } catch (e) {
-        // Ignore if pointer capture fails
-      }
-    }
-
-    /**
-     * Handle pointer move
-     */
-    onPointerMove(event) {
-      if (!this.isPointerDown) return;
-
-      const delta = event.clientX - this.lastX;
-      this.lastX = event.clientX;
-      this.boost(delta * CONFIG.dragSensitivity);
-    }
-
-    /**
-     * Handle pointer up
-     */
-    onPointerUp(event) {
-      if (!this.isPointerDown) return;
-
-      this.isPointerDown = false;
-      section.style.cursor = '';
-
-      try {
-        this.track.releasePointerCapture(event.pointerId);
-      } catch (e) {
-        // Ignore if pointer capture release fails
-      }
-    }
-
-    /**
-     * Setup entrance animation using IntersectionObserver
-     */
-    setupEntranceAnimation() {
-      if (CONFIG.entranceBoost <= 0) return;
-
+    setupVisibilityObserver() {
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              this.playEntranceAnimation();
-            }
+            this.isVisible = entry.isIntersecting;
           });
         },
         { threshold: CONFIG.observerThreshold }
@@ -512,20 +414,43 @@
     }
 
     /**
-     * Play smooth entrance animation
+     * Handle scroll events
      */
-    playEntranceAnimation() {
-      let currentBoost = 0;
-      const stepSize = CONFIG.entranceBoost / CONFIG.entranceRampSteps;
+    onScroll() {
+      if (!this.isVisible) return;
 
-      const rampInterval = setInterval(() => {
-        if (currentBoost < CONFIG.entranceBoost) {
-          currentBoost += stepSize;
-          this.boost(stepSize);
-        } else {
-          clearInterval(rampInterval);
-        }
-      }, CONFIG.entranceRampInterval);
+      const scrollY = window.scrollY;
+      const scrollDelta = Math.abs(scrollY - this.lastScrollY);
+      this.lastScrollY = scrollY;
+
+      // Boost velocity based on scroll speed
+      if (scrollDelta > 0) {
+        this.velocity += scrollDelta * CONFIG.scrollSensitivity;
+        this.velocity = Math.min(this.velocity, CONFIG.maxSpeedMultiplier - 1);
+      }
+    }
+
+    /**
+     * Animation loop - applies velocity and friction
+     */
+    tick() {
+      const multiplier = Math.max(1, 1 + this.velocity);
+      
+      const rowNum = this.track.closest('[data-row]').dataset.row;
+      this.track.style.setProperty('animation-duration', 
+        `calc(var(--clm-row${rowNum}-dur) / ${multiplier.toFixed(3)})`
+      );
+
+      // Apply friction
+      this.velocity *= CONFIG.friction;
+
+      // Reset if velocity is very low
+      if (this.velocity < 0.01) {
+        this.track.style.removeProperty('animation-duration');
+        this.velocity = 0;
+      }
+
+      this.rafId = requestAnimationFrame(this.tick);
     }
 
     /**
@@ -535,18 +460,14 @@
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
       }
-
-      this.track.removeEventListener('wheel', this.handleWheel);
-      this.track.removeEventListener('pointerdown', this.onPointerDown);
-      window.removeEventListener('pointermove', this.onPointerMove);
-      window.removeEventListener('pointerup', this.onPointerUp);
+      window.removeEventListener('scroll', this.onScroll);
     }
   }
 
   // Initialize controllers for each track
   const controllers = [];
   tracks.forEach((track) => {
-    controllers.push(new MarqueeController(track));
+    controllers.push(new ScrollSpeedController(track));
   });
 
   // Cleanup on section unload (Shopify Theme Editor)
@@ -760,6 +681,16 @@
       "step": 4,
       "unit": "px",
       "default": 80
+    },
+    {
+      "type": "range",
+      "id": "logo_gap_mobile",
+      "label": "Logo spacing (mobile)",
+      "min": 16,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
     },
     {
       "type": "range",
