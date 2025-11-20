@@ -1,381 +1,905 @@
+{% comment %}
+  ═══════════════════════════════════════════════════════════════════════
+  CLIENT LOGO MARQUEE - Professional Edition
+  ═══════════════════════════════════════════════════════════════════════
+  Features:
+  - Dual-row infinite marquee with physics-based inertia
+  - Entrance animation on scroll into view
+  - Drag/wheel interaction with smooth momentum
+  - Fully customizable via Theme Editor
+  - Optimized performance with RAF and passive listeners
+  - Accessible and semantic HTML
+  ═══════════════════════════════════════════════════════════════════════
+{% endcomment %}
+
+{% liquid
+  assign bg_color = section.settings.background_color | default: '#0B0E1C'
+  assign text_color = section.settings.text_color | default: '#FFFFFF'
+  assign accent_color = section.settings.accent_color | default: '#6A83FF'
+  assign heading_color = section.settings.heading_color | default: '#FFFFFF'
+  assign blur_color = section.settings.blur_color | default: bg_color
+  
+  assign padding_y = section.settings.padding_y | default: 100
+  assign padding_x = section.settings.padding_x | default: 20
+  assign content_width = section.settings.content_max_width | default: 1200
+  assign logo_gap = section.settings.logo_gap | default: 80
+  assign logo_height_desktop = section.settings.logo_height_desktop | default: 60
+  assign logo_height_mobile = section.settings.logo_height_mobile | default: 40
+  
+  assign eyebrow_size = section.settings.eyebrow_size | default: 14
+  assign heading_size_desktop = section.settings.heading_size_desktop | default: 56
+  assign heading_size_mobile = section.settings.heading_size_mobile | default: 32
+  assign header_spacing = section.settings.header_spacing | default: 60
+  
+  assign row1_duration = section.settings.row1_duration | default: 120
+  assign row2_duration = section.settings.row2_duration | default: 140
+  assign animation_mode = section.settings.animation_mode | default: 'continuous'
+  assign pause_on_hover = section.settings.pause_on_hover | default: true
+  assign reverse_row2 = section.settings.reverse_second_row | default: true
+  
+  assign inertia_enabled = section.settings.enable_inertia | default: true
+  assign inertia_multiplier = section.settings.inertia_multiplier | default: 2
+  assign entrance_boost = section.settings.entrance_boost | default: 1.0
+  
+  assign blur_enabled = section.settings.enable_edge_blur | default: true
+  assign blur_width = section.settings.blur_width | default: 120
+  assign blur_strength = section.settings.blur_strength | default: 24
+%}
+
+{%- comment -%} Build logo arrays {%- endcomment -%}
+{% assign all_logos = '' %}
+{% for i in (1..12) %}
+  {% assign key = 'logo' | append: i %}
+  {% assign img = section.settings[key] %}
+  {% if img %}
+    {% assign url = img | image_url: width: 400 %}
+    {% assign all_logos = all_logos | append: url | append: '||' %}
+  {% endif %}
+{% endfor %}
+{% assign logos = all_logos | split: '||' %}
+{% assign logo_count = logos.size %}
+
+{%- comment -%} Split into two rows {%- endcomment -%}
+{% assign row1_logos = logos | slice: 0, 6 %}
+{% assign row2_logos = logos | slice: 6, 6 %}
+
+<section
+  class="clm-section"
+  id="clm-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-animation-mode="{{ animation_mode }}"
+  data-pause-on-hover="{{ pause_on_hover }}"
+  data-enable-inertia="{{ inertia_enabled }}"
+  data-inertia-multiplier="{{ inertia_multiplier }}"
+  data-entrance-boost="{{ entrance_boost }}"
+  style="
+    --clm-bg: {{ bg_color }};
+    --clm-text: {{ text_color }};
+    --clm-accent: {{ accent_color }};
+    --clm-heading: {{ heading_color }};
+    --clm-py: {{ padding_y }}px;
+    --clm-px: {{ padding_x }}px;
+    --clm-max-w: {{ content_width }}px;
+    --clm-gap: {{ logo_gap }}px;
+    --clm-logo-h-d: {{ logo_height_desktop }}px;
+    --clm-logo-h-m: {{ logo_height_mobile }}px;
+    --clm-eyebrow-size: {{ eyebrow_size }}px;
+    --clm-heading-size-d: {{ heading_size_desktop }}px;
+    --clm-heading-size-m: {{ heading_size_mobile }}px;
+    --clm-header-spacing: {{ header_spacing }}px;
+    --clm-row1-dur: {{ row1_duration }}s;
+    --clm-row2-dur: {{ row2_duration }}s;
+    --clm-blur-w: {{ blur_width }}px;
+    --clm-blur-str: {{ blur_strength }}px;
+    --clm-blur-color: {{ blur_color }};
+  "
+>
+  <div class="clm-container">
+    {%- comment -%} Header {%- endcomment -%}
+    {% if section.settings.eyebrow != blank or section.settings.heading != blank %}
+      <header class="clm-header">
+        {% if section.settings.eyebrow != blank %}
+          <p class="clm-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h2 class="clm-heading">{{ section.settings.heading | newline_to_br }}</h2>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {%- comment -%} Marquee Rows {%- endcomment -%}
+    {% if logo_count > 0 %}
+      <div class="clm-marquee-wrapper">
+        {%- comment -%} Edge blur overlays {%- endcomment -%}
+        {% if blur_enabled %}
+          <div class="clm-blur clm-blur--left" aria-hidden="true"></div>
+          <div class="clm-blur clm-blur--right" aria-hidden="true"></div>
+        {% endif %}
+
+        {%- comment -%} Row 1 {%- endcomment -%}
+        {% if row1_logos.size > 0 %}
+          <div class="clm-row clm-row--1" data-row="1">
+            <div class="clm-track" data-track data-duration="{{ row1_duration }}">
+              {% for url in row1_logos %}
+                <div class="clm-logo">
+                  <img src="{{ url }}" alt="Client logo" loading="lazy" width="200" height="{{ logo_height_desktop }}">
+                </div>
+              {% endfor %}
+              {%- comment -%} Duplicate for seamless loop {%- endcomment -%}
+              {% for url in row1_logos %}
+                <div class="clm-logo">
+                  <img src="{{ url }}" alt="" loading="lazy" width="200" height="{{ logo_height_desktop }}">
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {%- comment -%} Row 2 {%- endcomment -%}
+        {% if row2_logos.size > 0 %}
+          <div class="clm-row clm-row--2{% if reverse_row2 %} clm-row--reverse{% endif %}" data-row="2">
+            <div class="clm-track" data-track data-duration="{{ row2_duration }}">
+              {% for url in row2_logos %}
+                <div class="clm-logo">
+                  <img src="{{ url }}" alt="Client logo" loading="lazy" width="200" height="{{ logo_height_desktop }}">
+                </div>
+              {% endfor %}
+              {%- comment -%} Duplicate for seamless loop {%- endcomment -%}
+              {% for url in row2_logos %}
+                <div class="clm-logo">
+                  <img src="{{ url }}" alt="" loading="lazy" width="200" height="{{ logo_height_desktop }}">
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  /* ═══════════════════════════════════════════════════════════════════════
+     BASE STYLES
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-section {
+    background: var(--clm-bg);
+    color: var(--clm-text);
+    padding: var(--clm-py) var(--clm-px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .clm-container {
+    max-width: var(--clm-max-w);
+    margin: 0 auto;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-header {
+    text-align: center;
+    margin-bottom: var(--clm-header-spacing);
+  }
+
+  .clm-eyebrow {
+    font-size: var(--clm-eyebrow-size);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--clm-accent);
+    margin: 0 0 1rem;
+  }
+
+  .clm-heading {
+    font-size: clamp(var(--clm-heading-size-m), 5vw, var(--clm-heading-size-d));
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--clm-heading);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     MARQUEE WRAPPER
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-marquee-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(30px, 4vw, 50px);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     EDGE BLUR
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-blur {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--clm-blur-w);
+    pointer-events: none;
+    z-index: 2;
+    filter: blur(var(--clm-blur-str));
+  }
+
+  .clm-blur--left {
+    left: 0;
+    background: linear-gradient(90deg, var(--clm-blur-color) 0%, transparent 100%);
+  }
+
+  .clm-blur--right {
+    right: 0;
+    background: linear-gradient(270deg, var(--clm-blur-color) 0%, transparent 100%);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     MARQUEE ROW
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-row {
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .clm-row:active {
+    cursor: grabbing;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     MARQUEE TRACK
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-track {
+    display: inline-flex;
+    gap: var(--clm-gap);
+    align-items: center;
+    width: max-content;
+    animation: clm-scroll linear infinite;
+    animation-play-state: running;
+  }
+
+  .clm-row--1 .clm-track {
+    animation-duration: var(--clm-row1-dur);
+  }
+
+  .clm-row--2 .clm-track {
+    animation-duration: var(--clm-row2-dur);
+  }
+
+  .clm-row--reverse .clm-track {
+    animation-direction: reverse;
+  }
+
+  /* Pause on hover */
+  .clm-section[data-pause-on-hover="true"] .clm-row:hover .clm-track {
+    animation-play-state: paused;
+  }
+
+  /* Static mode */
+  .clm-section[data-animation-mode="static"] .clm-track {
+    animation: none;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .clm-track {
+      animation: none;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     LOGO ITEMS
+     ═══════════════════════════════════════════════════════════════════════ */
+  .clm-logo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clm-logo img {
+    max-height: var(--clm-logo-h-d);
+    width: auto;
+    height: auto;
+    display: block;
+    opacity: 0.8;
+    filter: grayscale(100%);
+    transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+  }
+
+  .clm-logo:hover img {
+    opacity: 1;
+    filter: grayscale(0%);
+    transform: scale(1.05);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     ANIMATION
+     ═══════════════════════════════════════════════════════════════════════ */
+  @keyframes clm-scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    .clm-logo img {
+      max-height: var(--clm-logo-h-m);
+    }
+
+    .clm-blur {
+      filter: blur(calc(var(--clm-blur-str) * 0.7));
+    }
+  }
+</style>
+
+{% if animation_mode == 'continuous' and inertia_enabled %}
+<script>
+(function() {
+  'use strict';
+
+  const SECTION_ID = '{{ section.id }}';
+  const section = document.getElementById('clm-' + SECTION_ID);
+  if (!section) return;
+
+  const tracks = section.querySelectorAll('[data-track]');
+  if (!tracks.length) return;
+
+  // Configuration
+  const CONFIG = {
+    maxBoost: Math.max(1, parseFloat(section.dataset.inertiaMultiplier) || 2),
+    friction: 0.94,
+    wheelSensitivity: 0.01,
+    dragSensitivity: 0.06,
+    entranceBoost: parseFloat(section.dataset.entranceBoost) || 1.0,
+    entranceRampSteps: 12,
+    entranceRampInterval: 40,
+    observerThreshold: 0.2
+  };
+
+  /**
+   * Marquee Controller
+   * Handles physics-based inertia and entrance animation for a single track
+   */
+  class MarqueeController {
+    constructor(track) {
+      this.track = track;
+      this.velocity = 0;
+      this.rafId = null;
+      this.isPointerDown = false;
+      this.lastX = 0;
+      
+      this.init();
+    }
+
+    init() {
+      // Bind methods
+      this.tick = this.tick.bind(this);
+      this.handleWheel = this.handleWheel.bind(this);
+      this.onPointerDown = this.onPointerDown.bind(this);
+      this.onPointerMove = this.onPointerMove.bind(this);
+      this.onPointerUp = this.onPointerUp.bind(this);
+
+      // Attach listeners
+      this.track.addEventListener('wheel', this.handleWheel, { passive: true });
+      this.track.addEventListener('pointerdown', this.onPointerDown);
+      window.addEventListener('pointermove', this.onPointerMove);
+      window.addEventListener('pointerup', this.onPointerUp);
+
+      // Setup entrance animation
+      this.setupEntranceAnimation();
+    }
+
+    /**
+     * Animation loop - applies velocity and friction
+     */
+    tick() {
+      const multiplier = Math.min(
+        CONFIG.maxBoost,
+        Math.max(0.25, 1 + this.velocity)
+      );
+      
+      this.track.style.setProperty('animation-duration', 
+        `calc(var(--clm-row${this.track.closest('[data-row]').dataset.row}-dur) / ${multiplier.toFixed(3)})`
+      );
+
+      this.velocity *= CONFIG.friction;
+
+      if (Math.abs(this.velocity) < 0.01) {
+        this.track.style.removeProperty('animation-duration');
+        this.rafId = null;
+        this.velocity = 0;
+        return;
+      }
+
+      this.rafId = requestAnimationFrame(this.tick);
+    }
+
+    /**
+     * Apply velocity boost
+     */
+    boost(delta) {
+      this.velocity += delta;
+      this.velocity = Math.max(
+        -(CONFIG.maxBoost - 1),
+        Math.min(CONFIG.maxBoost - 1, this.velocity)
+      );
+      
+      if (!this.rafId) {
+        this.rafId = requestAnimationFrame(this.tick);
+      }
+    }
+
+    /**
+     * Handle wheel events
+     */
+    handleWheel(event) {
+      const dominantDelta = Math.abs(event.deltaY) > Math.abs(event.deltaX)
+        ? event.deltaY
+        : event.deltaX;
+      
+      this.boost(-dominantDelta * CONFIG.wheelSensitivity);
+    }
+
+    /**
+     * Handle pointer down
+     */
+    onPointerDown(event) {
+      this.isPointerDown = true;
+      this.lastX = event.clientX;
+      section.style.cursor = 'grabbing';
+      
+      try {
+        this.track.setPointerCapture(event.pointerId);
+      } catch (e) {
+        // Ignore if pointer capture fails
+      }
+    }
+
+    /**
+     * Handle pointer move
+     */
+    onPointerMove(event) {
+      if (!this.isPointerDown) return;
+
+      const delta = event.clientX - this.lastX;
+      this.lastX = event.clientX;
+      this.boost(delta * CONFIG.dragSensitivity);
+    }
+
+    /**
+     * Handle pointer up
+     */
+    onPointerUp(event) {
+      if (!this.isPointerDown) return;
+
+      this.isPointerDown = false;
+      section.style.cursor = '';
+
+      try {
+        this.track.releasePointerCapture(event.pointerId);
+      } catch (e) {
+        // Ignore if pointer capture release fails
+      }
+    }
+
+    /**
+     * Setup entrance animation using IntersectionObserver
+     */
+    setupEntranceAnimation() {
+      if (CONFIG.entranceBoost <= 0) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              this.playEntranceAnimation();
+            }
+          });
+        },
+        { threshold: CONFIG.observerThreshold }
+      );
+
+      observer.observe(section);
+    }
+
+    /**
+     * Play smooth entrance animation
+     */
+    playEntranceAnimation() {
+      let currentBoost = 0;
+      const stepSize = CONFIG.entranceBoost / CONFIG.entranceRampSteps;
+
+      const rampInterval = setInterval(() => {
+        if (currentBoost < CONFIG.entranceBoost) {
+          currentBoost += stepSize;
+          this.boost(stepSize);
+        } else {
+          clearInterval(rampInterval);
+        }
+      }, CONFIG.entranceRampInterval);
+    }
+
+    /**
+     * Cleanup
+     */
+    destroy() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+      }
+
+      this.track.removeEventListener('wheel', this.handleWheel);
+      this.track.removeEventListener('pointerdown', this.onPointerDown);
+      window.removeEventListener('pointermove', this.onPointerMove);
+      window.removeEventListener('pointerup', this.onPointerUp);
+    }
+  }
+
+  // Initialize controllers for each track
+  const controllers = [];
+  tracks.forEach((track) => {
+    controllers.push(new MarqueeController(track));
+  });
+
+  // Cleanup on section unload (Shopify Theme Editor)
+  document.addEventListener('shopify:section:unload', (event) => {
+    if (event.detail.sectionId === SECTION_ID) {
+      controllers.forEach((controller) => controller.destroy());
+    }
+  });
+})();
+</script>
+{% endif %}
+
 {% schema %}
 {
   "name": "Client Logo Marquee",
   "tag": "section",
   "class": "client-logo-marquee-section",
   "settings": [
-    { "type": "text", "id": "eyebrow",   "label": "Eyebrow",  "default": "OUR CLIENTS" },
-    { "type": "text", "id": "heading",   "label": "Heading",  "default": "From startups to giants —\nWe deliver." },
-    { "type": "image_picker", "id": "logo1",  "label": "Logo 1" },
-    { "type": "image_picker", "id": "logo2",  "label": "Logo 2" },
-    { "type": "image_picker", "id": "logo3",  "label": "Logo 3" },
-    { "type": "image_picker", "id": "logo4",  "label": "Logo 4" },
-    { "type": "image_picker", "id": "logo5",  "label": "Logo 5" },
-    { "type": "image_picker", "id": "logo6",  "label": "Logo 6" },
-    { "type": "image_picker", "id": "logo7",  "label": "Logo 7" },
-    { "type": "image_picker", "id": "logo8",  "label": "Logo 8" },
-    { "type": "image_picker", "id": "logo9",  "label": "Logo 9" },
-    { "type": "image_picker", "id": "logo10", "label": "Logo 10" },
-    { "type": "image_picker", "id": "logo11", "label": "Logo 11" },
-    { "type": "image_picker", "id": "logo12", "label": "Logo 12" },
-
-    { "type": "header", "content": "Appearance" },
-    { "type": "color", "id": "background_color", "label": "Background color", "default": "#0B0E1C" },
-    { "type": "color", "id": "text_color", "label": "Heading color", "default": "#FFFFFF" },
-    { "type": "color", "id": "accent_color", "label": "Eyebrow color", "default": "#6A83FF" },
-    { "type": "range", "id": "padding_y", "label": "Vertical padding", "min": 32, "max": 200, "step": 4, "unit": "px", "default": 100 },
-    { "type": "range", "id": "padding_x", "label": "Horizontal padding", "min": 16, "max": 100, "step": 2, "unit": "px", "default": 20 },
-    { "type": "range", "id": "content_max_width", "label": "Content max width", "min": 800, "max": 1800, "step": 20, "unit": "px", "default": 1200 },
-    { "type": "range", "id": "logo_gap", "label": "Logo spacing", "min": 16, "max": 160, "step": 4, "unit": "px", "default": 80 },
-    { "type": "range", "id": "logo_height_desktop", "label": "Logo height (desktop)", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 60 },
-    { "type": "range", "id": "logo_height_mobile", "label": "Logo height (mobile)", "min": 16, "max": 80, "step": 2, "unit": "px", "default": 40 },
-
-    { "type": "header", "content": "Animation" },
-    { "type": "select", "id": "animation_mode", "label": "Animation mode", "default": "continuous", "options": [
-      { "value": "continuous", "label": "Continuous scroll" },
-      { "value": "static", "label": "Static logos" }
-    ]},
-    { "type": "range", "id": "row1_duration", "label": "Row 1 loop duration (seconds)", "min": 20, "max": 200, "step": 5, "default": 120 },
-    { "type": "range", "id": "row2_duration", "label": "Row 2 loop duration (seconds)", "min": 20, "max": 200, "step": 5, "default": 140 },
-    { "type": "checkbox", "id": "reverse_second_row", "label": "Reverse Row 2 direction", "default": true },
-    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
-    { "type": "checkbox", "id": "enable_inertia", "label": "Enable inertia on drag/scroll", "default": true },
-    { "type": "range", "id": "inertia_multiplier", "label": "Inertia boost", "min": 1, "max": 4, "step": 0.1, "default": 2 },
-    { "type": "range", "id": "entrance_boost", "label": "Entrance Speed Boost", "min": 0, "max": 5, "step": 0.5, "default": 1.0 },
-
-    { "type": "header", "content": "Edge Blur" },
-    { "type": "checkbox", "id": "enable_edge_blur", "label": "Fade logos on the sides", "default": true },
-    { "type": "color", "id": "blur_color", "label": "Blur color", "default": "#0B0E1C" },
-    { "type": "range", "id": "blur_width", "label": "Blur width", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 120 },
-    { "type": "range", "id": "blur_strength", "label": "Blur strength", "min": 0, "max": 50, "step": 2, "unit": "px", "default": 24 }
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "OUR CLIENTS"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From startups to giants —\nWe deliver."
+    },
+    {
+      "type": "header",
+      "content": "Logos"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo1",
+      "label": "Logo 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo2",
+      "label": "Logo 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo3",
+      "label": "Logo 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo4",
+      "label": "Logo 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo5",
+      "label": "Logo 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo6",
+      "label": "Logo 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo7",
+      "label": "Logo 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo8",
+      "label": "Logo 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo9",
+      "label": "Logo 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo10",
+      "label": "Logo 10"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo11",
+      "label": "Logo 11"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo12",
+      "label": "Logo 12"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#0B0E1C"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Eyebrow color",
+      "default": "#6A83FF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow font size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "header_spacing",
+      "label": "Space below header",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Vertical padding",
+      "min": 32,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Horizontal padding",
+      "min": 16,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 800,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "logo_gap",
+      "label": "Logo spacing",
+      "min": 16,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "logo_height_desktop",
+      "label": "Logo height (desktop)",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "logo_height_mobile",
+      "label": "Logo height (mobile)",
+      "min": 16,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "animation_mode",
+      "label": "Animation mode",
+      "default": "continuous",
+      "options": [
+        {
+          "value": "continuous",
+          "label": "Continuous scroll"
+        },
+        {
+          "value": "static",
+          "label": "Static logos"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "row1_duration",
+      "label": "Row 1 duration (seconds)",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "row2_duration",
+      "label": "Row 2 duration (seconds)",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "default": 140
+    },
+    {
+      "type": "checkbox",
+      "id": "reverse_second_row",
+      "label": "Reverse Row 2 direction",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Interaction"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_inertia",
+      "label": "Enable drag & scroll inertia",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "inertia_multiplier",
+      "label": "Inertia boost",
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "entrance_boost",
+      "label": "Entrance speed boost",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "default": 1.0
+    },
+    {
+      "type": "header",
+      "content": "Edge Blur"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_edge_blur",
+      "label": "Enable edge fade",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "blur_color",
+      "label": "Blur color",
+      "default": "#0B0E1C"
+    },
+    {
+      "type": "range",
+      "id": "blur_width",
+      "label": "Blur width",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "blur_strength",
+      "label": "Blur strength",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
   ],
   "presets": [
-    { "name": "Client Logo Marquee", "category": "Unbundl UIUX" }
+    {
+      "name": "Client Logo Marquee"
+    }
   ]
 }
 {% endschema %}
-
-{% assign bg_color = section.settings.background_color | default: '#0B0E1C' %}
-{% assign text_color = section.settings.text_color | default: '#FFFFFF' %}
-{% assign accent_color = section.settings.accent_color | default: '#6A83FF' %}
-{% assign blur_color = section.settings.blur_color | default: bg_color %}
-{% assign padding_y = section.settings.padding_y | default: 100 %}
-{% assign padding_x = section.settings.padding_x | default: 20 %}
-{% assign logo_gap = section.settings.logo_gap | default: 80 %}
-{% assign row1_duration = section.settings.row1_duration | default: 120 %}
-{% assign row2_duration = section.settings.row2_duration | default: 140 %}
-{% assign animation_mode = section.settings.animation_mode | default: 'continuous' %}
-{% assign pause_on_hover = section.settings.pause_on_hover | default: true %}
-{% assign inertia_enabled = section.settings.enable_inertia | default: true %}
-{% assign inertia_multiplier = section.settings.inertia_multiplier | default: 2 %}
-{% assign entrance_boost = section.settings.entrance_boost | default: 1.2 %}
-{% assign blur_enabled = section.settings.enable_edge_blur | default: true %}
-{% assign blur_width = section.settings.blur_width | default: 120 %}
-{% assign blur_strength = section.settings.blur_strength | default: 24 %}
-{% assign content_width = section.settings.content_max_width | default: 1200 %}
-{% assign logo_height_desktop = section.settings.logo_height_desktop | default: 60 %}
-{% assign logo_height_mobile = section.settings.logo_height_mobile | default: 40 %}
-
-<section
-  class="client-logo-marquee"
-  data-marquee-id="{{ section.id }}"
-  data-animation-mode="{{ animation_mode }}"
-  data-pause-on-hover="{{ pause_on_hover }}"
-  data-enable-inertia="{{ inertia_enabled }}"
-  data-inertia-multiplier="{{ inertia_multiplier }}"
-  data-entrance-boost="{{ entrance_boost }}"
-  data-edge-blur="{{ blur_enabled }}"
-  style="
-    --clm-bg: {{ bg_color }};
-    --clm-text: {{ text_color }};
-    --clm-accent: {{ accent_color }};
-    --clm-padding-y: {{ padding_y }}px;
-    --clm-padding-x: {{ padding_x }}px;
-    --clm-logo-gap: {{ logo_gap }}px;
-    --clm-logo-height-desktop: {{ logo_height_desktop }}px;
-    --clm-logo-height-mobile: {{ logo_height_mobile }}px;
-    --clm-row1-duration: {{ row1_duration }}s;
-    --clm-row2-duration: {{ row2_duration }}s;
-    --clm-blur-width: {{ blur_width }}px;
-    --clm-blur-strength: {{ blur_strength }}px;
-    --clm-blur-color: {{ blur_color }};
-  "
->
-  <div class="client-logo-marquee__inner" style="max-width: {{ content_width }}px;">
-    <div class="marquee-header">
-      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
-      <h2 class="heading">{{ section.settings.heading | newline_to_br }}</h2>
-    </div>
-
-  {%- comment -%} Build comma-list of URLs {%- endcomment -%}
-  {% assign logos_string = '' %}
-  {% for i in (1..12) %}
-    {% assign key = 'logo' | append: i %}
-    {% assign img = section.settings[key] %}
-    {% if img %}
-      {% assign url = img | image_url %}
-      {% assign logos_string = logos_string | append: url | append: ',' %}
-    {% endif %}
-  {% endfor %}
-  {% assign logos = logos_string | split: ',' %}
-
-  {%- comment -%} Split into two rows of 6 each {%- endcomment -%}
-  {% assign first_row  = logos | slice: 0,6 %}
-  {% assign second_row = logos | slice: 6,6 %}
-
-  {% if first_row.size > 0 or second_row.size > 0 %}
-    <div class="marquee-wrapper">
-      {% if blur_enabled %}
-        <span class="marquee-edge-blur blur-left" aria-hidden="true"></span>
-        <span class="marquee-edge-blur blur-right" aria-hidden="true"></span>
-      {% endif %}
-      {% if first_row.size > 0 %}
-        <div class="marquee-row row-1{% if animation_mode == 'static' %} is-static{% endif %}">
-          <div class="marquee-track"
-               data-marquee-track
-               style="--row-duration: {{ row1_duration }}s;">
-            {% for url in first_row %}
-              {% if url %}
-                <div class="marquee-logo"><img src="{{ url }}" alt="Client logo" loading="lazy" /></div>
-              {% endif %}
-            {% endfor %}
-            {% for url in first_row %}
-              {% if url %}
-                <div class="marquee-logo"><img src="{{ url }}" alt="Client logo" loading="lazy" /></div>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-
-      {% if second_row.size > 0 %}
-        <div class="marquee-row row-2{% if section.settings.reverse_second_row %} row-reverse{% endif %}{% if animation_mode == 'static' %} is-static{% endif %}">
-          <div class="marquee-track"
-               data-marquee-track
-               style="--row-duration: {{ row2_duration }}s;">
-            {% for url in second_row %}
-              {% if url %}
-                <div class="marquee-logo"><img src="{{ url }}" alt="Client logo" loading="lazy" /></div>
-              {% endif %}
-            {% endfor %}
-            {% for url in second_row %}
-              {% if url %}
-                <div class="marquee-logo"><img src="{{ url }}" alt="Client logo" loading="lazy" /></div>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-    </div>
-  {% endif %}
-</div>
-</section>
-
-<style>
-.client-logo-marquee {
-  --clm-speed-multiplier: 1;
-  background: var(--clm-bg);
-  color: var(--clm-text);
-  padding: var(--clm-padding-y) var(--clm-padding-x);
-  overflow: hidden;
-  position: relative;
-  text-align: center;
-}
-.client-logo-marquee__inner {
-  margin: 0 auto;
-}
-.eyebrow {
-  text-transform: uppercase;
-  color: var(--clm-accent);
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-}
-.heading {
-  font-size: clamp(2.2rem, 6vw, 3.2rem);
-  font-weight: 700;
-  color: #ffffff;
-  margin-bottom: 60px;
-  line-height: 1.3;
-}
-.client-logo-marquee[data-animation-mode="static"] .heading {
-  margin-bottom: 40px;
-}
-.marquee-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  position: relative;
-}
-.marquee-row {
-  overflow: hidden;
-  white-space: nowrap;
-  width: 100%;
-  position: relative;
-  cursor: grab;
-}
-.client-logo-marquee.is-dragging .marquee-row {
-  cursor: grabbing;
-}
-.marquee-track {
-  display: inline-flex;
-  width: max-content;
-  gap: var(--clm-logo-gap);
-  align-items: center;
-  animation-name: scroll-x;
-  animation-duration: calc(var(--row-duration, 120s) / var(--speed-multiplier, 1));
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-play-state: running;
-  animation-direction: normal;
-  animation-delay: 0s;
-  animation-fill-mode: both;
-}
-.row-2 .marquee-track {
-  animation-duration: var(--clm-row2-duration, 140s);
-}
-.row-2.row-reverse .marquee-track {
-  animation-direction: reverse;
-}
-.marquee-row.is-static .marquee-track,
-.client-logo-marquee[data-animation-mode="static"] .marquee-track {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
-}
-.client-logo-marquee[data-pause-on-hover="true"] .marquee-row:hover .marquee-track {
-  animation-play-state: paused;
-}
-.marquee-logo img {
-  max-height: var(--clm-logo-height-desktop);
-  width: auto;
-  opacity: 0.85;
-  transition: transform 0.3s ease;
-}
-.marquee-logo img:hover {
-  transform: scale(1.05);
-  opacity: 1;
-}
-.marquee-edge-blur {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--clm-blur-width);
-  pointer-events: none;
-  z-index: 1;
-  filter: blur(var(--clm-blur-strength));
-}
-.marquee-edge-blur.blur-left {
-  left: 0;
-  background: linear-gradient(90deg, var(--clm-blur-color), transparent);
-}
-.marquee-edge-blur.blur-right {
-  right: 0;
-  background: linear-gradient(270deg, var(--clm-blur-color), transparent);
-}
-@keyframes scroll-x {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-@media (max-width: 768px) {
-  .marquee-logo img { max-height: var(--clm-logo-height-mobile); }
-  .marquee-edge-blur { filter: blur(calc(var(--clm-blur-strength) * 0.7)); }
-}
-</style>
-
-{% if animation_mode == 'continuous' and inertia_enabled %}
-  <script>
-    (function() {
-      const section = document.querySelector('[data-marquee-id="{{ section.id }}"]');
-      if (!section) return;
-      const tracks = section.querySelectorAll('[data-marquee-track]');
-      if (!tracks.length) return;
-
-      const maxBoost = Math.max(1, parseFloat(section.dataset.inertiaMultiplier) || 1);
-      const friction = 0.94; // Slower decay for smoother feel
-
-      tracks.forEach((track) => {
-        let velocity = 0;
-        let rafId = null;
-        let isPointerDown = false;
-        let lastX = 0;
-
-        const tick = () => {
-          const multiplier = Math.min(maxBoost, Math.max(0.25, 1 + velocity));
-          track.style.setProperty('--speed-multiplier', multiplier.toFixed(3));
-          velocity *= friction;
-          if (Math.abs(velocity) < 0.01) {
-            track.style.setProperty('--speed-multiplier', 1);
-            rafId = null;
-            velocity = 0;
-            return;
-          }
-          rafId = requestAnimationFrame(tick);
-        };
-
-        const boost = (delta) => {
-          velocity += delta;
-          velocity = Math.max(-(maxBoost - 1), Math.min(maxBoost - 1, velocity));
-          if (!rafId) rafId = requestAnimationFrame(tick);
-        };
-
-        const handleWheel = (event) => {
-          const dominantDelta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-          boost(-dominantDelta * 0.01);
-        };
-
-        const onPointerDown = (event) => {
-          isPointerDown = true;
-          lastX = event.clientX;
-          section.classList.add('is-dragging');
-          track.setPointerCapture(event.pointerId);
-        };
-
-        const onPointerMove = (event) => {
-          if (!isPointerDown) return;
-          const delta = event.clientX - lastX;
-          lastX = event.clientX;
-          boost(delta * 0.06); // Increased sensitivity
-        };
-
-        const entranceBoostVal = parseFloat(section.dataset.entranceBoost) || 1.2;
-
-        // Entrance boost: smooth ramp-up when section enters viewport
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting && entranceBoostVal > 0) {
-              // Gradual boost ramp instead of instant spike
-              let currentBoost = 0;
-              const rampSteps = 12;
-              const rampInterval = setInterval(() => {
-                if (currentBoost < entranceBoostVal) {
-                  currentBoost += entranceBoostVal / rampSteps;
-                  boost(entranceBoostVal / rampSteps);
-                } else {
-                  clearInterval(rampInterval);
-                }
-              }, 40); // 40ms intervals for smooth 480ms ramp
-            }
-          });
-        }, { threshold: 0.2 });
-        
-        observer.observe(section);
-
-        const onPointerUp = (event) => {
-          if (!isPointerDown) return;
-          isPointerDown = false;
-          section.classList.remove('is-dragging');
-          if (event.pointerId) {
-            try { track.releasePointerCapture(event.pointerId); } catch (e) {}
-          }
-        };
-
-        track.addEventListener('wheel', handleWheel, { passive: true });
-        track.addEventListener('pointerdown', onPointerDown);
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', onPointerUp);
-      });
-    })();
-  </script>
-{% endif %}
