@@ -38,6 +38,102 @@
         "cta_radius": 8
       }
     },
+    "cs_user_interface_9MjLaW": {
+      "type": "cs-user-interface",
+      "name": "CS User Interface",
+      "settings": {
+        "title": "",
+        "subtitle": ""
+      }
+    },
+    "sections_3d_LVxLX3": {
+      "type": "sections-3d",
+      "blocks": {
+        "service_xzcVPF": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "",
+            "icon_svg": "",
+            "headline": "Performance Marketing",
+            "microcopy": ""
+          }
+        },
+        "service_kCWDpC": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🎯",
+            "icon_svg": "",
+            "headline": "Growth Marketing",
+            "microcopy": "Data-driven strategies that scale your brand and maximize ROI across all channels."
+          }
+        },
+        "service_TTBMkc": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "✨",
+            "icon_svg": "",
+            "headline": "Creative Excellence",
+            "microcopy": "Award-winning design and content that captivates audiences and drives engagement."
+          }
+        },
+        "service_hq7mYg": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🛒",
+            "icon_svg": "",
+            "headline": "Commerce Solutions",
+            "microcopy": "End-to-end e-commerce experiences optimized for conversion and customer delight."
+          }
+        },
+        "service_aUYdQt": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "📊",
+            "icon_svg": "",
+            "headline": "Analytics & Insights",
+            "microcopy": "Advanced analytics and AI-powered insights to inform every strategic decision."
+          }
+        },
+        "service_p78dLw": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🔧",
+            "icon_svg": "",
+            "headline": "Technical Innovation",
+            "microcopy": "Cutting-edge development and integrations that future-proof your tech stack."
+          }
+        },
+        "service_fBwD6p": {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🌐",
+            "icon_svg": "",
+            "headline": "Brand Strategy",
+            "microcopy": "Holistic brand positioning and messaging that resonates with your target audience."
+          }
+        }
+      },
+      "block_order": [
+        "service_xzcVPF",
+        "service_kCWDpC",
+        "service_TTBMkc",
+        "service_hq7mYg",
+        "service_aUYdQt",
+        "service_p78dLw",
+        "service_fBwD6p"
+      ],
+      "name": "Galaxy Services",
+      "settings": {
+        "padding_top": 100,
+        "container_width": 1400,
+        "columns": 3,
+        "pretitle": "🪐 Services",
+        "title": "Interactive Galaxy",
+        "title_size": 56,
+        "subtitle": "From growth marketing to creative and commerce, we do it all. Strategically. Seamlessly.",
+        "parallax_text": "Ready to Launch?"
+      }
+    },
     "home3d_zJb3mU": {
       "type": "home3d",
       "blocks": {
@@ -142,60 +238,6 @@
         "card_spacing_px": 20,
         "speed_top": 10,
         "speed_bottom": 10
-      }
-    },
-    "sections_3d_B8YqQW": {
-      "type": "sections-3d",
-      "blocks": {
-        "service_dqQPQc": {
-          "type": "service",
-          "settings": {
-            "icon": "🚀",
-            "title": "Service Title",
-            "description": "Description of the service offering and its benefits."
-          }
-        },
-        "service_6BRGgX": {
-          "type": "service",
-          "settings": {
-            "icon": "🎨",
-            "title": "Design Excellence",
-            "description": "Crafting beautiful, user-centric experiences that captivate and convert."
-          }
-        },
-        "service_hYk7t7": {
-          "type": "service",
-          "settings": {
-            "icon": "⚡",
-            "title": "Performance Optimization",
-            "description": "Lightning-fast solutions engineered for maximum efficiency and scale."
-          }
-        },
-        "service_UMEpV4": {
-          "type": "service",
-          "settings": {
-            "icon": "🔒",
-            "title": "Security First",
-            "description": "Enterprise-grade security protocols protecting your data and users."
-          }
-        }
-      },
-      "block_order": [
-        "service_dqQPQc",
-        "service_6BRGgX",
-        "service_hYk7t7",
-        "service_UMEpV4"
-      ],
-      "name": "Services 3D",
-      "settings": {
-        "padding_top": 80,
-        "container_width": 1200,
-        "columns": 4,
-        "pretitle": "Our Services",
-        "title": "What We Offer",
-        "title_size": 48,
-        "subtitle": "Cutting-edge solutions powered by advanced technology",
-        "parallax_text": "Powering Innovation"
       }
     },
     "client_logo_marquee_Qbc9F9": {
@@ -864,9 +906,10 @@
   },
   "order": [
     "starlings_37Xk7D",
+    "cs_user_interface_9MjLaW",
     "home3d_zJb3mU",
-    "sections_3d_B8YqQW",
     "client_logo_marquee_Qbc9F9",
+    "sections_3d_LVxLX3",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
     "featured_collection",
