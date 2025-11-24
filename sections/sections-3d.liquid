@@ -1,7 +1,6 @@
-1{% comment %}
-  Unbundl Service Constellation
-  A full-canvas, scroll-pinned galaxy map of services
-  Features: Orbital nodes, scroll-driven camera, animated connections, dynamic right panel
+{% comment %}
+  Unbundl Service Universe - Upgraded
+  Features: Continuous orbit, auto-guided tour, interactive hover/click, parallax depth, mobile stepper
 {% endcomment %}
 
 <style>
@@ -252,10 +251,14 @@
   const gridBg = wrapper.querySelector('.grid-bg');
   const progressDots = wrapper.querySelectorAll('.progress-dot');
 
-  // Canvas setup
+  // ═══════════════════════════════════════════════════════════
+  // CANVAS SETUP
+  // ═══════════════════════════════════════════════════════════
   function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    centerNode.x = canvas.width / 2;
+    centerNode.y = canvas.height / 2;
   }
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
@@ -270,14 +273,15 @@
       desc: {{ block.settings.description | json }},
       bullets: {{ block.settings.bullets | json }},
       color: '{{ block.settings.color | default: "#6366f1" }}',
-      angle: {{ forloop.index0 | times: 360 | divided_by: section.blocks.size }},
+      baseAngle: {{ forloop.index0 | times: 360 | divided_by: section.blocks.size }},
       radius: 200,
-      size: 12
+      size: 12,
+      glowPhase: {{ forloop.index0 | times: 0.5 }} // Staggered glow timing
     }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ];
 
-  // Center node (Unbundl logo/U)
+  // Center node (Unbundl core)
   const centerNode = {
     x: canvas.width / 2,
     y: canvas.height / 2,
@@ -288,73 +292,102 @@
   // ═══════════════════════════════════════════════════════════
   // ANIMATION STATE
   // ═══════════════════════════════════════════════════════════
-  let scrollProgress = 0;
-  let currentServiceIndex = 0;
-  let cameraZoom = 1;
-  let cameraOffsetX = 0;
-  let cameraOffsetY = 0;
-  let orbitRotation = 0;
+  let orbitRotation = 0; // Continuous orbit angle
+  const ORBIT_SPEED = 360 / (12 * 60); // 12 seconds per full revolution at 60fps
+  
+  let activeServiceIndex = -1; // Currently active service (-1 = none)
+  let tourActive = false;
+  let tourStep = 0;
+  let tourTimer = 0;
+  const TOUR_STEP_DURATION = 1.25; // seconds per service
+  const TOUR_TOTAL_DURATION = services.length * TOUR_STEP_DURATION;
+  
+  let mouseX = 0;
+  let mouseY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
+  
+  let lineAnimProgress = 0; // 0 to 1 for line drawing animation
+  
+  // Check if tour has run this session
+  const TOUR_RUN_KEY = 'unbundl_service_tour_run';
+  let tourHasRun = sessionStorage.getItem(TOUR_RUN_KEY) === 'true';
 
   // ═══════════════════════════════════════════════════════════
-  // SCROLL TRACKING
+  // SCROLL DETECTION FOR AUTO-TOUR
   // ═══════════════════════════════════════════════════════════
-  function updateScrollProgress() {
-    const rect = wrapper.getBoundingClientRect();
-    const wrapperHeight = wrapper.offsetHeight;
-    const viewportHeight = window.innerHeight;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !tourHasRun && !tourActive) {
+        startTour();
+      }
+    });
+  }, { threshold: 0.5 });
+  
+  observer.observe(wrapper);
+
+  // ═══════════════════════════════════════════════════════════
+  // AUTO-GUIDED TOUR
+  // ═══════════════════════════════════════════════════════════
+  function startTour() {
+    tourActive = true;
+    tourStep = 0;
+    tourTimer = 0;
+    sessionStorage.setItem(TOUR_RUN_KEY, 'true');
+    tourHasRun = true;
     
-    // Calculate scroll progress (0 to 1)
-    const scrolled = -rect.top;
-    scrollProgress = Math.max(0, Math.min(1, scrolled / (wrapperHeight - viewportHeight)));
+    console.log('🚀 Starting auto-tour');
+  }
+
+  function updateTour(deltaTime) {
+    if (!tourActive) return;
     
-    // Determine current service (0 to services.length - 1)
-    const totalSteps = services.length;
-    currentServiceIndex = Math.floor(scrollProgress * totalSteps);
-    currentServiceIndex = Math.min(currentServiceIndex, services.length - 1);
+    tourTimer += deltaTime;
+    
+    // Calculate current step
+    const newStep = Math.floor(tourTimer / TOUR_STEP_DURATION);
+    
+    if (newStep !== tourStep && newStep < services.length) {
+      tourStep = newStep;
+      activateService(tourStep, true);
+    }
+    
+    // End tour after all services shown
+    if (tourTimer >= TOUR_TOTAL_DURATION) {
+      tourActive = false;
+      console.log('✅ Tour complete');
+    }
+  }
+
+  function cancelTour() {
+    if (tourActive) {
+      tourActive = false;
+      console.log('⏸️ Tour cancelled by user');
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // SERVICE ACTIVATION
+  // ═══════════════════════════════════════════════════════════
+  function activateService(index, fromTour = false) {
+    if (index < 0 || index >= services.length) return;
+    
+    activeServiceIndex = index;
+    lineAnimProgress = 0; // Reset line animation
     
     // Update progress dots
-    progressDots.forEach((dot, index) => {
-      dot.classList.toggle('active', index === currentServiceIndex);
+    progressDots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === index);
     });
     
     // Update detail panel
-    updateDetailPanel(currentServiceIndex);
+    updateDetailPanel(index);
     
-    // Update camera
-    updateCamera(currentServiceIndex, scrollProgress);
-    
-    // Update parallax grid
-    gridBg.style.transform = `translateY(${scrollProgress * 100}px)`;
+    if (!fromTour) {
+      cancelTour();
+    }
   }
 
-  window.addEventListener('scroll', updateScrollProgress);
-  updateScrollProgress();
-
-  // ═══════════════════════════════════════════════════════════
-  // CAMERA CONTROL
-  // ═══════════════════════════════════════════════════════════
-  function updateCamera(serviceIndex, progress) {
-    if (services.length === 0) return;
-    
-    const service = services[serviceIndex];
-    const stepProgress = (progress * services.length) - serviceIndex;
-    
-    // Zoom in on active service
-    const targetZoom = 1 + (stepProgress * 0.5);
-    cameraZoom += (targetZoom - cameraZoom) * 0.1;
-    
-    // Pan camera to service
-    const serviceAngle = (service.angle + orbitRotation) * Math.PI / 180;
-    const targetX = Math.cos(serviceAngle) * service.radius * 0.3;
-    const targetY = Math.sin(serviceAngle) * service.radius * 0.3;
-    
-    cameraOffsetX += (targetX - cameraOffsetX) * 0.1;
-    cameraOffsetY += (targetY - cameraOffsetY) * 0.1;
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // DETAIL PANEL UPDATE
-  // ═══════════════════════════════════════════════════════════
   function updateDetailPanel(index) {
     if (index < 0 || index >= services.length) {
       detailPanel.classList.remove('active');
@@ -363,80 +396,166 @@
     
     const service = services[index];
     
-    document.getElementById('panel-name').textContent = service.name;
-    document.getElementById('panel-desc').textContent = service.desc;
+    // Crossfade effect
+    detailPanel.style.opacity = '0';
     
-    const bulletsList = document.getElementById('panel-bullets');
-    bulletsList.innerHTML = '';
-    
-    if (service.bullets) {
-      const bullets = service.bullets.split('\n').filter(b => b.trim());
-      bullets.forEach(bullet => {
-        const li = document.createElement('li');
-        li.textContent = bullet.trim();
-        bulletsList.appendChild(li);
-      });
-    }
+    setTimeout(() => {
+      document.getElementById('panel-name').textContent = service.name;
+      document.getElementById('panel-desc').textContent = service.desc;
+      
+      const bulletsList = document.getElementById('panel-bullets');
+      bulletsList.innerHTML = '';
+      
+      if (service.bullets) {
+        const bullets = service.bullets.split('\n').filter(b => b.trim());
+        bullets.forEach(bullet => {
+          const li = document.createElement('li');
+          li.textContent = bullet.trim();
+          bulletsList.appendChild(li);
+        });
+      }
+      
+      detailPanel.style.opacity = '1';
+    }, 200);
     
     detailPanel.classList.add('active');
   }
 
   // ═══════════════════════════════════════════════════════════
+  // MOUSE PARALLAX
+  // ═══════════════════════════════════════════════════════════
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function updateParallax() {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    
+    const targetParallaxX = (mouseX - centerX) / centerX * -10; // Max 10px offset
+    const targetParallaxY = (mouseY - centerY) / centerY * -10;
+    
+    // Smooth lerp
+    parallaxX += (targetParallaxX - parallaxX) * 0.1;
+    parallaxY += (targetParallaxY - parallaxY) * 0.1;
+    
+    // Apply to grid background
+    gridBg.style.transform = `translate(${parallaxX}px, ${parallaxY}px)`;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // INTERACTION HANDLERS
+  // ═══════════════════════════════════════════════════════════
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+    
+    // Check if click is on any service node
+    services.forEach((service, index) => {
+      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
+      const nodeX = centerNode.x + Math.cos(angle) * service.radius + parallaxX;
+      const nodeY = centerNode.y + Math.sin(angle) * service.radius + parallaxY;
+      
+      const distance = Math.hypot(clickX - nodeX, clickY - nodeY);
+      
+      if (distance < service.size * 2) {
+        activateService(index);
+      }
+    });
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hoverX = e.clientX - rect.left;
+    const hoverY = e.clientY - rect.top;
+    
+    let hovering = false;
+    
+    services.forEach((service, index) => {
+      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
+      const nodeX = centerNode.x + Math.cos(angle) * service.radius + parallaxX;
+      const nodeY = centerNode.y + Math.sin(angle) * service.radius + parallaxY;
+      
+      const distance = Math.hypot(hoverX - nodeX, hoverY - nodeY);
+      
+      if (distance < service.size * 2) {
+        hovering = true;
+        canvas.style.cursor = 'pointer';
+      }
+    });
+    
+    if (!hovering) {
+      canvas.style.cursor = 'default';
+    }
+  });
+
+  // ═══════════════════════════════════════════════════════════
   // DRAWING FUNCTIONS
   // ═══════════════════════════════════════════════════════════
-  function drawNode(x, y, size, color, label, isActive = false) {
-    // Outer glow
+  function drawNode(x, y, size, color, label, isActive = false, glowIntensity = 1) {
+    // Glow effect
+    const glowSize = isActive ? 40 : 20;
+    ctx.shadowBlur = glowSize * glowIntensity;
+    ctx.shadowColor = color;
+    
+    // Outer ring (active state)
     if (isActive) {
-      ctx.shadowBlur = 30;
-      ctx.shadowColor = color;
-    } else {
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 2, 0, Math.PI * 2);
+      ctx.stroke();
     }
     
-    // Node circle
+    // Main node
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(x, y, size * (isActive ? 1.5 : 1), 0, Math.PI * 2);
+    ctx.arc(x, y, size * (isActive ? 1.3 : 1), 0, Math.PI * 2);
     ctx.fill();
     
     // Inner core
     ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.beginPath();
     ctx.arc(x, y, size * 0.4, 0, Math.PI * 2);
     ctx.fill();
     
     // Label
     if (label) {
-      ctx.font = `${isActive ? '700' : '600'} ${isActive ? '16px' : '14px'} sans-serif`;
+      ctx.font = `${isActive ? '700' : '600'} ${isActive ? '15px' : '13px'} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
       ctx.fillStyle = isActive ? '#ffffff' : '#a0a0b0';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.shadowBlur = isActive ? 10 : 0;
+      ctx.shadowColor = color;
       ctx.fillText(label, x, y + size + 25);
+      ctx.shadowBlur = 0;
     }
   }
 
   function drawConnection(x1, y1, x2, y2, color, progress = 1) {
+    if (progress <= 0) return;
+    
     const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
     gradient.addColorStop(0, color);
-    gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    gradient.addColorStop(1, 'rgba(99, 102, 241, 0.3)');
     
     ctx.strokeStyle = gradient;
-    ctx.lineWidth = 2;
-    ctx.shadowBlur = 10;
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 15;
     ctx.shadowColor = color;
     
-    // Animated line drawing
-    ctx.setLineDash([5, 5]);
-    ctx.lineDashOffset = -Date.now() / 50;
-    
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
+    // Animated dashes
+    ctx.setLineDash([10, 10]);
+    ctx.lineDashOffset = -Date.now() / 30;
     
     const currentX = x1 + (x2 - x1) * progress;
     const currentY = y1 + (y2 - y1) * progress;
     
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
     ctx.lineTo(currentX, currentY);
     ctx.stroke();
     
@@ -447,44 +566,76 @@
   // ═══════════════════════════════════════════════════════════
   // MAIN ANIMATION LOOP
   // ═══════════════════════════════════════════════════════════
-  function animate() {
+  let lastTime = performance.now();
+  
+  function animate(currentTime) {
+    const deltaTime = (currentTime - lastTime) / 1000; // Convert to seconds
+    lastTime = currentTime;
+    
+    // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    // Slow orbital rotation
-    orbitRotation += 0.1;
+    // Update systems
+    orbitRotation += ORBIT_SPEED; // Continuous orbit
+    if (orbitRotation >= 360) orbitRotation -= 360;
     
-    // Apply camera transform
+    updateTour(deltaTime);
+    updateParallax();
+    
+    // Animate line drawing
+    if (activeServiceIndex >= 0) {
+      lineAnimProgress = Math.min(1, lineAnimProgress + deltaTime * 2);
+    }
+    
+    // Apply parallax transform
     ctx.save();
-    ctx.translate(canvas.width / 2 - cameraOffsetX, canvas.height / 2 - cameraOffsetY);
-    ctx.scale(cameraZoom, cameraZoom);
-    ctx.translate(-canvas.width / 2, -canvas.height / 2);
-    
-    // Draw center node (Unbundl)
-    drawNode(centerNode.x, centerNode.y, centerNode.size, centerNode.color, 'UNBUNDL', false);
+    ctx.translate(parallaxX, parallaxY);
     
     // Draw orbit path
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
+    ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)';
     ctx.lineWidth = 1;
+    ctx.setLineDash([5, 15]);
     ctx.beginPath();
     ctx.arc(centerNode.x, centerNode.y, services[0]?.radius || 200, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // Draw center node
+    drawNode(centerNode.x, centerNode.y, centerNode.size, centerNode.color, 'UNBUNDL', false, 1);
     
     // Draw service nodes
     services.forEach((service, index) => {
-      const angle = (service.angle + orbitRotation) * Math.PI / 180;
+      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
       const x = centerNode.x + Math.cos(angle) * service.radius;
       const y = centerNode.y + Math.sin(angle) * service.radius;
       
-      const isActive = index === currentServiceIndex;
+      const isActive = index === activeServiceIndex;
       
-      // Draw connection to center
-      if (isActive) {
-        const connectionProgress = ((scrollProgress * services.length) - index);
-        drawConnection(centerNode.x, centerNode.y, x, y, service.color, Math.min(1, connectionProgress));
+      // Dim non-active nodes during tour
+      const opacity = (tourActive && !isActive) ? 0.5 : 1;
+      ctx.globalAlpha = opacity;
+      
+      // Pulsing glow effect (staggered timing)
+      const glowPulse = 0.7 + Math.sin(currentTime / 1000 + service.glowPhase) * 0.3;
+      
+      // Draw connection line to active service
+      if (isActive && lineAnimProgress > 0) {
+        ctx.globalAlpha = 1;
+        drawConnection(centerNode.x, centerNode.y, x, y, service.color, lineAnimProgress);
+        
+        // Line to detail panel (right side)
+        const panelX = canvas.width - 50;
+        const panelY = canvas.height / 2;
+        if (lineAnimProgress > 0.5) {
+          const panelProgress = (lineAnimProgress - 0.5) * 2;
+          drawConnection(x, y, panelX, panelY, service.color, panelProgress);
+        }
       }
       
       // Draw node
-      drawNode(x, y, service.size, service.color, service.name, isActive);
+      drawNode(x, y, service.size, service.color, service.name, isActive, glowPulse);
+      
+      ctx.globalAlpha = 1;
     });
     
     ctx.restore();
@@ -492,7 +643,8 @@
     requestAnimationFrame(animate);
   }
 
-  animate();
+  // Start animation
+  animate(performance.now());
 })();
 </script>
 
@@ -597,7 +749,7 @@
             "name": "Data, AI & Analytics",
             "description": "The numbers that matter, the insights that move the needle, and the AI that scales it all.",
             "bullets": "Custom analytics dashboards\nPredictive modeling & forecasting\nAI-powered optimization\nAttribution & incrementality testing",
-            "color": "#10b981"
+            "color": "#00ffaaff"
           }
         },
         {
