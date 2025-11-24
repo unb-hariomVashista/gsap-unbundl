@@ -1,188 +1,125 @@
 {% comment %}
-  Premium Services Section with 3D Effects
-  - 3D Tilt on Hover with cursor-following light
-  - Morphing gradient backgrounds
-  - Scroll-triggered animations
-  - Constellation line connections
-  - Parallax break section
+  Interactive Galaxy Services Section
+  Brand: Premium, Tech-Forward, Cosmic Theme
+  Features: 3D Tilt, SVG Morph Icons, AI Blob Backgrounds, Constellation Lines, Galaxy Parallax
 {% endcomment %}
 
 <style>
   :root {
-    --services-bg: #0a0a0f;
-    --services-card-bg: #1a1a2e;
-    --services-card-border: #2a2a3e;
-    --services-text: #ffffff;
-    --services-text-muted: #a0a0b0;
-    --services-accent: #6366f1;
-    --services-accent-glow: rgba(99, 102, 241, 0.3);
+    --galaxy-deep: #0a0118;
+    --galaxy-purple: #1a0b2e;
+    --galaxy-accent: #6366f1;
+    --galaxy-pink: #ec4899;
+    --galaxy-cyan: #06b6d4;
+    --galaxy-text: #ffffff;
+    --galaxy-text-muted: #a78bfa;
+    --galaxy-card-bg: rgba(26, 11, 46, 0.6);
+    --galaxy-card-border: rgba(139, 92, 246, 0.2);
   }
 
-  [data-theme="light"] {
-    --services-bg: #f8f9fa;
-    --services-card-bg: #ffffff;
-    --services-card-border: #e0e0e0;
-    --services-text: #1a1a2e;
-    --services-text-muted: #6b7280;
-  }
-
-  .services-3d-section {
-    background: var(--services-bg);
-    color: var(--services-text);
+  .galaxy-services {
+    background: linear-gradient(180deg, var(--galaxy-deep) 0%, var(--galaxy-purple) 50%, var(--galaxy-deep) 100%);
+    color: var(--galaxy-text);
     padding: {{ section.settings.padding_top }}px 0 0;
     position: relative;
     overflow: hidden;
   }
 
-  .services-container {
+  /* Ambient Background Stars */
+  .galaxy-stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .galaxy-container {
     max-width: {{ section.settings.container_width }}px;
     margin: 0 auto;
     padding: 0 2rem;
+    position: relative;
+    z-index: 1;
   }
 
-  .services-header {
+  /* Header */
+  .galaxy-header {
     text-align: center;
-    margin-bottom: 4rem;
+    margin-bottom: 5rem;
+    position: relative;
   }
 
-  .services-pretitle {
+  .galaxy-pretitle {
     font-size: 0.875rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--services-accent);
-    margin-bottom: 1rem;
+    letter-spacing: 0.15em;
+    background: linear-gradient(90deg, var(--galaxy-accent), var(--galaxy-pink), var(--galaxy-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    animation: shimmer 3s ease-in-out infinite;
   }
 
-  .services-title {
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .galaxy-title {
     font-size: {{ section.settings.title_size }}px;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    line-height: 1.2;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 0%, var(--galaxy-text-muted) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  .services-subtitle {
-    font-size: 1.125rem;
-    color: var(--services-text-muted);
-    max-width: 600px;
+  .galaxy-subtitle {
+    font-size: 1.25rem;
+    color: var(--galaxy-text-muted);
+    max-width: 700px;
     margin: 0 auto;
+    line-height: 1.6;
   }
 
-  /* Service Cards Grid */
-  .services-grid {
+  /* Services Grid */
+  .services-galaxy-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
-    margin-bottom: 6rem;
-    perspective: 1000px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+    margin-bottom: 8rem;
+    perspective: 1500px;
+    position: relative;
   }
 
   @media (min-width: 768px) {
-    .services-grid {
+    .services-galaxy-grid {
       grid-template-columns: repeat({{ section.settings.columns }}, 1fr);
     }
   }
 
-  .service-card {
-    position: relative;
-    background: var(--services-card-bg);
-    border: 1px solid var(--services-card-border);
-    border-radius: 1.5rem;
-    padding: 2.5rem;
-    transform-style: preserve-3d;
-    transition: transform 0.1s ease-out;
-    cursor: pointer;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  .service-card.visible {
-    animation: fadeInUp 0.6s ease-out forwards;
-  }
-
-  @keyframes fadeInUp {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Morphing Background */
-  .card-bg-morph {
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle at 50% 50%, var(--services-accent-glow), transparent 70%);
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    pointer-events: none;
-    animation: morphBackground 8s ease-in-out infinite;
-  }
-
-  @keyframes morphBackground {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(10%, -10%) scale(1.1); }
-    50% { transform: translate(-10%, 10%) scale(0.9); }
-    75% { transform: translate(5%, 5%) scale(1.05); }
-  }
-
-  .service-card:hover .card-bg-morph {
-    opacity: 1;
-  }
-
-  /* Cursor Light Effect */
-  .card-light {
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.4), transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    transform: translate(-50%, -50%);
-    mix-blend-mode: screen;
-  }
-
-  .service-card:hover .card-light {
-    opacity: 1;
-  }
-
-  /* Card Content */
-  .card-icon {
-    width: 64px;
-    height: 64px;
-    margin-bottom: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--services-accent), #8b5cf6);
-    border-radius: 1rem;
-    font-size: 2rem;
-    position: relative;
-    z-index: 1;
-  }
-
-  .card-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    position: relative;
-    z-index: 1;
-  }
-
-  .card-description {
-    color: var(--services-text-muted);
-    line-height: 1.6;
-    position: relative;
-    z-index: 1;
-  }
-
   /* Constellation Canvas */
-  #constellation-canvas {
+  #constellation-lines {
     position: absolute;
     top: 0;
     left: 0;
@@ -192,36 +129,246 @@
     z-index: 0;
   }
 
-  /* Parallax Break Section */
-  .parallax-break {
+  /* Service Card */
+  .galaxy-card {
     position: relative;
-    height: 400px;
+    background: var(--galaxy-card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--galaxy-card-border);
+    border-radius: 2rem;
+    padding: 3rem 2.5rem;
+    transform-style: preserve-3d;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
     overflow: hidden;
-    margin-top: 4rem;
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+    box-shadow: 0 10px 40px rgba(99, 102, 241, 0.1);
   }
 
-  .parallax-bg {
+  .galaxy-card.visible {
+    animation: cardReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes cardReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .galaxy-card:hover {
+    border-color: var(--galaxy-accent);
+    box-shadow: 
+      0 20px 60px rgba(99, 102, 241, 0.3),
+      0 0 40px rgba(236, 72, 153, 0.2);
+  }
+
+  /* AI Blob Background */
+  .blob-container {
     position: absolute;
-    top: -20%;
-    left: 0;
-    width: 100%;
-    height: 140%;
-    background: linear-gradient(180deg, var(--services-bg) 0%, #1a1a2e 50%, var(--services-bg) 100%);
-    will-change: transform;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+    filter: blur(40px);
   }
 
-  #neural-network-canvas {
+  .galaxy-card:hover .blob-container {
+    opacity: 1;
+  }
+
+  .blob {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    background: radial-gradient(circle, var(--galaxy-accent), var(--galaxy-pink));
+    animation: blobMorph 8s ease-in-out infinite;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes blobMorph {
+    0%, 100% {
+      border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+      transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    25% {
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      transform: translate(10%, -10%) rotate(90deg) scale(1.1);
+    }
+    50% {
+      border-radius: 30% 70% 50% 50% / 50% 60% 40% 60%;
+      transform: translate(-10%, 10%) rotate(180deg) scale(0.9);
+    }
+    75% {
+      border-radius: 70% 30% 60% 40% / 30% 70% 50% 50%;
+      transform: translate(5%, 5%) rotate(270deg) scale(1.05);
+    }
+  }
+
+  /* Holographic Glow */
+  .holo-glow {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.6;
+    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+      rgba(99, 102, 241, 0.3) 0%, 
+      transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    mix-blend-mode: screen;
   }
 
-  .parallax-content {
+  .galaxy-card:hover .holo-glow {
+    opacity: 1;
+  }
+
+  /* Icon Container with SVG Morph */
+  .card-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 2rem;
     position: relative;
     z-index: 1;
+  }
+
+  .card-icon-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--galaxy-accent), var(--galaxy-pink));
+    border-radius: 50%;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .galaxy-card:hover .card-icon-bg {
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    transform: rotate(180deg) scale(1.1);
+    box-shadow: 0 0 30px var(--galaxy-accent);
+  }
+
+  .card-icon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    z-index: 1;
+  }
+
+  .card-icon svg {
+    width: 40px;
+    height: 40px;
+    fill: white;
+    transition: all 0.4s ease;
+  }
+
+  .galaxy-card:hover .card-icon svg {
+    transform: scale(1.2) rotate(10deg);
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+  }
+
+  /* Card Content */
+  .card-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .card-headline {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--galaxy-text);
+    transition: color 0.3s ease;
+  }
+
+  .galaxy-card:hover .card-headline {
+    background: linear-gradient(90deg, var(--galaxy-accent), var(--galaxy-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card-microcopy {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--galaxy-text-muted);
+  }
+
+  /* Particle Ring on Hover */
+  .particle-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 120%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .galaxy-card:hover .particle-ring {
+    opacity: 1;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--galaxy-accent);
+    border-radius: 50%;
+    animation: orbit 4s linear infinite;
+  }
+
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+  }
+
+  /* Galaxy Parallax Break */
+  .galaxy-parallax-break {
+    position: relative;
+    height: 500px;
+    margin-top: 6rem;
+    overflow: hidden;
+  }
+
+  #galaxy-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .parallax-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, 
+      rgba(99, 102, 241, 0.2) 0%, 
+      transparent 70%);
+    will-change: transform;
+  }
+
+  .galaxy-cta-overlay {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -230,80 +377,120 @@
     padding: 2rem;
   }
 
-  .parallax-text {
-    font-size: 2.5rem;
-    font-weight: 700;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+  .galaxy-cta-text {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899, #06b6d4);
+    background-size: 300% 300%;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    animation: gradientShift 6s ease infinite;
   }
 
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Mobile Responsive */
   @media (max-width: 768px) {
-    .services-grid {
-      gap: 1.5rem;
-    }
-    
-    .service-card {
-      padding: 2rem;
+    .services-galaxy-grid {
+      gap: 2rem;
     }
 
-    .parallax-break {
-      height: 300px;
+    .galaxy-card {
+      padding: 2.5rem 2rem;
     }
 
-    .parallax-text {
-      font-size: 1.75rem;
+    .galaxy-parallax-break {
+      height: 350px;
+    }
+
+    .galaxy-cta-text {
+      font-size: 2rem;
+    }
+
+    .card-headline {
+      font-size: 1.5rem;
     }
   }
 </style>
 
-<section class="services-3d-section" id="services-{{ section.id }}">
-  <canvas id="constellation-canvas"></canvas>
-  
-  <div class="services-container">
-    <div class="services-header">
+<section class="galaxy-services" id="galaxy-{{ section.id }}">
+  <!-- Ambient Stars -->
+  <div class="galaxy-stars" id="stars-{{ section.id }}"></div>
+
+  <div class="galaxy-container">
+    <!-- Header -->
+    <div class="galaxy-header">
       {% if section.settings.pretitle != blank %}
-        <div class="services-pretitle">{{ section.settings.pretitle }}</div>
+        <div class="galaxy-pretitle">{{ section.settings.pretitle }}</div>
       {% endif %}
       
       {% if section.settings.title != blank %}
-        <h2 class="services-title">{{ section.settings.title }}</h2>
+        <h2 class="galaxy-title">{{ section.settings.title }}</h2>
       {% endif %}
       
       {% if section.settings.subtitle != blank %}
-        <p class="services-subtitle">{{ section.settings.subtitle }}</p>
+        <p class="galaxy-subtitle">{{ section.settings.subtitle }}</p>
       {% endif %}
     </div>
 
-    <div class="services-grid" id="services-grid-{{ section.id }}">
+    <!-- Services Grid -->
+    <div class="services-galaxy-grid" id="grid-{{ section.id }}">
+      <canvas id="constellation-lines"></canvas>
+
       {% for block in section.blocks %}
-        <div class="service-card" data-card-index="{{ forloop.index0 }}">
-          <div class="card-bg-morph"></div>
-          <div class="card-light"></div>
-          
-          {% if block.settings.icon != blank %}
-            <div class="card-icon">{{ block.settings.icon }}</div>
-          {% endif %}
-          
-          {% if block.settings.title != blank %}
-            <h3 class="card-title">{{ block.settings.title }}</h3>
-          {% endif %}
-          
-          {% if block.settings.description != blank %}
-            <p class="card-description">{{ block.settings.description }}</p>
-          {% endif %}
+        <div class="galaxy-card" data-card-index="{{ forloop.index0 }}">
+          <!-- AI Blob Background -->
+          <div class="blob-container">
+            <div class="blob"></div>
+          </div>
+
+          <!-- Holographic Glow -->
+          <div class="holo-glow"></div>
+
+          <!-- Particle Ring -->
+          <div class="particle-ring">
+            {% for i in (1..8) %}
+              <div class="particle" style="animation-delay: {{ i | times: 0.5 }}s;"></div>
+            {% endfor %}
+          </div>
+
+          <!-- Icon with SVG Morph -->
+          <div class="card-icon-wrapper">
+            <div class="card-icon-bg"></div>
+            <div class="card-icon">
+              {% if block.settings.icon_svg != blank %}
+                {{ block.settings.icon_svg }}
+              {% else %}
+                <span>{{ block.settings.icon_emoji | default: "🚀" }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="card-content">
+            {% if block.settings.headline != blank %}
+              <h3 class="card-headline">{{ block.settings.headline }}</h3>
+            {% endif %}
+            
+            {% if block.settings.microcopy != blank %}
+              <p class="card-microcopy">{{ block.settings.microcopy }}</p>
+            {% endif %}
+          </div>
         </div>
       {% endfor %}
     </div>
   </div>
 
-  <!-- Parallax Break -->
-  <div class="parallax-break" id="parallax-break-{{ section.id }}">
-    <div class="parallax-bg"></div>
-    <canvas id="neural-network-canvas"></canvas>
-    <div class="parallax-content">
-      <h3 class="parallax-text">{{ section.settings.parallax_text | default: "Powering Innovation" }}</h3>
+  <!-- Galaxy Parallax Break -->
+  <div class="galaxy-parallax-break" id="parallax-{{ section.id }}">
+    <canvas id="galaxy-canvas"></canvas>
+    <div class="parallax-layer"></div>
+    <div class="galaxy-cta-overlay">
+      <h3 class="galaxy-cta-text">{{ section.settings.parallax_text | default: "Ready to Launch?" }}</h3>
     </div>
   </div>
 </section>
@@ -311,45 +498,59 @@
 <script>
 (function() {
   const sectionId = '{{ section.id }}';
-  const grid = document.getElementById(`services-grid-${sectionId}`);
-  const cards = grid.querySelectorAll('.service-card');
-  const constellationCanvas = document.getElementById('constellation-canvas');
+  const grid = document.getElementById(`grid-${sectionId}`);
+  const cards = grid.querySelectorAll('.galaxy-card');
+  const constellationCanvas = document.getElementById('constellation-lines');
   const constellationCtx = constellationCanvas.getContext('2d');
-  const neuralCanvas = document.getElementById('neural-network-canvas');
-  const neuralCtx = neuralCanvas.getContext('2d');
-  const parallaxBg = document.querySelector(`#parallax-break-${sectionId} .parallax-bg`);
+  const galaxyCanvas = document.getElementById('galaxy-canvas');
+  const galaxyCtx = galaxyCanvas.getContext('2d');
+  const parallaxLayer = document.querySelector(`#parallax-${sectionId} .parallax-layer`);
 
-  // Resize canvases
+  // ═══════════════════════════════════════════════════════════
+  // 1. AMBIENT STARS GENERATION
+  // ═══════════════════════════════════════════════════════════
+  const starsContainer = document.getElementById(`stars-${sectionId}`);
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 100}%`;
+    star.style.animationDelay = `${Math.random() * 3}s`;
+    starsContainer.appendChild(star);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // 2. CANVAS SETUP
+  // ═══════════════════════════════════════════════════════════
   function resizeCanvases() {
     constellationCanvas.width = grid.offsetWidth;
     constellationCanvas.height = grid.offsetHeight;
-    
-    neuralCanvas.width = window.innerWidth;
-    neuralCanvas.height = 400;
+    galaxyCanvas.width = window.innerWidth;
+    galaxyCanvas.height = 500;
   }
   resizeCanvases();
   window.addEventListener('resize', resizeCanvases);
 
   // ═══════════════════════════════════════════════════════════
-  // 1. SCROLL-TRIGGERED FADE + RISE ANIMATION
+  // 3. SCROLL-TRIGGERED CARD REVEAL
   // ═══════════════════════════════════════════════════════════
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry, index) => {
       if (entry.isIntersecting) {
         setTimeout(() => {
           entry.target.classList.add('visible');
-        }, index * 100);
+        }, index * 150);
       }
     });
-  }, { threshold: 0.1 });
+  }, { threshold: 0.2 });
 
   cards.forEach(card => observer.observe(card));
 
   // ═══════════════════════════════════════════════════════════
-  // 2. 3D TILT ON HOVER + CURSOR LIGHT
+  // 4. 3D TILT + HOLOGRAPHIC GLOW
   // ═══════════════════════════════════════════════════════════
   cards.forEach(card => {
-    const light = card.querySelector('.card-light');
+    const holoGlow = card.querySelector('.holo-glow');
     
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
@@ -359,23 +560,25 @@
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
       
-      const rotateX = ((y - centerY) / centerY) * -10;
-      const rotateY = ((x - centerX) / centerX) * 10;
+      const rotateX = ((y - centerY) / centerY) * -12;
+      const rotateY = ((x - centerX) / centerX) * 12;
       
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+      card.style.transform = `perspective(1500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
       
-      // Move light to cursor
-      light.style.left = `${x}px`;
-      light.style.top = `${y}px`;
+      // Update holographic glow position
+      const mouseXPercent = (x / rect.width) * 100;
+      const mouseYPercent = (y / rect.height) * 100;
+      holoGlow.style.setProperty('--mouse-x', `${mouseXPercent}%`);
+      holoGlow.style.setProperty('--mouse-y', `${mouseYPercent}%`);
     });
     
     card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      card.style.transform = 'perspective(1500px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
     });
 
     // Mobile tap effect
     card.addEventListener('touchstart', () => {
-      card.style.transform = 'scale(0.98)';
+      card.style.transform = 'scale(0.97)';
     });
     
     card.addEventListener('touchend', () => {
@@ -384,26 +587,30 @@
   });
 
   // ═══════════════════════════════════════════════════════════
-  // 3. CONSTELLATION LINE CONNECTIONS
+  // 5. CONSTELLATION LINE ANIMATION
   // ═══════════════════════════════════════════════════════════
+  let lineProgress = 0;
+  
   function drawConstellations() {
     constellationCtx.clearRect(0, 0, constellationCanvas.width, constellationCanvas.height);
     
-    const visibleCards = Array.from(cards).filter(card => {
-      const rect = card.getBoundingClientRect();
-      return rect.top < window.innerHeight && rect.bottom > 0;
-    });
-
+    const visibleCards = Array.from(cards).filter(card => card.classList.contains('visible'));
     if (visibleCards.length < 2) return;
 
-    constellationCtx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
-    constellationCtx.lineWidth = 1;
+    const gradient = constellationCtx.createLinearGradient(0, 0, constellationCanvas.width, 0);
+    gradient.addColorStop(0, 'rgba(99, 102, 241, 0.6)');
+    gradient.addColorStop(0.5, 'rgba(236, 72, 153, 0.6)');
+    gradient.addColorStop(1, 'rgba(6, 182, 212, 0.6)');
+    
+    constellationCtx.strokeStyle = gradient;
+    constellationCtx.lineWidth = 2;
+    constellationCtx.shadowBlur = 10;
+    constellationCtx.shadowColor = 'rgba(99, 102, 241, 0.5)';
 
     for (let i = 0; i < visibleCards.length; i++) {
       for (let j = i + 1; j < visibleCards.length; j++) {
         const card1 = visibleCards[i].getBoundingClientRect();
         const card2 = visibleCards[j].getBoundingClientRect();
-        
         const gridRect = grid.getBoundingClientRect();
         
         const x1 = card1.left + card1.width / 2 - gridRect.left;
@@ -413,21 +620,34 @@
         
         const distance = Math.hypot(x2 - x1, y2 - y1);
         
-        if (distance < 400) {
+        if (distance < 500) {
+          const progress = Math.min(lineProgress / 100, 1);
+          const currentX = x1 + (x2 - x1) * progress;
+          const currentY = y1 + (y2 - y1) * progress;
+          
           constellationCtx.beginPath();
           constellationCtx.moveTo(x1, y1);
-          constellationCtx.lineTo(x2, y2);
+          constellationCtx.lineTo(currentX, currentY);
           constellationCtx.stroke();
+          
+          // Draw node dots
+          constellationCtx.fillStyle = 'rgba(99, 102, 241, 0.8)';
+          constellationCtx.beginPath();
+          constellationCtx.arc(x1, y1, 4, 0, Math.PI * 2);
+          constellationCtx.fill();
         }
       }
     }
+    
+    lineProgress += 2;
+    if (lineProgress > 100) lineProgress = 0;
   }
 
   let constellationInterval;
   const constellationObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        constellationInterval = setInterval(drawConstellations, 100);
+        constellationInterval = setInterval(drawConstellations, 30);
       } else {
         clearInterval(constellationInterval);
       }
@@ -436,88 +656,66 @@
   constellationObserver.observe(grid);
 
   // ═══════════════════════════════════════════════════════════
-  // 4. NEURAL NETWORK PARALLAX BACKGROUND
+  // 6. GALAXY PARALLAX WITH PARTICLES
   // ═══════════════════════════════════════════════════════════
-  class NeuralNetwork {
+  class GalaxyParticle {
     constructor() {
-      this.nodes = [];
-      this.connections = [];
-      this.init();
-    }
-
-    init() {
-      const nodeCount = 30;
-      for (let i = 0; i < nodeCount; i++) {
-        this.nodes.push({
-          x: Math.random() * neuralCanvas.width,
-          y: Math.random() * neuralCanvas.height,
-          vx: (Math.random() - 0.5) * 0.5,
-          vy: (Math.random() - 0.5) * 0.5,
-          radius: Math.random() * 2 + 1
-        });
-      }
+      this.x = Math.random() * galaxyCanvas.width;
+      this.y = Math.random() * galaxyCanvas.height;
+      this.size = Math.random() * 3 + 1;
+      this.speedX = (Math.random() - 0.5) * 0.5;
+      this.speedY = (Math.random() - 0.5) * 0.5;
+      this.color = `hsl(${Math.random() * 60 + 240}, 70%, ${Math.random() * 30 + 50}%)`;
     }
 
     update() {
-      this.nodes.forEach(node => {
-        node.x += node.vx;
-        node.y += node.vy;
+      this.x += this.speedX;
+      this.y += this.speedY;
 
-        if (node.x < 0 || node.x > neuralCanvas.width) node.vx *= -1;
-        if (node.y < 0 || node.y > neuralCanvas.height) node.vy *= -1;
-      });
+      if (this.x < 0 || this.x > galaxyCanvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > galaxyCanvas.height) this.speedY *= -1;
     }
 
     draw() {
-      neuralCtx.clearRect(0, 0, neuralCanvas.width, neuralCanvas.height);
-
-      // Draw connections
-      neuralCtx.strokeStyle = 'rgba(99, 102, 241, 0.15)';
-      neuralCtx.lineWidth = 0.5;
-
-      for (let i = 0; i < this.nodes.length; i++) {
-        for (let j = i + 1; j < this.nodes.length; j++) {
-          const dx = this.nodes[i].x - this.nodes[j].x;
-          const dy = this.nodes[i].y - this.nodes[j].y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < 150) {
-            neuralCtx.beginPath();
-            neuralCtx.moveTo(this.nodes[i].x, this.nodes[i].y);
-            neuralCtx.lineTo(this.nodes[j].x, this.nodes[j].y);
-            neuralCtx.stroke();
-          }
-        }
-      }
-
-      // Draw nodes
-      this.nodes.forEach(node => {
-        neuralCtx.fillStyle = 'rgba(99, 102, 241, 0.6)';
-        neuralCtx.beginPath();
-        neuralCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-        neuralCtx.fill();
-      });
-    }
-
-    animate() {
-      this.update();
-      this.draw();
-      requestAnimationFrame(() => this.animate());
+      galaxyCtx.fillStyle = this.color;
+      galaxyCtx.shadowBlur = 15;
+      galaxyCtx.shadowColor = this.color;
+      galaxyCtx.beginPath();
+      galaxyCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      galaxyCtx.fill();
     }
   }
 
-  const neuralNetwork = new NeuralNetwork();
-  neuralNetwork.animate();
+  const particles = [];
+  for (let i = 0; i < 80; i++) {
+    particles.push(new GalaxyParticle());
+  }
+
+  function animateGalaxy() {
+    galaxyCtx.fillStyle = 'rgba(10, 1, 24, 0.1)';
+    galaxyCtx.fillRect(0, 0, galaxyCanvas.width, galaxyCanvas.height);
+
+    particles.forEach(particle => {
+      particle.update();
+      particle.draw();
+    });
+
+    requestAnimationFrame(animateGalaxy);
+  }
+  animateGalaxy();
 
   // Parallax scroll effect
   window.addEventListener('scroll', () => {
     const scrolled = window.pageYOffset;
-    const parallaxSection = document.getElementById(`parallax-break-${sectionId}`);
-    const rect = parallaxSection.getBoundingClientRect();
+    const parallaxSection = document.getElementById(`parallax-${sectionId}`);
     
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      const offset = (scrolled - parallaxSection.offsetTop) * 0.5;
-      parallaxBg.style.transform = `translateY(${offset}px)`;
+    if (parallaxSection) {
+      const rect = parallaxSection.getBoundingClientRect();
+      
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        const offset = (scrolled - parallaxSection.offsetTop) * 0.3;
+        parallaxLayer.style.transform = `translateY(${offset}px)`;
+      }
     }
   });
 })();
@@ -525,7 +723,7 @@
 
 {% schema %}
 {
-  "name": "Services 3D",
+  "name": "Galaxy Services",
   "settings": [
     {
       "type": "header",
@@ -539,7 +737,7 @@
       "step": 4,
       "unit": "px",
       "label": "Padding Top",
-      "default": 80
+      "default": 100
     },
     {
       "type": "range",
@@ -549,7 +747,7 @@
       "step": 50,
       "unit": "px",
       "label": "Container Width",
-      "default": 1200
+      "default": 1400
     },
     {
       "type": "range",
@@ -562,35 +760,35 @@
     },
     {
       "type": "header",
-      "content": "Header"
+      "content": "Header Content"
     },
     {
       "type": "text",
       "id": "pretitle",
       "label": "Pretitle",
-      "default": "Our Services"
+      "default": "🪐 Services"
     },
     {
       "type": "text",
       "id": "title",
       "label": "Title",
-      "default": "What We Offer"
+      "default": "Interactive Galaxy"
     },
     {
       "type": "range",
       "id": "title_size",
-      "min": 24,
-      "max": 72,
+      "min": 32,
+      "max": 80,
       "step": 2,
       "unit": "px",
       "label": "Title Size",
-      "default": 48
+      "default": 56
     },
     {
       "type": "textarea",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Cutting-edge solutions powered by advanced technology"
+      "default": "From growth marketing to creative and commerce, we do it all. Strategically. Seamlessly."
     },
     {
       "type": "header",
@@ -599,8 +797,8 @@
     {
       "type": "text",
       "id": "parallax_text",
-      "label": "Parallax Text",
-      "default": "Powering Innovation"
+      "label": "Parallax CTA Text",
+      "default": "Ready to Launch?"
     }
   ],
   "blocks": [
@@ -610,51 +808,82 @@
       "settings": [
         {
           "type": "text",
-          "id": "icon",
-          "label": "Icon (Emoji or Symbol)",
-          "default": "🚀"
+          "id": "icon_emoji",
+          "label": "Icon (Emoji)",
+          "default": "🚀",
+          "info": "Use emoji or leave blank to use SVG"
+        },
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "Icon (SVG Code)",
+          "info": "Paste SVG code for animated icon morph"
         },
         {
           "type": "text",
-          "id": "title",
-          "label": "Title",
+          "id": "headline",
+          "label": "Headline",
           "default": "Service Title"
         },
         {
           "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Description of the service offering and its benefits."
+          "id": "microcopy",
+          "label": "Microcopy",
+          "default": "Brief description of the service and its strategic value."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Services 3D",
+      "name": "Galaxy Services",
       "blocks": [
         {
           "type": "service",
           "settings": {
-            "icon": "🎨",
-            "title": "Design Excellence",
-            "description": "Crafting beautiful, user-centric experiences that captivate and convert."
+            "icon_emoji": "🎯",
+            "headline": "Growth Marketing",
+            "microcopy": "Data-driven strategies that scale your brand and maximize ROI across all channels."
           }
         },
         {
           "type": "service",
           "settings": {
-            "icon": "⚡",
-            "title": "Performance Optimization",
-            "description": "Lightning-fast solutions engineered for maximum efficiency and scale."
+            "icon_emoji": "✨",
+            "headline": "Creative Excellence",
+            "microcopy": "Award-winning design and content that captivates audiences and drives engagement."
           }
         },
         {
           "type": "service",
           "settings": {
-            "icon": "🔒",
-            "title": "Security First",
-            "description": "Enterprise-grade security protocols protecting your data and users."
+            "icon_emoji": "🛒",
+            "headline": "Commerce Solutions",
+            "microcopy": "End-to-end e-commerce experiences optimized for conversion and customer delight."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "📊",
+            "headline": "Analytics & Insights",
+            "microcopy": "Advanced analytics and AI-powered insights to inform every strategic decision."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🔧",
+            "headline": "Technical Innovation",
+            "microcopy": "Cutting-edge development and integrations that future-proof your tech stack."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon_emoji": "🌐",
+            "headline": "Brand Strategy",
+            "microcopy": "Holistic brand positioning and messaging that resonates with your target audience."
           }
         }
       ]
