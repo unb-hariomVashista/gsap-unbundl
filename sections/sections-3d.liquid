@@ -1,0 +1,664 @@
+{% comment %}
+  Premium Services Section with 3D Effects
+  - 3D Tilt on Hover with cursor-following light
+  - Morphing gradient backgrounds
+  - Scroll-triggered animations
+  - Constellation line connections
+  - Parallax break section
+{% endcomment %}
+
+<style>
+  :root {
+    --services-bg: #0a0a0f;
+    --services-card-bg: #1a1a2e;
+    --services-card-border: #2a2a3e;
+    --services-text: #ffffff;
+    --services-text-muted: #a0a0b0;
+    --services-accent: #6366f1;
+    --services-accent-glow: rgba(99, 102, 241, 0.3);
+  }
+
+  [data-theme="light"] {
+    --services-bg: #f8f9fa;
+    --services-card-bg: #ffffff;
+    --services-card-border: #e0e0e0;
+    --services-text: #1a1a2e;
+    --services-text-muted: #6b7280;
+  }
+
+  .services-3d-section {
+    background: var(--services-bg);
+    color: var(--services-text);
+    padding: {{ section.settings.padding_top }}px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .services-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .services-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .services-pretitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--services-accent);
+    margin-bottom: 1rem;
+  }
+
+  .services-title {
+    font-size: {{ section.settings.title_size }}px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .services-subtitle {
+    font-size: 1.125rem;
+    color: var(--services-text-muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Service Cards Grid */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 6rem;
+    perspective: 1000px;
+  }
+
+  @media (min-width: 768px) {
+    .services-grid {
+      grid-template-columns: repeat({{ section.settings.columns }}, 1fr);
+    }
+  }
+
+  .service-card {
+    position: relative;
+    background: var(--services-card-bg);
+    border: 1px solid var(--services-card-border);
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out;
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .service-card.visible {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Morphing Background */
+  .card-bg-morph {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, var(--services-accent-glow), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    animation: morphBackground 8s ease-in-out infinite;
+  }
+
+  @keyframes morphBackground {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(10%, -10%) scale(1.1); }
+    50% { transform: translate(-10%, 10%) scale(0.9); }
+    75% { transform: translate(5%, 5%) scale(1.05); }
+  }
+
+  .service-card:hover .card-bg-morph {
+    opacity: 1;
+  }
+
+  /* Cursor Light Effect */
+  .card-light {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.4), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+
+  .service-card:hover .card-light {
+    opacity: 1;
+  }
+
+  /* Card Content */
+  .card-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--services-accent), #8b5cf6);
+    border-radius: 1rem;
+    font-size: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-description {
+    color: var(--services-text-muted);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Constellation Canvas */
+  #constellation-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Parallax Break Section */
+  .parallax-break {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+    margin-top: 4rem;
+  }
+
+  .parallax-bg {
+    position: absolute;
+    top: -20%;
+    left: 0;
+    width: 100%;
+    height: 140%;
+    background: linear-gradient(180deg, var(--services-bg) 0%, #1a1a2e 50%, var(--services-bg) 100%);
+    will-change: transform;
+  }
+
+  #neural-network-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+  }
+
+  .parallax-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .parallax-text {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  @media (max-width: 768px) {
+    .services-grid {
+      gap: 1.5rem;
+    }
+    
+    .service-card {
+      padding: 2rem;
+    }
+
+    .parallax-break {
+      height: 300px;
+    }
+
+    .parallax-text {
+      font-size: 1.75rem;
+    }
+  }
+</style>
+
+<section class="services-3d-section" id="services-{{ section.id }}">
+  <canvas id="constellation-canvas"></canvas>
+  
+  <div class="services-container">
+    <div class="services-header">
+      {% if section.settings.pretitle != blank %}
+        <div class="services-pretitle">{{ section.settings.pretitle }}</div>
+      {% endif %}
+      
+      {% if section.settings.title != blank %}
+        <h2 class="services-title">{{ section.settings.title }}</h2>
+      {% endif %}
+      
+      {% if section.settings.subtitle != blank %}
+        <p class="services-subtitle">{{ section.settings.subtitle }}</p>
+      {% endif %}
+    </div>
+
+    <div class="services-grid" id="services-grid-{{ section.id }}">
+      {% for block in section.blocks %}
+        <div class="service-card" data-card-index="{{ forloop.index0 }}">
+          <div class="card-bg-morph"></div>
+          <div class="card-light"></div>
+          
+          {% if block.settings.icon != blank %}
+            <div class="card-icon">{{ block.settings.icon }}</div>
+          {% endif %}
+          
+          {% if block.settings.title != blank %}
+            <h3 class="card-title">{{ block.settings.title }}</h3>
+          {% endif %}
+          
+          {% if block.settings.description != blank %}
+            <p class="card-description">{{ block.settings.description }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Parallax Break -->
+  <div class="parallax-break" id="parallax-break-{{ section.id }}">
+    <div class="parallax-bg"></div>
+    <canvas id="neural-network-canvas"></canvas>
+    <div class="parallax-content">
+      <h3 class="parallax-text">{{ section.settings.parallax_text | default: "Powering Innovation" }}</h3>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const sectionId = '{{ section.id }}';
+  const grid = document.getElementById(`services-grid-${sectionId}`);
+  const cards = grid.querySelectorAll('.service-card');
+  const constellationCanvas = document.getElementById('constellation-canvas');
+  const constellationCtx = constellationCanvas.getContext('2d');
+  const neuralCanvas = document.getElementById('neural-network-canvas');
+  const neuralCtx = neuralCanvas.getContext('2d');
+  const parallaxBg = document.querySelector(`#parallax-break-${sectionId} .parallax-bg`);
+
+  // Resize canvases
+  function resizeCanvases() {
+    constellationCanvas.width = grid.offsetWidth;
+    constellationCanvas.height = grid.offsetHeight;
+    
+    neuralCanvas.width = window.innerWidth;
+    neuralCanvas.height = 400;
+  }
+  resizeCanvases();
+  window.addEventListener('resize', resizeCanvases);
+
+  // ═══════════════════════════════════════════════════════════
+  // 1. SCROLL-TRIGGERED FADE + RISE ANIMATION
+  // ═══════════════════════════════════════════════════════════
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, index) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, index * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(card => observer.observe(card));
+
+  // ═══════════════════════════════════════════════════════════
+  // 2. 3D TILT ON HOVER + CURSOR LIGHT
+  // ═══════════════════════════════════════════════════════════
+  cards.forEach(card => {
+    const light = card.querySelector('.card-light');
+    
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      const rotateX = ((y - centerY) / centerY) * -10;
+      const rotateY = ((x - centerX) / centerX) * 10;
+      
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+      
+      // Move light to cursor
+      light.style.left = `${x}px`;
+      light.style.top = `${y}px`;
+    });
+    
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    });
+
+    // Mobile tap effect
+    card.addEventListener('touchstart', () => {
+      card.style.transform = 'scale(0.98)';
+    });
+    
+    card.addEventListener('touchend', () => {
+      card.style.transform = 'scale(1)';
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════
+  // 3. CONSTELLATION LINE CONNECTIONS
+  // ═══════════════════════════════════════════════════════════
+  function drawConstellations() {
+    constellationCtx.clearRect(0, 0, constellationCanvas.width, constellationCanvas.height);
+    
+    const visibleCards = Array.from(cards).filter(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.top < window.innerHeight && rect.bottom > 0;
+    });
+
+    if (visibleCards.length < 2) return;
+
+    constellationCtx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
+    constellationCtx.lineWidth = 1;
+
+    for (let i = 0; i < visibleCards.length; i++) {
+      for (let j = i + 1; j < visibleCards.length; j++) {
+        const card1 = visibleCards[i].getBoundingClientRect();
+        const card2 = visibleCards[j].getBoundingClientRect();
+        
+        const gridRect = grid.getBoundingClientRect();
+        
+        const x1 = card1.left + card1.width / 2 - gridRect.left;
+        const y1 = card1.top + card1.height / 2 - gridRect.top;
+        const x2 = card2.left + card2.width / 2 - gridRect.left;
+        const y2 = card2.top + card2.height / 2 - gridRect.top;
+        
+        const distance = Math.hypot(x2 - x1, y2 - y1);
+        
+        if (distance < 400) {
+          constellationCtx.beginPath();
+          constellationCtx.moveTo(x1, y1);
+          constellationCtx.lineTo(x2, y2);
+          constellationCtx.stroke();
+        }
+      }
+    }
+  }
+
+  let constellationInterval;
+  const constellationObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        constellationInterval = setInterval(drawConstellations, 100);
+      } else {
+        clearInterval(constellationInterval);
+      }
+    });
+  });
+  constellationObserver.observe(grid);
+
+  // ═══════════════════════════════════════════════════════════
+  // 4. NEURAL NETWORK PARALLAX BACKGROUND
+  // ═══════════════════════════════════════════════════════════
+  class NeuralNetwork {
+    constructor() {
+      this.nodes = [];
+      this.connections = [];
+      this.init();
+    }
+
+    init() {
+      const nodeCount = 30;
+      for (let i = 0; i < nodeCount; i++) {
+        this.nodes.push({
+          x: Math.random() * neuralCanvas.width,
+          y: Math.random() * neuralCanvas.height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5,
+          radius: Math.random() * 2 + 1
+        });
+      }
+    }
+
+    update() {
+      this.nodes.forEach(node => {
+        node.x += node.vx;
+        node.y += node.vy;
+
+        if (node.x < 0 || node.x > neuralCanvas.width) node.vx *= -1;
+        if (node.y < 0 || node.y > neuralCanvas.height) node.vy *= -1;
+      });
+    }
+
+    draw() {
+      neuralCtx.clearRect(0, 0, neuralCanvas.width, neuralCanvas.height);
+
+      // Draw connections
+      neuralCtx.strokeStyle = 'rgba(99, 102, 241, 0.15)';
+      neuralCtx.lineWidth = 0.5;
+
+      for (let i = 0; i < this.nodes.length; i++) {
+        for (let j = i + 1; j < this.nodes.length; j++) {
+          const dx = this.nodes[i].x - this.nodes[j].x;
+          const dy = this.nodes[i].y - this.nodes[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 150) {
+            neuralCtx.beginPath();
+            neuralCtx.moveTo(this.nodes[i].x, this.nodes[i].y);
+            neuralCtx.lineTo(this.nodes[j].x, this.nodes[j].y);
+            neuralCtx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      this.nodes.forEach(node => {
+        neuralCtx.fillStyle = 'rgba(99, 102, 241, 0.6)';
+        neuralCtx.beginPath();
+        neuralCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        neuralCtx.fill();
+      });
+    }
+
+    animate() {
+      this.update();
+      this.draw();
+      requestAnimationFrame(() => this.animate());
+    }
+  }
+
+  const neuralNetwork = new NeuralNetwork();
+  neuralNetwork.animate();
+
+  // Parallax scroll effect
+  window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    const parallaxSection = document.getElementById(`parallax-break-${sectionId}`);
+    const rect = parallaxSection.getBoundingClientRect();
+    
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      const offset = (scrolled - parallaxSection.offsetTop) * 0.5;
+      parallaxBg.style.transform = `translateY(${offset}px)`;
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Services 3D",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Container Width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (Desktop)",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "text",
+      "id": "pretitle",
+      "label": "Pretitle",
+      "default": "Our Services"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "What We Offer"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size",
+      "default": 48
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Cutting-edge solutions powered by advanced technology"
+    },
+    {
+      "type": "header",
+      "content": "Parallax Break"
+    },
+    {
+      "type": "text",
+      "id": "parallax_text",
+      "label": "Parallax Text",
+      "default": "Powering Innovation"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (Emoji or Symbol)",
+          "default": "🚀"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Service Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Description of the service offering and its benefits."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Services 3D",
+      "blocks": [
+        {
+          "type": "service",
+          "settings": {
+            "icon": "🎨",
+            "title": "Design Excellence",
+            "description": "Crafting beautiful, user-centric experiences that captivate and convert."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "⚡",
+            "title": "Performance Optimization",
+            "description": "Lightning-fast solutions engineered for maximum efficiency and scale."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "🔒",
+            "title": "Security First",
+            "description": "Enterprise-grade security protocols protecting your data and users."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
