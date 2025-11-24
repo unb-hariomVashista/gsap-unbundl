@@ -202,6 +202,84 @@
         "blur_strength": 24
       }
     },
+    "sections_3d_GRCzLm": {
+      "type": "sections-3d",
+      "blocks": {
+        "service_LxcKUj": {
+          "type": "service",
+          "settings": {
+            "title": "Media Engine",
+            "pill": "Always-on",
+            "subcopy": "Performance marketing tuned like a trading desk, not a vanity dashboard.",
+            "bullets": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
+          }
+        },
+        "service_tfeebG": {
+          "type": "service",
+          "settings": {
+            "title": "Creative Lab",
+            "pill": "High Velocity",
+            "subcopy": "The lab where films, UGC and AI visuals are built to move metrics.",
+            "bullets": "Performance ads, reels, stories, display sets\nUGC / founder-led / influencer formats\nAI-assisted design + edit workflows\nCreative performance reports: hooks, frames, fatigue"
+          }
+        },
+        "service_Uj4A9P": {
+          "type": "service",
+          "settings": {
+            "title": "Brand & Strategy",
+            "pill": "Foundation",
+            "subcopy": "Positioning and GTM strategy that make every rupee of media work harder.",
+            "bullets": "Brand platforms, voice and messaging systems\nGo-to-market + campaign architecture\nCategory, competition & consumer mapping\nJourney / experience blueprints for web and media"
+          }
+        },
+        "service_eJJK4d": {
+          "type": "service",
+          "settings": {
+            "title": "Commerce & CX",
+            "pill": "Revenue Layer",
+            "subcopy": "Shopify, Amazon and flows designed to turn intent into repeat revenue.",
+            "bullets": "Shopify UX, custom sections and CRO experiments\nAmazon storefronts and content + ads sync\nHigh-intent landing pages & offer funnels\nCheckout, post-purchase and retention journeys"
+          }
+        },
+        "service_cx7AtH": {
+          "type": "service",
+          "settings": {
+            "title": "Data, AI & Analytics",
+            "pill": "Source of Truth",
+            "subcopy": "One clear picture of performance, plus AI that helps you act faster.",
+            "bullets": "Unified reporting for ads, commerce & CRM\nCohorts, LTV & retention dashboards\nAI copilots for insights, ideas and alerts\nIncrementality, experiments & leak detection"
+          }
+        },
+        "service_Pkeddg": {
+          "type": "service",
+          "settings": {
+            "title": "Tech & Automation",
+            "pill": "Infra",
+            "subcopy": "Internal tools and automations that make 'impossible timelines' possible.",
+            "bullets": "Custom apps & ops consoles (Raven-style)\nAPI integrations across your stack\nWorkflow automation for leads & reporting\nPrototyping with agents, scripts and LLM tools"
+          }
+        }
+      },
+      "block_order": [
+        "service_LxcKUj",
+        "service_tfeebG",
+        "service_Uj4A9P",
+        "service_eJJK4d",
+        "service_cx7AtH",
+        "service_Pkeddg"
+      ],
+      "disabled": true,
+      "name": "Unbundl Services Stack",
+      "settings": {
+        "padding_top": 120,
+        "padding_bottom": 120,
+        "container_width": 1400,
+        "eyebrow": "SERVICE STACK",
+        "title": "Your brand's growth team, unbundled into 6 engines",
+        "title_size": 56,
+        "subtitle": "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth."
+      }
+    },
     "custom_clients_list_k8QYdR": {
       "type": "custom_clients_list",
       "blocks": {
@@ -822,6 +900,7 @@
     "cs_user_interface_9MjLaW",
     "home3d_zJb3mU",
     "client_logo_marquee_Qbc9F9",
+    "sections_3d_GRCzLm",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
     "featured_collection",
