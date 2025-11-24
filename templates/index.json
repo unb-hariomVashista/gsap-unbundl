@@ -144,6 +144,60 @@
         "speed_bottom": 10
       }
     },
+    "sections_3d_B8YqQW": {
+      "type": "sections-3d",
+      "blocks": {
+        "service_dqQPQc": {
+          "type": "service",
+          "settings": {
+            "icon": "🚀",
+            "title": "Service Title",
+            "description": "Description of the service offering and its benefits."
+          }
+        },
+        "service_6BRGgX": {
+          "type": "service",
+          "settings": {
+            "icon": "🎨",
+            "title": "Design Excellence",
+            "description": "Crafting beautiful, user-centric experiences that captivate and convert."
+          }
+        },
+        "service_hYk7t7": {
+          "type": "service",
+          "settings": {
+            "icon": "⚡",
+            "title": "Performance Optimization",
+            "description": "Lightning-fast solutions engineered for maximum efficiency and scale."
+          }
+        },
+        "service_UMEpV4": {
+          "type": "service",
+          "settings": {
+            "icon": "🔒",
+            "title": "Security First",
+            "description": "Enterprise-grade security protocols protecting your data and users."
+          }
+        }
+      },
+      "block_order": [
+        "service_dqQPQc",
+        "service_6BRGgX",
+        "service_hYk7t7",
+        "service_UMEpV4"
+      ],
+      "name": "Services 3D",
+      "settings": {
+        "padding_top": 80,
+        "container_width": 1200,
+        "columns": 3,
+        "pretitle": "Our Services",
+        "title": "What We Offer",
+        "title_size": 48,
+        "subtitle": "Cutting-edge solutions powered by advanced technology",
+        "parallax_text": "Powering Innovation"
+      }
+    },
     "client_logo_marquee_Qbc9F9": {
       "type": "client-logo-marquee",
       "name": "Client Logo Marquee",
@@ -811,6 +865,7 @@
   "order": [
     "starlings_37Xk7D",
     "home3d_zJb3mU",
+    "sections_3d_B8YqQW",
     "client_logo_marquee_Qbc9F9",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
