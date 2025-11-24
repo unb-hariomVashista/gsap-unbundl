@@ -37,10 +37,8 @@
   
   <div class="starlings-sky">
     <canvas id="canvas-{{ section.id }}"></canvas>
-    <div class="sky-overlay"></div>
-  </div>
-
-  <div class="starlings-content">
+    <div class="sky-overlay">
+      <div class="starlings-content">
     <div class="hero-text-wrapper" style="
       text-align: {{ section.settings.text_alignment }};
     ">
@@ -75,6 +73,10 @@
       {% endif %}
     </div>
   </div>
+    </div>
+  </div>
+
+  
 </section>
 
 <style>
@@ -134,6 +136,7 @@
     inset: 0;
     background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 100%);
     pointer-events: none;
+    padding-top: 200px;
   }
 
   .starlings-content {
@@ -212,6 +215,9 @@
     .hero-cta {
       padding: 0.875rem 2rem;
       font-size: 0.9375rem;
+    }
+    .sky-overlay {
+      padding-top: 60px
     }
   }
 </style>
