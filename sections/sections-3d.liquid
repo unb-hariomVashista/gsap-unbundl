@@ -1,764 +1,677 @@
 {% comment %}
-  Unbundl Service Universe - Upgraded
-  Features: Continuous orbit, auto-guided tour, interactive hover/click, parallax depth, mobile stepper
+  Unbundl Services Stack
+  Clean white section with horizontal scrollable rail
+  Features: Wheel-to-horizontal scroll, active card expansion, 3D tilt, mobile vertical stack
 {% endcomment %}
 
 <style>
   :root {
-    --unbundl-void: #000000;
-    --unbundl-deep: #0a0118;
-    --unbundl-purple: #6366f1;
-    --unbundl-pink: #ec4899;
-    --unbundl-cyan: #06b6d4;
-    --unbundl-text: #ffffff;
-    --unbundl-text-dim: #a0a0b0;
-    --unbundl-glow: rgba(99, 102, 241, 0.6);
+    --unbundl-white: #FFFFFF;
+    --unbundl-deep: #030213;
+    --unbundl-muted: rgba(3, 2, 19, 0.6);
+    --unbundl-border: rgba(3, 2, 19, 0.08);
+    --unbundl-yellow: #FCD000;
+    --unbundl-blue: #030213;
+    --unbundl-gradient: linear-gradient(135deg, #030213 0%, #1e3a8a 100%);
   }
 
-  .constellation-wrapper {
+  .services-stack-section {
+    background: var(--unbundl-white);
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
     position: relative;
-    height: 400vh; /* 4x viewport for scroll-pinning */
-    background: var(--unbundl-void);
-  }
-
-  .constellation-canvas-container {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    width: 100%;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--unbundl-void) 0%, var(--unbundl-deep) 50%, var(--unbundl-void) 100%);
   }
 
-  /* Grid Background */
-  .grid-bg {
+  /* Background Pattern */
+  .stack-bg-pattern {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background-image: 
-      linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-    opacity: 0.4;
+      radial-gradient(circle, rgba(3, 2, 19, 0.02) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
     will-change: transform;
   }
 
-  /* Main Canvas */
-  #constellation-universe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+  .services-stack-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
   }
 
   /* Header */
-  .constellation-header {
-    position: absolute;
-    top: 4rem;
-    left: 4rem;
-    z-index: 10;
-    pointer-events: none;
+  .stack-header {
+    margin-bottom: 4rem;
+    max-width: 1040px;
   }
 
-  .constellation-label {
+  .stack-eyebrow {
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--unbundl-purple);
-    margin-bottom: 0.5rem;
+    color: var(--unbundl-muted);
+    margin-bottom: 1rem;
   }
 
-  .constellation-title {
-    font-size: 3.5rem;
-    font-weight: 900;
+  .stack-title {
+    font-size: {{ section.settings.title_size }}px;
+    font-weight: 800;
     line-height: 1.1;
-    color: var(--unbundl-text);
-    margin-bottom: 1rem;
-    max-width: 600px;
-  }
-
-  .constellation-subtitle {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    color: var(--unbundl-text-dim);
-    max-width: 500px;
-  }
-
-  /* Right Panel */
-  .service-detail-panel {
-    position: absolute;
-    top: 50%;
-    right: 4rem;
-    transform: translateY(-50%);
-    width: 400px;
-    background: rgba(10, 1, 24, 0.8);
-    backdrop-filter: blur(30px);
-    border: 1px solid rgba(99, 102, 241, 0.3);
-    border-radius: 1.5rem;
-    padding: 2.5rem;
-    z-index: 10;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-
-  .service-detail-panel.active {
-    opacity: 1;
-  }
-
-  .panel-service-name {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--unbundl-text);
-    margin-bottom: 1rem;
-    background: linear-gradient(135deg, var(--unbundl-purple), var(--unbundl-pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .panel-service-desc {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--unbundl-text-dim);
+    color: var(--unbundl-deep);
     margin-bottom: 1.5rem;
   }
 
-  .panel-service-bullets {
+  .stack-subtitle {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--unbundl-muted);
+    max-width: 700px;
+  }
+
+  /* Services Rail Container */
+  .services-rail-wrapper {
+    position: relative;
+    margin-bottom: 3rem;
+  }
+
+  .services-rail {
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 2rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .services-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Service Card */
+  .service-card {
+    flex: 0 0 340px;
+    height: 380px;
+    background: var(--unbundl-white);
+    border: 1px solid var(--unbundl-border);
+    border-radius: 24px;
+    padding: 32px;
+    scroll-snap-align: center;
+    cursor: pointer;
+    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(0.96);
+    opacity: 0.6;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform, opacity, box-shadow;
+  }
+
+  .service-card.active {
+    background: var(--unbundl-gradient);
+    border: none;
+    transform: scale(1.05);
+    opacity: 1;
+    box-shadow: 0 20px 60px rgba(3, 2, 19, 0.35);
+  }
+
+  .service-card:hover {
+    opacity: 0.8;
+  }
+
+  .service-card.active:hover {
+    opacity: 1;
+  }
+
+  /* Card Header */
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--unbundl-deep);
+    line-height: 1.2;
+  }
+
+  .service-card.active .card-title {
+    color: var(--unbundl-white);
+  }
+
+  .card-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: var(--unbundl-yellow);
+    color: var(--unbundl-deep);
+    white-space: nowrap;
+  }
+
+  .service-card.active .card-pill {
+    background: var(--unbundl-white);
+    color: var(--unbundl-deep);
+  }
+
+  /* Card Content */
+  .card-subcopy {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--unbundl-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .service-card.active .card-subcopy {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .card-bullets {
     list-style: none;
     padding: 0;
     margin: 0;
+    flex: 1;
   }
 
-  .panel-service-bullets li {
+  .card-bullets li {
     font-size: 0.9rem;
-    color: var(--unbundl-text-dim);
-    padding-left: 1.5rem;
+    line-height: 1.6;
+    color: var(--unbundl-muted);
+    padding-left: 1.25rem;
     margin-bottom: 0.75rem;
     position: relative;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 200ms ease;
   }
 
-  .panel-service-bullets li::before {
+  .service-card.active .card-bullets li {
+    color: rgba(255, 255, 255, 0.85);
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .service-card.active .card-bullets li:nth-child(1) { transition-delay: 50ms; }
+  .service-card.active .card-bullets li:nth-child(2) { transition-delay: 100ms; }
+  .service-card.active .card-bullets li:nth-child(3) { transition-delay: 150ms; }
+  .service-card.active .card-bullets li:nth-child(4) { transition-delay: 200ms; }
+
+  .card-bullets li::before {
     content: "→";
     position: absolute;
     left: 0;
-    color: var(--unbundl-purple);
+    color: var(--unbundl-deep);
     font-weight: 700;
   }
 
-  /* Progress Indicator */
-  .scroll-progress {
-    position: absolute;
-    bottom: 4rem;
-    left: 50%;
-    transform: translateX(-50%);
+  .service-card.active .card-bullets li::before {
+    color: var(--unbundl-yellow);
+  }
+
+  /* Progress Dots */
+  .progress-dots {
     display: flex;
-    gap: 0.5rem;
-    z-index: 10;
+    justify-content: center;
+    gap: 0.75rem;
   }
 
   .progress-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: rgba(99, 102, 241, 0.3);
-    transition: all 0.3s ease;
+    background: rgba(3, 2, 19, 0.15);
+    cursor: pointer;
+    transition: all 200ms ease;
   }
 
   .progress-dot.active {
-    background: var(--unbundl-purple);
-    box-shadow: 0 0 20px var(--unbundl-glow);
+    background: var(--unbundl-deep);
     transform: scale(1.5);
   }
 
-  /* Mobile Responsive */
-  @media (max-width: 1024px) {
-    .constellation-header {
-      left: 2rem;
-      right: 2rem;
-    }
-
-    .constellation-title {
-      font-size: 2.5rem;
-    }
-
-    .service-detail-panel {
-      right: 2rem;
-      left: 2rem;
-      width: auto;
-      top: auto;
-      bottom: 6rem;
-      transform: none;
-    }
+  .progress-dot:hover {
+    background: rgba(3, 2, 19, 0.3);
   }
 
+  /* Mobile Responsive */
   @media (max-width: 768px) {
-    .constellation-wrapper {
-      height: 600vh; /* More scroll room on mobile */
+    .services-stack-section {
+      padding: 60px 0;
     }
 
-    .constellation-title {
+    .stack-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .stack-title {
       font-size: 2rem;
     }
 
-    .service-detail-panel {
-      padding: 1.5rem;
+    .services-rail {
+      flex-direction: column;
+      overflow-x: visible;
+      gap: 1.5rem;
+      scroll-snap-type: none;
+    }
+
+    .service-card {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .service-card.active {
+      transform: scale(1);
+    }
+
+    .card-bullets li {
+      opacity: 0.6;
+    }
+
+    .service-card.active .card-bullets li {
+      opacity: 1;
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .service-card,
+    .card-bullets li,
+    .progress-dot {
+      transition: none;
+    }
+
+    .service-card.active .card-bullets li {
+      transition-delay: 0ms;
     }
   }
 </style>
 
-<div class="constellation-wrapper" id="constellation-{{ section.id }}">
-  <div class="constellation-canvas-container">
-    <!-- Parallax Grid Background -->
-    <div class="grid-bg"></div>
+<section class="services-stack-section" id="stack-{{ section.id }}">
+  <div class="stack-bg-pattern"></div>
 
-    <!-- Main Universe Canvas -->
-    <canvas id="constellation-universe"></canvas>
-
+  <div class="services-stack-container">
     <!-- Header -->
-    <div class="constellation-header">
-      <div class="constellation-label">{{ section.settings.label | default: "SERVICES" }}</div>
-      <h2 class="constellation-title">{{ section.settings.title | default: "This is the Unbundl Service Universe" }}</h2>
-      <p class="constellation-subtitle">{{ section.settings.subtitle | default: "Every brief, every result, every crazy all-nighter lives somewhere in this map. Explore how our teams plug into your brand." }}</p>
+    <div class="stack-header">
+      <div class="stack-eyebrow">{{ section.settings.eyebrow | default: "SERVICE STACK" }}</div>
+      <h2 class="stack-title">{{ section.settings.title | default: "Your brand's growth team, unbundled into 6 engines" }}</h2>
+      <p class="stack-subtitle">{{ section.settings.subtitle | default: "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth." }}</p>
     </div>
 
-    <!-- Right Panel (Dynamic Content) -->
-    <div class="service-detail-panel" id="detail-panel-{{ section.id }}">
-      <h3 class="panel-service-name" id="panel-name"></h3>
-      <p class="panel-service-desc" id="panel-desc"></p>
-      <ul class="panel-service-bullets" id="panel-bullets"></ul>
+    <!-- Services Rail -->
+    <div class="services-rail-wrapper">
+      <div class="services-rail" id="rail-{{ section.id }}">
+        {% for block in section.blocks %}
+          <div class="service-card" data-index="{{ forloop.index0 }}">
+            <div class="card-header">
+              <h3 class="card-title">{{ block.settings.title }}</h3>
+              <span class="card-pill">{{ block.settings.pill }}</span>
+            </div>
+            <p class="card-subcopy">{{ block.settings.subcopy }}</p>
+            <ul class="card-bullets">
+              {% assign bullets = block.settings.bullets | split: newline %}
+              {% for bullet in bullets %}
+                {% if bullet != blank %}
+                  <li>{{ bullet | strip }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
     </div>
 
-    <!-- Scroll Progress Indicator -->
-    <div class="scroll-progress" id="progress-{{ section.id }}">
+    <!-- Progress Dots -->
+    <div class="progress-dots" id="dots-{{ section.id }}">
       {% for block in section.blocks %}
         <div class="progress-dot" data-index="{{ forloop.index0 }}"></div>
       {% endfor %}
     </div>
   </div>
-</div>
+</section>
 
 <script>
 (function() {
   const sectionId = '{{ section.id }}';
-  const wrapper = document.getElementById(`constellation-${sectionId}`);
-  const canvas = document.getElementById('constellation-universe');
-  const ctx = canvas.getContext('2d');
-  const detailPanel = document.getElementById(`detail-panel-${sectionId}`);
-  const gridBg = wrapper.querySelector('.grid-bg');
-  const progressDots = wrapper.querySelectorAll('.progress-dot');
-
-  // ═══════════════════════════════════════════════════════════
-  // CANVAS SETUP
-  // ═══════════════════════════════════════════════════════════
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    centerNode.x = canvas.width / 2;
-    centerNode.y = canvas.height / 2;
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-
-  // ═══════════════════════════════════════════════════════════
-  // SERVICE DATA
-  // ═══════════════════════════════════════════════════════════
-  const services = [
-    {% for block in section.blocks %}
-    {
-      name: {{ block.settings.name | json }},
-      desc: {{ block.settings.description | json }},
-      bullets: {{ block.settings.bullets | json }},
-      color: '{{ block.settings.color | default: "#6366f1" }}',
-      baseAngle: {{ forloop.index0 | times: 360 | divided_by: section.blocks.size }},
-      radius: 200,
-      size: 12,
-      glowPhase: {{ forloop.index0 | times: 0.5 }} // Staggered glow timing
-    }{% unless forloop.last %},{% endunless %}
-    {% endfor %}
-  ];
-
-  // Center node (Unbundl core)
-  const centerNode = {
-    x: canvas.width / 2,
-    y: canvas.height / 2,
-    size: 30,
-    color: '#ffffff'
-  };
-
-  // ═══════════════════════════════════════════════════════════
-  // ANIMATION STATE
-  // ═══════════════════════════════════════════════════════════
-  let orbitRotation = 0; // Continuous orbit angle
-  const ORBIT_SPEED = 360 / (12 * 60); // 12 seconds per full revolution at 60fps
+  const rail = document.getElementById(`rail-${sectionId}`);
+  const cards = rail.querySelectorAll('.service-card');
+  const dots = document.querySelectorAll(`#dots-${sectionId} .progress-dot`);
+  const bgPattern = document.querySelector(`#stack-${sectionId} .stack-bg-pattern`);
   
-  let activeServiceIndex = -1; // Currently active service (-1 = none)
-  let tourActive = false;
-  let tourStep = 0;
-  let tourTimer = 0;
-  const TOUR_STEP_DURATION = 1.25; // seconds per service
-  const TOUR_TOTAL_DURATION = services.length * TOUR_STEP_DURATION;
-  
-  let mouseX = 0;
-  let mouseY = 0;
-  let parallaxX = 0;
-  let parallaxY = 0;
-  
-  let lineAnimProgress = 0; // 0 to 1 for line drawing animation
-  
-  // Check if tour has run this session
-  const TOUR_RUN_KEY = 'unbundl_service_tour_run';
-  let tourHasRun = sessionStorage.getItem(TOUR_RUN_KEY) === 'true';
+  let activeIndex = 0;
+  let isWheelScrolling = false;
+  let wheelTimeout;
+
+  // Check if reduced motion is preferred
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ═══════════════════════════════════════════════════════════
-  // SCROLL DETECTION FOR AUTO-TOUR
+  // ACTIVE CARD DETECTION
   // ═══════════════════════════════════════════════════════════
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !tourHasRun && !tourActive) {
-        startTour();
+  function updateActiveCard() {
+    const railRect = rail.getBoundingClientRect();
+    const railCenter = railRect.left + railRect.width / 2;
+    
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+    
+    cards.forEach((card, index) => {
+      const cardRect = card.getBoundingClientRect();
+      const cardCenter = cardRect.left + cardRect.width / 2;
+      const distance = Math.abs(cardCenter - railCenter);
+      
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
       }
     });
-  }, { threshold: 0.5 });
-  
-  observer.observe(wrapper);
-
-  // ═══════════════════════════════════════════════════════════
-  // AUTO-GUIDED TOUR
-  // ═══════════════════════════════════════════════════════════
-  function startTour() {
-    tourActive = true;
-    tourStep = 0;
-    tourTimer = 0;
-    sessionStorage.setItem(TOUR_RUN_KEY, 'true');
-    tourHasRun = true;
     
-    console.log('🚀 Starting auto-tour');
-  }
-
-  function updateTour(deltaTime) {
-    if (!tourActive) return;
-    
-    tourTimer += deltaTime;
-    
-    // Calculate current step
-    const newStep = Math.floor(tourTimer / TOUR_STEP_DURATION);
-    
-    if (newStep !== tourStep && newStep < services.length) {
-      tourStep = newStep;
-      activateService(tourStep, true);
-    }
-    
-    // End tour after all services shown
-    if (tourTimer >= TOUR_TOTAL_DURATION) {
-      tourActive = false;
-      console.log('✅ Tour complete');
+    if (closestIndex !== activeIndex) {
+      activeIndex = closestIndex;
+      setActiveCard(activeIndex);
     }
   }
 
-  function cancelTour() {
-    if (tourActive) {
-      tourActive = false;
-      console.log('⏸️ Tour cancelled by user');
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // SERVICE ACTIVATION
-  // ═══════════════════════════════════════════════════════════
-  function activateService(index, fromTour = false) {
-    if (index < 0 || index >= services.length) return;
+  function setActiveCard(index) {
+    cards.forEach((card, i) => {
+      card.classList.toggle('active', i === index);
+    });
     
-    activeServiceIndex = index;
-    lineAnimProgress = 0; // Reset line animation
-    
-    // Update progress dots
-    progressDots.forEach((dot, i) => {
+    dots.forEach((dot, i) => {
       dot.classList.toggle('active', i === index);
     });
-    
-    // Update detail panel
-    updateDetailPanel(index);
-    
-    if (!fromTour) {
-      cancelTour();
-    }
-  }
-
-  function updateDetailPanel(index) {
-    if (index < 0 || index >= services.length) {
-      detailPanel.classList.remove('active');
-      return;
-    }
-    
-    const service = services[index];
-    
-    // Crossfade effect
-    detailPanel.style.opacity = '0';
-    
-    setTimeout(() => {
-      document.getElementById('panel-name').textContent = service.name;
-      document.getElementById('panel-desc').textContent = service.desc;
-      
-      const bulletsList = document.getElementById('panel-bullets');
-      bulletsList.innerHTML = '';
-      
-      if (service.bullets) {
-        const bullets = service.bullets.split('\n').filter(b => b.trim());
-        bullets.forEach(bullet => {
-          const li = document.createElement('li');
-          li.textContent = bullet.trim();
-          bulletsList.appendChild(li);
-        });
-      }
-      
-      detailPanel.style.opacity = '1';
-    }, 200);
-    
-    detailPanel.classList.add('active');
   }
 
   // ═══════════════════════════════════════════════════════════
-  // MOUSE PARALLAX
+  // WHEEL TO HORIZONTAL SCROLL (Adelt-style)
   // ═══════════════════════════════════════════════════════════
-  window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
+  function handleWheel(e) {
+    if (window.innerWidth <= 768) return; // Disable on mobile
+    
+    const railRect = rail.getBoundingClientRect();
+    const isInView = railRect.top < window.innerHeight && railRect.bottom > 0;
+    
+    if (!isInView) return;
+    
+    // Prevent default vertical scroll
+    e.preventDefault();
+    
+    // Convert vertical wheel to horizontal scroll
+    const delta = e.deltaY || e.deltaX;
+    rail.scrollLeft += delta;
+    
+    isWheelScrolling = true;
+    clearTimeout(wheelTimeout);
+    wheelTimeout = setTimeout(() => {
+      isWheelScrolling = false;
+      updateActiveCard();
+    }, 150);
+  }
+
+  rail.addEventListener('wheel', handleWheel, { passive: false });
+
+  // ═══════════════════════════════════════════════════════════
+  // SCROLL SNAP & ACTIVE DETECTION
+  // ═══════════════════════════════════════════════════════════
+  rail.addEventListener('scroll', () => {
+    if (!isWheelScrolling) {
+      updateActiveCard();
+    }
   });
 
-  function updateParallax() {
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-    
-    const targetParallaxX = (mouseX - centerX) / centerX * -10; // Max 10px offset
-    const targetParallaxY = (mouseY - centerY) / centerY * -10;
-    
-    // Smooth lerp
-    parallaxX += (targetParallaxX - parallaxX) * 0.1;
-    parallaxY += (targetParallaxY - parallaxY) * 0.1;
-    
-    // Apply to grid background
-    gridBg.style.transform = `translate(${parallaxX}px, ${parallaxY}px)`;
-  }
-
   // ═══════════════════════════════════════════════════════════
-  // INTERACTION HANDLERS
+  // CLICK TO ACTIVATE
   // ═══════════════════════════════════════════════════════════
-  canvas.addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
-    
-    // Check if click is on any service node
-    services.forEach((service, index) => {
-      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
-      const nodeX = centerNode.x + Math.cos(angle) * service.radius + parallaxX;
-      const nodeY = centerNode.y + Math.sin(angle) * service.radius + parallaxY;
-      
-      const distance = Math.hypot(clickX - nodeX, clickY - nodeY);
-      
-      if (distance < service.size * 2) {
-        activateService(index);
-      }
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => {
+      scrollToCard(index);
     });
   });
 
-  canvas.addEventListener('mousemove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const hoverX = e.clientX - rect.left;
-    const hoverY = e.clientY - rect.top;
-    
-    let hovering = false;
-    
-    services.forEach((service, index) => {
-      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
-      const nodeX = centerNode.x + Math.cos(angle) * service.radius + parallaxX;
-      const nodeY = centerNode.y + Math.sin(angle) * service.radius + parallaxY;
-      
-      const distance = Math.hypot(hoverX - nodeX, hoverY - nodeY);
-      
-      if (distance < service.size * 2) {
-        hovering = true;
-        canvas.style.cursor = 'pointer';
-      }
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+      scrollToCard(index);
     });
-    
-    if (!hovering) {
-      canvas.style.cursor = 'default';
-    }
   });
 
-  // ═══════════════════════════════════════════════════════════
-  // DRAWING FUNCTIONS
-  // ═══════════════════════════════════════════════════════════
-  function drawNode(x, y, size, color, label, isActive = false, glowIntensity = 1) {
-    // Glow effect
-    const glowSize = isActive ? 40 : 20;
-    ctx.shadowBlur = glowSize * glowIntensity;
-    ctx.shadowColor = color;
+  function scrollToCard(index) {
+    const card = cards[index];
+    const railRect = rail.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
     
-    // Outer ring (active state)
-    if (isActive) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, size * 2, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    const scrollTarget = rail.scrollLeft + (cardRect.left - railRect.left) - (railRect.width / 2) + (cardRect.width / 2);
     
-    // Main node
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y, size * (isActive ? 1.3 : 1), 0, Math.PI * 2);
-    ctx.fill();
+    rail.scrollTo({
+      left: scrollTarget,
+      behavior: 'smooth'
+    });
     
-    // Inner core
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.beginPath();
-    ctx.arc(x, y, size * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-    
-    // Label
-    if (label) {
-      ctx.font = `${isActive ? '700' : '600'} ${isActive ? '15px' : '13px'} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      ctx.fillStyle = isActive ? '#ffffff' : '#a0a0b0';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowBlur = isActive ? 10 : 0;
-      ctx.shadowColor = color;
-      ctx.fillText(label, x, y + size + 25);
-      ctx.shadowBlur = 0;
-    }
-  }
-
-  function drawConnection(x1, y1, x2, y2, color, progress = 1) {
-    if (progress <= 0) return;
-    
-    const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
-    gradient.addColorStop(0, color);
-    gradient.addColorStop(1, 'rgba(99, 102, 241, 0.3)');
-    
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = 3;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = color;
-    
-    // Animated dashes
-    ctx.setLineDash([10, 10]);
-    ctx.lineDashOffset = -Date.now() / 30;
-    
-    const currentX = x1 + (x2 - x1) * progress;
-    const currentY = y1 + (y2 - y1) * progress;
-    
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(currentX, currentY);
-    ctx.stroke();
-    
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
+    activeIndex = index;
+    setActiveCard(index);
   }
 
   // ═══════════════════════════════════════════════════════════
-  // MAIN ANIMATION LOOP
+  // 3D TILT ON HOVER (Desktop only)
   // ═══════════════════════════════════════════════════════════
-  let lastTime = performance.now();
-  
-  function animate(currentTime) {
-    const deltaTime = (currentTime - lastTime) / 1000; // Convert to seconds
-    lastTime = currentTime;
-    
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Update systems
-    orbitRotation += ORBIT_SPEED; // Continuous orbit
-    if (orbitRotation >= 360) orbitRotation -= 360;
-    
-    updateTour(deltaTime);
-    updateParallax();
-    
-    // Animate line drawing
-    if (activeServiceIndex >= 0) {
-      lineAnimProgress = Math.min(1, lineAnimProgress + deltaTime * 2);
-    }
-    
-    // Apply parallax transform
-    ctx.save();
-    ctx.translate(parallaxX, parallaxY);
-    
-    // Draw orbit path
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([5, 15]);
-    ctx.beginPath();
-    ctx.arc(centerNode.x, centerNode.y, services[0]?.radius || 200, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    
-    // Draw center node
-    drawNode(centerNode.x, centerNode.y, centerNode.size, centerNode.color, 'UNBUNDL', false, 1);
-    
-    // Draw service nodes
-    services.forEach((service, index) => {
-      const angle = (service.baseAngle + orbitRotation) * Math.PI / 180;
-      const x = centerNode.x + Math.cos(angle) * service.radius;
-      const y = centerNode.y + Math.sin(angle) * service.radius;
-      
-      const isActive = index === activeServiceIndex;
-      
-      // Dim non-active nodes during tour
-      const opacity = (tourActive && !isActive) ? 0.5 : 1;
-      ctx.globalAlpha = opacity;
-      
-      // Pulsing glow effect (staggered timing)
-      const glowPulse = 0.7 + Math.sin(currentTime / 1000 + service.glowPhase) * 0.3;
-      
-      // Draw connection line to active service
-      if (isActive && lineAnimProgress > 0) {
-        ctx.globalAlpha = 1;
-        drawConnection(centerNode.x, centerNode.y, x, y, service.color, lineAnimProgress);
+  if (!prefersReducedMotion && window.innerWidth > 768) {
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
         
-        // Line to detail panel (right side)
-        const panelX = canvas.width - 50;
-        const panelY = canvas.height / 2;
-        if (lineAnimProgress > 0.5) {
-          const panelProgress = (lineAnimProgress - 0.5) * 2;
-          drawConnection(x, y, panelX, panelY, service.color, panelProgress);
-        }
-      }
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        const rotateX = ((y - centerY) / centerY) * -6; // Max 6 degrees
+        const rotateY = ((x - centerX) / centerX) * 6;
+        
+        card.style.transform = `scale(${card.classList.contains('active') ? 1.05 : 0.96}) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
       
-      // Draw node
-      drawNode(x, y, service.size, service.color, service.name, isActive, glowPulse);
-      
-      ctx.globalAlpha = 1;
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = `scale(${card.classList.contains('active') ? 1.05 : 0.96})`;
+      });
     });
-    
-    ctx.restore();
-    
-    requestAnimationFrame(animate);
   }
 
-  // Start animation
-  animate(performance.now());
+  // ═══════════════════════════════════════════════════════════
+  // PARALLAX BACKGROUND PATTERN
+  // ═══════════════════════════════════════════════════════════
+  function updateParallax() {
+    const scrolled = window.pageYOffset;
+    const sectionTop = document.getElementById(`stack-${sectionId}`).offsetTop;
+    const offset = (scrolled - sectionTop) * 0.1;
+    
+    bgPattern.style.transform = `translateY(${offset}px)`;
+  }
+
+  window.addEventListener('scroll', updateParallax);
+
+  // ═══════════════════════════════════════════════════════════
+  // INITIALIZE
+  // ═══════════════════════════════════════════════════════════
+  setActiveCard(0);
+  updateActiveCard();
 })();
 </script>
 
 {% schema %}
 {
-  "name": "Unbundl Service",
+  "name": "Unbundl Services Stack",
   "settings": [
     {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 40,
+      "unit": "px",
+      "label": "Container Width",
+      "default": 1400
+    },
+    {
+      "type": "header",
+      "content": "Header Content"
+    },
+    {
       "type": "text",
-      "id": "label",
-      "label": "Section Label",
-      "default": "SERVICES"
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "SERVICE STACK"
     },
     {
       "type": "text",
       "id": "title",
-      "label": "Main Title",
-      "default": "This is the Unbundl Service Universe"
+      "label": "Title",
+      "default": "Your brand's growth team, unbundled into 6 engines"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 32,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size",
+      "default": 56
     },
     {
       "type": "textarea",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Every brief, every result, every crazy all-nighter lives somewhere in this map. Explore how our teams plug into your brand."
+      "default": "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth."
     }
   ],
   "blocks": [
     {
       "type": "service",
-      "name": "Service Node",
+      "name": "Service Card",
       "settings": [
         {
           "type": "text",
-          "id": "name",
-          "label": "Service Name",
+          "id": "title",
+          "label": "Title",
           "default": "Media Engine"
         },
         {
+          "type": "text",
+          "id": "pill",
+          "label": "Pill Label",
+          "default": "Always-on"
+        },
+        {
           "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Performance marketing across Meta, Google, Amazon & more – tuned like a trading desk, not a vanity dashboard."
+          "id": "subcopy",
+          "label": "Subcopy (one line)",
+          "default": "Performance marketing tuned like a trading desk, not a vanity dashboard."
         },
         {
           "type": "textarea",
           "id": "bullets",
-          "label": "Bullet Points (one per line)",
-          "default": "Full-funnel media strategy\nSmart bidding + L7 playbooks\nCreative testing sprints\nPMax, Advantage+, Brand Search defenses"
-        },
-        {
-          "type": "color",
-          "id": "color",
-          "label": "Node Color",
-          "default": "#6366f1"
+          "label": "Bullets (one per line)",
+          "default": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Unbundl Service",
+      "name": "Unbundl Services Stack",
       "blocks": [
         {
           "type": "service",
           "settings": {
-            "name": "Media Engine",
-            "description": "Performance marketing across Meta, Google, Amazon & more – tuned like a trading desk, not a vanity dashboard.",
-            "bullets": "Full-funnel media strategy\nSmart bidding + L7 playbooks\nCreative testing sprints\nPMax, Advantage+, Brand Search defenses",
-            "color": "#6366f1"
+            "title": "Media Engine",
+            "pill": "Always-on",
+            "subcopy": "Performance marketing tuned like a trading desk, not a vanity dashboard.",
+            "bullets": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
           }
         },
         {
           "type": "service",
           "settings": {
-            "name": "Creative Lab",
-            "description": "Creatives, video, UGC, AI visuals – the stuff that makes people stop scrolling and actually care.",
-            "bullets": "Concept-to-asset pipeline\nAI-assisted design workflows\nUGC creator network\nMotion graphics & video editing",
-            "color": "#ec4899"
+            "title": "Creative Lab",
+            "pill": "High Velocity",
+            "subcopy": "The lab where films, UGC and AI visuals are built to move metrics.",
+            "bullets": "Performance ads, reels, stories, display sets\nUGC / founder-led / influencer formats\nAI-assisted design + edit workflows\nCreative performance reports: hooks, frames, fatigue"
           }
         },
         {
           "type": "service",
           "settings": {
-            "name": "Brand & Strategy",
-            "description": "Positioning, messaging, and the strategic backbone that makes everything else work.",
-            "bullets": "Brand architecture & voice\nGo-to-market strategy\nCompetitive intelligence\nCustomer journey mapping",
-            "color": "#8b5cf6"
+            "title": "Brand & Strategy",
+            "pill": "Foundation",
+            "subcopy": "Positioning and GTM strategy that make every rupee of media work harder.",
+            "bullets": "Brand platforms, voice and messaging systems\nGo-to-market + campaign architecture\nCategory, competition & consumer mapping\nJourney / experience blueprints for web and media"
           }
         },
         {
           "type": "service",
           "settings": {
-            "name": "Commerce & CX",
-            "description": "Shopify, Amazon storefronts, CRO – turning browsers into buyers at scale.",
-            "bullets": "Shopify Plus development\nAmazon storefront optimization\nConversion rate optimization\nCheckout & post-purchase flows",
-            "color": "#06b6d4"
+            "title": "Commerce & CX",
+            "pill": "Revenue Layer",
+            "subcopy": "Shopify, Amazon and flows designed to turn intent into repeat revenue.",
+            "bullets": "Shopify UX, custom sections and CRO experiments\nAmazon storefronts and content + ads sync\nHigh-intent landing pages & offer funnels\nCheckout, post-purchase and retention journeys"
           }
         },
         {
           "type": "service",
           "settings": {
-            "name": "Data, AI & Analytics",
-            "description": "The numbers that matter, the insights that move the needle, and the AI that scales it all.",
-            "bullets": "Custom analytics dashboards\nPredictive modeling & forecasting\nAI-powered optimization\nAttribution & incrementality testing",
-            "color": "#00ffaaff"
+            "title": "Data, AI & Analytics",
+            "pill": "Source of Truth",
+            "subcopy": "One clear picture of performance, plus AI that helps you act faster.",
+            "bullets": "Unified reporting for ads, commerce & CRM\nCohorts, LTV & retention dashboards\nAI copilots for insights, ideas and alerts\nIncrementality, experiments & leak detection"
           }
         },
         {
           "type": "service",
           "settings": {
-            "name": "Tech & Automation",
-            "description": "Custom tools, dashboards, integrations – the infrastructure that makes impossible timelines possible.",
-            "bullets": "Custom app development\nAPI integrations & middleware\nWorkflow automation\nReal-time reporting systems",
-            "color": "#f59e0b"
+            "title": "Tech & Automation",
+            "pill": "Infra",
+            "subcopy": "Internal tools and automations that make 'impossible timelines' possible.",
+            "bullets": "Custom apps & ops consoles (Raven-style)\nAPI integrations across your stack\nWorkflow automation for leads & reporting\nPrototyping with agents, scripts and LLM tools"
           }
         }
       ]
