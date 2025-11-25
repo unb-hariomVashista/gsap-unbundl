@@ -13,28 +13,28 @@
 
 <style>
   :root {
-    --gra-white: #FFFFFF;
-    --gra-deep: #030213;
-    --gra-muted: rgba(3, 2, 19, 0.6);
-    --gra-border: rgba(3, 2, 19, 0.08);
-    --gra-yellow: #FCD000;
-    --gra-active-gradient: linear-gradient(135deg, #030213 0%, #101828 100%);
-    --gra-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --gra-bg: #F5F5F7; /* Slightly off-white for premium feel */
+    --gra-card-bg: #FFFFFF;
+    --gra-text-main: #1D1D1F;
+    --gra-text-muted: #86868B;
+    --gra-accent: #FCD000;
+    --gra-dark-surface: #030213;
+    --gra-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .gra-wrapper {
     position: relative;
-    background: var(--gra-white);
+    background: var(--gra-bg);
     overflow: hidden;
     width: 100%;
-    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, sans-serif;
   }
 
   .gra-wrapper * {
     box-sizing: border-box;
   }
 
-  /* Motion Layer (Background) */
+  /* --- Motion Background --- */
   .gra-motion-layer {
     position: absolute;
     top: 0;
@@ -53,7 +53,7 @@
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 0.8s ease-in-out;
+    transition: opacity 1.2s ease-in-out;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,181 +63,164 @@
     opacity: 1;
   }
 
-  /* Gradient Fallbacks */
+  /* Cinematic Gradients */
   .gra-gradient-blob {
-    width: 120vw;
-    height: 120vh;
-    background: radial-gradient(circle at center, var(--blob-color-1, #eee), transparent 70%);
-    filter: blur(80px);
-    opacity: 0.4;
-    transform: translate(-10%, -10%);
+    width: 140vw;
+    height: 140vh;
+    background: radial-gradient(circle at center, var(--blob-color-1), transparent 60%);
+    filter: blur(120px);
+    opacity: 0.15; /* Subtle ambient light */
+    transform: translate(0, 0);
   }
 
-  /* Main Container */
+  /* --- Main Layout --- */
   .gra-container {
     height: 100vh;
     width: 100%;
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    position: relative;
-    z-index: 1;
-    max-width: 100vw;
-    overflow: hidden;
   }
 
-  /* Header (Pinned Top-Left) */
+  /* Header: Pinned Top-Left */
   .gra-header {
     position: absolute;
-    top: 4rem;
-    left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    top: 12vh;
+    left: max(4vw, calc((100vw - {{ section.settings.container_width }}px) / 2));
     z-index: 10;
-    max-width: 600px;
-    pointer-events: none; /* Let clicks pass through to background */
+    max-width: 480px;
+    pointer-events: none;
   }
 
   .gra-eyebrow {
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--gra-muted);
-    margin-bottom: 1rem;
+    color: var(--gra-text-muted);
+    margin-bottom: 1.5rem;
     display: block;
   }
 
   .gra-title {
-    font-size: {{ section.settings.title_size }}px;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--gra-deep);
-    margin-bottom: 1rem;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--gra-text-main);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
   }
 
   .gra-subtitle {
     font-size: 1.125rem;
-    line-height: 1.6;
-    color: var(--gra-muted);
-    max-width: 480px;
+    line-height: 1.5;
+    color: var(--gra-text-muted);
+    max-width: 400px;
   }
 
-  /* Rail Track */
+  /* Track: Starts after header visually */
   .gra-track-viewport {
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
-    /* Start padding aligns first card */
-    padding-left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2)); 
+    /* Push track to the right so first card doesn't overlap header */
+    padding-left: max(45vw, 600px); 
   }
 
   .gra-track {
     display: flex;
-    flex-wrap: nowrap; /* CRITICAL: Prevent wrapping */
-    gap: 4rem; /* Spacing between cards */
+    flex-wrap: nowrap;
+    gap: 3vw; /* Fluid gap */
     width: max-content;
-    padding-right: 50vw; /* Space for last card to center */
+    padding-right: 10vw;
     align-items: center;
     will-change: transform;
   }
 
-  /* Engine Card */
+  /* --- Cards --- */
   .gra-card {
-    flex: 0 0 420px; /* Do not grow, do not shrink, fixed basis */
-    width: 420px;
-    min-width: 420px; /* CRITICAL: Prevent flex crushing */
-    max-width: 420px;
-    min-height: 580px;
-    background: var(--gra-white);
-    border: 1px solid var(--gra-border);
-    border-radius: 24px;
-    padding: 3rem;
+    flex: 0 0 440px;
+    width: 440px;
+    min-width: 440px;
+    height: 600px;
+    background: var(--gra-card-bg);
+    border-radius: 32px;
+    padding: 3.5rem;
     position: relative;
-    transform-origin: center center;
-    transition: box-shadow 0.4s ease, border-color 0.4s ease;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
     display: flex;
     flex-direction: column;
-    /* Initial state for GSAP */
-    opacity: 0.5;
-    transform: scale(0.9);
+    justify-content: space-between;
+    /* Default State */
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.04);
+    transform: scale(0.92);
+    opacity: 0.6;
+    transition: all 0.6s var(--gra-ease-out);
+    cursor: pointer;
   }
 
   .gra-card.is-active {
-    background: var(--gra-active-gradient);
-    border-color: transparent;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
-    z-index: 5;
+    transform: scale(1);
     opacity: 1;
-    transform: scale(1.05);
+    background: var(--gra-dark-surface);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+    border-color: transparent;
+    z-index: 5;
   }
 
-  /* Card Content */
+  /* Card Internals */
+  .gra-card-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
   .gra-card-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: rgba(3, 2, 19, 0.04);
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: #F5F5F7;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 2rem;
-    transition: background 0.3s ease;
+    transition: all 0.4s ease;
   }
   
   .gra-card-icon svg {
-    width: 28px;
-    height: 28px;
-    stroke: var(--gra-deep);
+    width: 32px;
+    height: 32px;
+    stroke: var(--gra-text-main);
     stroke-width: 1.5;
     fill: none;
-    transition: stroke 0.3s ease;
+    transition: stroke 0.4s ease;
   }
 
   .gra-card.is-active .gra-card-icon {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.1);
   }
-  
   .gra-card.is-active .gra-card-icon svg {
-    stroke: #ffffff;
+    stroke: #FFF;
   }
 
   .gra-card-label {
-    font-size: 1.75rem;
+    font-size: 2rem;
     font-weight: 700;
-    color: var(--gra-deep);
-    margin-bottom: 1rem;
-    position: relative;
-    display: inline-block;
-    transition: color 0.3s ease;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    color: var(--gra-text-main);
+    margin: 0;
+    transition: color 0.4s ease;
   }
 
   .gra-card.is-active .gra-card-label {
-    color: #ffffff;
-  }
-
-  /* Glowing underline for active label */
-  .gra-card-label::after {
-    content: '';
-    position: absolute;
-    bottom: -6px;
-    left: 0;
-    width: 0%;
-    height: 3px;
-    background: var(--gra-yellow);
-    transition: width 0.6s var(--gra-ease);
-  }
-
-  .gra-card.is-active .gra-card-label::after {
-    width: 100%;
+    color: #FFF;
   }
 
   .gra-card-chips {
     display: flex;
-    gap: 0.6rem;
-    margin-bottom: 2rem;
+    gap: 0.5rem;
     flex-wrap: wrap;
   }
 
@@ -246,89 +229,82 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 8px 12px;
+    padding: 6px 12px;
     border-radius: 100px;
-    background: rgba(3, 2, 19, 0.04);
-    color: var(--gra-deep);
-    transition: all 0.3s ease;
-    /* Default visible, GSAP handles entrance if active */
-    opacity: 1; 
-    transform: none;
+    border: 1px solid rgba(0,0,0,0.08);
+    color: var(--gra-text-muted);
+    transition: all 0.4s ease;
   }
 
   .gra-card.is-active .gra-card-chip {
-    background: var(--gra-yellow);
-    color: var(--gra-deep);
+    border-color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.05);
   }
 
   .gra-card-body {
     font-size: 1.05rem;
-    line-height: 1.6;
-    color: var(--gra-muted);
-    margin-bottom: 2.5rem;
-    transition: color 0.3s ease;
+    line-height: 1.5;
+    color: var(--gra-text-muted);
+    margin-top: 1rem;
+    transition: color 0.4s ease;
   }
 
   .gra-card.is-active .gra-card-body {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255,255,255,0.7);
   }
 
   .gra-card-bullets {
     list-style: none;
     padding: 0;
-    margin: 0 0 auto 0;
+    margin: 2rem 0 0 0;
   }
 
   .gra-card-bullets li {
     font-size: 0.95rem;
     line-height: 1.6;
-    color: var(--gra-muted);
+    color: var(--gra-text-muted);
     padding-left: 1.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
     position: relative;
-    transition: color 0.3s ease;
-    /* Default visible */
-    opacity: 1;
-    transform: none;
+    transition: color 0.4s ease;
   }
 
   .gra-card.is-active .gra-card-bullets li {
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255,255,255,0.8);
   }
 
   .gra-card-bullets li::before {
     content: "→";
     position: absolute;
     left: 0;
-    color: var(--gra-deep);
-    font-weight: 400;
+    color: var(--gra-accent);
+    opacity: 0.5;
   }
-
   .gra-card.is-active .gra-card-bullets li::before {
-    color: var(--gra-yellow);
+    opacity: 1;
   }
 
   .gra-card-cta {
-    margin-top: 2.5rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--gra-deep);
+    margin-top: auto;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gra-text-main);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    transition: color 0.3s ease;
+    transition: color 0.4s ease;
   }
-
   .gra-card.is-active .gra-card-cta {
-    color: var(--gra-yellow);
+    color: var(--gra-accent);
   }
 
-  /* Controls (Arrows) */
+  /* --- Controls --- */
   .gra-controls {
     position: absolute;
-    bottom: 3rem;
-    right: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    bottom: 8vh;
+    left: max(4vw, calc((100vw - {{ section.settings.container_width }}px) / 2));
     display: flex;
     gap: 1rem;
     z-index: 20;
@@ -338,141 +314,118 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: var(--gra-white);
-    border: 1px solid var(--gra-border);
+    background: #FFF;
+    border: 1px solid rgba(0,0,0,0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s ease;
-    color: var(--gra-deep);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    color: var(--gra-text-main);
   }
-
   .gra-control-btn:hover {
-    background: var(--gra-deep);
-    color: var(--gra-white);
-    border-color: var(--gra-deep);
-    transform: translateY(-2px);
+    background: var(--gra-text-main);
+    color: #FFF;
+    transform: scale(1.05);
   }
 
-  /* Progress Bar */
+  /* Progress */
   .gra-progress-container {
     position: absolute;
-    bottom: 3rem;
-    left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
-    width: 240px;
-    height: 3px;
-    background: rgba(3, 2, 19, 0.06);
-    z-index: 20;
-    border-radius: 3px;
-    overflow: hidden;
+    bottom: 8vh;
+    left: calc(max(4vw, calc((100vw - {{ section.settings.container_width }}px) / 2)) + 140px);
+    width: 200px;
+    height: 2px;
+    background: rgba(0,0,0,0.1);
+    top: auto;
+    margin-top: 27px; /* Align with buttons center */
   }
-
   .gra-progress-bar {
     height: 100%;
-    background: var(--gra-deep);
+    background: var(--gra-text-main);
     width: 0%;
-    transform-origin: left;
-  }
-  
-  .gra-scroll-hint {
-    position: absolute;
-    bottom: 4.5rem;
-    left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
-    font-size: 0.75rem;
-    color: var(--gra-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-weight: 600;
-    pointer-events: none;
   }
 
-  /* End CTA Overlay */
+  /* Scroll Hint */
+  .gra-scroll-hint {
+    position: absolute;
+    bottom: 4vh;
+    left: max(4vw, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gra-text-muted);
+    opacity: 0.6;
+  }
+
+  /* End CTA */
   .gra-cta-overlay {
     position: absolute;
-    bottom: 8rem;
+    bottom: 15vh;
     right: 10vw;
-    background: var(--gra-white);
+    background: #FFF;
     padding: 3rem;
     border-radius: 32px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.12);
-    border: 1px solid var(--gra-border);
-    max-width: 460px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.15);
+    max-width: 400px;
     z-index: 30;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(40px) scale(0.95);
-    transition: all 0.6s var(--gra-ease);
+    transform: translateY(40px);
+    transition: all 0.6s var(--gra-ease-out);
   }
-
   .gra-cta-overlay.is-visible {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 
-  /* Mobile Styles */
+  /* --- Mobile --- */
   @media (max-width: 768px) {
     .gra-container {
       height: auto;
       display: block;
-      padding: 4rem 0;
-      overflow: visible;
+      padding: 4rem 1.5rem;
     }
-
     .gra-header {
       position: relative;
       top: auto;
       left: auto;
-      padding: 0 1.5rem;
+      max-width: 100%;
       margin-bottom: 3rem;
     }
-
     .gra-track-viewport {
       padding: 0;
-      height: auto;
-      display: block;
     }
-
     .gra-track {
-      display: flex;
-      flex-direction: column; /* Stack vertically by default */
+      flex-direction: column;
       width: 100%;
-      padding: 0 1.5rem;
-      gap: 2rem;
-      transform: none !important; /* Disable GSAP track transform */
+      gap: 1.5rem;
+      padding: 0;
     }
-
     .gra-card {
-      flex: none;
       width: 100%;
-      min-width: 0; /* Reset min-width for mobile */
-      max-width: none;
-      min-height: auto;
-      opacity: 1;
+      min-width: 0;
+      height: auto;
+      min-height: 500px;
       transform: none !important;
+      opacity: 1 !important;
     }
-
-    /* Mobile: Active state logic simplified or just always show style */
     .gra-card.is-active {
-      transform: scale(1.02); 
+      background: var(--gra-dark-surface);
+      color: #FFF;
     }
-
-    .gra-controls, .gra-progress-container, .gra-motion-layer, .gra-scroll-hint {
-      display: none; /* Simplify mobile for now */
+    .gra-controls, .gra-progress-container, .gra-scroll-hint {
+      display: none;
     }
-    
     .gra-cta-overlay {
       position: relative;
       bottom: auto;
       right: auto;
-      margin: 3rem 1.5rem 0;
+      margin-top: 3rem;
       opacity: 1;
       visibility: visible;
       transform: none;
-      width: auto;
-      max-width: none;
     }
   }
 </style>
@@ -517,17 +470,19 @@
       <div class="gra-track" id="gra-track-{{ section.id }}">
         {% for block in section.blocks %}
           <div class="gra-card" data-index="{{ forloop.index0 }}">
-            <div class="gra-card-icon">{{ block.settings.icon_svg }}</div>
-            <h3 class="gra-card-label">{{ block.settings.label }}</h3>
-            
-            <div class="gra-card-chips">
-              {% assign chips = block.settings.chips | split: ' · ' %}
-              {% for chip in chips %}
-                <span class="gra-card-chip">{{ chip | strip }}</span>
-              {% endfor %}
+            <div class="gra-card-top">
+              <div class="gra-card-icon">{{ block.settings.icon_svg }}</div>
+              <h3 class="gra-card-label">{{ block.settings.label }}</h3>
+              
+              <div class="gra-card-chips">
+                {% assign chips = block.settings.chips | split: ' · ' %}
+                {% for chip in chips %}
+                  <span class="gra-card-chip">{{ chip | strip }}</span>
+                {% endfor %}
+              </div>
+              
+              <p class="gra-card-body">{{ block.settings.body }}</p>
             </div>
-            
-            <p class="gra-card-body">{{ block.settings.body }}</p>
             
             <ul class="gra-card-bullets">
               {% assign bullets = block.settings.bullets | split: '\n' %}
