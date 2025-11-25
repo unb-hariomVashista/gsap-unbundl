@@ -1,7 +1,7 @@
 {% comment %}
-  Unbundl Services Stack
-  Clean white section with horizontal scrollable rail
-  Features: Wheel-to-horizontal scroll, active card expansion, 3D tilt, mobile vertical stack
+  Unbundl Growth Rails - 4 Engines
+  Clean, calm, confident. OpenAI-style whitespace with progressive reveal.
+  Features: Sticky section, center-snap activation, staggered animations, inline CTA
 {% endcomment %}
 
 <style>
@@ -9,48 +9,52 @@
     --unbundl-white: #FFFFFF;
     --unbundl-deep: #030213;
     --unbundl-muted: rgba(3, 2, 19, 0.6);
-    --unbundl-border: rgba(3, 2, 19, 0.08);
+    --unbundl-border: rgba(3, 2, 19, 0.06);
     --unbundl-yellow: #FCD000;
-    --unbundl-blue: #030213;
     --unbundl-gradient: linear-gradient(135deg, #030213 0%, #1e3a8a 100%);
   }
 
-  .services-stack-section {
-    background: var(--unbundl-white);
-    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  /* Section Wrapper - Sticky Container */
+  .growth-rails-wrapper {
     position: relative;
+    min-height: 200vh; /* Extra scroll room for sticky effect */
+    background: var(--unbundl-white);
+  }
+
+  .growth-rails-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: {{ section.settings.padding_top }}px 2rem {{ section.settings.padding_bottom }}px;
     overflow: hidden;
   }
 
-  /* Background Pattern */
-  .stack-bg-pattern {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image: 
-      radial-gradient(circle, rgba(3, 2, 19, 0.02) 1px, transparent 1px);
-    background-size: 24px 24px;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  .services-stack-container {
+  .growth-rails-container {
     max-width: {{ section.settings.container_width }}px;
     margin: 0 auto;
-    padding: 0 2rem;
-    position: relative;
-    z-index: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
-  /* Header */
-  .stack-header {
-    margin-bottom: 4rem;
-    max-width: 1040px;
+  /* Header - Top 30% */
+  .rails-header {
+    flex: 0 0 auto;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .stack-eyebrow {
+  .rails-header.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .rails-eyebrow {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -59,30 +63,43 @@
     margin-bottom: 1rem;
   }
 
-  .stack-title {
+  .rails-title {
     font-size: {{ section.settings.title_size }}px;
     font-weight: 800;
     line-height: 1.1;
     color: var(--unbundl-deep);
     margin-bottom: 1.5rem;
+    max-width: 900px;
   }
 
-  .stack-subtitle {
+  .rails-subtitle {
     font-size: 1.125rem;
     line-height: 1.6;
     color: var(--unbundl-muted);
     max-width: 700px;
   }
 
-  /* Services Rail Container */
-  .services-rail-wrapper {
+  /* Rail Container - Bottom 70% */
+  .rails-track-wrapper {
+    flex: 1;
     position: relative;
-    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    transform: translateX(30px);
+    filter: blur(8px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
   }
 
-  .services-rail {
+  .rails-track-wrapper.visible {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+
+  .rails-track {
     display: flex;
-    gap: 2rem;
+    gap: 3rem;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
@@ -90,106 +107,142 @@
     padding: 2rem 0;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    width: 100%;
   }
 
-  .services-rail::-webkit-scrollbar {
+  .rails-track::-webkit-scrollbar {
     display: none;
   }
 
-  /* Service Card */
-  .service-card {
-    flex: 0 0 340px;
-    height: 380px;
+  /* Engine Card */
+  .engine-card {
+    flex: 0 0 480px;
+    min-height: 520px;
     background: var(--unbundl-white);
     border: 1px solid var(--unbundl-border);
     border-radius: 24px;
-    padding: 32px;
+    padding: 3rem;
     scroll-snap-align: center;
     cursor: pointer;
-    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(0.96);
-    opacity: 0.6;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(0.98);
+    opacity: 0.5;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
     display: flex;
     flex-direction: column;
     position: relative;
-    transform-style: preserve-3d;
-    will-change: transform, opacity, box-shadow;
   }
 
-  .service-card.active {
+  .engine-card.active {
     background: var(--unbundl-gradient);
     border: none;
-    transform: scale(1.05);
+    transform: scale(1.03);
     opacity: 1;
-    box-shadow: 0 20px 60px rgba(3, 2, 19, 0.35);
+    box-shadow: 0 20px 60px rgba(3, 2, 19, 0.25);
   }
 
-  .service-card:hover {
-    opacity: 0.8;
+  /* Icon Circle */
+  .engine-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(3, 2, 19, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    transition: all 300ms ease;
   }
 
-  .service-card.active:hover {
-    opacity: 1;
+  .engine-card.active .engine-icon {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .engine-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--unbundl-deep);
+    stroke-width: 2;
+    fill: none;
+    transition: all 300ms ease;
+  }
+
+  .engine-card.active .engine-icon svg {
+    stroke: var(--unbundl-white);
+  }
+
+  .engine-card:hover .engine-icon {
+    transform: rotate(5deg);
   }
 
   /* Card Header */
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1.5rem;
-  }
-
-  .card-title {
-    font-size: 1.75rem;
+  .engine-label {
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--unbundl-deep);
-    line-height: 1.2;
+    margin-bottom: 1rem;
+    transition: color 300ms ease;
   }
 
-  .service-card.active .card-title {
+  .engine-card.active .engine-label {
     color: var(--unbundl-white);
   }
 
-  .card-pill {
-    font-size: 0.75rem;
+  /* Tag Chips */
+  .engine-chips {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .engine-chip {
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 6px 12px;
     border-radius: 12px;
+    background: rgba(3, 2, 19, 0.08);
+    color: var(--unbundl-deep);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 300ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .engine-card.active .engine-chip {
     background: var(--unbundl-yellow);
     color: var(--unbundl-deep);
-    white-space: nowrap;
+    opacity: 1;
+    transform: scale(1);
   }
 
-  .service-card.active .card-pill {
-    background: var(--unbundl-white);
-    color: var(--unbundl-deep);
-  }
+  .engine-card.active .engine-chip:nth-child(1) { transition-delay: 100ms; }
+  .engine-card.active .engine-chip:nth-child(2) { transition-delay: 150ms; }
 
-  /* Card Content */
-  .card-subcopy {
-    font-size: 1rem;
-    line-height: 1.5;
+  /* Card Body */
+  .engine-body {
+    font-size: 1.125rem;
+    line-height: 1.6;
     color: var(--unbundl-muted);
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    transition: color 300ms ease;
   }
 
-  .service-card.active .card-subcopy {
+  .engine-card.active .engine-body {
     color: rgba(255, 255, 255, 0.9);
   }
 
-  .card-bullets {
+  /* Bullets */
+  .engine-bullets {
     list-style: none;
     padding: 0;
     margin: 0;
     flex: 1;
   }
 
-  .card-bullets li {
-    font-size: 0.9rem;
+  .engine-bullets li {
+    font-size: 0.95rem;
     line-height: 1.6;
     color: var(--unbundl-muted);
     padding-left: 1.25rem;
@@ -197,192 +250,334 @@
     position: relative;
     opacity: 0;
     transform: translateY(10px);
-    transition: all 200ms ease;
+    transition: all 250ms ease;
   }
 
-  .service-card.active .card-bullets li {
+  .engine-card.active .engine-bullets li {
     color: rgba(255, 255, 255, 0.85);
     opacity: 1;
     transform: translateY(0);
   }
 
-  .service-card.active .card-bullets li:nth-child(1) { transition-delay: 50ms; }
-  .service-card.active .card-bullets li:nth-child(2) { transition-delay: 100ms; }
-  .service-card.active .card-bullets li:nth-child(3) { transition-delay: 150ms; }
-  .service-card.active .card-bullets li:nth-child(4) { transition-delay: 200ms; }
+  .engine-card.active .engine-bullets li:nth-child(1) { transition-delay: 200ms; }
+  .engine-card.active .engine-bullets li:nth-child(2) { transition-delay: 250ms; }
+  .engine-card.active .engine-bullets li:nth-child(3) { transition-delay: 300ms; }
+  .engine-card.active .engine-bullets li:nth-child(4) { transition-delay: 350ms; }
+  .engine-card.active .engine-bullets li:nth-child(5) { transition-delay: 400ms; }
+  .engine-card.active .engine-bullets li:nth-child(6) { transition-delay: 450ms; }
 
-  .card-bullets li::before {
+  .engine-bullets li::before {
     content: "→";
     position: absolute;
     left: 0;
     color: var(--unbundl-deep);
     font-weight: 700;
+    transition: color 300ms ease;
   }
 
-  .service-card.active .card-bullets li::before {
+  .engine-card.active .engine-bullets li::before {
     color: var(--unbundl-yellow);
   }
 
-  /* Progress Dots */
-  .progress-dots {
+  /* Progress Stepper */
+  .rails-stepper {
     display: flex;
     justify-content: center;
     gap: 0.75rem;
+    margin-top: 2rem;
   }
 
-  .progress-dot {
+  .stepper-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: rgba(3, 2, 19, 0.15);
     cursor: pointer;
-    transition: all 200ms ease;
+    transition: all 250ms ease;
   }
 
-  .progress-dot.active {
+  .stepper-dot.active {
     background: var(--unbundl-deep);
     transform: scale(1.5);
   }
 
-  .progress-dot:hover {
-    background: rgba(3, 2, 19, 0.3);
+  /* End CTA Strip */
+  .rails-cta {
+    margin-top: 3rem;
+    padding: 2.5rem;
+    background: rgba(3, 2, 19, 0.02);
+    border-radius: 20px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+
+  .rails-cta.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cta-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--unbundl-deep);
+    margin-bottom: 0.75rem;
+  }
+
+  .cta-subtitle {
+    font-size: 1rem;
+    color: var(--unbundl-muted);
+    margin-bottom: 2rem;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cta-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px 20px;
+    border: 1px solid var(--unbundl-border);
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 200ms ease;
+  }
+
+  .cta-input:focus {
+    outline: none;
+    border-color: var(--unbundl-deep);
+  }
+
+  .cta-button {
+    padding: 14px 32px;
+    background: var(--unbundl-deep);
+    color: var(--unbundl-white);
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 200ms ease;
+  }
+
+  .cta-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--unbundl-yellow);
+    transition: left 300ms ease;
+    z-index: -1;
+  }
+
+  .cta-button:hover::before {
+    left: 0;
+  }
+
+  .cta-button:hover {
+    color: var(--unbundl-deep);
   }
 
   /* Mobile Responsive */
   @media (max-width: 768px) {
-    .services-stack-section {
-      padding: 60px 0;
+    .growth-rails-wrapper {
+      min-height: auto;
     }
 
-    .stack-header {
-      margin-bottom: 2.5rem;
+    .growth-rails-sticky {
+      position: relative;
+      height: auto;
+      padding: 60px 1.5rem;
     }
 
-    .stack-title {
+    .rails-title {
       font-size: 2rem;
     }
 
-    .services-rail {
+    .rails-track {
       flex-direction: column;
       overflow-x: visible;
-      gap: 1.5rem;
-      scroll-snap-type: none;
+      gap: 2rem;
+      scroll-snap-type: y mandatory;
     }
 
-    .service-card {
+    .engine-card {
       flex: 1 1 auto;
-      height: auto;
-      min-height: 280px;
+      min-height: auto;
       transform: scale(1);
       opacity: 1;
+      scroll-snap-align: start;
     }
 
-    .service-card.active {
+    .engine-card.active {
       transform: scale(1);
     }
 
-    .card-bullets li {
+    .engine-bullets li {
       opacity: 0.6;
     }
 
-    .service-card.active .card-bullets li {
+    .engine-card.active .engine-bullets li {
       opacity: 1;
+    }
+
+    .cta-form {
+      flex-direction: column;
+    }
+
+    .cta-input {
+      min-width: 100%;
     }
   }
 
   /* Reduced Motion */
   @media (prefers-reduced-motion: reduce) {
-    .service-card,
-    .card-bullets li,
-    .progress-dot {
+    .rails-header,
+    .rails-track-wrapper,
+    .engine-card,
+    .engine-chip,
+    .engine-bullets li,
+    .rails-cta {
       transition: none;
-    }
-
-    .service-card.active .card-bullets li {
-      transition-delay: 0ms;
     }
   }
 </style>
 
-<section class="services-stack-section" id="stack-{{ section.id }}">
-  <div class="stack-bg-pattern"></div>
+<div class="growth-rails-wrapper" id="rails-{{ section.id }}">
+  <div class="growth-rails-sticky">
+    <div class="growth-rails-container">
+      <!-- Header -->
+      <div class="rails-header">
+        <div class="rails-eyebrow">{{ section.settings.eyebrow | default: "SERVICE STACK" }}</div>
+        <h2 class="rails-title">{{ section.settings.title | default: "Your brand's growth team, unbundled into 4 engines." }}</h2>
+        <p class="rails-subtitle">{{ section.settings.subtitle | default: "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system." }}</p>
+      </div>
 
-  <div class="services-stack-container">
-    <!-- Header -->
-    <div class="stack-header">
-      <div class="stack-eyebrow">{{ section.settings.eyebrow | default: "SERVICE STACK" }}</div>
-      <h2 class="stack-title">{{ section.settings.title | default: "Your brand's growth team, unbundled into 6 engines" }}</h2>
-      <p class="stack-subtitle">{{ section.settings.subtitle | default: "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth." }}</p>
-    </div>
+      <!-- Rails Track -->
+      <div class="rails-track-wrapper">
+        <div class="rails-track" id="track-{{ section.id }}">
+          {% for block in section.blocks %}
+            <div class="engine-card" data-index="{{ forloop.index0 }}">
+              <!-- Icon -->
+              <div class="engine-icon">
+                {{ block.settings.icon_svg }}
+              </div>
 
-    <!-- Services Rail -->
-    <div class="services-rail-wrapper">
-      <div class="services-rail" id="rail-{{ section.id }}">
-        {% for block in section.blocks %}
-          <div class="service-card" data-index="{{ forloop.index0 }}">
-            <div class="card-header">
-              <h3 class="card-title">{{ block.settings.title }}</h3>
-              <span class="card-pill">{{ block.settings.pill }}</span>
+              <!-- Label -->
+              <h3 class="engine-label">{{ block.settings.label }}</h3>
+
+              <!-- Chips -->
+              <div class="engine-chips">
+                {% assign chips = block.settings.chips | split: ' · ' %}
+                {% for chip in chips %}
+                  <span class="engine-chip">{{ chip | strip }}</span>
+                {% endfor %}
+              </div>
+
+              <!-- Body -->
+              <p class="engine-body">{{ block.settings.body }}</p>
+
+              <!-- Bullets -->
+              <ul class="engine-bullets">
+                {% assign bullets = block.settings.bullets | split: newline %}
+                {% for bullet in bullets %}
+                  {% if bullet != blank %}
+                    <li>{{ bullet | strip }}</li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
             </div>
-            <p class="card-subcopy">{{ block.settings.subcopy }}</p>
-            <ul class="card-bullets">
-              {% assign bullets = block.settings.bullets | split: newline %}
-              {% for bullet in bullets %}
-                {% if bullet != blank %}
-                  <li>{{ bullet | strip }}</li>
-                {% endif %}
-              {% endfor %}
-            </ul>
-          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="rails-stepper" id="stepper-{{ section.id }}">
+        {% for block in section.blocks %}
+          <div class="stepper-dot" data-index="{{ forloop.index0 }}"></div>
         {% endfor %}
       </div>
-    </div>
 
-    <!-- Progress Dots -->
-    <div class="progress-dots" id="dots-{{ section.id }}">
-      {% for block in section.blocks %}
-        <div class="progress-dot" data-index="{{ forloop.index0 }}"></div>
-      {% endfor %}
+      <!-- CTA Strip -->
+      {% if section.settings.show_cta %}
+      <div class="rails-cta">
+        <h3 class="cta-title">{{ section.settings.cta_title | default: "Not sure which engine to start with?" }}</h3>
+        <p class="cta-subtitle">{{ section.settings.cta_subtitle | default: "Drop your number and we'll map your stack over coffee." }}</p>
+        <form class="cta-form" action="{{ section.settings.form_action }}" method="post">
+          <input type="text" name="name" class="cta-input" placeholder="Your name" required>
+          <input type="tel" name="phone" class="cta-input" placeholder="Phone number" required>
+          <button type="submit" class="cta-button">{{ section.settings.cta_button | default: "Book a 20-minute mapping call" }}</button>
+        </form>
+      </div>
+      {% endif %}
     </div>
   </div>
-</section>
+</div>
 
 <script>
 (function() {
   const sectionId = '{{ section.id }}';
-  const rail = document.getElementById(`rail-${sectionId}`);
-  const cards = rail.querySelectorAll('.service-card');
-  const dots = document.querySelectorAll(`#dots-${sectionId} .progress-dot`);
-  const bgPattern = document.querySelector(`#stack-${sectionId} .stack-bg-pattern`);
-  
-  let activeIndex = 0;
-  let isWheelScrolling = false;
-  let wheelTimeout;
+  const wrapper = document.getElementById(`rails-${sectionId}`);
+  const header = wrapper.querySelector('.rails-header');
+  const trackWrapper = wrapper.querySelector('.rails-track-wrapper');
+  const track = document.getElementById(`track-${sectionId}`);
+  const cards = track.querySelectorAll('.engine-card');
+  const dots = document.querySelectorAll(`#stepper-${sectionId} .stepper-dot`);
+  const cta = wrapper.querySelector('.rails-cta');
 
-  // Check if reduced motion is preferred
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeIndex = 0;
+  let isScrolling = false;
+  let scrollTimeout;
 
   // ═══════════════════════════════════════════════════════════
-  // ACTIVE CARD DETECTION
+  // ENTRANCE ANIMATION
+  // ═══════════════════════════════════════════════════════════
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        header.classList.add('visible');
+        trackWrapper.classList.add('visible');
+        if (cta) {
+          setTimeout(() => cta.classList.add('visible'), 400);
+        }
+      }
+    });
+  }, { threshold: 0.2 });
+
+  observer.observe(wrapper);
+
+  // ═══════════════════════════════════════════════════════════
+  // CENTER-SNAP ACTIVE DETECTION
   // ═══════════════════════════════════════════════════════════
   function updateActiveCard() {
-    const railRect = rail.getBoundingClientRect();
-    const railCenter = railRect.left + railRect.width / 2;
-    
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + trackRect.width / 2;
+
     let closestIndex = 0;
     let closestDistance = Infinity;
-    
+
     cards.forEach((card, index) => {
       const cardRect = card.getBoundingClientRect();
       const cardCenter = cardRect.left + cardRect.width / 2;
-      const distance = Math.abs(cardCenter - railCenter);
-      
+      const distance = Math.abs(cardCenter - trackCenter);
+
       if (distance < closestDistance) {
         closestDistance = distance;
         closestIndex = index;
       }
     });
-    
+
     if (closestIndex !== activeIndex) {
       activeIndex = closestIndex;
       setActiveCard(activeIndex);
@@ -393,47 +588,28 @@
     cards.forEach((card, i) => {
       card.classList.toggle('active', i === index);
     });
-    
+
     dots.forEach((dot, i) => {
       dot.classList.toggle('active', i === index);
     });
+
+    // Show CTA when last card is active
+    if (cta && index === cards.length - 1) {
+      cta.classList.add('visible');
+    }
   }
 
   // ═══════════════════════════════════════════════════════════
-  // WHEEL TO HORIZONTAL SCROLL (Adelt-style)
+  // SCROLL HANDLING
   // ═══════════════════════════════════════════════════════════
-  function handleWheel(e) {
-    if (window.innerWidth <= 768) return; // Disable on mobile
+  track.addEventListener('scroll', () => {
+    isScrolling = true;
+    clearTimeout(scrollTimeout);
     
-    const railRect = rail.getBoundingClientRect();
-    const isInView = railRect.top < window.innerHeight && railRect.bottom > 0;
-    
-    if (!isInView) return;
-    
-    // Prevent default vertical scroll
-    e.preventDefault();
-    
-    // Convert vertical wheel to horizontal scroll
-    const delta = e.deltaY || e.deltaX;
-    rail.scrollLeft += delta;
-    
-    isWheelScrolling = true;
-    clearTimeout(wheelTimeout);
-    wheelTimeout = setTimeout(() => {
-      isWheelScrolling = false;
+    scrollTimeout = setTimeout(() => {
+      isScrolling = false;
       updateActiveCard();
     }, 150);
-  }
-
-  rail.addEventListener('wheel', handleWheel, { passive: false });
-
-  // ═══════════════════════════════════════════════════════════
-  // SCROLL SNAP & ACTIVE DETECTION
-  // ═══════════════════════════════════════════════════════════
-  rail.addEventListener('scroll', () => {
-    if (!isWheelScrolling) {
-      updateActiveCard();
-    }
   });
 
   // ═══════════════════════════════════════════════════════════
@@ -453,57 +629,19 @@
 
   function scrollToCard(index) {
     const card = cards[index];
-    const railRect = rail.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
-    
-    const scrollTarget = rail.scrollLeft + (cardRect.left - railRect.left) - (railRect.width / 2) + (cardRect.width / 2);
-    
-    rail.scrollTo({
+
+    const scrollTarget = track.scrollLeft + (cardRect.left - trackRect.left) - (trackRect.width / 2) + (cardRect.width / 2);
+
+    track.scrollTo({
       left: scrollTarget,
       behavior: 'smooth'
     });
-    
+
     activeIndex = index;
     setActiveCard(index);
   }
-
-  // ═══════════════════════════════════════════════════════════
-  // 3D TILT ON HOVER (Desktop only)
-  // ═══════════════════════════════════════════════════════════
-  if (!prefersReducedMotion && window.innerWidth > 768) {
-    cards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        
-        const rotateX = ((y - centerY) / centerY) * -6; // Max 6 degrees
-        const rotateY = ((x - centerX) / centerX) * 6;
-        
-        card.style.transform = `scale(${card.classList.contains('active') ? 1.05 : 0.96}) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-      });
-      
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = `scale(${card.classList.contains('active') ? 1.05 : 0.96})`;
-      });
-    });
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // PARALLAX BACKGROUND PATTERN
-  // ═══════════════════════════════════════════════════════════
-  function updateParallax() {
-    const scrolled = window.pageYOffset;
-    const sectionTop = document.getElementById(`stack-${sectionId}`).offsetTop;
-    const offset = (scrolled - sectionTop) * 0.1;
-    
-    bgPattern.style.transform = `translateY(${offset}px)`;
-  }
-
-  window.addEventListener('scroll', updateParallax);
 
   // ═══════════════════════════════════════════════════════════
   // INITIALIZE
@@ -515,7 +653,7 @@
 
 {% schema %}
 {
-  "name": "Unbundl Services Stack",
+  "name": "Growth Rails - 4 Engines",
   "settings": [
     {
       "type": "header",
@@ -529,7 +667,7 @@
       "step": 8,
       "unit": "px",
       "label": "Padding Top",
-      "default": 120
+      "default": 80
     },
     {
       "type": "range",
@@ -539,7 +677,7 @@
       "step": 8,
       "unit": "px",
       "label": "Padding Bottom",
-      "default": 120
+      "default": 80
     },
     {
       "type": "range",
@@ -565,7 +703,7 @@
       "type": "text",
       "id": "title",
       "label": "Title",
-      "default": "Your brand's growth team, unbundled into 6 engines"
+      "default": "Your brand's growth team, unbundled into 4 engines."
     },
     {
       "type": "range",
@@ -581,97 +719,123 @@
       "type": "textarea",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth."
+      "default": "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system."
+    },
+    {
+      "type": "header",
+      "content": "CTA Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show CTA Strip",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_title",
+      "label": "CTA Title",
+      "default": "Not sure which engine to start with?"
+    },
+    {
+      "type": "text",
+      "id": "cta_subtitle",
+      "label": "CTA Subtitle",
+      "default": "Drop your number and we'll map your stack over coffee."
+    },
+    {
+      "type": "text",
+      "id": "cta_button",
+      "label": "Button Text",
+      "default": "Book a 20-minute mapping call"
+    },
+    {
+      "type": "text",
+      "id": "form_action",
+      "label": "Form Action URL",
+      "info": "Where the form submits to"
     }
   ],
   "blocks": [
     {
-      "type": "service",
-      "name": "Service Card",
+      "type": "engine",
+      "name": "Engine Card",
       "settings": [
         {
-          "type": "text",
-          "id": "title",
-          "label": "Title",
-          "default": "Media Engine"
+          "type": "html",
+          "id": "icon_svg",
+          "label": "Icon SVG",
+          "default": "<svg viewBox='0 0 24 24'><path d='M7 17L17 7M17 7H7M17 7V17'/></svg>"
         },
         {
           "type": "text",
-          "id": "pill",
-          "label": "Pill Label",
-          "default": "Always-on"
+          "id": "label",
+          "label": "Engine Label",
+          "default": "Performance Engine"
+        },
+        {
+          "type": "text",
+          "id": "chips",
+          "label": "Tag Chips (separate with ' · ')",
+          "default": "ALWAYS-ON · REVENUE LAYER"
         },
         {
           "type": "textarea",
-          "id": "subcopy",
-          "label": "Subcopy (one line)",
-          "default": "Performance marketing tuned like a trading desk, not a vanity dashboard."
+          "id": "body",
+          "label": "Body Copy",
+          "default": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system instead of 6 different vendors."
         },
         {
           "type": "textarea",
           "id": "bullets",
           "label": "Bullets (one per line)",
-          "default": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
+          "default": "Lead gen funnels for B2B & high-ticket services\nD2C performance on Meta, Google & YouTube\nMarketplace ads (Amazon, Flipkart, etc.)\nQuickCommerce ads (Blinkit, Zepto, Instamart)\nSEO sprints to defend & grow high-intent demand"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Unbundl Services Stack",
+      "name": "Growth Rails - 4 Engines",
       "blocks": [
         {
-          "type": "service",
+          "type": "engine",
           "settings": {
-            "title": "Media Engine",
-            "pill": "Always-on",
-            "subcopy": "Performance marketing tuned like a trading desk, not a vanity dashboard.",
-            "bullets": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
+            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M7 17L17 7M17 7H7M17 7V17'/></svg>",
+            "label": "Performance Engine",
+            "chips": "ALWAYS-ON · REVENUE LAYER",
+            "body": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system instead of 6 different vendors.",
+            "bullets": "Lead gen funnels for B2B & high-ticket services\nD2C performance on Meta, Google & YouTube\nMarketplace ads (Amazon, Flipkart, etc.)\nQuickCommerce ads (Blinkit, Zepto, Instamart)\nSEO sprints to defend & grow high-intent demand"
           }
         },
         {
-          "type": "service",
+          "type": "engine",
           "settings": {
-            "title": "Creative Lab",
-            "pill": "High Velocity",
-            "subcopy": "The lab where films, UGC and AI visuals are built to move metrics.",
-            "bullets": "Performance ads, reels, stories, display sets\nUGC / founder-led / influencer formats\nAI-assisted design + edit workflows\nCreative performance reports: hooks, frames, fatigue"
+            "icon_svg": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='3'/><path d='M12 2v4m0 12v4M2 12h4m12 0h4'/></svg>",
+            "label": "Data & Tech Engine",
+            "chips": "INFRASTRUCTURE · SYSTEMS",
+            "body": "The boring but beautiful stuff: sites, stacks and dashboards that don't break when you scale.",
+            "bullets": "Shopify & custom web development\nTracking, events, pixels, server-side setups\nData models & dashboards for media, revenue & ops\nInternal tools & automations around your stack"
           }
         },
         {
-          "type": "service",
+          "type": "engine",
           "settings": {
-            "title": "Brand & Strategy",
-            "pill": "Foundation",
-            "subcopy": "Positioning and GTM strategy that make every rupee of media work harder.",
-            "bullets": "Brand platforms, voice and messaging systems\nGo-to-market + campaign architecture\nCategory, competition & consumer mapping\nJourney / experience blueprints for web and media"
+            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>",
+            "label": "Brand Engine",
+            "chips": "EMOTION LAYER · PERCEPTION",
+            "body": "How your brand looks, sounds and behaves when people actually meet it—in feeds, in stores, in browsers.",
+            "bullets": "Brand identity & packaging systems\nSocial media strategy & content ops\nVideo production, shoots & UGC programs\nUI/UX for websites, apps and landing pages\nUser research & insight mining"
           }
         },
         {
-          "type": "service",
+          "type": "engine",
           "settings": {
-            "title": "Commerce & CX",
-            "pill": "Revenue Layer",
-            "subcopy": "Shopify, Amazon and flows designed to turn intent into repeat revenue.",
-            "bullets": "Shopify UX, custom sections and CRO experiments\nAmazon storefronts and content + ads sync\nHigh-intent landing pages & offer funnels\nCheckout, post-purchase and retention journeys"
-          }
-        },
-        {
-          "type": "service",
-          "settings": {
-            "title": "Data, AI & Analytics",
-            "pill": "Source of Truth",
-            "subcopy": "One clear picture of performance, plus AI that helps you act faster.",
-            "bullets": "Unified reporting for ads, commerce & CRM\nCohorts, LTV & retention dashboards\nAI copilots for insights, ideas and alerts\nIncrementality, experiments & leak detection"
-          }
-        },
-        {
-          "type": "service",
-          "settings": {
-            "title": "Tech & Automation",
-            "pill": "Infra",
-            "subcopy": "Internal tools and automations that make 'impossible timelines' possible.",
-            "bullets": "Custom apps & ops consoles (Raven-style)\nAPI integrations across your stack\nWorkflow automation for leads & reporting\nPrototyping with agents, scripts and LLM tools"
+            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>",
+            "label": "Strategy & AI Engine",
+            "chips": "DECIDE & SCALE · AI-FIRST",
+            "body": "Where we sit with your leadership team, redesign the growth model and wire AI into every repeatable loop.",
+            "bullets": "AI consulting for marketing, ops & product\nAI creative engines (prompts, templates, testing systems)\nAI copilots for reporting, QA and decision-support\nGo-to-market & experimentation roadmaps\nWorkshops & playbooks for your in-house teams"
           }
         }
       ]
