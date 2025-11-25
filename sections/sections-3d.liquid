@@ -1,13 +1,15 @@
 {% comment %}
   Unbundl Growth Rails - Animated
-  A cinematic, horizontal scroll section with GSAP ScrollTrigger, 
-  motion backgrounds, and premium micro-interactions.
+  A cinematic, horizontal scroll section with GSAP ScrollTrigger.
+  Refactored for robustness, Theme Editor support, and mobile fallbacks.
 {% endcomment %}
 
-<!-- Load GSAP & ScrollTrigger (Ensure these are only loaded once per page if used elsewhere) -->
+<!-- GSAP loaded via theme.liquid ideally. If not, uncomment these: -->
+<!-- 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+-->
 
 <style>
   :root {
@@ -91,7 +93,7 @@
     left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
     z-index: 10;
     max-width: 600px;
-    pointer-events: none; /* Let clicks pass through to background if needed */
+    pointer-events: none; /* Let clicks pass through to background */
   }
 
   .gra-eyebrow {
@@ -153,7 +155,7 @@
     position: relative;
     transform-origin: center center;
     transition: box-shadow 0.4s ease, border-color 0.4s ease;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); /* Slightly stronger base shadow */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
     display: flex;
     flex-direction: column;
     /* Initial state for GSAP */
@@ -164,15 +166,17 @@
   .gra-card.is-active {
     background: var(--gra-active-gradient);
     border-color: transparent;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25); /* Premium deep shadow */
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
     z-index: 5;
+    opacity: 1;
+    transform: scale(1.05);
   }
 
   /* Card Content */
   .gra-card-icon {
     width: 56px;
     height: 56px;
-    border-radius: 16px; /* Softer radius */
+    border-radius: 16px;
     background: rgba(3, 2, 19, 0.04);
     display: flex;
     align-items: center;
@@ -185,14 +189,14 @@
     width: 28px;
     height: 28px;
     stroke: var(--gra-deep);
-    stroke-width: 1.5; /* Thinner, more elegant stroke */
+    stroke-width: 1.5;
     fill: none;
     transition: stroke 0.3s ease;
   }
 
   .gra-card.is-active .gra-card-icon {
     background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(10px); /* Glassmorphism touch */
+    backdrop-filter: blur(10px);
   }
   
   .gra-card.is-active .gra-card-icon svg {
@@ -200,7 +204,7 @@
   }
 
   .gra-card-label {
-    font-size: 1.75rem; /* Larger title */
+    font-size: 1.75rem;
     font-weight: 700;
     color: var(--gra-deep);
     margin-bottom: 1rem;
@@ -243,10 +247,13 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 8px 12px;
-    border-radius: 100px; /* Pill shape */
+    border-radius: 100px;
     background: rgba(3, 2, 19, 0.04);
     color: var(--gra-deep);
     transition: all 0.3s ease;
+    /* Default visible, GSAP handles entrance if active */
+    opacity: 1; 
+    transform: none;
   }
 
   .gra-card.is-active .gra-card-chip {
@@ -269,7 +276,7 @@
   .gra-card-bullets {
     list-style: none;
     padding: 0;
-    margin: 0 0 auto 0; /* Push CTA to bottom */
+    margin: 0 0 auto 0;
   }
 
   .gra-card-bullets li {
@@ -280,6 +287,9 @@
     margin-bottom: 0.75rem;
     position: relative;
     transition: color 0.3s ease;
+    /* Default visible */
+    opacity: 1;
+    transform: none;
   }
 
   .gra-card.is-active .gra-card-bullets li {
@@ -291,7 +301,7 @@
     position: absolute;
     left: 0;
     color: var(--gra-deep);
-    font-weight: 400; /* Lighter arrow */
+    font-weight: 400;
   }
 
   .gra-card.is-active .gra-card-bullets li::before {
@@ -365,6 +375,18 @@
     width: 0%;
     transform-origin: left;
   }
+  
+  .gra-scroll-hint {
+    position: absolute;
+    bottom: 4.5rem;
+    left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    font-size: 0.75rem;
+    color: var(--gra-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    pointer-events: none;
+  }
 
   /* End CTA Overlay */
   .gra-cta-overlay {
@@ -437,7 +459,7 @@
       transform: scale(1.02); 
     }
 
-    .gra-controls, .gra-progress-container, .gra-motion-layer {
+    .gra-controls, .gra-progress-container, .gra-motion-layer, .gra-scroll-hint {
       display: none; /* Simplify mobile for now */
     }
     
@@ -508,7 +530,7 @@
             <p class="gra-card-body">{{ block.settings.body }}</p>
             
             <ul class="gra-card-bullets">
-              {% assign bullets = block.settings.bullets | split: newline %}
+              {% assign bullets = block.settings.bullets | split: '\n' %}
               {% for bullet in bullets %}
                 {% if bullet != blank %}
                   <li>{{ bullet | strip }}</li>
@@ -533,6 +555,7 @@
     </div>
 
     <!-- Progress -->
+    <div class="gra-scroll-hint">Scroll to explore engines</div>
     <div class="gra-progress-container">
       <div class="gra-progress-bar" id="gra-progress-{{ section.id }}"></div>
     </div>
@@ -552,184 +575,210 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+  (function() {
+    let growthRailsST_{{ section.id }} = [];
+    
+    function initGrowthRails_{{ section.id }}() {
+      // Check if GSAP is loaded
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        console.warn('GSAP not loaded. Growth Rails section will degrade to static.');
+        return;
+      }
 
-    const sectionId = '{{ section.id }}';
-    const wrapper = document.getElementById(`gra-wrapper-${sectionId}`);
-    const track = document.getElementById(`gra-track-${sectionId}`);
-    const cards = track.querySelectorAll('.gra-card');
-    const motionItems = wrapper.querySelectorAll('.gra-motion-item');
-    const progressBar = document.getElementById(`gra-progress-${sectionId}`);
-    const ctaOverlay = document.getElementById(`gra-cta-${sectionId}`);
-    const prevBtn = document.getElementById(`gra-prev-${sectionId}`);
-    const nextBtn = document.getElementById(`gra-next-${sectionId}`);
+      gsap.registerPlugin(ScrollTrigger);
+      if (typeof ScrollToPlugin !== 'undefined') gsap.registerPlugin(ScrollToPlugin);
 
-    // Mobile Check
-    const isMobile = window.innerWidth <= 768;
+      const sectionId = '{{ section.id }}';
+      const wrapper = document.getElementById(`gra-wrapper-${sectionId}`);
+      const track = document.getElementById(`gra-track-${sectionId}`);
+      // Fix: Exclude CTA card if it existed (though in this markup it's separate)
+      // But just to be safe and specific:
+      const cards = track.querySelectorAll('.gra-card'); 
+      const motionItems = wrapper.querySelectorAll('.gra-motion-item');
+      const progressBar = document.getElementById(`gra-progress-${sectionId}`);
+      const ctaOverlay = document.getElementById(`gra-cta-${sectionId}`);
+      const prevBtn = document.getElementById(`gra-prev-${sectionId}`);
+      const nextBtn = document.getElementById(`gra-next-${sectionId}`);
 
-    if (isMobile) {
-      // Simple Mobile Logic: Vertical Stack (CSS handled), maybe IntersectionObserver for active state
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-active');
-          } else {
-            entry.target.classList.remove('is-active');
-          }
-        });
-      }, { threshold: 0.6 });
-      
-      cards.forEach(card => observer.observe(card));
-      return; // Exit GSAP setup for mobile
-    }
+      // Mobile Check
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
 
-    // --- Desktop GSAP Logic ---
-
-    // 1. Horizontal Scroll
-    // Calculate scroll amount: Track Width - Viewport Width + Padding
-    function getScrollAmount() {
-      return -(track.scrollWidth - window.innerWidth + 100);
-    }
-
-    const scrollTween = gsap.to(track, {
-      x: getScrollAmount,
-      ease: "none",
-      scrollTrigger: {
-        trigger: wrapper,
-        pin: true,
-        scrub: 1,
-        end: () => "+=" + (track.scrollWidth - window.innerWidth + 200),
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          // Update Progress Bar
-          gsap.to(progressBar, { width: self.progress * 100 + "%", duration: 0.1 });
-          
-          // Show End CTA near end
-          if (ctaOverlay) {
-            if (self.progress > 0.85) {
-              ctaOverlay.classList.add('is-visible');
+      if (isMobile) {
+        // Simple Mobile Logic: Vertical Stack
+        // Ensure first card is active so it's not dim
+        if (cards.length > 0) cards[0].classList.add('is-active');
+        
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-active');
             } else {
-              ctaOverlay.classList.remove('is-visible');
+              entry.target.classList.remove('is-active');
+            }
+          });
+        }, { threshold: 0.6 });
+        
+        cards.forEach(card => observer.observe(card));
+        return; // Exit GSAP setup for mobile
+      }
+
+      // --- Desktop GSAP Logic ---
+
+      // 1. Horizontal Scroll
+      function getScrollAmount() {
+        return -(track.scrollWidth - window.innerWidth + 100);
+      }
+
+      const scrollTween = gsap.to(track, {
+        x: getScrollAmount,
+        ease: "none",
+        scrollTrigger: {
+          trigger: wrapper,
+          pin: true,
+          scrub: 1,
+          end: () => "+=" + (track.scrollWidth - window.innerWidth + 200),
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            // Update Progress Bar
+            if (progressBar) gsap.to(progressBar, { width: self.progress * 100 + "%", duration: 0.1 });
+            
+            // Show End CTA near end
+            if (ctaOverlay) {
+              if (self.progress > 0.85) {
+                ctaOverlay.classList.add('is-visible');
+              } else {
+                ctaOverlay.classList.remove('is-visible');
+              }
             }
           }
         }
+      });
+      
+      growthRailsST_{{ section.id }}.push(scrollTween.scrollTrigger);
+
+      // 2. Card Activation & Motion Background Sync
+      cards.forEach((card, i) => {
+        const st = ScrollTrigger.create({
+          trigger: card,
+          containerAnimation: scrollTween,
+          start: "center center+=200", 
+          end: "center center-=200",
+          onEnter: () => activateCard(i),
+          onEnterBack: () => activateCard(i),
+          onLeave: () => deactivateCard(i),
+          onLeaveBack: () => deactivateCard(i)
+        });
+        growthRailsST_{{ section.id }}.push(st);
+      });
+
+      let activeIndex = -1;
+
+      function activateCard(index) {
+        if (activeIndex === index) return;
+        activeIndex = index;
+
+        // Card Styles
+        cards.forEach((c, i) => {
+          if (i === index) {
+            c.classList.add('is-active');
+            gsap.to(c, { scale: 1.05, opacity: 1, duration: 0.5, ease: "back.out(1.5)" });
+            
+            // Internal Animations
+            const chips = c.querySelectorAll('.gra-card-chip');
+            gsap.fromTo(chips, { y: 10, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.4, overwrite: true });
+            
+            const bullets = c.querySelectorAll('.gra-card-bullets li');
+            gsap.fromTo(bullets, { x: -10, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.05, duration: 0.4, delay: 0.1, overwrite: true });
+
+          } else {
+            c.classList.remove('is-active');
+            gsap.to(c, { scale: 0.9, opacity: 0.5, duration: 0.5 });
+          }
+        });
+
+        // Motion Background
+        motionItems.forEach((item, i) => {
+          if (i === index) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
       }
-    });
+      
+      function deactivateCard(index) {
+        // Optional: Logic when card leaves center
+      }
 
-    // 2. Card Activation & Motion Background Sync
-    cards.forEach((card, i) => {
-      ScrollTrigger.create({
-        trigger: card,
-        containerAnimation: scrollTween,
-        start: "center center+=200", // Adjust trigger points for better centering feel
-        end: "center center-=200",
-        onEnter: () => activateCard(i),
-        onEnterBack: () => activateCard(i),
-        onLeave: () => deactivateCard(i),
-        onLeaveBack: () => deactivateCard(i)
-      });
-    });
-
-    let activeIndex = -1;
-
-    function activateCard(index) {
-      if (activeIndex === index) return;
-      activeIndex = index;
-
-      // Card Styles
-      cards.forEach((c, i) => {
-        if (i === index) {
-          c.classList.add('is-active');
-          gsap.to(c, { scale: 1.05, opacity: 1, duration: 0.5, ease: "back.out(1.5)" });
+      // 3. 3D Tilt on Hover (Active Card Only)
+      cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          if (!card.classList.contains('is-active')) return;
           
-          // Internal Animations
-          const chips = c.querySelectorAll('.gra-card-chip');
-          gsap.fromTo(chips, { y: 10, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.4, overwrite: true });
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
           
-          const bullets = c.querySelectorAll('.gra-card-bullets li');
-          gsap.fromTo(bullets, { x: -10, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.05, duration: 0.4, delay: 0.1, overwrite: true });
+          gsap.to(card, {
+            rotationY: x / 25,
+            rotationX: -y / 25,
+            ease: "power1.out",
+            duration: 0.4
+          });
+        });
 
-        } else {
-          c.classList.remove('is-active');
-          gsap.to(c, { scale: 0.9, opacity: 0.5, duration: 0.5 });
-        }
-      });
-
-      // Motion Background
-      motionItems.forEach((item, i) => {
-        if (i === index) {
-          item.classList.add('active');
-        } else {
-          item.classList.remove('active');
-        }
-      });
-    }
-    
-    function deactivateCard(index) {
-      // Optional: Logic when card leaves center (handled by next card entering mostly)
-    }
-
-    // 3. 3D Tilt on Hover (Active Card Only)
-    cards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        if (!card.classList.contains('is-active')) return;
-        
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        
-        gsap.to(card, {
-          rotationY: x / 25,
-          rotationX: -y / 25,
-          ease: "power1.out",
-          duration: 0.4
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { rotationY: 0, rotationX: 0, ease: "power1.out", duration: 0.5 });
         });
       });
 
-      card.addEventListener('mouseleave', () => {
-        gsap.to(card, { rotationY: 0, rotationX: 0, ease: "power1.out", duration: 0.5 });
-      });
-    });
+      // 4. Arrow Controls
+      function scrollToCard(index) {
+        if (index < 0 || index >= cards.length) return;
+        
+        const totalProgress = 1;
+        const step = totalProgress / (cards.length - 1);
+        const targetProgress = step * index;
+        
+        const st = scrollTween.scrollTrigger;
+        const targetScroll = st.start + (st.end - st.start) * targetProgress;
+        
+        gsap.to(window, { scrollTo: targetScroll, duration: 1, ease: "power2.inOut" });
+      }
 
-    // 4. Arrow Controls
-    // Helper to scroll to specific card index
-    function scrollToCard(index) {
-      if (index < 0 || index >= cards.length) return;
-      
-      // Calculate scroll progress needed to center this card
-      // Total scroll distance = scrollTween.end - scrollTween.start
-      // We can use the ScrollTrigger's label or relative position logic, 
-      // but simpler is to approximate based on card width vs total track width.
-      
-      // Better approach: Use ScrollTrigger's scroll() method to jump to the point 
-      // where this card is centered. 
-      // Since we don't have exact pixel mapping easily exposed without complex math,
-      // we can estimate: index / (total_cards - 1) * total_scroll_distance
-      
-      const totalProgress = 1;
-      const step = totalProgress / (cards.length - 1);
-      const targetProgress = step * index;
-      
-      // Get the scroll position for this progress
-      const st = scrollTween.scrollTrigger;
-      const targetScroll = st.start + (st.end - st.start) * targetProgress;
-      
-      gsap.to(window, { scrollTo: targetScroll, duration: 1, ease: "power2.inOut" });
+      if (prevBtn) prevBtn.addEventListener('click', () => scrollToCard(Math.max(0, activeIndex - 1)));
+      if (nextBtn) nextBtn.addEventListener('click', () => scrollToCard(Math.min(cards.length - 1, activeIndex + 1)));
+
+      // Initial Activation
+      activateCard(0);
     }
 
-    prevBtn.addEventListener('click', () => {
-      scrollToCard(Math.max(0, activeIndex - 1));
+    function destroyGrowthRails_{{ section.id }}() {
+      growthRailsST_{{ section.id }}.forEach(st => st && st.kill());
+      growthRailsST_{{ section.id }} = [];
+    }
+
+    // Initialize
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGrowthRails_{{ section.id }});
+    } else {
+      initGrowthRails_{{ section.id }}();
+    }
+
+    // Theme Editor Events
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.detail.sectionId === '{{ section.id }}') {
+        initGrowthRails_{{ section.id }}();
+      }
     });
 
-    nextBtn.addEventListener('click', () => {
-      scrollToCard(Math.min(cards.length - 1, activeIndex + 1));
+    document.addEventListener('shopify:section:unload', (event) => {
+      if (event.detail.sectionId === '{{ section.id }}') {
+        destroyGrowthRails_{{ section.id }}();
+      }
     });
 
-    // Initial Activation
-    activateCard(0);
-
-  });
+  })();
 </script>
 
 {% schema %}
