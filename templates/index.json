@@ -38,14 +38,6 @@
         "cta_radius": 8
       }
     },
-    "cs_user_interface_9MjLaW": {
-      "type": "cs-user-interface",
-      "name": "CS User Interface",
-      "settings": {
-        "title": "",
-        "subtitle": ""
-      }
-    },
     "home3d_zJb3mU": {
       "type": "home3d",
       "blocks": {
@@ -202,82 +194,83 @@
         "blur_strength": 24
       }
     },
-    "sections_3d_GRCzLm": {
+    "sections_3d_JLaFj4": {
       "type": "sections-3d",
       "blocks": {
-        "service_LxcKUj": {
-          "type": "service",
+        "engine_99eM6N": {
+          "type": "engine",
           "settings": {
-            "title": "Media Engine",
-            "pill": "Always-on",
-            "subcopy": "Performance marketing tuned like a trading desk, not a vanity dashboard.",
-            "bullets": "Full-funnel Meta, Google, Amazon strategy\nSmart bidding + L7 decision playbooks\nCreative testing sprints and thumb-stopper loops\nPMax, Advantage+, brand search defenses"
+            "icon_svg": "<svg viewbox=\"0 0 24 24\"><path d=\"M7 17L17 7M17 7H7M17 7V17\"></path></svg>",
+            "label": "Performance Engine",
+            "chips": "ALWAYS-ON · REVENUE LAYER",
+            "body": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system instead of 6 different vendors.",
+            "bullets": "Lead gen funnels for B2B & high-ticket services\nD2C performance on Meta, Google & YouTube\nMarketplace ads (Amazon, Flipkart, etc.)\nQuickCommerce ads (Blinkit, Zepto, Instamart)\nSEO sprints to defend & grow high-intent demand"
           }
         },
-        "service_tfeebG": {
-          "type": "service",
+        "engine_3Fmb3d": {
+          "type": "engine",
           "settings": {
-            "title": "Creative Lab",
-            "pill": "High Velocity",
-            "subcopy": "The lab where films, UGC and AI visuals are built to move metrics.",
-            "bullets": "Performance ads, reels, stories, display sets\nUGC / founder-led / influencer formats\nAI-assisted design + edit workflows\nCreative performance reports: hooks, frames, fatigue"
+            "icon_svg": "<svg viewbox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"></circle><path d=\"M12 2v4m0 12v4M2 12h4m12 0h4\"></path></svg>",
+            "label": "Data & Tech Engine",
+            "chips": "INFRASTRUCTURE · SYSTEMS",
+            "body": "The boring but beautiful stuff: sites, stacks and dashboards that don't break when you scale.",
+            "bullets": "Shopify & custom web development\nTracking, events, pixels, server-side setups\nData models & dashboards for media, revenue & ops\nInternal tools & automations around your stack"
           }
         },
-        "service_Uj4A9P": {
-          "type": "service",
+        "engine_6kqNPT": {
+          "type": "engine",
           "settings": {
-            "title": "Brand & Strategy",
-            "pill": "Foundation",
-            "subcopy": "Positioning and GTM strategy that make every rupee of media work harder.",
-            "bullets": "Brand platforms, voice and messaging systems\nGo-to-market + campaign architecture\nCategory, competition & consumer mapping\nJourney / experience blueprints for web and media"
+            "icon_svg": "<svg viewbox=\"0 0 24 24\"><path d=\"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z\"></path></svg>",
+            "label": "Brand Engine",
+            "chips": "EMOTION LAYER · PERCEPTION",
+            "body": "How your brand looks, sounds and behaves when people actually meet it—in feeds, in stores, in browsers.",
+            "bullets": "Brand identity & packaging systems\nSocial media strategy & content ops\nVideo production, shoots & UGC programs\nUI/UX for websites, apps and landing pages\nUser research & insight mining"
           }
         },
-        "service_eJJK4d": {
-          "type": "service",
+        "engine_FJMiQj": {
+          "type": "engine",
           "settings": {
-            "title": "Commerce & CX",
-            "pill": "Revenue Layer",
-            "subcopy": "Shopify, Amazon and flows designed to turn intent into repeat revenue.",
-            "bullets": "Shopify UX, custom sections and CRO experiments\nAmazon storefronts and content + ads sync\nHigh-intent landing pages & offer funnels\nCheckout, post-purchase and retention journeys"
-          }
-        },
-        "service_cx7AtH": {
-          "type": "service",
-          "settings": {
-            "title": "Data, AI & Analytics",
-            "pill": "Source of Truth",
-            "subcopy": "One clear picture of performance, plus AI that helps you act faster.",
-            "bullets": "Unified reporting for ads, commerce & CRM\nCohorts, LTV & retention dashboards\nAI copilots for insights, ideas and alerts\nIncrementality, experiments & leak detection"
-          }
-        },
-        "service_Pkeddg": {
-          "type": "service",
-          "settings": {
-            "title": "Tech & Automation",
-            "pill": "Infra",
-            "subcopy": "Internal tools and automations that make 'impossible timelines' possible.",
-            "bullets": "Custom apps & ops consoles (Raven-style)\nAPI integrations across your stack\nWorkflow automation for leads & reporting\nPrototyping with agents, scripts and LLM tools"
+            "icon_svg": "<svg viewbox=\"0 0 24 24\"><path d=\"M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5\"></path></svg>",
+            "label": "Strategy & AI Engine",
+            "chips": "DECIDE & SCALE · AI-FIRST",
+            "body": "Where we sit with your leadership team, redesign the growth model and wire AI into every repeatable loop.",
+            "bullets": "AI consulting for marketing, ops & product\nAI creative engines (prompts, templates, testing systems)\nAI copilots for reporting, QA and decision-support\nGo-to-market & experimentation roadmaps\nWorkshops & playbooks for your in-house teams"
           }
         }
       },
       "block_order": [
-        "service_LxcKUj",
-        "service_tfeebG",
-        "service_Uj4A9P",
-        "service_eJJK4d",
-        "service_cx7AtH",
-        "service_Pkeddg"
+        "engine_99eM6N",
+        "engine_3Fmb3d",
+        "engine_6kqNPT",
+        "engine_FJMiQj"
       ],
+      "name": "Growth Rails (GSAP)",
+      "settings": {
+        "container_width": 1400,
+        "eyebrow": "SERVICE STACK",
+        "title": "Your brand's growth team, unbundled into 4 engines.",
+        "title_size": 56,
+        "subtitle": "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system.",
+        "show_cta": true,
+        "cta_title": "Ready to scale?",
+        "cta_subtitle": "Let's map your stack over coffee.",
+        "cta_button": "Book a 20-minute mapping call"
+      }
+    },
+    "sections_3d_GRCzLm": {
+      "type": "sections-3d",
       "disabled": true,
       "name": "Unbundl Services Stack",
       "settings": {
-        "padding_top": 120,
-        "padding_bottom": 120,
         "container_width": 1400,
         "eyebrow": "SERVICE STACK",
         "title": "Your brand's growth team, unbundled into 6 engines",
         "title_size": 56,
-        "subtitle": "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth."
+        "subtitle": "Media, creative, brand, commerce, data and tech – stitched into one stack. Scroll through to see how each engine plugs into your growth.",
+        "show_cta": true,
+        "cta_title": "Not sure which engine to start with?",
+        "cta_subtitle": "Drop your number and we'll map your stack over coffee.",
+        "cta_button": "Book a 20-minute mapping call"
       }
     },
     "custom_clients_list_k8QYdR": {
@@ -897,9 +890,9 @@
   },
   "order": [
     "starlings_37Xk7D",
-    "cs_user_interface_9MjLaW",
     "home3d_zJb3mU",
     "client_logo_marquee_Qbc9F9",
+    "sections_3d_JLaFj4",
     "sections_3d_GRCzLm",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
