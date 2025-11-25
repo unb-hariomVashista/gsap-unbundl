@@ -25,7 +25,11 @@
     background: var(--gra-white);
     overflow: hidden;
     width: 100%;
-    /* Height is controlled by GSAP pinning on desktop */
+    box-sizing: border-box;
+  }
+
+  .gra-wrapper * {
+    box-sizing: border-box;
   }
 
   /* Motion Layer (Background) */
@@ -127,6 +131,7 @@
 
   .gra-track {
     display: flex;
+    flex-wrap: nowrap; /* CRITICAL: Prevent wrapping */
     gap: 4rem; /* Spacing between cards */
     width: max-content;
     padding-right: 50vw; /* Space for last card to center */
@@ -136,17 +141,19 @@
 
   /* Engine Card */
   .gra-card {
-    flex: 0 0 420px;
+    flex: 0 0 420px; /* Do not grow, do not shrink, fixed basis */
     width: 420px;
-    min-height: 560px;
+    min-width: 420px; /* CRITICAL: Prevent flex crushing */
+    max-width: 420px;
+    min-height: 580px;
     background: var(--gra-white);
     border: 1px solid var(--gra-border);
     border-radius: 24px;
-    padding: 2.5rem;
+    padding: 3rem;
     position: relative;
     transform-origin: center center;
     transition: box-shadow 0.4s ease, border-color 0.4s ease;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); /* Slightly stronger base shadow */
     display: flex;
     flex-direction: column;
     /* Initial state for GSAP */
@@ -157,16 +164,16 @@
   .gra-card.is-active {
     background: var(--gra-active-gradient);
     border-color: transparent;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25); /* Premium deep shadow */
     z-index: 5;
   }
 
   /* Card Content */
   .gra-card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: rgba(3, 2, 19, 0.05);
+    width: 56px;
+    height: 56px;
+    border-radius: 16px; /* Softer radius */
+    background: rgba(3, 2, 19, 0.04);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,16 +182,17 @@
   }
   
   .gra-card-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     stroke: var(--gra-deep);
-    stroke-width: 2;
+    stroke-width: 1.5; /* Thinner, more elegant stroke */
     fill: none;
     transition: stroke 0.3s ease;
   }
 
   .gra-card.is-active .gra-card-icon {
     background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px); /* Glassmorphism touch */
   }
   
   .gra-card.is-active .gra-card-icon svg {
@@ -192,13 +200,14 @@
   }
 
   .gra-card-label {
-    font-size: 1.5rem;
+    font-size: 1.75rem; /* Larger title */
     font-weight: 700;
     color: var(--gra-deep);
     margin-bottom: 1rem;
     position: relative;
     display: inline-block;
     transition: color 0.3s ease;
+    letter-spacing: -0.02em;
   }
 
   .gra-card.is-active .gra-card-label {
@@ -209,10 +218,10 @@
   .gra-card-label::after {
     content: '';
     position: absolute;
-    bottom: -4px;
+    bottom: -6px;
     left: 0;
     width: 0%;
-    height: 2px;
+    height: 3px;
     background: var(--gra-yellow);
     transition: width 0.6s var(--gra-ease);
   }
@@ -223,19 +232,19 @@
 
   .gra-card-chips {
     display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
     flex-wrap: wrap;
   }
 
   .gra-card-chip {
-    font-size: 0.65rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: rgba(3, 2, 19, 0.06);
+    padding: 8px 12px;
+    border-radius: 100px; /* Pill shape */
+    background: rgba(3, 2, 19, 0.04);
     color: var(--gra-deep);
     transition: all 0.3s ease;
   }
@@ -246,15 +255,15 @@
   }
 
   .gra-card-body {
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 1.05rem;
+    line-height: 1.6;
     color: var(--gra-muted);
-    margin-bottom: 2rem;
+    margin-bottom: 2.5rem;
     transition: color 0.3s ease;
   }
 
   .gra-card.is-active .gra-card-body {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .gra-card-bullets {
@@ -264,11 +273,11 @@
   }
 
   .gra-card-bullets li {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.95rem;
+    line-height: 1.6;
     color: var(--gra-muted);
-    padding-left: 1.25rem;
-    margin-bottom: 0.6rem;
+    padding-left: 1.5rem;
+    margin-bottom: 0.75rem;
     position: relative;
     transition: color 0.3s ease;
   }
@@ -278,11 +287,11 @@
   }
 
   .gra-card-bullets li::before {
-    content: "•";
+    content: "→";
     position: absolute;
     left: 0;
     color: var(--gra-deep);
-    font-weight: 700;
+    font-weight: 400; /* Lighter arrow */
   }
 
   .gra-card.is-active .gra-card-bullets li::before {
@@ -290,8 +299,8 @@
   }
 
   .gra-card-cta {
-    margin-top: 2rem;
-    font-size: 0.9rem;
+    margin-top: 2.5rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--gra-deep);
     text-decoration: none;
@@ -316,8 +325,8 @@
   }
 
   .gra-control-btn {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     background: var(--gra-white);
     border: 1px solid var(--gra-border);
@@ -325,14 +334,16 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     color: var(--gra-deep);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }
 
   .gra-control-btn:hover {
     background: var(--gra-deep);
     color: var(--gra-white);
     border-color: var(--gra-deep);
+    transform: translateY(-2px);
   }
 
   /* Progress Bar */
@@ -341,9 +352,11 @@
     bottom: 3rem;
     left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
     width: 240px;
-    height: 2px;
-    background: rgba(3, 2, 19, 0.1);
+    height: 3px;
+    background: rgba(3, 2, 19, 0.06);
     z-index: 20;
+    border-radius: 3px;
+    overflow: hidden;
   }
 
   .gra-progress-bar {
@@ -359,11 +372,11 @@
     bottom: 8rem;
     right: 10vw;
     background: var(--gra-white);
-    padding: 2.5rem;
-    border-radius: 24px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    padding: 3rem;
+    border-radius: 32px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.12);
     border: 1px solid var(--gra-border);
-    max-width: 420px;
+    max-width: 460px;
     z-index: 30;
     opacity: 0;
     visibility: hidden;
@@ -412,6 +425,8 @@
     .gra-card {
       flex: none;
       width: 100%;
+      min-width: 0; /* Reset min-width for mobile */
+      max-width: none;
       min-height: auto;
       opacity: 1;
       transform: none !important;
