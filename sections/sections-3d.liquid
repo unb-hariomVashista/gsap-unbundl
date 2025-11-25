@@ -1,57 +1,47 @@
 {% comment %}
-  Unbundl Growth Rails - 4 Engines
-  Clean, calm, confident. OpenAI-style whitespace with progressive reveal.
-  Features: Sticky section, center-snap activation, staggered animations, inline CTA
+  Unbundl Growth Rails - GSAP Interactive
+  Fluid, pinned horizontal scroll with elastic animations.
 {% endcomment %}
+
+<!-- Load GSAP & ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
 <style>
   :root {
     --unbundl-white: #FFFFFF;
     --unbundl-deep: #030213;
     --unbundl-muted: rgba(3, 2, 19, 0.6);
-    --unbundl-border: rgba(3, 2, 19, 0.06);
+    --unbundl-border: rgba(3, 2, 19, 0.08);
     --unbundl-yellow: #FCD000;
     --unbundl-gradient: linear-gradient(135deg, #030213 0%, #1e3a8a 100%);
   }
 
-  /* Section Wrapper - Sticky Container */
   .growth-rails-wrapper {
     position: relative;
-    min-height: 200vh; /* Extra scroll room for sticky effect */
     background: var(--unbundl-white);
-  }
-
-  .growth-rails-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    padding: {{ section.settings.padding_top }}px 2rem {{ section.settings.padding_bottom }}px;
     overflow: hidden;
+    /* Height is handled by ScrollTrigger pinning */
   }
 
   .growth-rails-container {
-    max-width: {{ section.settings.container_width }}px;
-    margin: 0 auto;
+    height: 100vh;
     width: 100%;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    justify-content: center;
+    padding: 0 0; /* Padding handled by internal spacing */
+    max-width: 100vw;
+    overflow: hidden;
+    position: relative;
   }
 
-  /* Header - Top 30% */
+  /* Header */
   .rails-header {
-    flex: 0 0 auto;
+    padding: 0 max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
     margin-bottom: 3rem;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .rails-header.visible {
-    opacity: 1;
-    transform: translateY(0);
+    position: relative;
+    z-index: 2;
   }
 
   .rails-eyebrow {
@@ -61,6 +51,7 @@
     text-transform: uppercase;
     color: var(--unbundl-muted);
     margin-bottom: 1rem;
+    display: block;
   }
 
   .rails-title {
@@ -79,39 +70,18 @@
     max-width: 700px;
   }
 
-  /* Rail Container - Bottom 70% */
-  .rails-track-wrapper {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-    opacity: 0;
-    transform: translateX(30px);
-    filter: blur(8px);
-    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
-  }
-
-  .rails-track-wrapper.visible {
-    opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
+  /* Rail Track */
+  .rails-track-viewport {
+    width: 100%;
+    padding-left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    overflow: visible; /* GSAP handles the overflow */
   }
 
   .rails-track {
     display: flex;
-    gap: 3rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    padding: 2rem 0;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    width: 100%;
-  }
-
-  .rails-track::-webkit-scrollbar {
-    display: none;
+    gap: 2rem;
+    width: max-content; /* Important for GSAP to calculate width */
+    padding-right: 40vw; /* End padding for last card */
   }
 
   /* Engine Card */
@@ -122,26 +92,22 @@
     border: 1px solid var(--unbundl-border);
     border-radius: 24px;
     padding: 3rem;
-    scroll-snap-align: center;
     cursor: pointer;
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(0.98);
-    opacity: 0.5;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-    display: flex;
-    flex-direction: column;
     position: relative;
+    transform-origin: center center;
+    /* GSAP controls these, but set defaults */
+    opacity: 0.5;
+    transform: scale(0.95);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
   }
 
   .engine-card.active {
     background: var(--unbundl-gradient);
-    border: none;
-    transform: scale(1.03);
-    opacity: 1;
-    box-shadow: 0 20px 60px rgba(3, 2, 19, 0.25);
+    border-color: transparent;
+    /* Scale/Opacity handled by GSAP class toggle or animation */
   }
 
-  /* Icon Circle */
+  /* Icon */
   .engine-icon {
     width: 56px;
     height: 56px;
@@ -151,49 +117,42 @@
     align-items: center;
     justify-content: center;
     margin-bottom: 2rem;
-    transition: all 300ms ease;
   }
-
-  .engine-card.active .engine-icon {
-    background: rgba(255, 255, 255, 0.15);
-  }
-
+  
   .engine-icon svg {
     width: 24px;
     height: 24px;
     stroke: var(--unbundl-deep);
     stroke-width: 2;
     fill: none;
-    transition: all 300ms ease;
   }
 
+  .engine-card.active .engine-icon {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  
   .engine-card.active .engine-icon svg {
-    stroke: var(--unbundl-white);
+    stroke: #ffffff;
   }
 
-  .engine-card:hover .engine-icon {
-    transform: rotate(5deg);
-  }
-
-  /* Card Header */
+  /* Content */
   .engine-label {
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--unbundl-deep);
     margin-bottom: 1rem;
-    transition: color 300ms ease;
   }
 
   .engine-card.active .engine-label {
-    color: var(--unbundl-white);
+    color: #ffffff;
   }
 
-  /* Tag Chips */
   .engine-chips {
     display: flex;
     gap: 0.5rem;
     margin-bottom: 1.5rem;
     flex-wrap: wrap;
+    min-height: 32px; /* Prevent layout shift */
   }
 
   .engine-chip {
@@ -205,40 +164,31 @@
     border-radius: 12px;
     background: rgba(3, 2, 19, 0.08);
     color: var(--unbundl-deep);
-    opacity: 0;
-    transform: scale(0.8);
-    transition: all 300ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    /* Hidden by default for animation */
+    opacity: 0; 
+    transform: translateY(10px);
   }
 
   .engine-card.active .engine-chip {
     background: var(--unbundl-yellow);
     color: var(--unbundl-deep);
-    opacity: 1;
-    transform: scale(1);
   }
 
-  .engine-card.active .engine-chip:nth-child(1) { transition-delay: 100ms; }
-  .engine-card.active .engine-chip:nth-child(2) { transition-delay: 150ms; }
-
-  /* Card Body */
   .engine-body {
     font-size: 1.125rem;
     line-height: 1.6;
     color: var(--unbundl-muted);
     margin-bottom: 2rem;
-    transition: color 300ms ease;
   }
 
   .engine-card.active .engine-body {
     color: rgba(255, 255, 255, 0.9);
   }
 
-  /* Bullets */
   .engine-bullets {
     list-style: none;
     padding: 0;
     margin: 0;
-    flex: 1;
   }
 
   .engine-bullets li {
@@ -249,22 +199,12 @@
     margin-bottom: 0.75rem;
     position: relative;
     opacity: 0;
-    transform: translateY(10px);
-    transition: all 250ms ease;
+    transform: translateX(-10px);
   }
 
   .engine-card.active .engine-bullets li {
     color: rgba(255, 255, 255, 0.85);
-    opacity: 1;
-    transform: translateY(0);
   }
-
-  .engine-card.active .engine-bullets li:nth-child(1) { transition-delay: 200ms; }
-  .engine-card.active .engine-bullets li:nth-child(2) { transition-delay: 250ms; }
-  .engine-card.active .engine-bullets li:nth-child(3) { transition-delay: 300ms; }
-  .engine-card.active .engine-bullets li:nth-child(4) { transition-delay: 350ms; }
-  .engine-card.active .engine-bullets li:nth-child(5) { transition-delay: 400ms; }
-  .engine-card.active .engine-bullets li:nth-child(6) { transition-delay: 450ms; }
 
   .engine-bullets li::before {
     content: "→";
@@ -272,426 +212,299 @@
     left: 0;
     color: var(--unbundl-deep);
     font-weight: 700;
-    transition: color 300ms ease;
   }
 
   .engine-card.active .engine-bullets li::before {
     color: var(--unbundl-yellow);
   }
 
-  /* Progress Stepper */
-  .rails-stepper {
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-    margin-top: 2rem;
+  /* Progress Bar */
+  .rails-progress-container {
+    position: absolute;
+    bottom: 2rem;
+    left: max(2rem, calc((100vw - {{ section.settings.container_width }}px) / 2));
+    width: 200px;
+    height: 4px;
+    background: rgba(3, 2, 19, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
   }
 
-  .stepper-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(3, 2, 19, 0.15);
-    cursor: pointer;
-    transition: all 250ms ease;
-  }
-
-  .stepper-dot.active {
+  .rails-progress-bar {
+    height: 100%;
     background: var(--unbundl-deep);
-    transform: scale(1.5);
+    width: 0%;
+    border-radius: 2px;
   }
 
-  /* End CTA Strip */
-  .rails-cta {
-    margin-top: 3rem;
-    padding: 2.5rem;
-    background: rgba(3, 2, 19, 0.02);
+  /* CTA Strip (Appears at end) */
+  .rails-cta-overlay {
+    position: absolute;
+    right: 4rem;
+    bottom: 4rem;
+    background: var(--unbundl-white);
+    padding: 2rem;
     border-radius: 20px;
-    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    border: 1px solid var(--unbundl-border);
+    max-width: 400px;
     opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.6s ease;
+    transform: translateY(50px);
+    pointer-events: none;
+    z-index: 10;
   }
 
-  .rails-cta.visible {
+  .rails-cta-overlay.visible {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: all;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .cta-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--unbundl-deep);
-    margin-bottom: 0.75rem;
-  }
-
-  .cta-subtitle {
-    font-size: 1rem;
-    color: var(--unbundl-muted);
-    margin-bottom: 2rem;
-  }
-
-  .cta-form {
-    display: flex;
-    gap: 1rem;
-    max-width: 600px;
-    margin: 0 auto;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .cta-input {
-    flex: 1;
-    min-width: 200px;
-    padding: 14px 20px;
-    border: 1px solid var(--unbundl-border);
-    border-radius: 12px;
-    font-size: 1rem;
-    transition: all 200ms ease;
-  }
-
-  .cta-input:focus {
-    outline: none;
-    border-color: var(--unbundl-deep);
-  }
-
-  .cta-button {
-    padding: 14px 32px;
-    background: var(--unbundl-deep);
-    color: var(--unbundl-white);
-    border: none;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    transition: all 200ms ease;
-  }
-
-  .cta-button::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: var(--unbundl-yellow);
-    transition: left 300ms ease;
-    z-index: -1;
-  }
-
-  .cta-button:hover::before {
-    left: 0;
-  }
-
-  .cta-button:hover {
-    color: var(--unbundl-deep);
-  }
-
-  /* Mobile Responsive */
+  /* Mobile */
   @media (max-width: 768px) {
-    .growth-rails-wrapper {
-      min-height: auto;
-    }
-
-    .growth-rails-sticky {
-      position: relative;
+    .growth-rails-container {
       height: auto;
-      padding: 60px 1.5rem;
+      display: block;
+      padding: 4rem 0;
     }
-
-    .rails-title {
-      font-size: 2rem;
+    
+    .rails-track-viewport {
+      padding: 0 1.5rem;
     }
-
+    
     .rails-track {
       flex-direction: column;
-      overflow-x: visible;
-      gap: 2rem;
-      scroll-snap-type: y mandatory;
+      width: 100%;
+      gap: 1.5rem;
+      padding-right: 0;
     }
-
+    
     .engine-card {
-      flex: 1 1 auto;
+      flex: none;
+      width: 100%;
       min-height: auto;
-      transform: scale(1);
       opacity: 1;
-      scroll-snap-align: start;
+      transform: none;
     }
-
-    .engine-card.active {
-      transform: scale(1);
-    }
-
-    .engine-bullets li {
-      opacity: 0.6;
-    }
-
-    .engine-card.active .engine-bullets li {
+    
+    .engine-chip, .engine-bullets li {
       opacity: 1;
+      transform: none;
     }
 
-    .cta-form {
-      flex-direction: column;
-    }
-
-    .cta-input {
-      min-width: 100%;
-    }
-  }
-
-  /* Reduced Motion */
-  @media (prefers-reduced-motion: reduce) {
-    .rails-header,
-    .rails-track-wrapper,
-    .engine-card,
-    .engine-chip,
-    .engine-bullets li,
-    .rails-cta {
-      transition: none;
+    .rails-progress-container {
+      display: none;
     }
   }
 </style>
 
-<div class="growth-rails-wrapper" id="rails-{{ section.id }}">
-  <div class="growth-rails-sticky">
-    <div class="growth-rails-container">
-      <!-- Header -->
-      <div class="rails-header">
-        <div class="rails-eyebrow">{{ section.settings.eyebrow | default: "SERVICE STACK" }}</div>
-        <h2 class="rails-title">{{ section.settings.title | default: "Your brand's growth team, unbundled into 4 engines." }}</h2>
-        <p class="rails-subtitle">{{ section.settings.subtitle | default: "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system." }}</p>
-      </div>
-
-      <!-- Rails Track -->
-      <div class="rails-track-wrapper">
-        <div class="rails-track" id="track-{{ section.id }}">
-          {% for block in section.blocks %}
-            <div class="engine-card" data-index="{{ forloop.index0 }}">
-              <!-- Icon -->
-              <div class="engine-icon">
-                {{ block.settings.icon_svg }}
-              </div>
-
-              <!-- Label -->
-              <h3 class="engine-label">{{ block.settings.label }}</h3>
-
-              <!-- Chips -->
-              <div class="engine-chips">
-                {% assign chips = block.settings.chips | split: ' · ' %}
-                {% for chip in chips %}
-                  <span class="engine-chip">{{ chip | strip }}</span>
-                {% endfor %}
-              </div>
-
-              <!-- Body -->
-              <p class="engine-body">{{ block.settings.body }}</p>
-
-              <!-- Bullets -->
-              <ul class="engine-bullets">
-                {% assign bullets = block.settings.bullets | split: newline %}
-                {% for bullet in bullets %}
-                  {% if bullet != blank %}
-                    <li>{{ bullet | strip }}</li>
-                  {% endif %}
-                {% endfor %}
-              </ul>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <!-- Stepper -->
-      <div class="rails-stepper" id="stepper-{{ section.id }}">
-        {% for block in section.blocks %}
-          <div class="stepper-dot" data-index="{{ forloop.index0 }}"></div>
-        {% endfor %}
-      </div>
-
-      <!-- CTA Strip -->
-      {% if section.settings.show_cta %}
-      <div class="rails-cta">
-        <h3 class="cta-title">{{ section.settings.cta_title | default: "Not sure which engine to start with?" }}</h3>
-        <p class="cta-subtitle">{{ section.settings.cta_subtitle | default: "Drop your number and we'll map your stack over coffee." }}</p>
-        <form class="cta-form" action="{{ section.settings.form_action }}" method="post">
-          <input type="text" name="name" class="cta-input" placeholder="Your name" required>
-          <input type="tel" name="phone" class="cta-input" placeholder="Phone number" required>
-          <button type="submit" class="cta-button">{{ section.settings.cta_button | default: "Book a 20-minute mapping call" }}</button>
-        </form>
-      </div>
-      {% endif %}
+<div class="growth-rails-wrapper" id="rails-wrapper-{{ section.id }}">
+  <div class="growth-rails-container">
+    
+    <!-- Header -->
+    <div class="rails-header">
+      <span class="rails-eyebrow">{{ section.settings.eyebrow }}</span>
+      <h2 class="rails-title">{{ section.settings.title }}</h2>
+      <p class="rails-subtitle">{{ section.settings.subtitle }}</p>
     </div>
+
+    <!-- Track -->
+    <div class="rails-track-viewport">
+      <div class="rails-track" id="track-{{ section.id }}">
+        {% for block in section.blocks %}
+          <div class="engine-card" data-index="{{ forloop.index0 }}">
+            <div class="engine-icon">{{ block.settings.icon_svg }}</div>
+            <h3 class="engine-label">{{ block.settings.label }}</h3>
+            
+            <div class="engine-chips">
+              {% assign chips = block.settings.chips | split: ' · ' %}
+              {% for chip in chips %}
+                <span class="engine-chip">{{ chip | strip }}</span>
+              {% endfor %}
+            </div>
+            
+            <p class="engine-body">{{ block.settings.body }}</p>
+            
+            <ul class="engine-bullets">
+              {% assign bullets = block.settings.bullets | split: newline %}
+              {% for bullet in bullets %}
+                {% if bullet != blank %}
+                  <li>{{ bullet | strip }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+        
+        <!-- Inline CTA Card (End of rail) -->
+        {% if section.settings.show_cta %}
+        <div class="engine-card cta-card" style="background: var(--unbundl-deep); border: none; display: flex; align-items: center; justify-content: center; text-align: center;">
+          <div style="color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 1rem;">{{ section.settings.cta_title }}</h3>
+            <p style="opacity: 0.8; margin-bottom: 2rem;">{{ section.settings.cta_subtitle }}</p>
+            <a href="#" class="cta-button" style="background: var(--unbundl-yellow); color: var(--unbundl-deep); padding: 1rem 2rem; border-radius: 12px; font-weight: 700; text-decoration: none; display: inline-block;">{{ section.settings.cta_button }}</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="rails-progress-container">
+      <div class="rails-progress-bar" id="progress-{{ section.id }}"></div>
+    </div>
+
   </div>
 </div>
 
 <script>
-(function() {
-  const sectionId = '{{ section.id }}';
-  const wrapper = document.getElementById(`rails-${sectionId}`);
-  const header = wrapper.querySelector('.rails-header');
-  const trackWrapper = wrapper.querySelector('.rails-track-wrapper');
-  const track = document.getElementById(`track-${sectionId}`);
-  const cards = track.querySelectorAll('.engine-card');
-  const dots = document.querySelectorAll(`#stepper-${sectionId} .stepper-dot`);
-  const cta = wrapper.querySelector('.rails-cta');
+  document.addEventListener("DOMContentLoaded", (event) => {
+    gsap.registerPlugin(ScrollTrigger);
 
-  let activeIndex = 0;
-  let isScrolling = false;
-  let scrollTimeout;
+    const sectionId = '{{ section.id }}';
+    const wrapper = document.getElementById(`rails-wrapper-${sectionId}`);
+    const track = document.getElementById(`track-${sectionId}`);
+    const cards = track.querySelectorAll('.engine-card');
+    const progressBar = document.getElementById(`progress-${sectionId}`);
+    
+    // Mobile check
+    if (window.innerWidth < 768) return;
 
-  // ═══════════════════════════════════════════════════════════
-  // ENTRANCE ANIMATION
-  // ═══════════════════════════════════════════════════════════
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        header.classList.add('visible');
-        trackWrapper.classList.add('visible');
-        if (cta) {
-          setTimeout(() => cta.classList.add('visible'), 400);
+    // 1. Calculate total width for horizontal scroll
+    function getScrollAmount() {
+      let trackWidth = track.scrollWidth;
+      return -(trackWidth - window.innerWidth + 100);
+    }
+
+    // 2. Main Horizontal Scroll Tween
+    const tween = gsap.to(track, {
+      x: getScrollAmount,
+      ease: "none",
+      scrollTrigger: {
+        trigger: wrapper,
+        pin: true,
+        scrub: 1,
+        end: () => "+=" + (track.scrollWidth - window.innerWidth),
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          // Update progress bar
+          gsap.to(progressBar, { width: self.progress * 100 + "%", duration: 0.1 });
         }
       }
     });
-  }, { threshold: 0.2 });
 
-  observer.observe(wrapper);
+    // 3. Card Activation Logic (Intersection-like behavior during scroll)
+    cards.forEach((card, i) => {
+      // Create a trigger for each card as it passes the "center" of viewport
+      // We approximate this by checking the container's scroll progress
+      
+      ScrollTrigger.create({
+        trigger: card,
+        containerAnimation: tween, // Link to the horizontal scroll
+        start: "left center",
+        end: "right center",
+        toggleClass: { targets: card, className: "active" },
+        onEnter: () => animateCardIn(card),
+        onEnterBack: () => animateCardIn(card),
+        onLeave: () => animateCardOut(card),
+        onLeaveBack: () => animateCardOut(card)
+      });
+    });
 
-  // ═══════════════════════════════════════════════════════════
-  // CENTER-SNAP ACTIVE DETECTION
-  // ═══════════════════════════════════════════════════════════
-  function updateActiveCard() {
-    const trackRect = track.getBoundingClientRect();
-    const trackCenter = trackRect.left + trackRect.width / 2;
-
-    let closestIndex = 0;
-    let closestDistance = Infinity;
-
-    cards.forEach((card, index) => {
-      const cardRect = card.getBoundingClientRect();
-      const cardCenter = cardRect.left + cardRect.width / 2;
-      const distance = Math.abs(cardCenter - trackCenter);
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = index;
+    // 4. Entrance Animations (Header)
+    gsap.from(".rails-header > *", {
+      y: 50,
+      opacity: 0,
+      duration: 1,
+      stagger: 0.1,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: wrapper,
+        start: "top 80%"
       }
     });
 
-    if (closestIndex !== activeIndex) {
-      activeIndex = closestIndex;
-      setActiveCard(activeIndex);
+    // 5. Card Internal Animations
+    function animateCardIn(card) {
+      // Scale up
+      gsap.to(card, { scale: 1.05, opacity: 1, duration: 0.4, ease: "back.out(1.7)" });
+      
+      // Chips pop in
+      const chips = card.querySelectorAll('.engine-chip');
+      gsap.to(chips, {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.4,
+        stagger: 0.05,
+        ease: "elastic.out(1, 0.5)",
+        overwrite: true
+      });
+
+      // Bullets slide in
+      const bullets = card.querySelectorAll('.engine-bullets li');
+      gsap.to(bullets, {
+        x: 0,
+        opacity: 1,
+        duration: 0.4,
+        stagger: 0.05,
+        delay: 0.1,
+        ease: "power2.out",
+        overwrite: true
+      });
     }
-  }
 
-  function setActiveCard(index) {
-    cards.forEach((card, i) => {
-      card.classList.toggle('active', i === index);
-    });
-
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
-    });
-
-    // Show CTA when last card is active
-    if (cta && index === cards.length - 1) {
-      cta.classList.add('visible');
+    function animateCardOut(card) {
+      // Scale down
+      gsap.to(card, { scale: 0.95, opacity: 0.5, duration: 0.4, ease: "power2.out" });
+      
+      // Reset internals slightly so they can re-animate
+      const chips = card.querySelectorAll('.engine-chip');
+      gsap.to(chips, { y: 10, opacity: 0, duration: 0.2 });
+      
+      const bullets = card.querySelectorAll('.engine-bullets li');
+      gsap.to(bullets, { x: -10, opacity: 0, duration: 0.2 });
     }
-  }
 
-  // ═══════════════════════════════════════════════════════════
-  // SCROLL HANDLING
-  // ═══════════════════════════════════════════════════════════
-  track.addEventListener('scroll', () => {
-    isScrolling = true;
-    clearTimeout(scrollTimeout);
-    
-    scrollTimeout = setTimeout(() => {
-      isScrolling = false;
-      updateActiveCard();
-    }, 150);
-  });
+    // 6. Magnetic Hover Effect (Desktop)
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        if (!card.classList.contains('active')) return;
+        
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        
+        gsap.to(card, {
+          rotationY: x / 20,
+          rotationX: -y / 20,
+          ease: "power1.out",
+          duration: 0.5
+        });
+      });
 
-  // ═══════════════════════════════════════════════════════════
-  // CLICK TO ACTIVATE
-  // ═══════════════════════════════════════════════════════════
-  cards.forEach((card, index) => {
-    card.addEventListener('click', () => {
-      scrollToCard(index);
-    });
-  });
-
-  dots.forEach((dot, index) => {
-    dot.addEventListener('click', () => {
-      scrollToCard(index);
-    });
-  });
-
-  function scrollToCard(index) {
-    const card = cards[index];
-    const trackRect = track.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-
-    const scrollTarget = track.scrollLeft + (cardRect.left - trackRect.left) - (trackRect.width / 2) + (cardRect.width / 2);
-
-    track.scrollTo({
-      left: scrollTarget,
-      behavior: 'smooth'
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, { rotationY: 0, rotationX: 0, ease: "power1.out", duration: 0.5 });
+      });
     });
 
-    activeIndex = index;
-    setActiveCard(index);
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // INITIALIZE
-  // ═══════════════════════════════════════════════════════════
-  setActiveCard(0);
-  updateActiveCard();
-})();
+  });
 </script>
 
 {% schema %}
 {
-  "name": "Growth Rails - 4 Engines",
+  "name": "Growth Rails (GSAP)",
   "settings": [
-    {
-      "type": "header",
-      "content": "Section Settings"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 200,
-      "step": 8,
-      "unit": "px",
-      "label": "Padding Top",
-      "default": 80
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "min": 0,
-      "max": 200,
-      "step": 8,
-      "unit": "px",
-      "label": "Padding Bottom",
-      "default": 80
-    },
     {
       "type": "range",
       "id": "container_width",
       "min": 1000,
-      "max": 1600,
+      "max": 1800,
       "step": 40,
       "unit": "px",
       "label": "Container Width",
       "default": 1400
-    },
-    {
-      "type": "header",
-      "content": "Header Content"
     },
     {
       "type": "text",
@@ -723,37 +536,31 @@
     },
     {
       "type": "header",
-      "content": "CTA Settings"
+      "content": "CTA Card"
     },
     {
       "type": "checkbox",
       "id": "show_cta",
-      "label": "Show CTA Strip",
+      "label": "Show CTA Card at End",
       "default": true
     },
     {
       "type": "text",
       "id": "cta_title",
       "label": "CTA Title",
-      "default": "Not sure which engine to start with?"
+      "default": "Ready to scale?"
     },
     {
       "type": "text",
       "id": "cta_subtitle",
       "label": "CTA Subtitle",
-      "default": "Drop your number and we'll map your stack over coffee."
+      "default": "Let's map your stack over coffee."
     },
     {
       "type": "text",
       "id": "cta_button",
       "label": "Button Text",
       "default": "Book a 20-minute mapping call"
-    },
-    {
-      "type": "text",
-      "id": "form_action",
-      "label": "Form Action URL",
-      "info": "Where the form submits to"
     }
   ],
   "blocks": [
@@ -796,7 +603,7 @@
   ],
   "presets": [
     {
-      "name": "Growth Rails - 4 Engines",
+      "name": "Growth Rails (GSAP)",
       "blocks": [
         {
           "type": "engine",
