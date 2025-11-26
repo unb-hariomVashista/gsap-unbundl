@@ -1,583 +1,1224 @@
-{% comment %}
-  Unbundl Infinite Carousel
-  - Centered Header
-  - Infinite Horizontal Scroll with Drag & Inertia
-  - Video/Image Support per Card
-{% endcomment %}
+{% liquid
+  assign eyebrow = section.settings.eyebrow | default: 'SERVICE STACK'
+  assign heading = section.settings.heading | default: "Your brand's growth, wired into 4 engines."
+  assign subheading = section.settings.subheading | default: 'Four living service engines you can plug into for structured, modern growth.'
+  assign hint_text = section.settings.hint_text | default: 'Scroll or use arrows to explore each engine.'
+  assign max_w = section.settings.max_width | default: 1400
+  assign bg_color = section.settings.background_color | default: '#ffffff'
+  assign text_color = section.settings.text_color | default: '#0f172a'
+  assign accent_color = section.settings.accent_color | default: '#fcd000'
+  assign card_width = section.settings.card_width | default: 460
+  assign card_height = section.settings.card_min_height | default: 540
+  assign card_gap = section.settings.card_gap | default: 48
+  assign card_radius = section.settings.card_radius | default: 32
+  assign card_total = section.blocks.size
+  assign indicator_total = card_total
+  assign indicator_current = 1
+  if indicator_total == 0
+    assign indicator_total = 1
+    assign indicator_current = 0
+  endif
+  assign initial_progress = 0
+  if card_total <= 1 and card_total > 0
+    assign initial_progress = 100
+  endif
+  assign deck_id = 'GrowthDeck-' | append: section.id
+  if card_total > 0
+    assign initial_engine = section.blocks.first.settings.engine_key | default: 'performance'
+  else
+    assign initial_engine = 'performance'
+  endif
+%}
 
-<!-- GSAP Dependencies -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/InertiaPlugin.min.js"></script>
-
-{% stylesheet %}
-  .infinite-carousel {
-    position: relative;
-    background-color: #FFFFFF;
-    padding: 6rem 0;
-    overflow: hidden;
-    width: 100%;
-  }
-
-  .infinite-carousel__container {
-    max-width: 1800px;
-    margin: 0 auto;
-    position: relative;
-  }
-
-  /* --- Header (Centered) --- */
-  .infinite-carousel__header {
-    text-align: center;
-    max-width: 800px;
-    margin: 0 auto 4rem auto;
-    padding: 0 2rem;
-  }
-
-  .infinite-carousel__eyebrow {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #86868B;
-    margin-bottom: 1rem;
-    display: block;
-  }
-
-  .infinite-carousel__title {
-    font-size: clamp(2.5rem, 4vw, 4rem);
-    font-weight: 700;
-    line-height: 1.1;
-    color: #030213;
-    margin: 0 0 1.5rem 0;
-  }
-
-  .infinite-carousel__subtitle {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    color: #86868B;
-  }
-
-  /* --- Carousel Track --- */
-  .infinite-carousel__viewport {
-    width: 100%;
-    overflow: hidden;
-    cursor: grab;
-    padding: 2rem 0; /* Space for shadows */
-  }
-  
-  .infinite-carousel__viewport:active {
-    cursor: grabbing;
-  }
-
-  .infinite-carousel__track {
-    display: flex;
-    gap: 2rem;
-    width: max-content;
-    will-change: transform;
-    /* Center the first item initially if needed, but JS handles loop */
-  }
-
-  /* --- Card --- */
-  .carousel-card {
-    position: relative;
-    flex: 0 0 400px; /* Fixed width */
-    width: 400px;
-    height: 560px;
-    border-radius: 24px;
-    overflow: hidden;
-    background: #F5F5F7;
-    transform-origin: center center;
-    transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
-    user-select: none;
-  }
-
-  /* Media Layer */
-  .carousel-card__media {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .carousel-card__media img,
-  .carousel-card__media video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-
-  /* Overlay & Content */
-  .carousel-card__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(3,2,19,0.9) 0%, rgba(3,2,19,0) 60%);
-    z-index: 1;
-  }
-
-  .carousel-card__content {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    padding: 2rem;
-    z-index: 2;
-    color: #FFFFFF;
-    transform: translateY(10px);
-    opacity: 0;
-    transition: all 0.4s ease;
-  }
-
-  .carousel-card__label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #FCD000;
-    margin-bottom: 0.5rem;
-    display: block;
-  }
-
-  .carousel-card__title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin: 0 0 0.5rem 0;
-    line-height: 1.2;
-  }
-
-  .carousel-card__desc {
-    font-size: 0.9rem;
-    opacity: 0.8;
-    line-height: 1.5;
-  }
-
-  /* Active State (Handled by JS distance check) */
-  .carousel-card.is-active {
-    transform: scale(1.05);
-    opacity: 1;
-    filter: blur(0);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-    z-index: 10;
-  }
-
-  .carousel-card.is-active .carousel-card__content {
-    transform: translateY(0);
-    opacity: 1;
-  }
-
-  /* Inactive State */
-  .carousel-card:not(.is-active) {
-    transform: scale(0.92);
-    opacity: 0.5;
-    filter: blur(1px) grayscale(30%);
-  }
-
-  /* --- Controls --- */
-  .infinite-carousel__controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding: 2rem max(4vw, 2rem) 0;
-    max-width: 1800px;
-    margin: 0 auto;
-  }
-
-  .carousel-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    border: 1px solid rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    color: #030213;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  }
-
-  .carousel-btn:hover {
-    background: #030213;
-    color: #FFFFFF;
-    transform: translateY(-2px);
-  }
-
-  /* --- Mobile --- */
-  @media (max-width: 768px) {
-    .carousel-card {
-      flex: 0 0 80vw;
-      width: 80vw;
-      height: 480px;
-    }
-    
-    .infinite-carousel__controls {
-      justify-content: center;
-    }
-  }
-{% endstylesheet %}
-
-<div class="infinite-carousel" id="InfiniteCarousel-{{ section.id }}">
-  <div class="infinite-carousel__container">
-    
-    <!-- Header -->
-    <div class="infinite-carousel__header">
-      <span class="infinite-carousel__eyebrow">{{ section.settings.eyebrow }}</span>
-      <h2 class="infinite-carousel__title">{{ section.settings.title }}</h2>
-      <p class="infinite-carousel__subtitle">{{ section.settings.subtitle }}</p>
+<section
+  id="{{ deck_id }}"
+  class="growth-deck"
+  data-section-id="{{ section.id }}"
+  data-card-count="{{ card_total }}"
+  data-pin-distance="{{ section.settings.pin_distance_vh | default: 240 }}"
+  style="
+    --deck-bg: {{ bg_color }};
+    --deck-text: {{ text_color }};
+    --deck-accent: {{ accent_color }};
+    --deck-max-width: {{ max_w }}px;
+    --card-width: {{ card_width }}px;
+    --card-height: {{ card_height }}px;
+    --card-gap: {{ card_gap }}px;
+    --card-radius: {{ card_radius }}px;
+  "
+>
+  <div class="growth-deck__grid">
+    <div class="growth-deck__header">
+      {% if eyebrow != blank %}
+        <p class="growth-deck__eyebrow">{{ eyebrow }}</p>
+      {% endif %}
+      <h2 class="growth-deck__title">{{ heading }}</h2>
+      {% if subheading != blank %}
+        <p class="growth-deck__subtitle">{{ subheading }}</p>
+      {% endif %}
+      {% if hint_text != blank %}
+        <p class="growth-deck__hint">{{ hint_text }}</p>
+      {% endif %}
+      <p class="growth-deck__mobile-indicator" data-mobile-indicator>
+        {{ indicator_current }}/{{ indicator_total }}
+      </p>
     </div>
 
-    <!-- Viewport -->
-    <div class="infinite-carousel__viewport">
-      <div class="infinite-carousel__track" id="Track-{{ section.id }}">
-        {% for block in section.blocks %}
-          <div class="carousel-card" {{ block.shopify_attributes }}>
-            <div class="carousel-card__media">
-              {% if block.settings.video_url != blank %}
-                <video 
-                  src="{{ block.settings.video_url }}" 
-                  muted 
-                  loop 
-                  playsinline 
-                  preload="none"
-                  poster="{{ block.settings.image | image_url: width: 600 }}"
-                ></video>
-              {% elsif block.settings.image != blank %}
-                {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
-              {% else %}
-                <div style="width:100%;height:100%;background:#eee;"></div>
-              {% endif %}
-            </div>
-            
-            <div class="carousel-card__overlay"></div>
-            
-            <div class="carousel-card__content">
-              <span class="carousel-card__label">{{ block.settings.label }}</span>
-              <h3 class="carousel-card__title">{{ block.settings.title }}</h3>
-              <p class="carousel-card__desc">{{ block.settings.description }}</p>
-            </div>
+    <div class="growth-deck__engine-column">
+      <div class="growth-deck__motion-stage" data-motion-stage data-active="{{ initial_engine }}">
+        {% assign layers = 'performance|data|brand|strategy' | split: '|' %}
+        {% for key in layers %}
+          <div class="motion-layer motion-layer--{{ key }}" data-engine="{{ key }}">
+            {% for i in (1..12) %}
+              <span class="motion-node"></span>
+            {% endfor %}
           </div>
         {% endfor %}
       </div>
-    </div>
 
-    <!-- Controls -->
-    <div class="infinite-carousel__controls">
-      <button class="carousel-btn" id="Prev-{{ section.id }}" aria-label="Previous">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      </button>
-      <button class="carousel-btn" id="Next-{{ section.id }}" aria-label="Next">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </button>
-    </div>
+      {% if card_total > 0 %}
+        <div class="growth-deck__viewport" data-viewport>
+          <div class="growth-deck__cards" data-cards>
+            {% for block in section.blocks %}
+              {% assign engine_key = block.settings.engine_key | default: 'performance' %}
+              {% assign has_bullets = false %}
+              {% for i in (1..6) %}
+                {% assign bullet_key = 'bullet_' | append: i %}
+                {% assign bullet_text = block.settings[bullet_key] %}
+                {% if bullet_text != blank %}
+                  {% assign has_bullets = true %}
+                {% endif %}
+              {% endfor %}
 
+              <article
+                class="growth-card{% if forloop.first %} is-active{% endif %}"
+                data-card
+                data-engine="{{ engine_key }}"
+                data-index="{{ forloop.index0 }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                tabindex="0"
+              >
+                <div class="growth-card__surface">
+                  <div class="growth-card__icon growth-card__icon--{{ engine_key }}" aria-hidden="true">
+                    {% case engine_key %}
+                      {% when 'performance' %}
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
+                          <rect x="2" y="16" width="4" height="12" rx="2" fill="currentColor" opacity="0.5"></rect>
+                          <rect x="9" y="8" width="4" height="20" rx="2" fill="currentColor" opacity="0.7"></rect>
+                          <rect x="16" y="4" width="4" height="24" rx="2" fill="currentColor"></rect>
+                          <rect x="23" y="12" width="4" height="16" rx="2" fill="currentColor" opacity="0.8"></rect>
+                        </svg>
+                      {% when 'data' %}
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
+                          <path d="M4 8h24v2H4zM4 22h24v2H4z" fill="currentColor" opacity="0.6"></path>
+                          <circle cx="10" cy="15" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"></circle>
+                          <circle cx="22" cy="15" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"></circle>
+                          <path d="M12.5 15h6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                        </svg>
+                      {% when 'brand' %}
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
+                          <defs>
+                            <linearGradient id="grad-brand-{{ block.id }}" x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                              <stop stop-color="currentColor" stop-opacity="0.9" />
+                              <stop offset="1" stop-color="currentColor" stop-opacity="0.4" />
+                            </linearGradient>
+                          </defs>
+                          <path d="M8 10c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v12c0 2.2-1.8 4-4 4h-8c-2.2 0-4-1.8-4-4V10z" stroke="url(#grad-brand-{{ block.id }})" stroke-width="1.6" fill="none"></path>
+                          <path d="M11 16h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
+                          <path d="M11 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
+                        </svg>
+                      {% when 'strategy' %}
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
+                          <circle cx="16" cy="16" r="6.5" stroke="currentColor" stroke-width="1.4" opacity="0.8"></circle>
+                          <circle cx="16" cy="16" r="2.5" fill="currentColor"></circle>
+                          <circle cx="8" cy="8" r="2" fill="currentColor" opacity="0.6"></circle>
+                          <circle cx="24" cy="10" r="1.8" fill="currentColor" opacity="0.6"></circle>
+                          <circle cx="24" cy="22" r="2" fill="currentColor" opacity="0.45"></circle>
+                          <path d="M16 9V5M16 27v-4M9 16H5M27 16h-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"></path>
+                        </svg>
+                      {% else %}
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
+                          <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.4" opacity="0.6"></circle>
+                          <circle cx="16" cy="16" r="4" fill="currentColor"></circle>
+                        </svg>
+                    {% endcase %}
+                  </div>
+
+                  {% if block.settings.tagline != blank %}
+                    <p class="growth-card__eyebrow">{{ block.settings.tagline }}</p>
+                  {% endif %}
+
+                  <h3 class="growth-card__title">{{ block.settings.title | default: 'Engine' }}</h3>
+
+                  {% if block.settings.chip_primary != blank or block.settings.chip_secondary != blank %}
+                    <div class="growth-card__chips">
+                      {% if block.settings.chip_primary != blank %}
+                        <span class="chip">{{ block.settings.chip_primary }}</span>
+                      {% endif %}
+                      {% if block.settings.chip_secondary != blank %}
+                        <span class="chip">{{ block.settings.chip_secondary }}</span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                  {% if block.settings.body != blank %}
+                    <p class="growth-card__body">{{ block.settings.body }}</p>
+                  {% endif %}
+
+                  {% if has_bullets %}
+                    <ul class="growth-card__list">
+                      {% for i in (1..6) %}
+                        {% assign bullet_key = 'bullet_' | append: i %}
+                        {% assign bullet_text = block.settings[bullet_key] %}
+                        {% if bullet_text != blank %}
+                          <li>
+                            <span class="bullet-icon" aria-hidden="true"></span>
+                            <span class="bullet-text">{{ bullet_text }}</span>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="growth-deck__controls" aria-hidden="false">
+          <div class="growth-deck__progress" role="presentation">
+            <div class="growth-deck__progress-fill" data-progress-fill style="width: {{ initial_progress }}%;"></div>
+          </div>
+          <div class="growth-deck__arrows">
+            <button
+              class="deck-arrow"
+              type="button"
+              data-arrow="prev"
+              aria-label="Previous engine"
+              {% if card_total <= 1 %}
+                disabled
+              {% endif %}
+            >
+              <span>&larr;</span>
+            </button>
+            <button
+              class="deck-arrow"
+              type="button"
+              data-arrow="next"
+              aria-label="Next engine"
+              {% if card_total <= 1 %}
+                disabled
+              {% endif %}
+            >
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      {% else %}
+        <div class="growth-deck__empty">
+          <p>Add at least one engine card to activate this section.</p>
+        </div>
+      {% endif %}
+    </div>
   </div>
-</div>
+</section>
 
-{% javascript %}
-  class InfiniteCarousel {
-    constructor(sectionId) {
-      this.sectionId = sectionId;
-      this.track = document.getElementById(`Track-${sectionId}`);
-      this.cards = gsap.utils.toArray(this.track.children);
-      this.prevBtn = document.getElementById(`Prev-${sectionId}`);
-      this.nextBtn = document.getElementById(`Next-${sectionId}`);
-      
-      this.loop = null;
-      this.draggable = null;
-      
-      this.init();
+<style>
+  #{{ deck_id }} {
+    --deck-side-pad: clamp(24px, 6vw, 96px);
+    --deck-muted: rgba(15, 23, 42, 0.6);
+    --card-bg: #ffffff;
+    position: relative;
+    background: var(--deck-bg);
+    color: var(--deck-text);
+    overflow: hidden;
+    padding: clamp(48px, 10vw, 120px) var(--deck-side-pad);
+  }
+
+  #{{ deck_id }} * {
+    box-sizing: border-box;
+  }
+
+  #{{ deck_id }} .growth-deck__grid {
+    max-width: var(--deck-max-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr);
+    gap: clamp(32px, 5vw, 72px);
+    position: relative;
+    z-index: 2;
+  }
+
+  #{{ deck_id }} .growth-deck__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: clamp(16px, 3vw, 40px);
+  }
+
+  #{{ deck_id }} .growth-deck__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(15, 23, 42, 0.55);
+  }
+
+  #{{ deck_id }} .growth-deck__title {
+    font-size: clamp(2.4rem, 3.5vw, 3.8rem);
+    line-height: 1.1;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  #{{ deck_id }} .growth-deck__subtitle {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: rgba(15, 23, 42, 0.75);
+    margin: 0;
+    max-width: 36ch;
+  }
+
+  #{{ deck_id }} .growth-deck__hint {
+    font-size: 0.95rem;
+    color: rgba(15, 23, 42, 0.5);
+    margin-top: 0.5rem;
+  }
+
+  #{{ deck_id }} .growth-deck__mobile-indicator {
+    font-size: 0.9rem;
+    margin-top: 1.25rem;
+    color: rgba(15, 23, 42, 0.5);
+    display: none;
+  }
+
+  #{{ deck_id }} .growth-deck__engine-column {
+    position: relative;
+    min-height: 640px;
+  }
+
+  #{{ deck_id }} .growth-deck__motion-stage {
+    position: absolute;
+    inset: 0;
+    border-radius: max(24px, var(--card-radius));
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.9;
+  }
+
+  #{{ deck_id }} .motion-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.8s ease;
+    filter: blur(0px);
+  }
+
+  #{{ deck_id }} .motion-layer.is-active,
+  #{{ deck_id }} .growth-deck__motion-stage[data-active='performance'] .motion-layer--performance,
+  #{{ deck_id }} .growth-deck__motion-stage[data-active='data'] .motion-layer--data,
+  #{{ deck_id }} .growth-deck__motion-stage[data-active='brand'] .motion-layer--brand,
+  #{{ deck_id }} .growth-deck__motion-stage[data-active='strategy'] .motion-layer--strategy {
+    opacity: 1;
+  }
+
+  #{{ deck_id }} .motion-layer .motion-node {
+    position: absolute;
+    display: block;
+    background: linear-gradient(120deg, rgba(59, 130, 246, 0.45), rgba(14, 165, 233, 0.15));
+    border-radius: 999px;
+    opacity: 0.55;
+    animation: deckDrift 18s linear infinite;
+    mix-blend-mode: multiply;
+  }
+
+  #{{ deck_id }} .motion-layer--performance .motion-node {
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.7), rgba(14, 165, 233, 0.5));
+    border-radius: 8px;
+    animation-duration: 12s;
+  }
+
+  #{{ deck_id }} .motion-layer--data .motion-node {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.5), rgba(56, 189, 248, 0.4));
+    border-radius: 50%;
+    animation-duration: 20s;
+  }
+
+  #{{ deck_id }} .motion-layer--brand .motion-node {
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.6), rgba(250, 204, 21, 0.4));
+    filter: blur(6px);
+    animation-duration: 22s;
+  }
+
+  #{{ deck_id }} .motion-layer--strategy .motion-node {
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.6), rgba(59, 130, 246, 0.3));
+    border-radius: 50%;
+    animation-duration: 26s;
+  }
+
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(1) { top: 8%; left: 8%; width: 18px; height: 160px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(2) { top: 20%; left: 60%; width: 120px; height: 120px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(3) { top: 65%; left: 12%; width: 90px; height: 90px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(4) { top: 45%; left: 78%; width: 14px; height: 200px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(5) { top: 72%; left: 55%; width: 160px; height: 160px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(6) { top: 32%; left: 30%; width: 14px; height: 190px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(7) { top: 10%; left: 80%; width: 110px; height: 110px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(8) { top: 58%; left: 82%; width: 18px; height: 180px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(9) { top: 78%; left: 30%; width: 120px; height: 120px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(10) { top: 40%; left: 5%; width: 14px; height: 180px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(11) { top: 25%; left: 85%; width: 100px; height: 100px; }
+  #{{ deck_id }} .motion-layer .motion-node:nth-child(12) { top: 86%; left: 70%; width: 14px; height: 150px; }
+
+  #{{ deck_id }} .growth-deck__viewport {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(20px, 3vw, 30px) 0;
+  }
+
+  #{{ deck_id }} .growth-deck__cards {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--card-gap);
+    width: max-content;
+  }
+
+  #{{ deck_id }} .growth-card {
+    flex: 0 0 var(--card-width);
+    min-height: var(--card-height);
+    border-radius: var(--card-radius);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: clamp(24px, 3vw, 36px);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+    transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+    opacity: 0.4;
+    transform: scale(0.92);
+    color: #0f172a;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  #{{ deck_id }} .growth-card__surface {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+  }
+
+  #{{ deck_id }} .growth-card.is-active {
+    background: linear-gradient(140deg, rgba(3, 2, 19, 0.92), rgba(15, 23, 42, 0.9));
+    box-shadow: 0 28px 80px rgba(15, 23, 42, 0.35);
+    border-color: transparent;
+    opacity: 1;
+    transform: scale(1);
+    color: #f8fafc;
+  }
+
+  #{{ deck_id }} .growth-card:focus-visible {
+    outline: 2px solid var(--deck-accent);
+    outline-offset: 3px;
+  }
+
+  #{{ deck_id }} .growth-card__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.06);
+    color: rgba(15, 23, 42, 0.8);
+    transition: transform 0.4s ease, background 0.4s ease, color 0.4s ease;
+  }
+
+  #{{ deck_id }} .growth-card.is-active .growth-card__icon {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--deck-accent);
+    transform: scale(1.08);
+  }
+
+  #{{ deck_id }} .growth-card__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-size: 0.82rem;
+    color: rgba(15, 23, 42, 0.55);
+    margin: 0;
+  }
+
+  #{{ deck_id }} .growth-card.is-active .growth-card__eyebrow {
+    color: rgba(248, 250, 252, 0.8);
+  }
+
+  #{{ deck_id }} .growth-card__title {
+    font-size: 1.7rem;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  #{{ deck_id }} .growth-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  #{{ deck_id }} .growth-card .chip {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: rgba(15, 23, 42, 0.7);
+  }
+
+  #{{ deck_id }} .growth-card.is-active .chip {
+    background: var(--deck-accent);
+    color: #0f172a;
+  }
+
+  #{{ deck_id }} .growth-card__body {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    color: rgba(15, 23, 42, 0.75);
+  }
+
+  #{{ deck_id }} .growth-card.is-active .growth-card__body {
+    color: rgba(248, 250, 252, 0.9);
+  }
+
+  #{{ deck_id }} .growth-card__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  #{{ deck_id }} .growth-card__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    font-size: 0.98rem;
+    color: rgba(15, 23, 42, 0.8);
+    align-items: baseline;
+    opacity: 0.95;
+  }
+
+  #{{ deck_id }} .growth-card.is-active .growth-card__list li {
+    color: rgba(248, 250, 252, 0.95);
+  }
+
+  #{{ deck_id }} .bullet-icon {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--deck-accent);
+    display: inline-flex;
+    margin-top: 0.45rem;
+  }
+
+  #{{ deck_id }} .growth-deck__controls {
+    margin-top: clamp(16px, 2vw, 28px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  #{{ deck_id }} .growth-deck__progress {
+    flex: 1;
+    height: 3px;
+    background: rgba(15, 23, 42, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  #{{ deck_id }} .growth-deck__progress-fill {
+    width: 0;
+    height: 100%;
+    background: var(--deck-accent);
+    transition: width 0.4s ease;
+  }
+
+  #{{ deck_id }} .growth-deck__arrows {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  #{{ deck_id }} .deck-arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+    background: #fff;
+    color: #0f172a;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  #{{ deck_id }} .deck-arrow:hover:not(:disabled) {
+    background: var(--deck-accent);
+    color: #0f172a;
+    border-color: transparent;
+    transform: translateY(-1px);
+  }
+
+  #{{ deck_id }} .deck-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  #{{ deck_id }} .growth-deck__empty {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+    border: 1px dashed rgba(15, 23, 42, 0.3);
+    border-radius: 24px;
+    text-align: center;
+  }
+
+  @keyframes deckDrift {
+    0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.5; }
+    50% { transform: translate3d(20px, -30px, 0) scale(1.05); opacity: 0.8; }
+    100% { transform: translate3d(-10px, 30px, 0) scale(1); opacity: 0.5; }
+  }
+
+  @media (max-width: 1024px) {
+    #{{ deck_id }} .growth-deck__grid {
+      grid-template-columns: 1fr;
     }
 
-    init() {
-      if (typeof gsap === 'undefined' || typeof Draggable === 'undefined') {
-        console.warn('GSAP dependencies missing');
+    #{{ deck_id }} .growth-deck__header {
+      padding-right: 0;
+    }
+
+    #{{ deck_id }} .growth-deck__engine-column {
+      min-height: auto;
+    }
+
+    #{{ deck_id }} .growth-deck__mobile-indicator {
+      display: block;
+    }
+
+    #{{ deck_id }} .growth-deck__motion-stage {
+      opacity: 0.4;
+    }
+
+    #{{ deck_id }} .growth-deck__viewport {
+      overflow: visible;
+    }
+
+    #{{ deck_id }} .growth-deck__cards {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #{{ deck_id }} .growth-card {
+      width: 100%;
+      flex: 1 1 auto;
+    }
+
+    #{{ deck_id }} .growth-deck__controls {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ deck_id }} *,
+    #{{ deck_id }} ::before,
+    #{{ deck_id }} ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+
+    #{{ deck_id }} .growth-deck__viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    #{{ deck_id }} .growth-deck__cards {
+      width: auto;
+    }
+
+    #{{ deck_id }} .growth-card {
+      scroll-snap-align: center;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = '{{ deck_id }}';
+    const sectionEl = document.getElementById(sectionId);
+    if (!sectionEl) return;
+
+    const viewport = sectionEl.querySelector('[data-viewport]');
+    const track = sectionEl.querySelector('[data-cards]');
+    const cards = Array.from(sectionEl.querySelectorAll('[data-card]'));
+    if (!viewport || !track || !cards.length) return;
+
+    const stage = sectionEl.querySelector('[data-motion-stage]');
+    const progressFill = sectionEl.querySelector('[data-progress-fill]');
+    const mobileIndicator = sectionEl.querySelector('[data-mobile-indicator]');
+    const prevBtn = sectionEl.querySelector('[data-arrow="prev"]');
+    const nextBtn = sectionEl.querySelector('[data-arrow="next"]');
+    const totalCards = cards.length;
+    const desktopQuery = window.matchMedia('(min-width: 1025px)');
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pinDistance = Number(sectionEl.dataset.pinDistance) || 240;
+
+    let activeIndex = 0;
+    let scrollTriggerInstance = null;
+    let horizontalTween = null;
+    let observer = null;
+    let gsapReady = typeof window !== 'undefined' && window.gsap && window.ScrollTrigger;
+    let resizeTimer;
+
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+    const setStageActive = (engine) => {
+      if (!stage || !engine) return;
+      stage.setAttribute('data-active', engine);
+    };
+
+    const updateIndicator = () => {
+      if (mobileIndicator) {
+        mobileIndicator.textContent = `${activeIndex + 1}/${totalCards}`;
+      }
+    };
+
+    const updateArrows = () => {
+      if (prevBtn) prevBtn.disabled = activeIndex === 0;
+      if (nextBtn) nextBtn.disabled = activeIndex === totalCards - 1;
+    };
+
+    const setProgress = (progressValue) => {
+      if (!progressFill) return;
+      const percent = clamp(progressValue, 0, 1) * 100;
+      progressFill.style.width = `${percent}%`;
+    };
+
+    const setActive = (index, progressValue = null) => {
+      index = clamp(index, 0, totalCards - 1);
+      activeIndex = index;
+
+      cards.forEach((card, idx) => {
+        const isActive = idx === index;
+        card.classList.toggle('is-active', isActive);
+        card.setAttribute('aria-current', isActive ? 'true' : 'false');
+      });
+
+      const engine = cards[index].dataset.engine;
+      setStageActive(engine);
+      updateIndicator();
+      updateArrows();
+
+      if (progressValue === null) {
+        progressValue = totalCards > 1 ? index / (totalCards - 1) : 1;
+      }
+      setProgress(progressValue);
+    };
+
+    const scrollToIndex = (index) => {
+      index = clamp(index, 0, totalCards - 1);
+      if (scrollTriggerInstance) {
+        const range = scrollTriggerInstance.end - scrollTriggerInstance.start;
+        const segment = totalCards > 1 ? index / (totalCards - 1) : 0;
+        const target = scrollTriggerInstance.start + range * segment;
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      } else {
+        const card = cards[index];
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        }
+      }
+      setActive(index);
+    };
+
+    const loadScript = (src) => new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        const alreadyLoaded =
+          existing.dataset.loaded === 'true' ||
+          existing.getAttribute('data-loaded') === 'true' ||
+          existing.readyState === 'complete' ||
+          existing.readyState === 'loaded' ||
+          (src.indexOf('ScrollTrigger') > -1 && window.ScrollTrigger) ||
+          (src.indexOf('gsap') > -1 && window.gsap);
+        if (alreadyLoaded) {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', resolve, { once: true });
+        existing.addEventListener('error', reject, { once: true });
         return;
       }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.dataset.loaded = 'false';
+      script.onload = () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      };
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
 
-      gsap.registerPlugin(Draggable, InertiaPlugin);
+    const ensureGSAP = () => {
+      if (gsapReady) return Promise.resolve();
+      const needsCore = typeof window.gsap === 'undefined';
+      const corePromise = needsCore
+        ? loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js')
+        : Promise.resolve();
 
-      // 1. Create Seamless Loop
-      // This helper function creates the infinite effect
-      this.loop = this.horizontalLoop(this.cards, {
-        paused: true,
-        repeat: -1,
-        paddingRight: 32, // Match CSS gap (2rem = 32px)
-        draggable: true, // Enable dragging
-        center: true,    // Active item is centered
-        onChange: (element, index) => {
-          this.updateActiveState(index);
-        }
-      });
-
-      // 2. Setup Controls
-      if (this.prevBtn) {
-        this.prevBtn.addEventListener('click', () => {
-          this.loop.previous({ duration: 0.6, ease: "power2.inOut" });
-        });
-      }
-
-      if (this.nextBtn) {
-        this.nextBtn.addEventListener('click', () => {
-          this.loop.next({ duration: 0.6, ease: "power2.inOut" });
-        });
-      }
-      
-      // Initial active update
-      this.updateActiveState(0);
-    }
-
-    updateActiveState(activeIndex) {
-      this.cards.forEach((card, i) => {
-        if (i === activeIndex) {
-          card.classList.add('is-active');
-          this.playVideo(card);
-        } else {
-          card.classList.remove('is-active');
-          this.pauseVideo(card);
-        }
-      });
-    }
-
-    playVideo(card) {
-      const video = card.querySelector('video');
-      if (video) video.play().catch(() => {});
-    }
-
-    pauseVideo(card) {
-      const video = card.querySelector('video');
-      if (video) video.pause();
-    }
-
-    /*
-      GSAP Helper: horizontalLoop
-      Creates a seamless loop of elements.
-      Source: https://gsap.com/docs/v3/HelperFunctions/helpers/seamlessLoop
-      (Simplified/Adapted for this use case)
-    */
-    horizontalLoop(items, config) {
-      items = gsap.utils.toArray(items);
-      config = config || {};
-      let tl = gsap.timeline({repeat: config.repeat, paused: config.paused, defaults: {ease: "none"}, onReverseComplete: () => tl.totalTime(tl.rawTime() + tl.duration() * 100)}),
-        length = items.length,
-        startX = items[0].offsetLeft,
-        times = [],
-        widths = [],
-        xPercents = [],
-        curIndex = 0,
-        pixelsPerSecond = (config.speed || 1) * 100,
-        snap = config.snap === false ? v => v : gsap.utils.snap(config.snap || 1), // some browsers shift by a pixel to accommodate flex layouts, so for example if width is 20% the first element's width might be 242px, and the next 243px, alternating back and forth. So we snap to 5 percentage points to make things look more natural
-        totalWidth, curX, distanceToStart, distanceToLoop, item, i;
-      
-      gsap.set(items, { // convert "x" to "xPercent" to make things responsive, and populate the widths/xPercents Arrays to make lookups faster.
-        xPercent: (i, el) => {
-          let w = widths[i] = parseFloat(gsap.getProperty(el, "width", "px"));
-          xPercents[i] = snap(parseFloat(gsap.getProperty(el, "x", "px")) / w * 100 + gsap.getProperty(el, "xPercent"));
-          return xPercents[i];
-        }
-      });
-      gsap.set(items, {x: 0});
-      totalWidth = items[length-1].offsetLeft + xPercents[length-1] / 100 * widths[length-1] - startX + items[length-1].offsetWidth * gsap.getProperty(items[length-1], "scaleX") + (parseFloat(config.paddingRight) || 0);
-      for (i = 0; i < length; i++) {
-        item = items[i];
-        curX = xPercents[i] / 100 * widths[i];
-        distanceToStart = item.offsetLeft + curX - startX;
-        distanceToLoop = distanceToStart + widths[i] * gsap.getProperty(item, "scaleX");
-        tl.to(item, {xPercent: snap((curX - distanceToLoop) / widths[i] * 100), duration: distanceToLoop / pixelsPerSecond}, 0)
-          .fromTo(item, {xPercent: snap((curX - distanceToLoop + totalWidth) / widths[i] * 100)}, {xPercent: xPercents[i], duration: (curX - distanceToLoop + totalWidth - curX) / pixelsPerSecond, immediateRender: false}, distanceToLoop / pixelsPerSecond)
-          .add("label" + i, distanceToStart / pixelsPerSecond);
-        times[i] = distanceToStart / pixelsPerSecond;
-      }
-      
-      function toIndex(index, vars) {
-        vars = vars || {};
-        (Math.abs(index - curIndex) > length / 2) && (index += index > curIndex ? -length : length); // always go in the shortest direction
-        let newIndex = gsap.utils.wrap(0, length, index),
-          time = times[newIndex];
-        if (time > tl.time() !== index > curIndex) { // if we're wrapping the timeline's playhead, make the proper adjustments
-          vars.modifiers = {time: gsap.utils.wrap(0, tl.duration())};
-          time += tl.duration() * (index > curIndex ? 1 : -1);
-        }
-        curIndex = newIndex;
-        vars.overwrite = true;
-        
-        // Custom callback
-        if (config.onChange) config.onChange(items[newIndex], newIndex);
-
-        return tl.tweenTo(time, vars);
-      }
-      
-      tl.next = vars => toIndex(curIndex+1, vars);
-      tl.previous = vars => toIndex(curIndex-1, vars);
-      tl.current = () => curIndex;
-      tl.toIndex = (index, vars) => toIndex(index, vars);
-      tl.times = times;
-      tl.progress(1, true).progress(0, true); // pre-render for performance
-      
-      if (config.draggable && typeof(Draggable) === "function") {
-        let proxy = document.createElement("div"),
-            wrap = gsap.utils.wrap(0, 1),
-            ratio, startProgress, draggable, dragSnap, roundFactor,
-            align = () => tl.progress(wrap(startProgress + (draggable.startX - draggable.x) * ratio));
-        
-        draggable = Draggable.create(proxy, {
-          trigger: items[0].parentNode,
-          type: "x",
-          onPress: () => {
-            startProgress = tl.progress();
-            tl.progress(0);
-            tl.progress(startProgress);
-            draggable.startX = draggable.x;
-            ratio = 1 / totalWidth;
-            dragSnap = totalWidth / items.length;
-            roundFactor = Math.pow(10, ((dragSnap + "").split(".")[1] || "").length);
-          },
-          onDrag: align,
-          onThrowUpdate: align,
-          inertia: true,
-          snap: value => {
-            let n = Math.round(parseFloat(value) / dragSnap) * dragSnap * roundFactor / roundFactor;
-            return n;
-          },
-          onRelease: () => {
-             // Calculate closest index after throw
-             let progress = tl.progress();
-             let closestIndex = Math.round(progress * length) % length;
-             toIndex(closestIndex, {duration: 0.5, ease: "power2.out"});
+      return corePromise
+        .then(() => {
+          if (window.ScrollTrigger) return Promise.resolve();
+          return loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js');
+        })
+        .then(() => {
+          if (window.gsap && window.ScrollTrigger) {
+            window.gsap.registerPlugin(window.ScrollTrigger);
+            gsapReady = true;
           }
-        })[0];
+        })
+        .catch(() => {
+          gsapReady = false;
+        });
+    };
+
+    const destroyDesktop = () => {
+      if (horizontalTween) {
+        horizontalTween.kill();
+        horizontalTween = null;
       }
-      
-      return tl;
+      if (scrollTriggerInstance) {
+        scrollTriggerInstance.kill();
+        scrollTriggerInstance = null;
+      }
+    };
+
+    const destroyObserver = () => {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    };
+
+    const initObserver = () => {
+      destroyObserver();
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = cards.indexOf(entry.target);
+            if (idx >= 0) {
+              setActive(idx);
+            }
+          }
+        });
+      }, {
+        threshold: 0.55,
+        rootMargin: '0px 0px -10% 0px'
+      });
+      cards.forEach((card) => observer.observe(card));
+    };
+
+    const initDesktop = () => {
+      if (reducedQuery.matches) {
+        initObserver();
+        return;
+      }
+      ensureGSAP().then(() => {
+        if (!gsapReady) {
+          initObserver();
+          return;
+        }
+        destroyDesktop();
+        destroyObserver();
+
+        const gsap = window.gsap;
+        horizontalTween = gsap.to(track, {
+          x: () => {
+            const travel = Math.max(track.scrollWidth - viewport.offsetWidth, 0);
+            return -travel;
+          },
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * (pinDistance / 100)}`,
+            pin: true,
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+            anticipatePin: 0.7,
+            snap: totalCards > 1 ? {
+              snapTo: (value) => {
+                const segments = totalCards - 1;
+                if (segments <= 0) return 0;
+                return Math.round(value * segments) / segments;
+              },
+              duration: { min: 0.2, max: 0.6 },
+              ease: 'power1.out'
+            } : false,
+            onUpdate: (self) => {
+              const progress = clamp(self.progress, 0, 1);
+              const idx = totalCards > 1 ? Math.round(progress * (totalCards - 1)) : 0;
+              setActive(idx, progress);
+            }
+          }
+        });
+        scrollTriggerInstance = horizontalTween.scrollTrigger;
+        setActive(activeIndex, scrollTriggerInstance ? scrollTriggerInstance.progress : 0);
+      });
+    };
+
+    const evaluateMode = () => {
+      if (desktopQuery.matches && !reducedQuery.matches) {
+        initDesktop();
+      } else {
+        destroyDesktop();
+        initObserver();
+      }
+    };
+
+    const handleArrow = (direction) => {
+      const target = direction === 'next' ? activeIndex + 1 : activeIndex - 1;
+      scrollToIndex(target);
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => handleArrow('prev'));
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => handleArrow('next'));
     }
 
-    destroy() {
-      if (this.loop) this.loop.kill();
-      if (this.draggable) this.draggable.kill();
-    }
-  }
+    cards.forEach((card, idx) => {
+      card.addEventListener('click', () => scrollToIndex(idx));
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          scrollToIndex(idx);
+        }
+      });
+    });
 
-  // Lifecycle
-  const sectionId = '{{ section.id }}';
-  let instance;
+    const addMQListener = (mq, callback) => {
+      if (!mq) return;
+      if (mq.addEventListener) {
+        mq.addEventListener('change', callback);
+      } else if (mq.addListener) {
+        mq.addListener(callback);
+      }
+    };
 
-  const init = () => {
-    if (instance) instance.destroy();
-    instance = new InfiniteCarousel(sectionId);
-  };
+    addMQListener(desktopQuery, evaluateMode);
+    addMQListener(reducedQuery, evaluateMode);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (scrollTriggerInstance && window.ScrollTrigger) {
+          window.ScrollTrigger.refresh();
+        }
+        if (!desktopQuery.matches) {
+          destroyDesktop();
+        }
+      }, 200);
+    });
 
-  document.addEventListener('shopify:section:load', (e) => {
-    if (e.detail.sectionId === sectionId) init();
-  });
+    setActive(0, totalCards > 1 ? 0 : 1);
+    evaluateMode();
 
-  document.addEventListener('shopify:section:unload', (e) => {
-    if (e.detail.sectionId === sectionId && instance) instance.destroy();
-  });
-{% endjavascript %}
+    document.addEventListener('shopify:section:unload', (event) => {
+      if (event.target && event.target.id === sectionId) {
+        destroyDesktop();
+        destroyObserver();
+      }
+    });
+  })();
+</script>
 
 {% schema %}
 {
-  "name": "Infinite Carousel",
+  "name": "Growth Engines Deck",
   "settings": [
+    {
+      "type": "header",
+      "content": "Header content"
+    },
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "OUR WORK"
+      "default": "SERVICE STACK"
     },
     {
       "type": "text",
-      "id": "title",
-      "label": "Title",
-      "default": "Selected Projects"
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your brand's growth, wired into 4 engines."
     },
     {
       "type": "textarea",
-      "id": "subtitle",
+      "id": "subheading",
       "label": "Subtitle",
-      "default": "Explore our latest illustrations and motion design work."
+      "default": "Plug into four living service engines built to bring structure, calm and momentum to your growth roadmap."
+    },
+    {
+      "type": "text",
+      "id": "hint_text",
+      "label": "Hint text",
+      "default": "Scroll or use arrows to explore each engine."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 960,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Content max width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "min": 360,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "label": "Card width",
+      "default": 460
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "min": 420,
+      "max": 640,
+      "step": 10,
+      "unit": "px",
+      "label": "Card min height",
+      "default": 540
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Card gap",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "pin_distance_vh",
+      "min": 150,
+      "max": 360,
+      "step": 10,
+      "unit": "vh",
+      "label": "Scroll travel (desktop, in vh)",
+      "default": 240
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Primary text color",
+      "default": "#0f172a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#fcd000"
     }
   ],
   "blocks": [
     {
-      "type": "card",
-      "name": "Project Card",
+      "type": "engine",
+      "name": "Engine card",
+      "limit": 4,
       "settings": [
         {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "video_url",
-          "label": "Video URL (MP4)",
-          "info": "Optional. If provided, will autoplay on active state."
-        },
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label",
-          "default": "Illustration"
+          "type": "select",
+          "id": "engine_key",
+          "label": "Engine visual preset",
+          "default": "performance",
+          "options": [
+            { "value": "performance", "label": "Performance" },
+            { "value": "data", "label": "Data & Tech" },
+            { "value": "brand", "label": "Brand" },
+            { "value": "strategy", "label": "Strategy & AI" }
+          ]
         },
         {
           "type": "text",
           "id": "title",
-          "label": "Title",
-          "default": "Project Name"
+          "label": "Engine title",
+          "default": "Performance Engine"
+        },
+        {
+          "type": "text",
+          "id": "tagline",
+          "label": "Tagline",
+          "default": "Always-On Growth Layer"
+        },
+        {
+          "type": "text",
+          "id": "chip_primary",
+          "label": "Primary chip",
+          "default": "ALWAYS-ON"
+        },
+        {
+          "type": "text",
+          "id": "chip_secondary",
+          "label": "Secondary chip",
+          "default": "REVENUE LAYER"
         },
         {
           "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Short description of the work."
+          "id": "body",
+          "label": "Narrative copy",
+          "default": "The media engine that keeps leads, demand and paid performance humming without chaos."
+        },
+        {
+          "type": "text",
+          "id": "bullet_1",
+          "label": "Bullet 1",
+          "default": "Lead gen funnels for B2B & high-ticket services"
+        },
+        {
+          "type": "text",
+          "id": "bullet_2",
+          "label": "Bullet 2",
+          "default": "D2C performance on Meta, Google & YouTube"
+        },
+        {
+          "type": "text",
+          "id": "bullet_3",
+          "label": "Bullet 3",
+          "default": "Marketplace ads across Amazon, Flipkart, Nykaa"
+        },
+        {
+          "type": "text",
+          "id": "bullet_4",
+          "label": "Bullet 4",
+          "default": "Quick commerce on Blinkit, Zepto, Instamart"
+        },
+        {
+          "type": "text",
+          "id": "bullet_5",
+          "label": "Bullet 5",
+          "default": "SEO sprints to defend and grow demand"
+        },
+        {
+          "type": "text",
+          "id": "bullet_6",
+          "label": "Bullet 6"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Infinite Carousel",
+      "name": "Growth Engines Deck",
       "blocks": [
         {
-          "type": "card",
+          "type": "engine",
           "settings": {
-            "title": "Neon City",
-            "label": "3D Art"
+            "engine_key": "performance",
+            "title": "Performance Engine",
+            "tagline": "Always-On Growth Layer",
+            "chip_primary": "ALWAYS-ON",
+            "chip_secondary": "REVENUE LAYER",
+            "body": "Campaign systems tuned for profitable acquisition across paid, search and marketplaces.",
+            "bullet_1": "Lead gen funnels for B2B & high-ticket services",
+            "bullet_2": "D2C performance on Meta, Google, YouTube",
+            "bullet_3": "Marketplace ads (Amazon, Flipkart, Nykaa)",
+            "bullet_4": "Quick commerce playbooks on Blinkit, Zepto, Instamart",
+            "bullet_5": "SEO sprints to defend & grow demand"
           }
         },
         {
-          "type": "card",
+          "type": "engine",
           "settings": {
-            "title": "Abstract Flow",
-            "label": "Motion"
+            "engine_key": "data",
+            "title": "Data & Tech Engine",
+            "tagline": "Infrastructure & Dashboards",
+            "chip_primary": "STACK",
+            "chip_secondary": "INFRASTRUCTURE",
+            "body": "Shopify + custom engineering that keeps tracking, data and automation tight.",
+            "bullet_1": "Shopify development & Shopify Plus buildouts",
+            "bullet_2": "Custom web apps, integrations & middleware",
+            "bullet_3": "Tracking, pixels, server-side events",
+            "bullet_4": "Data models and growth dashboards",
+            "bullet_5": "Internal tools & automation for your team"
           }
         },
         {
-          "type": "card",
+          "type": "engine",
           "settings": {
-            "title": "Character Design",
-            "label": "Illustration"
+            "engine_key": "brand",
+            "title": "Brand Engine",
+            "tagline": "Brand, Content & Experience",
+            "chip_primary": "EMOTION",
+            "chip_secondary": "PERCEPTION",
+            "body": "Brand systems, content ops and experience design that keep you memorable.",
+            "bullet_1": "Brand identity and packaging systems",
+            "bullet_2": "Social media strategy & content ops",
+            "bullet_3": "UI/UX for sites, funnels & apps",
+            "bullet_4": "Video production, shoots & UGC programs",
+            "bullet_5": "User research & insight mining"
           }
         },
         {
-          "type": "card",
+          "type": "engine",
           "settings": {
-            "title": "Brand Identity",
-            "label": "Design"
-          }
-        },
-        {
-          "type": "card",
-          "settings": {
-            "title": "Web Experience",
-            "label": "Dev"
+            "engine_key": "strategy",
+            "title": "Strategy & AI Engine",
+            "tagline": "Decide & Scale",
+            "chip_primary": "DECIDE",
+            "chip_secondary": "SCALE",
+            "body": "Leadership-level partners for experimentation, GTM and AI deployment.",
+            "bullet_1": "AI consulting & deployment for marketing + ops",
+            "bullet_2": "AI-assisted creative engines & testing systems",
+            "bullet_3": "Go-to-market & experimentation roadmaps",
+            "bullet_4": "CMO-style growth consulting & workshops"
           }
         }
       ]
