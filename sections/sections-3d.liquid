@@ -1,1226 +1,886 @@
 {% liquid
-  assign eyebrow = section.settings.eyebrow | default: 'SERVICE STACK'
-  assign heading = section.settings.heading | default: "Your brand's growth, wired into 4 engines."
-  assign subheading = section.settings.subheading | default: 'Four living service engines you can plug into for structured, modern growth.'
-  assign hint_text = section.settings.hint_text | default: 'Scroll or use arrows to explore each engine.'
-  assign max_w = section.settings.max_width | default: 1400
-  assign bg_color = section.settings.background_color | default: '#ffffff'
-  assign text_color = section.settings.text_color | default: '#0f172a'
-  assign accent_color = section.settings.accent_color | default: '#fcd000'
-  assign card_width = section.settings.card_width | default: 460
-  assign card_height = section.settings.card_min_height | default: 540
-  assign card_gap = section.settings.card_gap | default: 48
-  assign card_radius = section.settings.card_radius | default: 32
-  assign card_total = section.blocks.size
-  assign indicator_total = card_total
-  assign indicator_current = 1
-  if indicator_total == 0
-    assign indicator_total = 1
-    assign indicator_current = 0
-  endif
-  assign initial_progress = 0
-  if card_total <= 1 and card_total > 0
-    assign initial_progress = 100
-  endif
-  assign deck_id = 'GrowthDeck-' | append: section.id
-  if card_total > 0
-    assign initial_engine = section.blocks.first.settings.engine_key | default: 'performance'
-  else
-    assign initial_engine = 'performance'
-  endif
+  assign section_id = 'growth-halo-' | append: section.id
+  assign eyebrow = section.settings.eyebrow | default: 'Service Stack'
+  assign heading = section.settings.heading | default: 'Cutting edge solutions to power up your business'
+  assign subheading = section.settings.subheading | default: 'Plug into the engines that quietly drive growth. Glide through the decks or tap to open a focused service view.'
+  assign bodycopy = section.settings.bodycopy | default: 'Structured, calm, high-trust. Each card opens a fast overlay that groups every move we run for that engine.'
+  assign hero_align = section.settings.hero_alignment | default: 'center'
+  assign hero_max = section.settings.hero_max | default: 960
+  assign bg_color = section.settings.background_color | default: '#050505'
+  assign text_color = section.settings.text_color | default: '#f3f4f6'
+  assign accent_color = section.settings.accent_color | default: '#5390ff'
+  assign card_count = section.blocks | where: 'type', 'engine_slide' | size
+  assign service_count = section.blocks | where: 'type', 'service_card' | size
 %}
 
 <section
-  id="{{ deck_id }}"
-  class="growth-deck"
+  id="{{ section_id }}"
+  class="growth-halo"
   data-section-id="{{ section.id }}"
-  data-card-count="{{ card_total }}"
-  data-pin-distance="{{ section.settings.pin_distance_vh | default: 240 }}"
+  data-slide-count="{{ card_count }}"
   style="
-    --deck-bg: {{ bg_color }};
-    --deck-text: {{ text_color }};
-    --deck-accent: {{ accent_color }};
-    --deck-max-width: {{ max_w }}px;
-    --card-width: {{ card_width }}px;
-    --card-height: {{ card_height }}px;
-    --card-gap: {{ card_gap }}px;
-    --card-radius: {{ card_radius }}px;
+    --halo-bg: {{ bg_color }};
+    --halo-text: {{ text_color }};
+    --halo-accent: {{ accent_color }};
+    --hero-max: {{ hero_max }}px;
   "
 >
-  <div class="growth-deck__grid">
-    <div class="growth-deck__header">
-      {% if eyebrow != blank %}
-        <p class="growth-deck__eyebrow">{{ eyebrow }}</p>
-      {% endif %}
-      <h2 class="growth-deck__title">{{ heading }}</h2>
-      {% if subheading != blank %}
-        <p class="growth-deck__subtitle">{{ subheading }}</p>
-      {% endif %}
-      {% if hint_text != blank %}
-        <p class="growth-deck__hint">{{ hint_text }}</p>
-      {% endif %}
-      <p class="growth-deck__mobile-indicator" data-mobile-indicator>
-        {{ indicator_current }}/{{ indicator_total }}
-      </p>
-    </div>
+  <div class="growth-halo__glow" aria-hidden="true"></div>
+  <div class="growth-halo__hero" style="text-align: {{ hero_align }};">
+    {% if eyebrow != blank %}
+      <p class="hero-eyebrow">{{ eyebrow }}</p>
+    {% endif %}
+    <h2 class="hero-heading">{{ heading }}</h2>
+    {% if subheading != blank %}
+      <p class="hero-subheading">{{ subheading }}</p>
+    {% endif %}
+    {% if bodycopy != blank %}
+      <p class="hero-body">{{ bodycopy }}</p>
+    {% endif %}
+  </div>
 
-    <div class="growth-deck__engine-column">
-      <div class="growth-deck__motion-stage" data-motion-stage data-active="{{ initial_engine }}">
-        {% assign layers = 'performance|data|brand|strategy' | split: '|' %}
-        {% for key in layers %}
-          <div class="motion-layer motion-layer--{{ key }}" data-engine="{{ key }}">
-            {% for i in (1..12) %}
-              <span class="motion-node"></span>
+  {% if card_count > 0 %}
+    <div class="growth-halo__slider" data-slider>
+      <button type="button" class="slider-arrow slider-arrow--prev" data-slider-prev aria-label="Previous slide">
+        <span>&larr;</span>
+      </button>
+      <div class="slider-viewport" data-slider-viewport>
+        <div class="slider-track" data-slider-track>
+          {% for block in section.blocks %}
+            {% if block.type != 'engine_slide' %}
+              {% continue %}
+            {% endif %}
+            {% assign overlay_services = '' %}
+            {% for i in (1..8) %}
+              {% assign key = 'service_label_' | append: i %}
+              {% assign label = block.settings[key] %}
+              {% if label != blank %}
+                {% capture overlay_services %}
+                  {{ overlay_services }}
+                  <li>{{ label }}</li>
+                {% endcapture %}
+              {% endif %}
             {% endfor %}
-          </div>
-        {% endfor %}
-      </div>
-
-      {% if card_total > 0 %}
-        <div class="growth-deck__viewport" data-viewport>
-          <div class="growth-deck__cards" data-cards>
-            {% for block in section.blocks %}
-              {% assign engine_key = block.settings.engine_key | default: 'performance' %}
-              {% assign has_bullets = false %}
-              {% for i in (1..6) %}
-                {% assign bullet_key = 'bullet_' | append: i %}
-                {% assign bullet_text = block.settings[bullet_key] %}
-                {% if bullet_text != blank %}
-                  {% assign has_bullets = true %}
+            <article
+              class="halo-slide"
+              data-slide
+              data-overlay-title="{{ block.settings.overlay_title | escape }}"
+              data-overlay-body="{{ block.settings.overlay_body | escape }}"
+              data-overlay-services="{{ overlay_services | strip | escape }}"
+            >
+              <div class="halo-slide__image">
+                {% if block.settings.abstract_image != blank %}
+                  {{ block.settings.abstract_image | image_url: width: 800 | image_tag: loading: 'lazy', alt: block.settings.title }}
+                {% else %}
+                  <div class="halo-slide__fallback"></div>
                 {% endif %}
-              {% endfor %}
-
-              <article
-                class="growth-card{% if forloop.first %} is-active{% endif %}"
-                data-card
-                data-engine="{{ engine_key }}"
-                data-index="{{ forloop.index0 }}"
-                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-                tabindex="0"
-              >
-                <div class="growth-card__surface">
-                  <div class="growth-card__icon growth-card__icon--{{ engine_key }}" aria-hidden="true">
-                    {% case engine_key %}
-                      {% when 'performance' %}
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
-                          <rect x="2" y="16" width="4" height="12" rx="2" fill="currentColor" opacity="0.5"></rect>
-                          <rect x="9" y="8" width="4" height="20" rx="2" fill="currentColor" opacity="0.7"></rect>
-                          <rect x="16" y="4" width="4" height="24" rx="2" fill="currentColor"></rect>
-                          <rect x="23" y="12" width="4" height="16" rx="2" fill="currentColor" opacity="0.8"></rect>
-                        </svg>
-                      {% when 'data' %}
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
-                          <path d="M4 8h24v2H4zM4 22h24v2H4z" fill="currentColor" opacity="0.6"></path>
-                          <circle cx="10" cy="15" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"></circle>
-                          <circle cx="22" cy="15" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"></circle>
-                          <path d="M12.5 15h6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
-                        </svg>
-                      {% when 'brand' %}
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
-                          <defs>
-                            <linearGradient id="grad-brand-{{ block.id }}" x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
-                              <stop stop-color="currentColor" stop-opacity="0.9" />
-                              <stop offset="1" stop-color="currentColor" stop-opacity="0.4" />
-                            </linearGradient>
-                          </defs>
-                          <path d="M8 10c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v12c0 2.2-1.8 4-4 4h-8c-2.2 0-4-1.8-4-4V10z" stroke="url(#grad-brand-{{ block.id }})" stroke-width="1.6" fill="none"></path>
-                          <path d="M11 16h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
-                          <path d="M11 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
-                        </svg>
-                      {% when 'strategy' %}
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
-                          <circle cx="16" cy="16" r="6.5" stroke="currentColor" stroke-width="1.4" opacity="0.8"></circle>
-                          <circle cx="16" cy="16" r="2.5" fill="currentColor"></circle>
-                          <circle cx="8" cy="8" r="2" fill="currentColor" opacity="0.6"></circle>
-                          <circle cx="24" cy="10" r="1.8" fill="currentColor" opacity="0.6"></circle>
-                          <circle cx="24" cy="22" r="2" fill="currentColor" opacity="0.45"></circle>
-                          <path d="M16 9V5M16 27v-4M9 16H5M27 16h-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"></path>
-                        </svg>
-                      {% else %}
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" role="presentation">
-                          <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.4" opacity="0.6"></circle>
-                          <circle cx="16" cy="16" r="4" fill="currentColor"></circle>
-                        </svg>
-                    {% endcase %}
+                <div class="halo-slide__badge">{{ block.settings.badge | default: 'Engine' }}</div>
+              </div>
+              <div class="halo-slide__content">
+                <div>
+                  <p class="halo-slide__eyebrow">{{ block.settings.tagline | default: 'Structured system' }}</p>
+                  <h3 class="halo-slide__title">{{ block.settings.title | default: 'Engine' }}</h3>
+                  {% if block.settings.short_copy != blank %}
+                    <p class="halo-slide__copy">{{ block.settings.short_copy }}</p>
+                  {% endif %}
+                </div>
+                <button
+                  class="halo-slide__cta"
+                  type="button"
+                  data-overlay-trigger="{{ block.id }}"
+                  aria-haspopup="dialog"
+                >
+                  <span>{{ block.settings.overlay_button | default: 'View services' }}</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" role="presentation">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+              <template id="overlay-content-{{ block.id }}">
+                <div class="overlay-block">
+                  <div class="overlay-block__header">
+                    <p class="overlay-eyebrow">{{ block.settings.overlay_tagline | default: 'Services' }}</p>
+                    <h4 class="overlay-title">{{ block.settings.overlay_title | default: block.settings.title }}</h4>
+                    {% if block.settings.overlay_body != blank %}
+                      <p class="overlay-body">{{ block.settings.overlay_body }}</p>
+                    {% endif %}
                   </div>
-
-                  {% if block.settings.tagline != blank %}
-                    <p class="growth-card__eyebrow">{{ block.settings.tagline }}</p>
-                  {% endif %}
-
-                  <h3 class="growth-card__title">{{ block.settings.title | default: 'Engine' }}</h3>
-
-                  {% if block.settings.chip_primary != blank or block.settings.chip_secondary != blank %}
-                    <div class="growth-card__chips">
-                      {% if block.settings.chip_primary != blank %}
-                        <span class="chip">{{ block.settings.chip_primary }}</span>
-                      {% endif %}
-                      {% if block.settings.chip_secondary != blank %}
-                        <span class="chip">{{ block.settings.chip_secondary }}</span>
-                      {% endif %}
-                    </div>
-                  {% endif %}
-
-                  {% if block.settings.body != blank %}
-                    <p class="growth-card__body">{{ block.settings.body }}</p>
-                  {% endif %}
-
-                  {% if has_bullets %}
-                    <ul class="growth-card__list">
-                      {% for i in (1..6) %}
-                        {% assign bullet_key = 'bullet_' | append: i %}
-                        {% assign bullet_text = block.settings[bullet_key] %}
-                        {% if bullet_text != blank %}
-                          <li>
-                            <span class="bullet-icon" aria-hidden="true"></span>
-                            <span class="bullet-text">{{ bullet_text }}</span>
-                          </li>
-                        {% endif %}
-                      {% endfor %}
+                  {% if overlay_services != blank %}
+                    <ul class="overlay-services">
+                      {{ overlay_services }}
                     </ul>
                   {% endif %}
                 </div>
-              </article>
-            {% endfor %}
-          </div>
+              </template>
+            </article>
+          {% endfor %}
         </div>
+      </div>
+      <button type="button" class="slider-arrow slider-arrow--next" data-slider-next aria-label="Next slide">
+        <span>&rarr;</span>
+      </button>
+    </div>
+  {% endif %}
 
-        <div class="growth-deck__controls" aria-hidden="false">
-          <div class="growth-deck__progress" role="presentation">
-            <div class="growth-deck__progress-fill" data-progress-fill style="width: {{ initial_progress }}%;"></div>
+  {% if service_count > 0 %}
+    <div class="growth-halo__services-grid">
+      {% assign service_blocks = section.blocks | where: 'type', 'service_card' %}
+      {% for block in service_blocks %}
+        <a
+          class="service-card"
+          href="{{ block.settings.link | default: '#' }}"
+          {% if block.settings.link == blank %}
+            aria-disabled="true"
+          {% endif %}
+        >
+          <div class="service-card__media">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.title }}
+            {% else %}
+              <span class="service-card__placeholder"></span>
+            {% endif %}
           </div>
-          <div class="growth-deck__arrows">
-            <button
-              class="deck-arrow"
-              type="button"
-              data-arrow="prev"
-              aria-label="Previous engine"
-              {% if card_total <= 1 %}
-                disabled
-              {% endif %}
-            >
-              <span>&larr;</span>
-            </button>
-            <button
-              class="deck-arrow"
-              type="button"
-              data-arrow="next"
-              aria-label="Next engine"
-              {% if card_total <= 1 %}
-                disabled
-              {% endif %}
-            >
-              <span>&rarr;</span>
-            </button>
+          <div class="service-card__content">
+            <p class="service-card__eyebrow">{{ block.settings.eyebrow }}</p>
+            <h3 class="service-card__title">{{ block.settings.title | default: 'Service' }}</h3>
+            {% if block.settings.body != blank %}
+              <p class="service-card__text">{{ block.settings.body }}</p>
+            {% endif %}
           </div>
-        </div>
-      {% else %}
-        <div class="growth-deck__empty">
-          <p>Add at least one engine card to activate this section.</p>
-        </div>
-      {% endif %}
+          <span class="service-card__chevron" aria-hidden="true">→</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="halo-overlay" data-overlay aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="halo-overlay__backdrop" data-overlay-close></div>
+    <div class="halo-overlay__panel">
+      <button class="overlay-close" type="button" data-overlay-close aria-label="Close services overlay">
+        &times;
+      </button>
+      <div class="halo-overlay__content" data-overlay-content></div>
     </div>
   </div>
 </section>
 
 <style>
-  #{{ deck_id }} {
-    --deck-side-pad: clamp(24px, 6vw, 96px);
-    --deck-muted: rgba(15, 23, 42, 0.6);
-    --card-bg: #ffffff;
+  #{{ section_id }} {
+    --slider-gap: clamp(16px, 2vw, 32px);
+    --service-grid-gap: clamp(16px, 2vw, 32px);
+    --overlay-width: min(960px, 95vw);
+    background: var(--halo-bg);
+    color: var(--halo-text);
+    padding: clamp(60px, 8vw, 120px) clamp(20px, 6vw, 80px) clamp(60px, 10vw, 140px);
     position: relative;
-    background: var(--deck-bg);
-    color: var(--deck-text);
     overflow: hidden;
-    padding: clamp(48px, 10vw, 120px) var(--deck-side-pad);
   }
 
-  #{{ deck_id }} * {
+  #{{ section_id }} * {
     box-sizing: border-box;
   }
 
-  #{{ deck_id }} .growth-deck__grid {
-    max-width: var(--deck-max-width);
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr);
-    gap: clamp(32px, 5vw, 72px);
-    position: relative;
-    z-index: 2;
+  #{{ section_id }} .growth-halo__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(83, 144, 255, 0.25), transparent 60%);
+    filter: blur(80px);
+    z-index: 0;
+    opacity: 0.7;
+    pointer-events: none;
   }
 
-  #{{ deck_id }} .growth-deck__header {
+  #{{ section_id }} .growth-halo__hero {
+    max-width: var(--hero-max);
+    margin: 0 auto clamp(40px, 6vw, 80px);
+    position: relative;
+    z-index: 1;
+  }
+
+  #{{ section_id }} .hero-eyebrow {
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  #{{ section_id }} .hero-heading {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  #{{ section_id }} .hero-subheading {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 1.6;
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  #{{ section_id }} .hero-body {
+    font-size: 1rem;
+    margin-top: 1rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  #{{ section_id }} .growth-halo__slider {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: clamp(48px, 8vw, 100px);
+  }
+
+  #{{ section_id }} .slider-viewport {
+    overflow: hidden;
+    flex: 1;
+  }
+
+  #{{ section_id }} .slider-track {
+    display: flex;
+    gap: var(--slider-gap);
+    transition: transform 0.4s ease;
+    will-change: transform;
+  }
+
+  #{{ section_id }} .halo-slide {
+    flex: 0 0 clamp(280px, 30vw, 360px);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 28px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+  }
+
+  #{{ section_id }} .halo-slide__image {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    min-height: 220px;
+  }
+
+  #{{ section_id }} .halo-slide__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(1.1);
+  }
+
+  #{{ section_id }} .halo-slide__fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.05), rgba(83, 144, 255, 0.25));
+  }
+
+  #{{ section_id }} .halo-slide__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+  }
+
+  #{{ section_id }} .halo-slide__content {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding-right: clamp(16px, 3vw, 40px);
+    flex: 1;
   }
 
-  #{{ deck_id }} .growth-deck__eyebrow {
+  #{{ section_id }} .halo-slide__eyebrow {
+    margin: 0;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: rgba(15, 23, 42, 0.55);
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
   }
 
-  #{{ deck_id }} .growth-deck__title {
-    font-size: clamp(2.4rem, 3.5vw, 3.8rem);
-    line-height: 1.1;
+  #{{ section_id }} .halo-slide__title {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.4rem;
+  }
+
+  #{{ section_id }} .halo-slide__copy {
     margin: 0;
-    font-weight: 700;
-  }
-
-  #{{ deck_id }} .growth-deck__subtitle {
-    font-size: 1.15rem;
-    line-height: 1.6;
-    color: rgba(15, 23, 42, 0.75);
-    margin: 0;
-    max-width: 36ch;
-  }
-
-  #{{ deck_id }} .growth-deck__hint {
+    color: rgba(255, 255, 255, 0.65);
     font-size: 0.95rem;
-    color: rgba(15, 23, 42, 0.5);
-    margin-top: 0.5rem;
   }
 
-  #{{ deck_id }} .growth-deck__mobile-indicator {
-    font-size: 0.9rem;
-    margin-top: 1.25rem;
-    color: rgba(15, 23, 42, 0.5);
-    display: none;
-  }
-
-  #{{ deck_id }} .growth-deck__engine-column {
-    position: relative;
-    min-height: 640px;
-  }
-
-  #{{ deck_id }} .growth-deck__motion-stage {
-    position: absolute;
-    inset: 0;
-    border-radius: max(24px, var(--card-radius));
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.9;
-  }
-
-  #{{ deck_id }} .motion-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.6s ease, transform 0.8s ease;
-    filter: blur(0px);
-  }
-
-  #{{ deck_id }} .motion-layer.is-active,
-  #{{ deck_id }} .growth-deck__motion-stage[data-active='performance'] .motion-layer--performance,
-  #{{ deck_id }} .growth-deck__motion-stage[data-active='data'] .motion-layer--data,
-  #{{ deck_id }} .growth-deck__motion-stage[data-active='brand'] .motion-layer--brand,
-  #{{ deck_id }} .growth-deck__motion-stage[data-active='strategy'] .motion-layer--strategy {
-    opacity: 1;
-  }
-
-  #{{ deck_id }} .motion-layer .motion-node {
-    position: absolute;
-    display: block;
-    background: linear-gradient(120deg, rgba(59, 130, 246, 0.45), rgba(14, 165, 233, 0.15));
+  #{{ section_id }} .halo-slide__cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
-    opacity: 0.55;
-    animation: deckDrift 18s linear infinite;
-    mix-blend-mode: multiply;
-  }
-
-  #{{ deck_id }} .motion-layer--performance .motion-node {
-    background: linear-gradient(150deg, rgba(15, 23, 42, 0.7), rgba(14, 165, 233, 0.5));
-    border-radius: 8px;
-    animation-duration: 12s;
-  }
-
-  #{{ deck_id }} .motion-layer--data .motion-node {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.5), rgba(56, 189, 248, 0.4));
-    border-radius: 50%;
-    animation-duration: 20s;
-  }
-
-  #{{ deck_id }} .motion-layer--brand .motion-node {
-    background: radial-gradient(circle, rgba(244, 114, 182, 0.6), rgba(250, 204, 21, 0.4));
-    filter: blur(6px);
-    animation-duration: 22s;
-  }
-
-  #{{ deck_id }} .motion-layer--strategy .motion-node {
-    background: radial-gradient(circle, rgba(147, 51, 234, 0.6), rgba(59, 130, 246, 0.3));
-    border-radius: 50%;
-    animation-duration: 26s;
-  }
-
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(1) { top: 8%; left: 8%; width: 18px; height: 160px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(2) { top: 20%; left: 60%; width: 120px; height: 120px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(3) { top: 65%; left: 12%; width: 90px; height: 90px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(4) { top: 45%; left: 78%; width: 14px; height: 200px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(5) { top: 72%; left: 55%; width: 160px; height: 160px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(6) { top: 32%; left: 30%; width: 14px; height: 190px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(7) { top: 10%; left: 80%; width: 110px; height: 110px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(8) { top: 58%; left: 82%; width: 18px; height: 180px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(9) { top: 78%; left: 30%; width: 120px; height: 120px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(10) { top: 40%; left: 5%; width: 14px; height: 180px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(11) { top: 25%; left: 85%; width: 100px; height: 100px; }
-  #{{ deck_id }} .motion-layer .motion-node:nth-child(12) { top: 86%; left: 70%; width: 14px; height: 150px; }
-
-  #{{ deck_id }} .growth-deck__viewport {
-    position: relative;
-    overflow: hidden;
-    padding: clamp(20px, 3vw, 30px) 0;
-  }
-
-  #{{ deck_id }} .growth-deck__cards {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: var(--card-gap);
-    width: max-content;
-  }
-
-  #{{ deck_id }} .growth-card {
-    flex: 0 0 var(--card-width);
-    min-height: var(--card-height);
-    border-radius: var(--card-radius);
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    padding: clamp(24px, 3vw, 36px);
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
-    transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
-    opacity: 0.4;
-    transform: scale(0.92);
-    color: #0f172a;
+    padding: 0.65rem 1.2rem;
+    background: transparent;
+    color: var(--halo-text);
+    font-weight: 600;
     cursor: pointer;
-    backdrop-filter: blur(8px);
+    transition: border-color 0.3s ease, transform 0.3s ease;
   }
 
-  #{{ deck_id }} .growth-card__surface {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    height: 100%;
+  #{{ section_id }} .halo-slide__cta:hover {
+    border-color: var(--halo-accent);
+    transform: translateY(-2px);
   }
 
-  #{{ deck_id }} .growth-card.is-active {
-    background: linear-gradient(140deg, rgba(3, 2, 19, 0.92), rgba(15, 23, 42, 0.9));
-    box-shadow: 0 28px 80px rgba(15, 23, 42, 0.35);
-    border-color: transparent;
-    opacity: 1;
-    transform: scale(1);
-    color: #f8fafc;
-  }
-
-  #{{ deck_id }} .growth-card:focus-visible {
-    outline: 2px solid var(--deck-accent);
-    outline-offset: 3px;
-  }
-
-  #{{ deck_id }} .growth-card__icon {
+  #{{ section_id }} .slider-arrow {
     width: 48px;
     height: 48px;
-    border-radius: 16px;
-    display: inline-flex;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  #{{ section_id }} .slider-arrow:hover {
+    border-color: var(--halo-accent);
+    transform: translateY(-2px);
+  }
+
+  #{{ section_id }} .growth-halo__services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--service-grid-gap);
+    position: relative;
+    z-index: 1;
+  }
+
+  #{{ section_id }} .service-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    color: inherit;
+    min-height: 100%;
+  }
+
+  #{{ section_id }} .service-card[aria-disabled='true'] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  #{{ section_id }} .service-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--halo-accent);
+  }
+
+  #{{ section_id }} .service-card__media {
+    height: 200px;
+    overflow: hidden;
+  }
+
+  #{{ section_id }} .service-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .service-card__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(83, 144, 255, 0.3));
+  }
+
+  #{{ section_id }} .service-card__content {
+    padding: 1.5rem;
+    flex: 1;
+  }
+
+  #{{ section_id }} .service-card__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    margin: 0 0 0.4rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  #{{ section_id }} .service-card__title {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  #{{ section_id }} .service-card__text {
+    margin: 0.6rem 0 0;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.95rem;
+  }
+
+  #{{ section_id }} .service-card__chevron {
+    padding: 0 1.5rem 1.5rem;
+    font-size: 1.3rem;
+    color: var(--halo-accent);
+  }
+
+  #{{ section_id }} .halo-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(15, 23, 42, 0.06);
-    color: rgba(15, 23, 42, 0.8);
-    transition: transform 0.4s ease, background 0.4s ease, color 0.4s ease;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
   }
 
-  #{{ deck_id }} .growth-card.is-active .growth-card__icon {
-    background: rgba(255, 255, 255, 0.12);
-    color: var(--deck-accent);
-    transform: scale(1.08);
+  #{{ section_id }} .halo-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
   }
 
-  #{{ deck_id }} .growth-card__eyebrow {
+  #{{ section_id }} .halo-overlay__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+  }
+
+  #{{ section_id }} .halo-overlay__panel {
+    position: relative;
+    width: var(--overlay-width);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(20, 52, 128, 0.95), rgba(4, 4, 4, 0.95));
+    border-radius: 28px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  #{{ section_id }} .overlay-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  #{{ section_id }} .overlay-eyebrow {
     text-transform: uppercase;
-    letter-spacing: 0.15em;
-    font-size: 0.82rem;
-    color: rgba(15, 23, 42, 0.55);
+    letter-spacing: 0.18em;
+    font-size: 0.8rem;
+    margin: 0 0 0.6rem;
+  }
+
+  #{{ section_id }} .overlay-title {
+    font-size: clamp(2rem, 3vw, 2.6rem);
+    margin: 0 0 0.8rem;
+  }
+
+  #{{ section_id }} .overlay-body {
     margin: 0;
-  }
-
-  #{{ deck_id }} .growth-card.is-active .growth-card__eyebrow {
-    color: rgba(248, 250, 252, 0.8);
-  }
-
-  #{{ deck_id }} .growth-card__title {
-    font-size: 1.7rem;
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  #{{ deck_id }} .growth-card__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  #{{ deck_id }} .growth-card .chip {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.35rem 0.85rem;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.06);
-    color: rgba(15, 23, 42, 0.7);
-  }
-
-  #{{ deck_id }} .growth-card.is-active .chip {
-    background: var(--deck-accent);
-    color: #0f172a;
-  }
-
-  #{{ deck_id }} .growth-card__body {
-    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.8);
     line-height: 1.6;
-    margin: 0;
-    color: rgba(15, 23, 42, 0.75);
   }
 
-  #{{ deck_id }} .growth-card.is-active .growth-card__body {
-    color: rgba(248, 250, 252, 0.9);
-  }
-
-  #{{ deck_id }} .growth-card__list {
+  #{{ section_id }} .overlay-services {
     list-style: none;
     padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  #{{ deck_id }} .growth-card__list li {
+    margin: clamp(24px, 4vw, 40px) 0 0;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.75rem;
-    font-size: 0.98rem;
-    color: rgba(15, 23, 42, 0.8);
-    align-items: baseline;
-    opacity: 0.95;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
   }
 
-  #{{ deck_id }} .growth-card.is-active .growth-card__list li {
-    color: rgba(248, 250, 252, 0.95);
+  #{{ section_id }} .overlay-services li {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.9);
   }
 
-  #{{ deck_id }} .bullet-icon {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background: var(--deck-accent);
-    display: inline-flex;
-    margin-top: 0.45rem;
-  }
-
-  #{{ deck_id }} .growth-deck__controls {
-    margin-top: clamp(16px, 2vw, 28px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.75rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  #{{ deck_id }} .growth-deck__progress {
-    flex: 1;
-    height: 3px;
-    background: rgba(15, 23, 42, 0.12);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  #{{ deck_id }} .growth-deck__progress-fill {
-    width: 0;
-    height: 100%;
-    background: var(--deck-accent);
-    transition: width 0.4s ease;
-  }
-
-  #{{ deck_id }} .growth-deck__arrows {
-    display: inline-flex;
-    gap: 0.5rem;
-  }
-
-  #{{ deck_id }} .deck-arrow {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid rgba(15, 23, 42, 0.15);
-    background: #fff;
-    color: #0f172a;
-    font-size: 1.3rem;
-    cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
-  }
-
-  #{{ deck_id }} .deck-arrow:hover:not(:disabled) {
-    background: var(--deck-accent);
-    color: #0f172a;
-    border-color: transparent;
-    transform: translateY(-1px);
-  }
-
-  #{{ deck_id }} .deck-arrow:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  #{{ deck_id }} .growth-deck__empty {
-    position: relative;
-    z-index: 2;
-    padding: 2rem;
-    border: 1px dashed rgba(15, 23, 42, 0.3);
-    border-radius: 24px;
-    text-align: center;
-  }
-
-  @keyframes deckDrift {
-    0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.5; }
-    50% { transform: translate3d(20px, -30px, 0) scale(1.05); opacity: 0.8; }
-    100% { transform: translate3d(-10px, 30px, 0) scale(1); opacity: 0.5; }
-  }
-
-  @media (max-width: 1024px) {
-    #{{ deck_id }} .growth-deck__grid {
-      grid-template-columns: 1fr;
-    }
-
-    #{{ deck_id }} .growth-deck__header {
-      padding-right: 0;
-    }
-
-    #{{ deck_id }} .growth-deck__engine-column {
-      min-height: auto;
-    }
-
-    #{{ deck_id }} .growth-deck__mobile-indicator {
-      display: block;
-    }
-
-    #{{ deck_id }} .growth-deck__motion-stage {
-      opacity: 0.4;
-    }
-
-    #{{ deck_id }} .growth-deck__viewport {
-      overflow: visible;
-    }
-
-    #{{ deck_id }} .growth-deck__cards {
-      width: 100%;
-      display: flex;
+  @media (max-width: 900px) {
+    #{{ section_id }} .growth-halo__slider {
       flex-direction: column;
     }
 
-    #{{ deck_id }} .growth-card {
-      width: 100%;
-      flex: 1 1 auto;
+    #{{ section_id }} .slider-arrow {
+      order: 1;
     }
 
-    #{{ deck_id }} .growth-deck__controls {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #{{ deck_id }} *,
-    #{{ deck_id }} ::before,
-    #{{ deck_id }} ::after {
-      transition-duration: 0s !important;
-      animation-duration: 0s !important;
-    }
-
-    #{{ deck_id }} .growth-deck__viewport {
-      overflow-x: auto;
+    #{{ section_id }} .slider-track {
       scroll-snap-type: x mandatory;
+      scroll-padding: 20px;
     }
 
-    #{{ deck_id }} .growth-deck__cards {
-      width: auto;
-    }
-
-    #{{ deck_id }} .growth-card {
-      scroll-snap-align: center;
+    #{{ section_id }} .halo-slide {
+      flex: 0 0 80%;
+      scroll-snap-align: start;
     }
   }
 </style>
 
 <script>
   (() => {
-    const sectionId = '{{ deck_id }}';
-    const sectionEl = document.getElementById(sectionId);
-    if (!sectionEl) return;
+    const section = document.getElementById('{{ section_id }}');
+    if (!section) return;
 
-    const viewport = sectionEl.querySelector('[data-viewport]');
-    const track = sectionEl.querySelector('[data-cards]');
-    const cards = Array.from(sectionEl.querySelectorAll('[data-card]'));
-    if (!viewport || !track || !cards.length) return;
+    const slider = section.querySelector('[data-slider]');
+    const track = section.querySelector('[data-slider-track]');
+    const viewport = section.querySelector('[data-slider-viewport]');
+    const prevBtn = section.querySelector('[data-slider-prev]');
+    const nextBtn = section.querySelector('[data-slider-next]');
+    const slides = Array.from(section.querySelectorAll('[data-slide]'));
+    const overlay = section.querySelector('[data-overlay]');
+    const overlayContent = section.querySelector('[data-overlay-content]');
+    const overlayCloseEls = section.querySelectorAll('[data-overlay-close]');
 
-    const stage = sectionEl.querySelector('[data-motion-stage]');
-    const progressFill = sectionEl.querySelector('[data-progress-fill]');
-    const mobileIndicator = sectionEl.querySelector('[data-mobile-indicator]');
-    const prevBtn = sectionEl.querySelector('[data-arrow="prev"]');
-    const nextBtn = sectionEl.querySelector('[data-arrow="next"]');
-    const totalCards = cards.length;
-    const desktopQuery = window.matchMedia('(min-width: 1025px)');
-    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pinDistance = Number(sectionEl.dataset.pinDistance) || 240;
+    let current = 0;
+    let slideWidth = 0;
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
 
-    let activeIndex = 0;
-    let scrollTriggerInstance = null;
-    let horizontalTween = null;
-    let observer = null;
-    let gsapReady = typeof window !== 'undefined' && window.gsap && window.ScrollTrigger;
-    let resizeTimer;
+    const updateSlideWidth = () => {
+      const first = slides[0];
+      if (!first) return;
+      const rect = first.getBoundingClientRect();
+      slideWidth = rect.width + parseFloat(getComputedStyle(track).gap || 0);
+    };
 
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-    const setStageActive = (engine) => {
-      if (!stage || !engine) return;
-      stage.setAttribute('data-active', engine);
-    };
-
-    const updateIndicator = () => {
-      if (mobileIndicator) {
-        mobileIndicator.textContent = `${activeIndex + 1}/${totalCards}`;
-      }
-    };
-
-    const updateArrows = () => {
-      if (prevBtn) prevBtn.disabled = activeIndex === 0;
-      if (nextBtn) nextBtn.disabled = activeIndex === totalCards - 1;
-    };
-
-    const setProgress = (progressValue) => {
-      if (!progressFill) return;
-      const percent = clamp(progressValue, 0, 1) * 100;
-      progressFill.style.width = `${percent}%`;
-    };
-
-    const setActive = (index, progressValue = null) => {
-      index = clamp(index, 0, totalCards - 1);
-      activeIndex = index;
-
-      cards.forEach((card, idx) => {
-        const isActive = idx === index;
-        card.classList.toggle('is-active', isActive);
-        card.setAttribute('aria-current', isActive ? 'true' : 'false');
-      });
-
-      const engine = cards[index].dataset.engine;
-      setStageActive(engine);
-      updateIndicator();
-      updateArrows();
-
-      if (progressValue === null) {
-        progressValue = totalCards > 1 ? index / (totalCards - 1) : 1;
-      }
-      setProgress(progressValue);
-    };
-
-    const scrollToIndex = (index) => {
-      index = clamp(index, 0, totalCards - 1);
-      if (scrollTriggerInstance) {
-        const range = scrollTriggerInstance.end - scrollTriggerInstance.start;
-        const segment = totalCards > 1 ? index / (totalCards - 1) : 0;
-        const target = scrollTriggerInstance.start + range * segment;
-        window.scrollTo({ top: target, behavior: 'smooth' });
-      } else {
-        const card = cards[index];
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        }
-      }
-      setActive(index);
-    };
-
-    const loadScript = (src) => new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${src}"]`);
-      if (existing) {
-        const alreadyLoaded =
-          existing.dataset.loaded === 'true' ||
-          existing.getAttribute('data-loaded') === 'true' ||
-          existing.readyState === 'complete' ||
-          existing.readyState === 'loaded' ||
-          (src.indexOf('ScrollTrigger') > -1 && window.ScrollTrigger) ||
-          (src.indexOf('gsap') > -1 && window.gsap);
-        if (alreadyLoaded) {
-          resolve();
-          return;
-        }
-        existing.addEventListener('load', resolve, { once: true });
-        existing.addEventListener('error', reject, { once: true });
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = src;
-      script.async = true;
-      script.dataset.loaded = 'false';
-      script.onload = () => {
-        script.dataset.loaded = 'true';
-        resolve();
-      };
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-
-    const ensureGSAP = () => {
-      if (gsapReady) return Promise.resolve();
-      const needsCore = typeof window.gsap === 'undefined';
-      const corePromise = needsCore
-        ? loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js')
-        : Promise.resolve();
-
-      return corePromise
-        .then(() => {
-          if (window.ScrollTrigger) return Promise.resolve();
-          return loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js');
-        })
-        .then(() => {
-          if (window.gsap && window.ScrollTrigger) {
-            window.gsap.registerPlugin(window.ScrollTrigger);
-            gsapReady = true;
-          }
-        })
-        .catch(() => {
-          gsapReady = false;
-        });
-    };
-
-    const destroyDesktop = () => {
-      if (horizontalTween) {
-        horizontalTween.kill();
-        horizontalTween = null;
-      }
-      if (scrollTriggerInstance) {
-        scrollTriggerInstance.kill();
-        scrollTriggerInstance = null;
-      }
-    };
-
-    const destroyObserver = () => {
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-    };
-
-    const initObserver = () => {
-      destroyObserver();
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = cards.indexOf(entry.target);
-            if (idx >= 0) {
-              setActive(idx);
-            }
-          }
-        });
-      }, {
-        threshold: 0.55,
-        rootMargin: '0px 0px -10% 0px'
-      });
-      cards.forEach((card) => observer.observe(card));
-    };
-
-    const initDesktop = () => {
-      if (reducedQuery.matches) {
-        initObserver();
-        return;
-      }
-      ensureGSAP().then(() => {
-        if (!gsapReady) {
-          initObserver();
-          return;
-        }
-        destroyDesktop();
-        destroyObserver();
-
-        const gsap = window.gsap;
-        horizontalTween = gsap.to(track, {
-          x: () => {
-            const travel = Math.max(track.scrollWidth - viewport.offsetWidth, 0);
-            return -travel;
-          },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: 'top top',
-            end: () => `+=${window.innerHeight * (pinDistance / 100)}`,
-            pin: true,
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-            anticipatePin: 0.7,
-            snap: totalCards > 1 ? {
-              snapTo: (value) => {
-                const segments = totalCards - 1;
-                if (segments <= 0) return 0;
-                return Math.round(value * segments) / segments;
-              },
-              duration: { min: 0.2, max: 0.6 },
-              ease: 'power1.out'
-            } : false,
-            onUpdate: (self) => {
-              const progress = clamp(self.progress, 0, 1);
-              const idx = totalCards > 1 ? Math.round(progress * (totalCards - 1)) : 0;
-              setActive(idx, progress);
-            }
-          }
-        });
-        scrollTriggerInstance = horizontalTween.scrollTrigger;
-        setActive(activeIndex, scrollTriggerInstance ? scrollTriggerInstance.progress : 0);
-      });
-    };
-
-    const evaluateMode = () => {
-      if (desktopQuery.matches && !reducedQuery.matches) {
-        initDesktop();
-      } else {
-        destroyDesktop();
-        initObserver();
-      }
+    const goTo = (index) => {
+      if (!track) return;
+      current = clamp(index, 0, Math.max(slides.length - 1, 0));
+      const translate = -(slideWidth * current);
+      track.style.transform = `translateX(${translate}px)`;
     };
 
     const handleArrow = (direction) => {
-      const target = direction === 'next' ? activeIndex + 1 : activeIndex - 1;
-      scrollToIndex(target);
+      if (direction === 'next') {
+        goTo(current + 1);
+      } else {
+        goTo(current - 1);
+      }
     };
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => handleArrow('prev'));
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => handleArrow('next'));
-    }
+    const openOverlay = (templateId) => {
+      const template = section.querySelector(`#overlay-content-${templateId}`);
+      if (!template || !overlayContent || !overlay) return;
+      overlayContent.innerHTML = '';
+      overlayContent.appendChild(template.content.cloneNode(true));
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
 
-    cards.forEach((card, idx) => {
-      card.addEventListener('click', () => scrollToIndex(idx));
-      card.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          scrollToIndex(idx);
+    const closeOverlay = () => {
+      if (!overlay) return;
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlayContent.innerHTML = '';
+      document.body.style.overflow = '';
+    };
+
+    const initDrag = () => {
+      if (!viewport) return;
+      viewport.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        currentX = track ? track.style.transform : 0;
+        viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDragging || !track) return;
+        const delta = e.clientX - startX;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${-(slideWidth * current) + delta}px)`;
+      });
+
+      viewport.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        track && (track.style.transition = '');
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) > 50) {
+          handleArrow(delta < 0 ? 'next' : 'prev');
+        } else {
+          goTo(current);
         }
       });
-    });
 
-    const addMQListener = (mq, callback) => {
-      if (!mq) return;
-      if (mq.addEventListener) {
-        mq.addEventListener('change', callback);
-      } else if (mq.addListener) {
-        mq.addListener(callback);
-      }
+      viewport.addEventListener('pointerleave', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        track && (track.style.transition = '');
+        goTo(current);
+      });
     };
 
-    addMQListener(desktopQuery, evaluateMode);
-    addMQListener(reducedQuery, evaluateMode);
+    prevBtn && prevBtn.addEventListener('click', () => handleArrow('prev'));
+    nextBtn && nextBtn.addEventListener('click', () => handleArrow('next'));
 
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (scrollTriggerInstance && window.ScrollTrigger) {
-          window.ScrollTrigger.refresh();
-        }
-        if (!desktopQuery.matches) {
-          destroyDesktop();
-        }
-      }, 200);
+    slides.forEach((slide) => {
+      const btn = slide.querySelector('[data-overlay-trigger]');
+      if (!btn) return;
+      const templateId = btn.getAttribute('data-overlay-trigger');
+      btn.addEventListener('click', () => openOverlay(templateId));
     });
 
-    setActive(0, totalCards > 1 ? 0 : 1);
-    evaluateMode();
-
-    document.addEventListener('shopify:section:unload', (event) => {
-      if (event.target && event.target.id === sectionId) {
-        destroyDesktop();
-        destroyObserver();
+    overlayCloseEls.forEach((el) => el.addEventListener('click', closeOverlay));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeOverlay();
       }
     });
+
+    updateSlideWidth();
+    window.addEventListener('resize', () => {
+      updateSlideWidth();
+      goTo(current);
+    });
+
+    initDrag();
+    goTo(0);
   })();
 </script>
 
 {% schema %}
 {
-  "name": "Growth Engines Deck",
+  "name": "Growth deck (halo)",
   "settings": [
-    {
-      "type": "header",
-      "content": "Header content"
-    },
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "SERVICE STACK"
+      "default": "Service Stack"
     },
     {
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Your brand's growth, wired into 4 engines."
+      "default": "Cutting edge solutions to power up your business"
     },
     {
       "type": "textarea",
       "id": "subheading",
-      "label": "Subtitle",
-      "default": "Plug into four living service engines built to bring structure, calm and momentum to your growth roadmap."
+      "label": "Subheading",
+      "default": "Plug into the engines that quietly drive growth. Glide through the decks or tap to open a focused service view."
     },
     {
-      "type": "text",
-      "id": "hint_text",
-      "label": "Hint text",
-      "default": "Scroll or use arrows to explore each engine."
+      "type": "textarea",
+      "id": "bodycopy",
+      "label": "Body copy",
+      "default": "Structured, calm, high-trust. Each card opens a fast overlay that groups every move we run for that engine."
     },
     {
-      "type": "header",
-      "content": "Layout"
+      "type": "select",
+      "id": "hero_alignment",
+      "label": "Hero text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
     },
     {
       "type": "range",
-      "id": "max_width",
-      "min": 960,
-      "max": 1600,
+      "id": "hero_max",
+      "min": 600,
+      "max": 1200,
       "step": 20,
       "unit": "px",
-      "label": "Content max width",
-      "default": 1360
-    },
-    {
-      "type": "range",
-      "id": "card_width",
-      "min": 360,
-      "max": 520,
-      "step": 10,
-      "unit": "px",
-      "label": "Card width",
-      "default": 460
-    },
-    {
-      "type": "range",
-      "id": "card_min_height",
-      "min": 420,
-      "max": 640,
-      "step": 10,
-      "unit": "px",
-      "label": "Card min height",
-      "default": 540
-    },
-    {
-      "type": "range",
-      "id": "card_gap",
-      "min": 24,
-      "max": 80,
-      "step": 4,
-      "unit": "px",
-      "label": "Card gap",
-      "default": 48
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "min": 12,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "label": "Card corner radius",
-      "default": 28
-    },
-    {
-      "type": "range",
-      "id": "pin_distance_vh",
-      "min": 150,
-      "max": 360,
-      "step": 10,
-      "unit": "vh",
-      "label": "Scroll travel (desktop, in vh)",
-      "default": 240
-    },
-    {
-      "type": "header",
-      "content": "Colors"
+      "label": "Hero max width",
+      "default": 960
     },
     {
       "type": "color",
       "id": "background_color",
       "label": "Background color",
-      "default": "#ffffff"
+      "default": "#050505"
     },
     {
       "type": "color",
       "id": "text_color",
-      "label": "Primary text color",
-      "default": "#0f172a"
+      "label": "Text color",
+      "default": "#f3f4f6"
     },
     {
       "type": "color",
       "id": "accent_color",
       "label": "Accent color",
-      "default": "#fcd000"
+      "default": "#5390ff"
     }
   ],
   "blocks": [
     {
-      "type": "engine",
-      "name": "Engine card",
-      "limit": 4,
+      "type": "engine_slide",
+      "name": "Engine slide",
       "settings": [
         {
-          "type": "select",
-          "id": "engine_key",
-          "label": "Engine visual preset",
-          "default": "performance",
-          "options": [
-            { "value": "performance", "label": "Performance" },
-            { "value": "data", "label": "Data & Tech" },
-            { "value": "brand", "label": "Brand" },
-            { "value": "strategy", "label": "Strategy & AI" }
-          ]
-        },
-        {
           "type": "text",
-          "id": "title",
-          "label": "Engine title",
-          "default": "Performance Engine"
+          "id": "badge",
+          "label": "Badge text",
+          "default": "Engine"
         },
         {
           "type": "text",
           "id": "tagline",
           "label": "Tagline",
-          "default": "Always-On Growth Layer"
+          "default": "Structured system"
         },
         {
           "type": "text",
-          "id": "chip_primary",
-          "label": "Primary chip",
-          "default": "ALWAYS-ON"
+          "id": "title",
+          "label": "Title",
+          "default": "Performance Engine"
+        },
+        {
+          "type": "textarea",
+          "id": "short_copy",
+          "label": "Short copy",
+          "default": "Always-on acquisition and retention playbooks across every channel."
+        },
+        {
+          "type": "image_picker",
+          "id": "abstract_image",
+          "label": "Abstract image"
         },
         {
           "type": "text",
-          "id": "chip_secondary",
-          "label": "Secondary chip",
-          "default": "REVENUE LAYER"
+          "id": "overlay_button",
+          "label": "Button label",
+          "default": "View services"
+        },
+        {
+          "type": "text",
+          "id": "overlay_tagline",
+          "label": "Overlay eyebrow",
+          "default": "Services"
+        },
+        {
+          "type": "text",
+          "id": "overlay_title",
+          "label": "Overlay title",
+          "default": "Performance Engine"
+        },
+        {
+          "type": "textarea",
+          "id": "overlay_body",
+          "label": "Overlay description",
+          "default": "Pick the play that fits: from strategic sprints to full-stack always-on orchestration."
+        },
+        {
+          "type": "text",
+          "id": "service_label_1",
+          "label": "Service 1",
+          "default": "Lead gen funnels"
+        },
+        {
+          "type": "text",
+          "id": "service_label_2",
+          "label": "Service 2",
+          "default": "D2C performance"
+        },
+        {
+          "type": "text",
+          "id": "service_label_3",
+          "label": "Service 3",
+          "default": "Marketplace ads"
+        },
+        {
+          "type": "text",
+          "id": "service_label_4",
+          "label": "Service 4",
+          "default": "Quick commerce"
+        },
+        {
+          "type": "text",
+          "id": "service_label_5",
+          "label": "Service 5",
+          "default": "SEO sprints"
+        },
+        {
+          "type": "text",
+          "id": "service_label_6",
+          "label": "Service 6"
+        },
+        {
+          "type": "text",
+          "id": "service_label_7",
+          "label": "Service 7"
+        },
+        {
+          "type": "text",
+          "id": "service_label_8",
+          "label": "Service 8"
+        }
+      ]
+    },
+    {
+      "type": "service_card",
+      "name": "Bottom service card",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Industries"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Industries"
         },
         {
           "type": "textarea",
           "id": "body",
-          "label": "Narrative copy",
-          "default": "The media engine that keeps leads, demand and paid performance humming without chaos."
+          "label": "Body",
+          "default": "Select your industry. Discover our impact."
         },
         {
-          "type": "text",
-          "id": "bullet_1",
-          "label": "Bullet 1",
-          "default": "Lead gen funnels for B2B & high-ticket services"
+          "type": "image_picker",
+          "id": "image",
+          "label": "Card image"
         },
         {
-          "type": "text",
-          "id": "bullet_2",
-          "label": "Bullet 2",
-          "default": "D2C performance on Meta, Google & YouTube"
-        },
-        {
-          "type": "text",
-          "id": "bullet_3",
-          "label": "Bullet 3",
-          "default": "Marketplace ads across Amazon, Flipkart, Nykaa"
-        },
-        {
-          "type": "text",
-          "id": "bullet_4",
-          "label": "Bullet 4",
-          "default": "Quick commerce on Blinkit, Zepto, Instamart"
-        },
-        {
-          "type": "text",
-          "id": "bullet_5",
-          "label": "Bullet 5",
-          "default": "SEO sprints to defend and grow demand"
-        },
-        {
-          "type": "text",
-          "id": "bullet_6",
-          "label": "Bullet 6"
+          "type": "url",
+          "id": "link",
+          "label": "Card link"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Growth Engines Deck",
+      "name": "Growth deck halo",
       "blocks": [
-        {
-          "type": "engine",
-          "settings": {
-            "engine_key": "performance",
-            "title": "Performance Engine",
-            "tagline": "Always-On Growth Layer",
-            "chip_primary": "ALWAYS-ON",
-            "chip_secondary": "REVENUE LAYER",
-            "body": "Campaign systems tuned for profitable acquisition across paid, search and marketplaces.",
-            "bullet_1": "Lead gen funnels for B2B & high-ticket services",
-            "bullet_2": "D2C performance on Meta, Google, YouTube",
-            "bullet_3": "Marketplace ads (Amazon, Flipkart, Nykaa)",
-            "bullet_4": "Quick commerce playbooks on Blinkit, Zepto, Instamart",
-            "bullet_5": "SEO sprints to defend & grow demand"
-          }
-        },
-        {
-          "type": "engine",
-          "settings": {
-            "engine_key": "data",
-            "title": "Data & Tech Engine",
-            "tagline": "Infrastructure & Dashboards",
-            "chip_primary": "STACK",
-            "chip_secondary": "INFRASTRUCTURE",
-            "body": "Shopify + custom engineering that keeps tracking, data and automation tight.",
-            "bullet_1": "Shopify development & Shopify Plus buildouts",
-            "bullet_2": "Custom web apps, integrations & middleware",
-            "bullet_3": "Tracking, pixels, server-side events",
-            "bullet_4": "Data models and growth dashboards",
-            "bullet_5": "Internal tools & automation for your team"
-          }
-        },
-        {
-          "type": "engine",
-          "settings": {
-            "engine_key": "brand",
-            "title": "Brand Engine",
-            "tagline": "Brand, Content & Experience",
-            "chip_primary": "EMOTION",
-            "chip_secondary": "PERCEPTION",
-            "body": "Brand systems, content ops and experience design that keep you memorable.",
-            "bullet_1": "Brand identity and packaging systems",
-            "bullet_2": "Social media strategy & content ops",
-            "bullet_3": "UI/UX for sites, funnels & apps",
-            "bullet_4": "Video production, shoots & UGC programs",
-            "bullet_5": "User research & insight mining"
-          }
-        },
-        {
-          "type": "engine",
-          "settings": {
-            "engine_key": "strategy",
-            "title": "Strategy & AI Engine",
-            "tagline": "Decide & Scale",
-            "chip_primary": "DECIDE",
-            "chip_secondary": "SCALE",
-            "body": "Leadership-level partners for experimentation, GTM and AI deployment.",
-            "bullet_1": "AI consulting & deployment for marketing + ops",
-            "bullet_2": "AI-assisted creative engines & testing systems",
-            "bullet_3": "Go-to-market & experimentation roadmaps",
-            "bullet_4": "CMO-style growth consulting & workshops"
-          }
-        }
+        { "type": "engine_slide" },
+        { "type": "engine_slide" },
+        { "type": "engine_slide" },
+        { "type": "service_card" },
+        { "type": "service_card" },
+        { "type": "service_card" }
       ]
     }
   ]
