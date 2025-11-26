@@ -1,580 +1,587 @@
 {% comment %}
-  Growth Rails - Stacked Card Carousel
-  Vertical scroll-driven card stack with smooth transitions
+  Unbundl Cinematic Project Showcase Carousel
+  "The Work That Moves Us"
+  
+  Features:
+  - Physics-based inertia drag
+  - Scroll-driven horizontal movement
+  - Center-focused hero card with peripheral previews
+  - Video/Motion background support
+  - Premium dark aesthetic
 {% endcomment %}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/InertiaPlugin.min.js"></script>
 
 {% stylesheet %}
-  .growth-stack {
+  .cinematic-showcase {
     position: relative;
-    background: #FFFFFF;
+    background-color: #030213;
+    color: #FFFFFF;
+    overflow: hidden;
+    padding: 8rem 0;
     min-height: 100vh;
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
-  .growth-stack__container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 8rem 4rem;
-    min-height: 100vh;
-    align-items: center;
+  .cinematic-showcase__header {
+    text-align: center;
+    margin-bottom: 4rem;
+    position: relative;
+    z-index: 2;
+    padding: 0 2rem;
   }
 
-  /* Left Column - Fixed Copy */
-  .growth-stack__content {
-    position: sticky;
-    top: 20vh;
-    height: fit-content;
-  }
-
-  .growth-stack__eyebrow {
+  .cinematic-showcase__eyebrow {
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #86868B;
-    margin-bottom: 1.5rem;
+    color: #FCD000;
+    margin-bottom: 1rem;
+    display: block;
   }
 
-  .growth-stack__title {
-    font-size: clamp(2.5rem, 4vw, 4rem);
+  .cinematic-showcase__title {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
     font-weight: 700;
     line-height: 1.1;
-    color: #030213;
-    margin-bottom: 1.5rem;
-    letter-spacing: -0.02em;
+    margin: 0;
+    background: linear-gradient(135deg, #FFFFFF 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
-  .growth-stack__subtitle {
-    font-size: 1.25rem;
-    line-height: 1.6;
-    color: #86868B;
-    margin-bottom: 3rem;
+  /* Carousel Container */
+  .cinematic-showcase__viewport {
+    position: relative;
+    width: 100%;
+    height: 60vh;
+    min-height: 500px;
+    overflow: hidden;
+    cursor: grab;
   }
 
-  .growth-stack__nav {
+  .cinematic-showcase__viewport:active {
+    cursor: grabbing;
+  }
+
+  .cinematic-showcase__track {
+    display: flex;
+    align-items: center;
+    padding-left: 50vw; /* Start with first card centered */
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+  }
+
+  /* Project Card */
+  .project-card {
+    position: relative;
+    flex: 0 0 60vw; /* Desktop width */
+    max-width: 900px;
+    height: 100%;
+    margin: 0 2vw;
+    border-radius: 24px;
+    overflow: hidden;
+    transform-origin: center center;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.6s ease,
+                filter 0.6s ease;
+    background: #111827;
+  }
+
+  /* Media Container */
+  .project-card__media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .project-card__media video,
+  .project-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+
+  .project-card:hover .project-card__media video,
+  .project-card:hover .project-card__media img {
+    transform: scale(1.05);
+  }
+
+  /* Overlay & Content */
+  .project-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(3,2,19,0.9) 0%, rgba(3,2,19,0) 50%);
+    opacity: 0.8;
+    transition: opacity 0.4s ease;
+  }
+
+  .project-card__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 3rem;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .project-card.is-active .project-card__content {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .project-card__category {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #FCD000;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .project-card__title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+    color: #FFFFFF;
+  }
+
+  .project-card__desc {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.8);
+    max-width: 600px;
+    line-height: 1.5;
+  }
+
+  /* Inactive State Styling */
+  .project-card:not(.is-active) {
+    opacity: 0.4;
+    transform: scale(0.85);
+    filter: blur(2px) grayscale(50%);
+    pointer-events: none;
+  }
+
+  .project-card.is-active {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) grayscale(0%);
+    z-index: 10;
+    box-shadow: 0 30px 100px rgba(0,0,0,0.5);
+  }
+
+  /* Controls */
+  .cinematic-showcase__controls {
+    position: absolute;
+    bottom: 3rem;
+    right: 3rem;
     display: flex;
     gap: 1rem;
+    z-index: 20;
   }
 
-  .growth-stack__btn {
+  .control-btn {
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 1px solid rgba(0,0,0,0.1);
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  }
-
-  .growth-stack__btn:hover {
-    background: #030213;
     color: #FFFFFF;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
   }
 
-  .growth-stack__btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  /* Right Column - Card Stack */
-  .growth-stack__cards {
-    position: relative;
-    height: 600px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .growth-stack__card {
-    position: absolute;
-    width: 100%;
-    max-width: 480px;
-    height: 560px;
+  .control-btn:hover {
     background: #FFFFFF;
-    border-radius: 24px;
-    padding: 3rem;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    transform-origin: center center;
-  }
-
-  .growth-stack__card-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    background: #F5F5F7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-  }
-
-  .growth-stack__card-icon svg {
-    width: 32px;
-    height: 32px;
-    stroke: #030213;
-    stroke-width: 1.5;
-    fill: none;
-  }
-
-  .growth-stack__card-title {
-    font-size: 2rem;
-    font-weight: 700;
     color: #030213;
-    margin-bottom: 1rem;
-    letter-spacing: -0.02em;
+    transform: scale(1.1);
   }
 
-  .growth-stack__card-chips {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .growth-stack__chip {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 6px 12px;
-    border-radius: 100px;
-    background: rgba(0,0,0,0.04);
-    color: #030213;
-  }
-
-  .growth-stack__card-body {
-    font-size: 1.05rem;
-    line-height: 1.6;
-    color: #86868B;
-    margin-bottom: 2rem;
-  }
-
-  .growth-stack__card-bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 auto 0;
-  }
-
-  .growth-stack__card-bullets li {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #86868B;
-    padding-left: 1.5rem;
-    margin-bottom: 0.5rem;
-    position: relative;
-  }
-
-  .growth-stack__card-bullets li::before {
-    content: "→";
+  .cinematic-showcase__progress {
     position: absolute;
+    bottom: 0;
     left: 0;
-    color: #FCD000;
-  }
-
-  /* Stacking States */
-  .growth-stack__card[data-state="past"] {
-    transform: translateY(-120%) scale(0.9);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .growth-stack__card[data-state="active"] {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-    z-index: 10;
-    background: linear-gradient(135deg, #030213 0%, #111827 100%);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.25);
-  }
-
-  .growth-stack__card[data-state="active"] .growth-stack__card-icon {
+    width: 100%;
+    height: 4px;
     background: rgba(255,255,255,0.1);
   }
 
-  .growth-stack__card[data-state="active"] .growth-stack__card-icon svg {
-    stroke: #FFFFFF;
-  }
-
-  .growth-stack__card[data-state="active"] .growth-stack__card-title {
-    color: #FFFFFF;
-  }
-
-  .growth-stack__card[data-state="active"] .growth-stack__chip {
+  .progress-bar {
+    height: 100%;
     background: #FCD000;
-    color: #030213;
-  }
-
-  .growth-stack__card[data-state="active"] .growth-stack__card-body {
-    color: rgba(255,255,255,0.8);
-  }
-
-  .growth-stack__card[data-state="active"] .growth-stack__card-bullets li {
-    color: rgba(255,255,255,0.9);
-  }
-
-  .growth-stack__card[data-state="future"] {
-    transform: translateY(20px) scale(0.95);
-    opacity: 0.6;
-    z-index: calc(10 - var(--index));
-  }
-
-  .growth-stack__card[data-state="future"]:nth-child(2) {
-    transform: translateY(30px) scale(0.92);
-    opacity: 0.4;
-  }
-
-  .growth-stack__card[data-state="future"]:nth-child(3) {
-    transform: translateY(40px) scale(0.89);
-    opacity: 0.2;
+    width: 0%;
+    transform-origin: left;
   }
 
   /* Mobile */
-  @media (max-width: 968px) {
-    .growth-stack__container {
-      grid-template-columns: 1fr;
-      gap: 3rem;
-      padding: 4rem 2rem;
+  @media (max-width: 768px) {
+    .project-card {
+      flex: 0 0 85vw;
+      margin: 0 1rem;
     }
 
-    .growth-stack__content {
-      position: relative;
-      top: auto;
+    .cinematic-showcase__viewport {
+      height: 50vh;
     }
 
-    .growth-stack__cards {
-      height: 580px;
+    .project-card__title {
+      font-size: 1.75rem;
     }
 
-    .growth-stack__card {
-      max-width: 100%;
+    .project-card__content {
+      padding: 1.5rem;
+    }
+
+    .cinematic-showcase__controls {
+      display: none;
     }
   }
 {% endstylesheet %}
 
-<div class="growth-stack" id="GrowthStack-{{ section.id }}">
-  <div class="growth-stack__container">
-    
-    <!-- Left: Fixed Content -->
-    <div class="growth-stack__content">
-      <div class="growth-stack__eyebrow">{{ section.settings.eyebrow }}</div>
-      <h2 class="growth-stack__title">{{ section.settings.title }}</h2>
-      <p class="growth-stack__subtitle">{{ section.settings.subtitle }}</p>
-      
-      <div class="growth-stack__nav">
-        <button class="growth-stack__btn" id="StackPrev-{{ section.id }}" aria-label="Previous">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-        </button>
-        <button class="growth-stack__btn" id="StackNext-{{ section.id }}" aria-label="Next">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+<div class="cinematic-showcase" id="Showcase-{{ section.id }}">
+  
+  <div class="cinematic-showcase__header">
+    <span class="cinematic-showcase__eyebrow">{{ section.settings.eyebrow }}</span>
+    <h2 class="cinematic-showcase__title">{{ section.settings.title }}</h2>
+  </div>
 
-    <!-- Right: Stacked Cards -->
-    <div class="growth-stack__cards" id="StackCards-{{ section.id }}">
+  <div class="cinematic-showcase__viewport" id="Viewport-{{ section.id }}">
+    <div class="cinematic-showcase__track" id="Track-{{ section.id }}">
       {% for block in section.blocks %}
-        <div class="growth-stack__card" data-index="{{ forloop.index0 }}" data-state="future" style="--index: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
-          <div class="growth-stack__card-icon">
-            {{ block.settings.icon_svg }}
+        <div class="project-card" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+          <div class="project-card__media">
+            {% if block.settings.video_url != blank %}
+              <video 
+                src="{{ block.settings.video_url }}" 
+                muted 
+                loop 
+                playsinline 
+                poster="{{ block.settings.image | image_url: width: 800 }}"
+                data-autoplay
+              ></video>
+            {% else %}
+              {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy' }}
+            {% endif %}
           </div>
-          <h3 class="growth-stack__card-title">{{ block.settings.label }}</h3>
-          <div class="growth-stack__card-chips">
-            {% assign chips = block.settings.chips | split: ' · ' %}
-            {% for chip in chips %}
-              <span class="growth-stack__chip">{{ chip | strip }}</span>
-            {% endfor %}
+          <div class="project-card__overlay"></div>
+          <div class="project-card__content">
+            <span class="project-card__category">{{ block.settings.category }}</span>
+            <h3 class="project-card__title">{{ block.settings.title }}</h3>
+            <p class="project-card__desc">{{ block.settings.description }}</p>
           </div>
-          <p class="growth-stack__card-body">{{ block.settings.body }}</p>
-          <ul class="growth-stack__card-bullets">
-            {% assign bullets = block.settings.bullets | split: '\n' %}
-            {% for bullet in bullets %}
-              {% if bullet != blank %}
-                <li>{{ bullet | strip }}</li>
-              {% endif %}
-            {% endfor %}
-          </ul>
         </div>
       {% endfor %}
     </div>
-
   </div>
+
+  <div class="cinematic-showcase__controls">
+    <button class="control-btn" id="Prev-{{ section.id }}" aria-label="Previous Project">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <button class="control-btn" id="Next-{{ section.id }}" aria-label="Next Project">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="cinematic-showcase__progress">
+    <div class="progress-bar" id="Progress-{{ section.id }}"></div>
+  </div>
+
 </div>
 
 {% javascript %}
-  class GrowthStack {
+  class CinematicShowcase {
     constructor(sectionId) {
       this.sectionId = sectionId;
-      this.wrapper = document.getElementById(`GrowthStack-${sectionId}`);
-      this.cardsContainer = document.getElementById(`StackCards-${sectionId}`);
-      this.cards = Array.from(this.cardsContainer.querySelectorAll('.growth-stack__card'));
-      this.prevBtn = document.getElementById(`StackPrev-${sectionId}`);
-      this.nextBtn = document.getElementById(`StackNext-${sectionId}`);
-      this.currentIndex = 0;
-      this.scrollTriggers = [];
+      this.container = document.getElementById(`Showcase-${sectionId}`);
+      this.track = document.getElementById(`Track-${sectionId}`);
+      this.cards = Array.from(this.track.querySelectorAll('.project-card'));
+      this.progressBar = document.getElementById(`Progress-${sectionId}`);
+      this.prevBtn = document.getElementById(`Prev-${sectionId}`);
+      this.nextBtn = document.getElementById(`Next-${sectionId}`);
+      
+      this.cardWidth = 0;
+      this.gap = 0;
+      this.totalWidth = 0;
+      this.activeIndex = 0;
+      
+      this.draggable = null;
+      this.animation = null;
 
       this.#init();
     }
 
     #init() {
-      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-        console.warn('GSAP not loaded');
-        this.#fallbackInit();
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined' || typeof Draggable === 'undefined') {
+        console.warn('GSAP dependencies missing');
         return;
       }
 
-      gsap.registerPlugin(ScrollTrigger);
+      gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
 
-      const isMobile = window.matchMedia('(max-width: 968px)').matches;
+      // Initial Setup
+      this.#measure();
+      window.addEventListener('resize', () => this.#measure());
+
+      // Center the first card initially
+      const startX = (window.innerWidth - this.cardWidth) / 2 - (this.cards[0].offsetLeft);
+      gsap.set(this.track, { x: startX });
+
+      this.#createDraggable();
+      this.#createScrollTrigger();
+      this.#setupControls();
+      this.#updateActiveState();
+    }
+
+    #measure() {
+      const cardStyle = window.getComputedStyle(this.cards[0]);
+      this.cardWidth = this.cards[0].offsetWidth;
+      this.gap = parseFloat(cardStyle.marginLeft) + parseFloat(cardStyle.marginRight);
+      this.snapValue = this.cardWidth + this.gap;
+      this.totalWidth = this.track.scrollWidth;
+    }
+
+    #createDraggable() {
+      const self = this;
       
-      if (isMobile) {
-        this.#initMobile();
-      } else {
-        this.#initDesktop();
-      }
-
-      this.#setupNavigation();
+      this.draggable = Draggable.create(this.track, {
+        type: "x",
+        inertia: true,
+        bounds: {
+          minX: -((this.cards.length - 1) * this.snapValue) + (window.innerWidth - this.cardWidth) / 2,
+          maxX: (window.innerWidth - this.cardWidth) / 2
+        },
+        snap: {
+          x: (value) => {
+            return Math.round(value / this.snapValue) * this.snapValue + (window.innerWidth - this.cardWidth) / 2;
+          }
+        },
+        onDrag: function() {
+          self.#updateActiveState(this.x);
+        },
+        onThrowUpdate: function() {
+          self.#updateActiveState(this.x);
+        }
+      })[0];
     }
 
-    #initDesktop() {
-      // Create scroll-driven animation for each card
-      this.cards.forEach((card, index) => {
-        const st = ScrollTrigger.create({
-          trigger: this.wrapper,
-          start: `top-=${index * 100}vh top`,
-          end: `top-=${(index + 1) * 100}vh top`,
-          onEnter: () => this.#setActiveCard(index),
-          onEnterBack: () => this.#setActiveCard(index),
-        });
-        this.scrollTriggers.push(st);
-      });
-
-      // Set initial state
-      this.#setActiveCard(0);
-    }
-
-    #initMobile() {
-      // Simpler mobile behavior - just arrow navigation
-      this.#setActiveCard(0);
-    }
-
-    #fallbackInit() {
-      // No GSAP - just arrow navigation
-      this.#setActiveCard(0);
-      this.#setupNavigation();
-    }
-
-    #setActiveCard(index) {
-      if (index < 0 || index >= this.cards.length) return;
+    #createScrollTrigger() {
+      // Horizontal scroll driven by vertical scroll
+      const scrollDistance = (this.cards.length - 1) * this.snapValue;
       
-      this.currentIndex = index;
-
-      this.cards.forEach((card, i) => {
-        if (i < index) {
-          card.setAttribute('data-state', 'past');
-        } else if (i === index) {
-          card.setAttribute('data-state', 'active');
-        } else {
-          card.setAttribute('data-state', 'future');
+      this.animation = gsap.to(this.track, {
+        x: `-=${scrollDistance}`,
+        ease: "none",
+        scrollTrigger: {
+          trigger: this.container,
+          pin: true,
+          scrub: 1,
+          end: () => `+=${scrollDistance}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            // Sync Draggable with ScrollTrigger if not dragging
+            if (!this.draggable.isDragging) {
+              gsap.set(this.progressBar, { scaleX: self.progress });
+              this.#updateActiveState(gsap.getProperty(this.track, "x"));
+            }
+          }
         }
       });
-
-      this.#updateNavButtons();
     }
 
-    #setupNavigation() {
+    #updateActiveState(currentX) {
+      // Calculate which card is closest to center
+      const centerOffset = (window.innerWidth - this.cardWidth) / 2;
+      const x = currentX || gsap.getProperty(this.track, "x");
+      
+      // Find index based on position
+      let index = Math.round((x - centerOffset) / -this.snapValue);
+      index = gsap.utils.clamp(0, this.cards.length - 1, index);
+
+      if (this.activeIndex !== index) {
+        this.activeIndex = index;
+        
+        this.cards.forEach((card, i) => {
+          if (i === index) {
+            card.classList.add('is-active');
+            this.#playVideo(card);
+          } else {
+            card.classList.remove('is-active');
+            this.#pauseVideo(card);
+          }
+        });
+      }
+    }
+
+    #playVideo(card) {
+      const video = card.querySelector('video');
+      if (video) video.play().catch(() => {});
+    }
+
+    #pauseVideo(card) {
+      const video = card.querySelector('video');
+      if (video) video.pause();
+    }
+
+    #setupControls() {
       if (this.prevBtn) {
-        this.prevBtn.addEventListener('click', () => {
-          const newIndex = Math.max(0, this.currentIndex - 1);
-          this.#navigateToCard(newIndex);
-        });
+        this.prevBtn.addEventListener('click', () => this.#slide('prev'));
       }
-
       if (this.nextBtn) {
-        this.nextBtn.addEventListener('click', () => {
-          const newIndex = Math.min(this.cards.length - 1, this.currentIndex + 1);
-          this.#navigateToCard(newIndex);
-        });
+        this.nextBtn.addEventListener('click', () => this.#slide('next'));
       }
     }
 
-    #navigateToCard(index) {
-      this.#setActiveCard(index);
+    #slide(direction) {
+      const targetIndex = direction === 'next' 
+        ? Math.min(this.cards.length - 1, this.activeIndex + 1)
+        : Math.max(0, this.activeIndex - 1);
 
-      // Scroll to the appropriate position if using ScrollTrigger
-      if (this.scrollTriggers.length > 0 && this.scrollTriggers[index]) {
-        const targetScroll = this.scrollTriggers[index].start;
-        window.scrollTo({
-          top: targetScroll,
-          behavior: 'smooth'
-        });
-      }
-    }
+      const centerOffset = (window.innerWidth - this.cardWidth) / 2;
+      const targetX = -(targetIndex * this.snapValue) + centerOffset;
 
-    #updateNavButtons() {
-      if (this.prevBtn) {
-        this.prevBtn.disabled = this.currentIndex === 0;
-      }
-      if (this.nextBtn) {
-        this.nextBtn.disabled = this.currentIndex === this.cards.length - 1;
+      gsap.to(this.track, {
+        x: targetX,
+        duration: 0.8,
+        ease: "power3.out",
+        onUpdate: () => this.#updateActiveState()
+      });
+      
+      // Update ScrollTrigger if it exists
+      if (this.animation && this.animation.scrollTrigger) {
+        const progress = targetIndex / (this.cards.length - 1);
+        const scrollPos = this.animation.scrollTrigger.start + (this.animation.scrollTrigger.end - this.animation.scrollTrigger.start) * progress;
+        gsap.to(window, { scrollTo: scrollPos, duration: 0.8 });
       }
     }
 
     destroy() {
-      this.scrollTriggers.forEach(st => st && st.kill());
-      this.scrollTriggers = [];
+      if (this.draggable) this.draggable.kill();
+      if (this.animation) this.animation.kill();
+      ScrollTrigger.getAll().forEach(st => st.kill());
     }
   }
 
+  // Init Logic
   const sectionId = '{{ section.id }}';
-  let stackInstance;
+  let showcaseInstance;
 
-  const initSection = () => {
-    if (stackInstance) {
-      stackInstance.destroy();
-    }
-    stackInstance = new GrowthStack(sectionId);
+  const init = () => {
+    if (showcaseInstance) showcaseInstance.destroy();
+    showcaseInstance = new CinematicShowcase(sectionId);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSection);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    initSection();
+    init();
   }
 
-  document.addEventListener('shopify:section:load', (event) => {
-    if (event.detail.sectionId === sectionId) {
-      initSection();
-    }
+  document.addEventListener('shopify:section:load', (e) => {
+    if (e.detail.sectionId === sectionId) init();
   });
 
-  document.addEventListener('shopify:section:unload', (event) => {
-    if (event.detail.sectionId === sectionId && stackInstance) {
-      stackInstance.destroy();
+  document.addEventListener('shopify:section:unload', (e) => {
+    if (e.detail.sectionId === sectionId && showcaseInstance) {
+      showcaseInstance.destroy();
     }
   });
 {% endjavascript %}
 
 {% schema %}
 {
-  "name": "Growth Stack",
+  "name": "Cinematic Showcase",
   "settings": [
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "SERVICE STACK"
+      "default": "THE WORK THAT MOVES US"
     },
     {
       "type": "text",
       "id": "title",
       "label": "Title",
-      "default": "Your brand's growth team, unbundled into 4 engines."
-    },
-    {
-      "type": "textarea",
-      "id": "subtitle",
-      "label": "Subtitle",
-      "default": "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system."
+      "default": "Selected Projects"
     }
   ],
   "blocks": [
     {
-      "type": "engine",
-      "name": "Engine Card",
+      "type": "project",
+      "name": "Project Card",
       "settings": [
         {
-          "type": "html",
-          "id": "icon_svg",
-          "label": "Icon SVG",
-          "default": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/></svg>"
+          "type": "image_picker",
+          "id": "image",
+          "label": "Cover Image"
         },
         {
           "type": "text",
-          "id": "label",
-          "label": "Label",
-          "default": "Performance Engine"
+          "id": "video_url",
+          "label": "Video URL (MP4)",
+          "info": "Direct link to .mp4 file for hover/active state"
         },
         {
           "type": "text",
-          "id": "chips",
-          "label": "Chips (separate with ' · ')",
-          "default": "ALWAYS-ON · REVENUE LAYER"
+          "id": "category",
+          "label": "Category",
+          "default": "Strategy & AI"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Project Title",
+          "default": "Project Name"
         },
         {
           "type": "textarea",
-          "id": "body",
-          "label": "Body Copy",
-          "default": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system."
-        },
-        {
-          "type": "textarea",
-          "id": "bullets",
-          "label": "Bullets (one per line)",
-          "default": "Lead gen funnels\nD2C performance ads\nMarketplace ads\nSEO sprints"
+          "id": "description",
+          "label": "Description",
+          "default": "A short description of the project impact."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Growth Stack",
+      "name": "Cinematic Showcase",
       "blocks": [
         {
-          "type": "engine",
+          "type": "project",
           "settings": {
-            "label": "Performance Engine",
-            "chips": "ALWAYS-ON · REVENUE LAYER",
-            "body": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system.",
-            "bullets": "Lead gen funnels\nD2C performance ads\nMarketplace ads\nSEO sprints",
-            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M7 17L17 7M17 7H7M17 7V17'/></svg>"
+            "title": "Neon Future",
+            "category": "Brand Identity"
           }
         },
         {
-          "type": "engine",
+          "type": "project",
           "settings": {
-            "label": "Data & Tech Engine",
-            "chips": "INFRASTRUCTURE · SYSTEMS",
-            "body": "The boring but beautiful stuff: sites, stacks and dashboards that don't break when you scale.",
-            "bullets": "Shopify & custom web dev\nTracking & pixels\nData dashboards",
-            "icon_svg": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='3'/><path d='M12 2v4m0 12v4M2 12h4m12 0h4'/></svg>"
+            "title": "Quantum Leap",
+            "category": "Web Development"
           }
         },
         {
-          "type": "engine",
+          "type": "project",
           "settings": {
-            "label": "Brand Engine",
-            "chips": "EMOTION LAYER · PERCEPTION",
-            "body": "How your brand looks, sounds and behaves when people actually meet it.",
-            "bullets": "Brand identity\nSocial media strategy\nVideo production",
-            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>"
-          }
-        },
-        {
-          "type": "engine",
-          "settings": {
-            "label": "Strategy & AI Engine",
-            "chips": "DECIDE & SCALE · AI-FIRST",
-            "body": "Where we sit with your leadership team, redesign the growth model and wire AI into every loop.",
-            "bullets": "AI consulting\nGo-to-market roadmaps\nWorkshops",
-            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>"
+            "title": "Data Flow",
+            "category": "Analytics"
           }
         }
       ]
