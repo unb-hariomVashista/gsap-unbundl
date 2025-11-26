@@ -115,7 +115,7 @@
                   </svg>
                 </button>
               </div>
-              <template id="overlay-content-{{ block.id }}">
+              <div class="halo-overlay-template" id="overlay-template-{{ block.id }}" hidden>
                 <div class="overlay-block">
                   <div class="overlay-block__header">
                     <p class="overlay-eyebrow">{{ block.settings.overlay_tagline | default: 'Services' }}</p>
@@ -132,7 +132,7 @@
                     <p class="overlay-empty">Add service cards for this engine to show them here.</p>
                   {% endif %}
                 </div>
-              </template>
+              </div>
             </article>
           {% endfor %}
         </div>
@@ -660,10 +660,10 @@
     };
 
     const openOverlay = (templateId) => {
-      const template = section.querySelector(`#overlay-content-${templateId}`);
-      if (!template || !overlayContent || !overlay) return;
-      overlayContent.innerHTML = '';
-      overlayContent.appendChild(template.content.cloneNode(true));
+      if (!overlay || !overlayContent) return;
+      const template = section.querySelector(`#overlay-template-${templateId}`);
+      if (!template) return;
+      overlayContent.innerHTML = template.innerHTML;
       overlay.classList.add('is-open');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
