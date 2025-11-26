@@ -1,244 +1,190 @@
 {% comment %}
-  Growth Rails Animated
-  A horizontal scroll-driven service stack section.
-  Features:
-  - Desktop: Pinned horizontal scroll with GSAP ScrollTrigger.
-  - Mobile: Vertical stack with IntersectionObserver highlighting.
-  - Active state management for cards (scale, opacity, theme).
+  Unbundl Infinite Carousel
+  - Centered Header
+  - Infinite Horizontal Scroll with Drag & Inertia
+  - Video/Image Support per Card
 {% endcomment %}
 
+<!-- GSAP Dependencies -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/InertiaPlugin.min.js"></script>
 
 {% stylesheet %}
-  /* Scoped Styles for Growth Rails */
-  .growth-rails {
+  .infinite-carousel {
     position: relative;
     background-color: #FFFFFF;
+    padding: 6rem 0;
     overflow: hidden;
     width: 100%;
   }
 
-  .growth-rails__inner {
-    position: relative;
-    width: 100%;
-    height: 100vh; /* Desktop default */
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    padding-inline: max(4vw, 3rem);
+  .infinite-carousel__container {
     max-width: 1800px;
     margin: 0 auto;
+    position: relative;
   }
 
-  /* --- Header (Left Column) --- */
-  .growth-rails__header {
-    padding-right: 4rem;
-    max-width: 540px;
-    z-index: 2;
+  /* --- Header (Centered) --- */
+  .infinite-carousel__header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 4rem auto;
+    padding: 0 2rem;
   }
 
-  .growth-rails__eyebrow {
+  .infinite-carousel__eyebrow {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: #86868B;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     display: block;
   }
 
-  .growth-rails__title {
-    font-size: clamp(2rem, 3.5vw, 4rem);
+  .infinite-carousel__title {
+    font-size: clamp(2.5rem, 4vw, 4rem);
     font-weight: 700;
     line-height: 1.1;
     color: #030213;
     margin: 0 0 1.5rem 0;
-    letter-spacing: -0.02em;
   }
 
-  .growth-rails__subtitle {
+  .infinite-carousel__subtitle {
     font-size: 1.125rem;
     line-height: 1.6;
     color: #86868B;
-    max-width: 440px;
   }
 
-  /* --- Track (Right Column) --- */
-  .growth-rails__track-viewport {
+  /* --- Carousel Track --- */
+  .infinite-carousel__viewport {
     width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    /* Ensure track starts from the right edge of this column */
-    overflow: visible; 
+    overflow: hidden;
+    cursor: grab;
+    padding: 2rem 0; /* Space for shadows */
+  }
+  
+  .infinite-carousel__viewport:active {
+    cursor: grabbing;
   }
 
-  .growth-rails__track {
+  .infinite-carousel__track {
     display: flex;
-    align-items: center;
-    gap: 3rem;
-    padding-right: 35vw; /* Breathing room at the end */
+    gap: 2rem;
     width: max-content;
     will-change: transform;
+    /* Center the first item initially if needed, but JS handles loop */
   }
 
   /* --- Card --- */
-  .growth-rails__card {
-    flex: 0 0 420px;
-    width: 420px;
-    min-height: 520px;
-    background: #FFFFFF;
-    border: 1px solid rgba(0,0,0,0.06);
-    border-radius: 24px;
-    padding: 2.75rem;
-    display: flex;
-    flex-direction: column;
+  .carousel-card {
     position: relative;
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    
-    /* Default Inactive State */
-    opacity: 0.45;
-    transform: scale(0.94);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-  }
-
-  .growth-rails__card.is-active {
-    opacity: 1;
-    transform: scale(1);
-    background: radial-gradient(circle at top right, #1F2937 0%, #030213 100%);
-    border-color: transparent;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.28);
-    z-index: 10;
-  }
-
-  /* Card Internals */
-  .growth-rails__card-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
+    flex: 0 0 400px; /* Fixed width */
+    width: 400px;
+    height: 560px;
+    border-radius: 24px;
+    overflow: hidden;
     background: #F5F5F7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-    transition: background 0.4s ease;
+    transform-origin: center center;
+    transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+    user-select: none;
   }
 
-  .growth-rails__card.is-active .growth-rails__card-icon {
-    background: rgba(255,255,255,0.1);
+  /* Media Layer */
+  .carousel-card__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
-  .growth-rails__card-icon svg {
-    width: 28px;
-    height: 28px;
-    stroke: #030213;
-    stroke-width: 1.5;
-    fill: none;
-    transition: stroke 0.4s ease;
+  .carousel-card__media img,
+  .carousel-card__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
   }
 
-  .growth-rails__card.is-active .growth-rails__card-icon svg {
-    stroke: #FFFFFF;
+  /* Overlay & Content */
+  .carousel-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(3,2,19,0.9) 0%, rgba(3,2,19,0) 60%);
+    z-index: 1;
   }
 
-  .growth-rails__card-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #030213;
-    margin: 0 0 1rem 0;
-    transition: color 0.4s ease;
-  }
-
-  .growth-rails__card.is-active .growth-rails__card-title {
+  .carousel-card__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 2rem;
+    z-index: 2;
     color: #FFFFFF;
-  }
-
-  .growth-rails__card-chips {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-  }
-
-  .growth-rails__chip {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 6px 12px;
-    border-radius: 100px;
-    background: #F5F5F7;
-    color: #86868B;
+    transform: translateY(10px);
+    opacity: 0;
     transition: all 0.4s ease;
   }
 
-  .growth-rails__card.is-active .growth-rails__chip {
-    background: #FCD000;
-    color: #030213;
-  }
-
-  .growth-rails__card-body {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #86868B;
-    margin-bottom: 2rem;
-    transition: color 0.4s ease;
-  }
-
-  .growth-rails__card.is-active .growth-rails__card-body {
-    color: rgba(255,255,255,0.85);
-  }
-
-  .growth-rails__card-bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    margin-top: auto; /* Push to bottom */
-  }
-
-  .growth-rails__card-bullets li {
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: #86868B;
-    padding-left: 1.5rem;
-    margin-bottom: 0.5rem;
-    position: relative;
-    transition: color 0.4s ease;
-  }
-
-  .growth-rails__card.is-active .growth-rails__card-bullets li {
-    color: rgba(255,255,255,0.9);
-  }
-
-  .growth-rails__card-bullets li::before {
-    content: "→";
-    position: absolute;
-    left: 0;
+  .carousel-card__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
     color: #FCD000;
-    font-weight: bold;
+    margin-bottom: 0.5rem;
+    display: block;
   }
 
-  /* --- Footer (Controls) --- */
-  .growth-rails__footer {
-    position: absolute;
-    bottom: 3rem;
-    left: max(4vw, 3rem);
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    z-index: 20;
+  .carousel-card__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.2;
   }
 
-  .growth-rails__controls {
+  .carousel-card__desc {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    line-height: 1.5;
+  }
+
+  /* Active State (Handled by JS distance check) */
+  .carousel-card.is-active {
+    transform: scale(1.05);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+
+  .carousel-card.is-active .carousel-card__content {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Inactive State */
+  .carousel-card:not(.is-active) {
+    transform: scale(0.92);
+    opacity: 0.5;
+    filter: blur(1px) grayscale(30%);
+  }
+
+  /* --- Controls --- */
+  .infinite-carousel__controls {
     display: flex;
+    justify-content: flex-end;
     gap: 1rem;
+    padding: 2rem max(4vw, 2rem) 0;
+    max-width: 1800px;
+    margin: 0 auto;
   }
 
-  .growth-rails__btn {
-    width: 48px;
-    height: 48px;
+  .carousel-btn {
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     background: #FFFFFF;
     border: 1px solid rgba(0,0,0,0.1);
@@ -248,422 +194,390 @@
     cursor: pointer;
     transition: all 0.3s ease;
     color: #030213;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }
 
-  .growth-rails__btn:hover {
+  .carousel-btn:hover {
     background: #030213;
     color: #FFFFFF;
     transform: translateY(-2px);
   }
 
-  .growth-rails__progress {
-    width: 160px;
-    height: 2px;
-    background: rgba(0,0,0,0.1);
-    position: relative;
-  }
-
-  .growth-rails__progress-bar {
-    height: 100%;
-    background: #030213;
-    width: 0%;
-    transition: width 0.1s linear;
-  }
-
-  /* --- Mobile Layout --- */
+  /* --- Mobile --- */
   @media (max-width: 768px) {
-    .growth-rails__inner {
-      display: block;
-      height: auto;
-      padding: 4rem 1.5rem 3rem;
+    .carousel-card {
+      flex: 0 0 80vw;
+      width: 80vw;
+      height: 480px;
     }
-
-    .growth-rails__header {
-      padding-right: 0;
-      max-width: 100%;
-      margin-bottom: 3rem;
-    }
-
-    .growth-rails__track-viewport {
-      display: block;
-      height: auto;
-    }
-
-    .growth-rails__track {
-      flex-direction: column;
-      gap: 1.6rem;
-      padding-right: 0;
-      width: 100%;
-      transform: none !important; /* Disable GSAP transform */
-    }
-
-    .growth-rails__card {
-      width: 100%;
-      flex: none;
-      min-height: auto;
-      opacity: 1 !important;
-      transform: none !important;
-    }
-
-    .growth-rails__footer {
-      display: none;
+    
+    .infinite-carousel__controls {
+      justify-content: center;
     }
   }
 {% endstylesheet %}
 
-<div class="growth-rails" id="GrowthRails-{{ section.id }}">
-  <div class="growth-rails__inner">
+<div class="infinite-carousel" id="InfiniteCarousel-{{ section.id }}">
+  <div class="infinite-carousel__container">
     
-    <!-- Left Column: Header -->
-    <div class="growth-rails__header">
-      <span class="growth-rails__eyebrow">{{ section.settings.eyebrow }}</span>
-      <h2 class="growth-rails__title">{{ section.settings.title }}</h2>
-      <p class="growth-rails__subtitle">{{ section.settings.subtitle }}</p>
+    <!-- Header -->
+    <div class="infinite-carousel__header">
+      <span class="infinite-carousel__eyebrow">{{ section.settings.eyebrow }}</span>
+      <h2 class="infinite-carousel__title">{{ section.settings.title }}</h2>
+      <p class="infinite-carousel__subtitle">{{ section.settings.subtitle }}</p>
     </div>
 
-    <!-- Right Column: Track -->
-    <div class="growth-rails__track-viewport">
-      <div class="growth-rails__track" id="Track-{{ section.id }}">
+    <!-- Viewport -->
+    <div class="infinite-carousel__viewport">
+      <div class="infinite-carousel__track" id="Track-{{ section.id }}">
         {% for block in section.blocks %}
-          <div class="growth-rails__card" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+          <div class="carousel-card" {{ block.shopify_attributes }}>
+            <div class="carousel-card__media">
+              {% if block.settings.video_url != blank %}
+                <video 
+                  src="{{ block.settings.video_url }}" 
+                  muted 
+                  loop 
+                  playsinline 
+                  preload="none"
+                  poster="{{ block.settings.image | image_url: width: 600 }}"
+                ></video>
+              {% elsif block.settings.image != blank %}
+                {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+              {% else %}
+                <div style="width:100%;height:100%;background:#eee;"></div>
+              {% endif %}
+            </div>
             
-            <div class="growth-rails__card-icon">
-              {{ block.settings.icon_svg }}
+            <div class="carousel-card__overlay"></div>
+            
+            <div class="carousel-card__content">
+              <span class="carousel-card__label">{{ block.settings.label }}</span>
+              <h3 class="carousel-card__title">{{ block.settings.title }}</h3>
+              <p class="carousel-card__desc">{{ block.settings.description }}</p>
             </div>
-
-            <h3 class="growth-rails__card-title">{{ block.settings.label }}</h3>
-
-            <div class="growth-rails__card-chips">
-              {% assign chips_list = block.settings.chips | split: ' · ' %}
-              {% for chip in chips_list %}
-                {% if chip != blank %}
-                  <span class="growth-rails__chip">{{ chip }}</span>
-                {% endif %}
-              {% endfor %}
-            </div>
-
-            <p class="growth-rails__card-body">{{ block.settings.body }}</p>
-
-            <ul class="growth-rails__card-bullets">
-              {% assign bullet_lines = block.settings.bullets | split: '
-' %}
-              {% for line in bullet_lines %}
-                {% if line != blank %}
-                  <li>{{ line | strip }}</li>
-                {% endif %}
-              {% endfor %}
-            </ul>
-
           </div>
         {% endfor %}
       </div>
     </div>
 
-    <!-- Footer: Controls & Progress -->
-    <div class="growth-rails__footer">
-      <div class="growth-rails__controls">
-        <button class="growth-rails__btn" id="GrowthRailsPrev-{{ section.id }}" aria-label="Previous Engine">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </button>
-        <button class="growth-rails__btn" id="GrowthRailsNext-{{ section.id }}" aria-label="Next Engine">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-      <div class="growth-rails__progress">
-        <div class="growth-rails__progress-bar" id="GrowthRailsProgress-{{ section.id }}"></div>
-      </div>
+    <!-- Controls -->
+    <div class="infinite-carousel__controls">
+      <button class="carousel-btn" id="Prev-{{ section.id }}" aria-label="Previous">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <button class="carousel-btn" id="Next-{{ section.id }}" aria-label="Next">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
     </div>
 
   </div>
 </div>
 
 {% javascript %}
-  class GrowthRails {
+  class InfiniteCarousel {
     constructor(sectionId) {
       this.sectionId = sectionId;
-      this.root = document.getElementById(`GrowthRails-${sectionId}`);
       this.track = document.getElementById(`Track-${sectionId}`);
-      this.cards = Array.from(this.track.querySelectorAll('.growth-rails__card'));
-      this.progressBar = document.getElementById(`GrowthRailsProgress-${sectionId}`);
-      this.prevBtn = document.getElementById(`GrowthRailsPrev-${sectionId}`);
-      this.nextBtn = document.getElementById(`GrowthRailsNext-${sectionId}`);
+      this.cards = gsap.utils.toArray(this.track.children);
+      this.prevBtn = document.getElementById(`Prev-${sectionId}`);
+      this.nextBtn = document.getElementById(`Next-${sectionId}`);
       
-      this.scrollTween = null;
-      this.triggers = [];
-      this.activeIndex = 0;
-
+      this.loop = null;
+      this.draggable = null;
+      
       this.init();
     }
 
     init() {
-      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-        console.warn('GSAP or ScrollTrigger not loaded. Growth Rails will be static.');
+      if (typeof gsap === 'undefined' || typeof Draggable === 'undefined') {
+        console.warn('GSAP dependencies missing');
         return;
       }
 
-      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+      gsap.registerPlugin(Draggable, InertiaPlugin);
 
-      // Check for mobile
-      const isMobile = window.matchMedia('(max-width: 768px)').matches;
-
-      if (isMobile) {
-        this.initMobile();
-      } else {
-        this.initDesktop();
-      }
-    }
-
-    initDesktop() {
-      // 1. Calculate Scroll Amount
-      // We want to scroll the track horizontally until the end.
-      // Amount = Track Width - Viewport Width + Buffer
-      const getScrollAmount = () => {
-        return -(this.track.scrollWidth - window.innerWidth + 80);
-      };
-
-      // 2. Create Container Animation (The Horizontal Scroll)
-      this.scrollTween = gsap.to(this.track, {
-        x: getScrollAmount,
-        ease: "none",
-        scrollTrigger: {
-          trigger: this.root,
-          pin: true,
-          scrub: 1,
-          end: () => "+=" + (this.track.scrollWidth - window.innerWidth + 80),
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            if (this.progressBar) {
-              this.progressBar.style.width = (self.progress * 100) + '%';
-            }
-          }
+      // 1. Create Seamless Loop
+      // This helper function creates the infinite effect
+      this.loop = this.horizontalLoop(this.cards, {
+        paused: true,
+        repeat: -1,
+        paddingRight: 32, // Match CSS gap (2rem = 32px)
+        draggable: true, // Enable dragging
+        center: true,    // Active item is centered
+        onChange: (element, index) => {
+          this.updateActiveState(index);
         }
       });
 
-      // 3. Create Triggers for Each Card (Activation)
-      this.cards.forEach((card, index) => {
-        const st = ScrollTrigger.create({
-          trigger: card,
-          containerAnimation: this.scrollTween,
-          start: "center center",
-          end: "center center+=1",
-          onToggle: (self) => {
-            if (self.isActive) {
-              this.setActive(index);
-            }
-          }
-        });
-        this.triggers.push(st);
-      });
-
-      // 4. Setup Arrow Controls
+      // 2. Setup Controls
       if (this.prevBtn) {
-        this.prevBtn.addEventListener('click', () => this.scrollToCard(this.activeIndex - 1));
-      }
-      if (this.nextBtn) {
-        this.nextBtn.addEventListener('click', () => this.scrollToCard(this.activeIndex + 1));
-      }
-
-      // Initial Active State
-      this.setActive(0);
-    }
-
-    initMobile() {
-      // Simple IntersectionObserver for highlighting
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-active');
-          } else {
-            entry.target.classList.remove('is-active');
-          }
+        this.prevBtn.addEventListener('click', () => {
+          this.loop.previous({ duration: 0.6, ease: "power2.inOut" });
         });
-      }, { threshold: 0.6 });
-
-      this.cards.forEach(card => observer.observe(card));
-      
-      // Store observer to disconnect later if needed (though destroy handles mostly GSAP)
-      this.mobileObserver = observer;
-    }
-
-    setActive(index) {
-      // Clamp index
-      const targetIndex = Math.max(0, Math.min(index, this.cards.length - 1));
-      
-      if (this.activeIndex !== targetIndex) {
-        this.activeIndex = targetIndex;
       }
 
-      // Update DOM
+      if (this.nextBtn) {
+        this.nextBtn.addEventListener('click', () => {
+          this.loop.next({ duration: 0.6, ease: "power2.inOut" });
+        });
+      }
+      
+      // Initial active update
+      this.updateActiveState(0);
+    }
+
+    updateActiveState(activeIndex) {
       this.cards.forEach((card, i) => {
-        if (i === targetIndex) {
+        if (i === activeIndex) {
           card.classList.add('is-active');
+          this.playVideo(card);
         } else {
           card.classList.remove('is-active');
+          this.pauseVideo(card);
         }
       });
     }
 
-    scrollToCard(index) {
-      if (!this.scrollTween) return;
-      
-      const targetIndex = Math.max(0, Math.min(index, this.cards.length - 1));
-      
-      // Calculate progress value (0 to 1) based on index
-      // If 4 cards: 0, 0.33, 0.66, 1
-      const progress = this.cards.length > 1 ? targetIndex / (this.cards.length - 1) : 0;
-      
-      // Animate the scrollTween's progress
-      // We animate the window scroll because ScrollTrigger is scrubbing based on scroll position
-      const st = this.scrollTween.scrollTrigger;
-      const scrollPos = st.start + (st.end - st.start) * progress;
+    playVideo(card) {
+      const video = card.querySelector('video');
+      if (video) video.play().catch(() => {});
+    }
 
-      gsap.to(window, {
-        scrollTo: scrollPos,
-        duration: 1,
-        ease: "power2.inOut"
+    pauseVideo(card) {
+      const video = card.querySelector('video');
+      if (video) video.pause();
+    }
+
+    /*
+      GSAP Helper: horizontalLoop
+      Creates a seamless loop of elements.
+      Source: https://gsap.com/docs/v3/HelperFunctions/helpers/seamlessLoop
+      (Simplified/Adapted for this use case)
+    */
+    horizontalLoop(items, config) {
+      items = gsap.utils.toArray(items);
+      config = config || {};
+      let tl = gsap.timeline({repeat: config.repeat, paused: config.paused, defaults: {ease: "none"}, onReverseComplete: () => tl.totalTime(tl.rawTime() + tl.duration() * 100)}),
+        length = items.length,
+        startX = items[0].offsetLeft,
+        times = [],
+        widths = [],
+        xPercents = [],
+        curIndex = 0,
+        pixelsPerSecond = (config.speed || 1) * 100,
+        snap = config.snap === false ? v => v : gsap.utils.snap(config.snap || 1), // some browsers shift by a pixel to accommodate flex layouts, so for example if width is 20% the first element's width might be 242px, and the next 243px, alternating back and forth. So we snap to 5 percentage points to make things look more natural
+        totalWidth, curX, distanceToStart, distanceToLoop, item, i;
+      
+      gsap.set(items, { // convert "x" to "xPercent" to make things responsive, and populate the widths/xPercents Arrays to make lookups faster.
+        xPercent: (i, el) => {
+          let w = widths[i] = parseFloat(gsap.getProperty(el, "width", "px"));
+          xPercents[i] = snap(parseFloat(gsap.getProperty(el, "x", "px")) / w * 100 + gsap.getProperty(el, "xPercent"));
+          return xPercents[i];
+        }
       });
+      gsap.set(items, {x: 0});
+      totalWidth = items[length-1].offsetLeft + xPercents[length-1] / 100 * widths[length-1] - startX + items[length-1].offsetWidth * gsap.getProperty(items[length-1], "scaleX") + (parseFloat(config.paddingRight) || 0);
+      for (i = 0; i < length; i++) {
+        item = items[i];
+        curX = xPercents[i] / 100 * widths[i];
+        distanceToStart = item.offsetLeft + curX - startX;
+        distanceToLoop = distanceToStart + widths[i] * gsap.getProperty(item, "scaleX");
+        tl.to(item, {xPercent: snap((curX - distanceToLoop) / widths[i] * 100), duration: distanceToLoop / pixelsPerSecond}, 0)
+          .fromTo(item, {xPercent: snap((curX - distanceToLoop + totalWidth) / widths[i] * 100)}, {xPercent: xPercents[i], duration: (curX - distanceToLoop + totalWidth - curX) / pixelsPerSecond, immediateRender: false}, distanceToLoop / pixelsPerSecond)
+          .add("label" + i, distanceToStart / pixelsPerSecond);
+        times[i] = distanceToStart / pixelsPerSecond;
+      }
+      
+      function toIndex(index, vars) {
+        vars = vars || {};
+        (Math.abs(index - curIndex) > length / 2) && (index += index > curIndex ? -length : length); // always go in the shortest direction
+        let newIndex = gsap.utils.wrap(0, length, index),
+          time = times[newIndex];
+        if (time > tl.time() !== index > curIndex) { // if we're wrapping the timeline's playhead, make the proper adjustments
+          vars.modifiers = {time: gsap.utils.wrap(0, tl.duration())};
+          time += tl.duration() * (index > curIndex ? 1 : -1);
+        }
+        curIndex = newIndex;
+        vars.overwrite = true;
+        
+        // Custom callback
+        if (config.onChange) config.onChange(items[newIndex], newIndex);
+
+        return tl.tweenTo(time, vars);
+      }
+      
+      tl.next = vars => toIndex(curIndex+1, vars);
+      tl.previous = vars => toIndex(curIndex-1, vars);
+      tl.current = () => curIndex;
+      tl.toIndex = (index, vars) => toIndex(index, vars);
+      tl.times = times;
+      tl.progress(1, true).progress(0, true); // pre-render for performance
+      
+      if (config.draggable && typeof(Draggable) === "function") {
+        let proxy = document.createElement("div"),
+            wrap = gsap.utils.wrap(0, 1),
+            ratio, startProgress, draggable, dragSnap, roundFactor,
+            align = () => tl.progress(wrap(startProgress + (draggable.startX - draggable.x) * ratio));
+        
+        draggable = Draggable.create(proxy, {
+          trigger: items[0].parentNode,
+          type: "x",
+          onPress: () => {
+            startProgress = tl.progress();
+            tl.progress(0);
+            tl.progress(startProgress);
+            draggable.startX = draggable.x;
+            ratio = 1 / totalWidth;
+            dragSnap = totalWidth / items.length;
+            roundFactor = Math.pow(10, ((dragSnap + "").split(".")[1] || "").length);
+          },
+          onDrag: align,
+          onThrowUpdate: align,
+          inertia: true,
+          snap: value => {
+            let n = Math.round(parseFloat(value) / dragSnap) * dragSnap * roundFactor / roundFactor;
+            return n;
+          },
+          onRelease: () => {
+             // Calculate closest index after throw
+             let progress = tl.progress();
+             let closestIndex = Math.round(progress * length) % length;
+             toIndex(closestIndex, {duration: 0.5, ease: "power2.out"});
+          }
+        })[0];
+      }
+      
+      return tl;
     }
 
     destroy() {
-      // Kill GSAP
-      if (this.scrollTween) this.scrollTween.kill();
-      this.triggers.forEach(st => st.kill());
-      ScrollTrigger.getAll().forEach(st => st.kill()); // Safety cleanup
-      
-      // Kill Observer
-      if (this.mobileObserver) this.mobileObserver.disconnect();
+      if (this.loop) this.loop.kill();
+      if (this.draggable) this.draggable.kill();
     }
   }
 
-  // --- Lifecycle Management ---
+  // Lifecycle
   const sectionId = '{{ section.id }}';
   let instance;
 
-  const initSection = () => {
+  const init = () => {
     if (instance) instance.destroy();
-    instance = new GrowthRails(sectionId);
+    instance = new InfiniteCarousel(sectionId);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSection);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    initSection();
+    init();
   }
 
   document.addEventListener('shopify:section:load', (e) => {
-    if (e.detail.sectionId === sectionId) initSection();
+    if (e.detail.sectionId === sectionId) init();
   });
 
   document.addEventListener('shopify:section:unload', (e) => {
-    if (e.detail.sectionId === sectionId && instance) {
-      instance.destroy();
-    }
+    if (e.detail.sectionId === sectionId && instance) instance.destroy();
   });
 {% endjavascript %}
 
 {% schema %}
 {
-  "name": "Growth Rails Animated",
+  "name": "Infinite Carousel",
   "settings": [
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "SERVICE STACK"
+      "default": "OUR WORK"
     },
     {
       "type": "text",
       "id": "title",
       "label": "Title",
-      "default": "Your brand's growth team, unbundled into 4 engines."
+      "default": "Selected Projects"
     },
     {
       "type": "textarea",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Plug in one engine or run the full stack. We'll stitch media, creative, data and AI into one growth system."
+      "default": "Explore our latest illustrations and motion design work."
     }
   ],
   "blocks": [
     {
-      "type": "engine",
-      "name": "Engine Card",
+      "type": "card",
+      "name": "Project Card",
       "settings": [
         {
-          "type": "html",
-          "id": "icon_svg",
-          "label": "Icon SVG",
-          "default": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/></svg>"
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Video URL (MP4)",
+          "info": "Optional. If provided, will autoplay on active state."
         },
         {
           "type": "text",
           "id": "label",
           "label": "Label",
-          "default": "Performance Engine"
+          "default": "Illustration"
         },
         {
           "type": "text",
-          "id": "chips",
-          "label": "Chips (separate with ' · ')",
-          "default": "ALWAYS-ON · REVENUE LAYER"
+          "id": "title",
+          "label": "Title",
+          "default": "Project Name"
         },
         {
           "type": "textarea",
-          "id": "body",
-          "label": "Body Copy",
-          "default": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system."
-        },
-        {
-          "type": "textarea",
-          "id": "bullets",
-          "label": "Bullets (one per line)",
-          "default": "Lead gen funnels\nD2C performance ads\nMarketplace ads\nSEO sprints"
+          "id": "description",
+          "label": "Description",
+          "default": "Short description of the work."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Growth Rails Animated",
+      "name": "Infinite Carousel",
       "blocks": [
         {
-          "type": "engine",
+          "type": "card",
           "settings": {
-            "label": "Performance Engine",
-            "chips": "ALWAYS-ON · REVENUE LAYER",
-            "body": "Paid media, search, marketplaces and quick-commerce—stitched into one performance system.",
-            "bullets": "Lead gen funnels\nD2C performance ads\nMarketplace ads\nSEO sprints",
-            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/></svg>"
+            "title": "Neon City",
+            "label": "3D Art"
           }
         },
         {
-          "type": "engine",
+          "type": "card",
           "settings": {
-            "label": "Data & Tech Engine",
-            "chips": "INFRASTRUCTURE · SYSTEMS",
-            "body": "The boring but beautiful stuff: sites, stacks and dashboards that don't break when you scale.",
-            "bullets": "Shopify & custom web dev\nTracking & pixels\nData dashboards",
-            "icon_svg": "<svg viewBox='0 0 24 24'><rect x='2' y='3' width='20' height='14' rx='2' ry='2'/><line x1='8' y1='21' x2='16' y2='21'/><line x1='12' y1='17' x2='12' y2='21'/></svg>"
+            "title": "Abstract Flow",
+            "label": "Motion"
           }
         },
         {
-          "type": "engine",
+          "type": "card",
           "settings": {
-            "label": "Brand Engine",
-            "chips": "EMOTION LAYER · PERCEPTION",
-            "body": "How your brand looks, sounds and behaves when people actually meet it.",
-            "bullets": "Brand identity\nSocial media strategy\nVideo production",
-            "icon_svg": "<svg viewBox='0 0 24 24'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>"
+            "title": "Character Design",
+            "label": "Illustration"
           }
         },
         {
-          "type": "engine",
+          "type": "card",
           "settings": {
-            "label": "Strategy & AI Engine",
-            "chips": "DECIDE & SCALE · AI-FIRST",
-            "body": "Where we sit with your leadership team, redesign the growth model and wire AI into every loop.",
-            "bullets": "AI consulting\nGo-to-market roadmaps\nWorkshops",
-            "icon_svg": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>"
+            "title": "Brand Identity",
+            "label": "Design"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Web Experience",
+            "label": "Dev"
           }
         }
       ]
