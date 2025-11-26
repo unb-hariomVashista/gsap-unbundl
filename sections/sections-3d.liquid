@@ -1,15 +1,15 @@
 {% liquid
   assign section_id = 'growth-halo-' | append: section.id
   assign eyebrow = section.settings.eyebrow | default: 'Service Stack'
-  assign heading = section.settings.heading | default: "Your brand's growth, wired into four engines."
+  assign heading = section.settings.heading | default: "Explore the engines."
   assign subheading = section.settings.subheading | default: 'Plug into the engines that quietly drive growth.'
   assign bodycopy = section.settings.bodycopy | default: 'Structured, calm, high-trust. Each overlay shows the exact capabilities for that engine.'
   assign hero_align = section.settings.hero_alignment | default: 'center'
   assign hero_max = section.settings.hero_max | default: 980
   assign bg_color = section.settings.background_color | default: '#ffffff'
   assign text_color = section.settings.text_color | default: '#050505'
-  assign accent_color = section.settings.accent_color | default: '#0a5ef8'
   assign subheading_color = section.settings.subheading_color | default: '#4b5563'
+  assign accent_color = section.settings.accent_color | default: '#0a5ef8'
   assign overlay_cta_label = section.settings.overlay_cta_label | default: 'Contact us'
   assign overlay_cta_link = section.settings.overlay_cta_link | default: '#'
   assign engine_blocks = section.blocks | where: 'type', 'engine_card'
@@ -23,9 +23,9 @@
   style="
     --halo-bg: {{ bg_color }};
     --halo-text: {{ text_color }};
+    --halo-subheading: {{ subheading_color }};
     --halo-accent: {{ accent_color }};
     --hero-max: {{ hero_max }}px;
-    --halo-subheading: {{ subheading_color }};
   "
 >
   <div class="growth-halo__hero" style="text-align: {{ hero_align }};">
@@ -43,12 +43,8 @@
 
   {% if card_count > 0 %}
     <div class="engine-row-controls">
-      <button type="button" class="engine-arrow" data-engine-arrow="prev" aria-label="Scroll engines left">
-        &larr;
-      </button>
-      <button type="button" class="engine-arrow" data-engine-arrow="next" aria-label="Scroll engines right">
-        &rarr;
-      </button>
+      <button class="engine-arrow" type="button" data-engine-arrow="prev" aria-label="Scroll engines backward">⟵</button>
+      <button class="engine-arrow" type="button" data-engine-arrow="next" aria-label="Scroll engines forward">⟶</button>
     </div>
 
     <div class="growth-halo__engines" data-engine-row>
@@ -62,7 +58,7 @@
           >
             <div class="engine-card__media">
               {% if block.settings.abstract_image != blank %}
-                {{ block.settings.abstract_image | image_url: width: 800 | image_tag: loading: 'lazy', alt: block.settings.title }}
+                {{ block.settings.abstract_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: block.settings.title }}
               {% else %}
                 <span class="engine-card__media-fallback"></span>
               {% endif %}
@@ -171,7 +167,7 @@
     text-transform: uppercase;
     letter-spacing: 0.2em;
     font-size: 0.85rem;
-    color: rgba(0, 0, 0, 0.5);
+    color: rgba(15, 23, 42, 0.45);
   }
 
   #{{ section_id }} .hero-heading {
@@ -194,31 +190,60 @@
   }
 
   #{{ section_id }} .engine-row-controls {
-    display: none;
+    display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.2rem;
   }
 
   #{{ section_id }} .engine-arrow {
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    background: var(--halo-bg);
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: #fff;
     color: var(--halo-text);
     cursor: pointer;
+    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
   }
 
   #{{ section_id }} .growth-halo__engines {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: clamp(16px, 2vw, 32px);
+    --card-gap: clamp(16px, 2vw, 32px);
+    display: flex;
+    gap: var(--card-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  #{{ section_id }} .growth-halo__engines::-webkit-scrollbar {
+    display: none;
   }
 
   #{{ section_id }} .engine-card {
-    background: #0b0b0b;
-    color: #f8fafc;
-    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: linear-gradient(180deg, #ffffff, #f7f8fc);
+    color: var(--halo-text);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 36px;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
+    flex: 0 0 calc((100% - 2 * var(--card-gap)) / 3);
+    max-width: calc((100% - 2 * var(--card-gap)) / 3);
+    scroll-snap-align: start;
+  }
+
+  @media (max-width: 1199px) {
+    #{{ section_id }} .engine-card {
+      flex: 0 0 calc((100% - var(--card-gap)) / 2);
+      max-width: calc((100% - var(--card-gap)) / 2);
+    }
+  }
+
+  @media (max-width: 768px) {
+    #{{ section_id }} .engine-card {
+      flex: 0 0 85%;
+      max-width: 85%;
+    }
   }
 
   #{{ section_id }} .engine-card__inner {
@@ -234,8 +259,10 @@
 
   #{{ section_id }} .engine-card__media {
     position: relative;
-    height: 220px;
+    height: 280px;
     overflow: hidden;
+    border-top-left-radius: 36px;
+    border-top-right-radius: 36px;
   }
 
   #{{ section_id }} .engine-card__media img {
@@ -249,51 +276,51 @@
     width: 100%;
     height: 100%;
     display: block;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.5));
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(226, 232, 240, 0.7));
   }
 
   #{{ section_id }} .engine-card__badge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(0, 0, 0, 0.65);
-    color: #fff;
-    padding: 0.35rem 0.8rem;
+    top: 18px;
+    left: 18px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--halo-text);
+    padding: 0.35rem 0.9rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     font-size: 0.75rem;
+    border-radius: 999px;
   }
 
   #{{ section_id }} .engine-card__body {
-    padding: 1.5rem;
+    padding: 2rem;
     flex: 1;
   }
 
   #{{ section_id }} .engine-card__eyebrow {
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.15em;
     font-size: 0.78rem;
-    margin: 0 0 0.5rem;
-    color: rgba(248, 250, 252, 0.7);
+    margin: 0 0 0.6rem;
+    color: rgba(15, 23, 42, 0.55);
   }
 
   #{{ section_id }} .engine-card__title {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: 1.5rem;
   }
 
   #{{ section_id }} .engine-card__copy {
-    margin: 0.5rem 0 0;
-    color: rgba(248, 250, 252, 0.72);
-    line-height: 1.5;
+    margin: 0.75rem 0 0;
+    color: rgba(15, 23, 42, 0.65);
+    line-height: 1.55;
   }
 
   #{{ section_id }} .engine-card__cta {
-    padding: 0 1.5rem 1.5rem;
+    padding: 0 2rem 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #fff;
     font-weight: 600;
   }
 
@@ -321,16 +348,16 @@
   #{{ section_id }} .halo-overlay__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.75);
   }
 
   #{{ section_id }} .halo-overlay__panel {
     position: relative;
-    width: min(1080px, 100vw);
+    width: min(1100px, 100vw);
     height: 100vh;
     overflow-y: auto;
-    background: #050505;
-    color: #f8fafc;
+    background: #ffffff;
+    color: #050505;
   }
 
   #{{ section_id }} .overlay-close {
@@ -339,9 +366,9 @@
     right: 18px;
     width: 44px;
     height: 44px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(15, 23, 42, 0.2);
     background: transparent;
-    color: #fff;
+    color: #050505;
     font-size: 1.4rem;
     cursor: pointer;
   }
@@ -355,6 +382,7 @@
     letter-spacing: 0.18em;
     font-size: 0.85rem;
     margin: 0 0 0.6rem;
+    color: rgba(15, 23, 42, 0.55);
   }
 
   #{{ section_id }} .overlay-title {
@@ -364,7 +392,7 @@
 
   #{{ section_id }} .overlay-body {
     margin: 0.8rem 0 0;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(15, 23, 42, 0.75);
     line-height: 1.6;
   }
 
@@ -378,8 +406,8 @@
   #{{ section_id }} .overlay-service {
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: #f7f8fc;
     text-decoration: none;
     color: inherit;
     min-height: 220px;
@@ -400,7 +428,7 @@
     width: 100%;
     height: 100%;
     display: block;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(83, 144, 255, 0.25));
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(172, 186, 211, 0.4));
   }
 
   #{{ section_id }} .overlay-service__info {
@@ -410,49 +438,25 @@
     justify-content: space-between;
   }
 
-  #{{ section_id }} .overlay-service__title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
   #{{ section_id }} .overlay-service__icon {
     color: var(--halo-accent);
   }
 
+  #{{ section_id }} .overlay-empty {
+    color: rgba(15, 23, 42, 0.65);
+    margin-top: 1rem;
+  }
+
   #{{ section_id }} .overlay-contact {
+    margin-top: clamp(24px, 4vw, 40px);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: clamp(24px, 4vw, 40px);
-    padding: 0.85rem 1.4rem;
     background: var(--halo-accent);
     color: #fff;
+    padding: 0.85rem 1.4rem;
     text-decoration: none;
     font-weight: 600;
-  }
-
-  #{{ section_id }} .overlay-empty {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  @media (max-width: 900px) {
-    #{{ section_id }} .growth-halo__engines {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      gap: 16px;
-      padding-bottom: 1rem;
-    }
-
-    #{{ section_id }} .engine-card {
-      flex: 0 0 80%;
-      scroll-snap-align: start;
-    }
-
-    #{{ section_id }} .engine-row-controls {
-      display: flex;
-    }
   }
 </style>
 
@@ -504,7 +508,7 @@
 
     const scrollEngines = (direction) => {
       if (!row) return;
-      const amount = row.clientWidth * 0.8;
+      const amount = row.clientWidth * 0.85;
       const delta = direction === 'next' ? amount : -amount;
       row.scrollBy({ left: delta, behavior: 'smooth' });
     };
@@ -519,7 +523,7 @@
   "name": "Growth engines grid",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Service Stack" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Your brand's growth, wired into four engines." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Explore the lineup." },
     { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Plug into the engines that quietly drive growth." },
     { "type": "textarea", "id": "bodycopy", "label": "Body copy", "default": "Structured, calm, high-trust. Each overlay shows the exact capabilities for that engine." },
     {
@@ -552,7 +556,7 @@
         { "type": "text", "id": "title", "label": "Title", "default": "Performance Engine" },
         { "type": "textarea", "id": "short_copy", "label": "Short copy", "default": "Acquisition, retention and marketplace systems that run without chaos." },
         { "type": "image_picker", "id": "abstract_image", "label": "Feature image" },
-        { "type": "text", "id": "overlay_button", "label": "CTA label", "default": "Explore performance services" },
+        { "type": "text", "id": "overlay_button", "label": "Card CTA label", "default": "Explore services" },
         { "type": "text", "id": "overlay_tagline", "label": "Overlay eyebrow", "default": "Services" },
         { "type": "text", "id": "overlay_title", "label": "Overlay title", "default": "Performance Engine" },
         { "type": "textarea", "id": "overlay_body", "label": "Overlay description", "default": "Choose the capability you need – we plug it into your growth stack instantly." },
