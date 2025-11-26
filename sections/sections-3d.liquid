@@ -9,8 +9,10 @@
   assign bg_color = section.settings.background_color | default: '#050505'
   assign text_color = section.settings.text_color | default: '#f3f4f6'
   assign accent_color = section.settings.accent_color | default: '#5390ff'
-  assign card_count = section.blocks | where: 'type', 'engine_slide' | size
-  assign service_count = section.blocks | where: 'type', 'service_card' | size
+  assign engine_blocks = section.blocks | where: 'type', 'engine_slide'
+  assign card_count = engine_blocks.size
+  assign service_blocks = section.blocks | where: 'type', 'service_card'
+  assign service_count = service_blocks.size
 %}
 
 <section
@@ -46,27 +48,44 @@
       </button>
       <div class="slider-viewport" data-slider-viewport>
         <div class="slider-track" data-slider-track>
-          {% for block in section.blocks %}
-            {% if block.type != 'engine_slide' %}
-              {% continue %}
-            {% endif %}
-            {% assign overlay_services = '' %}
-            {% for i in (1..8) %}
-              {% assign key = 'service_label_' | append: i %}
-              {% assign label = block.settings[key] %}
-              {% if label != blank %}
-                {% capture overlay_services %}
-                  {{ overlay_services }}
-                  <li>{{ label }}</li>
-                {% endcapture %}
+          {% for block in engine_blocks %}
+            {% assign overlay_cards = '' %}
+            {% for i in (1..6) %}
+              {% assign title_key = 'service_title_' | append: i %}
+              {% assign link_key = 'service_link_' | append: i %}
+              {% assign image_key = 'service_image_' | append: i %}
+              {% assign title_val = block.settings[title_key] %}
+              {% if title_val == blank %}
+                {% continue %}
               {% endif %}
+              {% assign link_val = block.settings[link_key] %}
+              {% assign image_val = block.settings[image_key] %}
+              {% capture overlay_cards %}
+                {{ overlay_cards }}
+                <a
+                  class="overlay-service-card"
+                  href="{{ link_val | default: '#' }}"
+                  {% if link_val == blank %}
+                    aria-disabled="true"
+                  {% endif %}
+                >
+                  <div class="overlay-service-card__media">
+                    {% if image_val != blank %}
+                      {{ image_val | image_url: width: 600 | image_tag: loading: 'lazy', alt: title_val }}
+                    {% else %}
+                      <span class="overlay-service-card__placeholder"></span>
+                    {% endif %}
+                  </div>
+                  <div class="overlay-service-card__info">
+                    <p class="overlay-service-card__title">{{ title_val }}</p>
+                    <span class="overlay-service-card__icon">↗</span>
+                  </div>
+                </a>
+              {% endcapture %}
             {% endfor %}
             <article
               class="halo-slide"
               data-slide
-              data-overlay-title="{{ block.settings.overlay_title | escape }}"
-              data-overlay-body="{{ block.settings.overlay_body | escape }}"
-              data-overlay-services="{{ overlay_services | strip | escape }}"
             >
               <div class="halo-slide__image">
                 {% if block.settings.abstract_image != blank %}
@@ -105,10 +124,12 @@
                       <p class="overlay-body">{{ block.settings.overlay_body }}</p>
                     {% endif %}
                   </div>
-                  {% if overlay_services != blank %}
-                    <ul class="overlay-services">
-                      {{ overlay_services }}
-                    </ul>
+                  {% if overlay_cards != blank %}
+                    <div class="overlay-services-grid">
+                      {{ overlay_cards }}
+                    </div>
+                  {% else %}
+                    <p class="overlay-empty">Add service cards for this engine to show them here.</p>
                   {% endif %}
                 </div>
               </template>
@@ -124,7 +145,6 @@
 
   {% if service_count > 0 %}
     <div class="growth-halo__services-grid">
-      {% assign service_blocks = section.blocks | where: 'type', 'service_card' %}
       {% for block in service_blocks %}
         <a
           class="service-card"
@@ -500,18 +520,77 @@
     line-height: 1.6;
   }
 
-  #{{ section_id }} .overlay-services {
-    list-style: none;
-    padding: 0;
-    margin: clamp(24px, 4vw, 40px) 0 0;
+  #{{ section_id }} .overlay-services-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
+    gap: clamp(16px, 3vw, 28px);
+    margin-top: clamp(24px, 4vw, 40px);
   }
 
-  #{{ section_id }} .overlay-services li {
+  #{{ section_id }} .overlay-service-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    min-height: 230px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    color: inherit;
+  }
+
+  #{{ section_id }} .overlay-service-card[aria-disabled='true'] {
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  #{{ section_id }} .overlay-service-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  #{{ section_id }} .overlay-service-card__media {
+    height: 140px;
+    overflow: hidden;
+  }
+
+  #{{ section_id }} .overlay-service-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .overlay-service-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(83, 144, 255, 0.25));
+  }
+
+  #{{ section_id }} .overlay-service-card__info {
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  #{{ section_id }} .overlay-service-card__title {
+    margin: 0;
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+  }
+
+  #{{ section_id }} .overlay-service-card__icon {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  #{{ section_id }} .overlay-empty {
+    margin-top: 1.5rem;
+    color: rgba(255, 255, 255, 0.7);
   }
 
   @media (max-width: 900px) {
@@ -789,49 +868,103 @@
           "default": "Pick the play that fits: from strategic sprints to full-stack always-on orchestration."
         },
         {
+          "type": "header",
+          "content": "Overlay services"
+        },
+        {
           "type": "text",
-          "id": "service_label_1",
-          "label": "Service 1",
+          "id": "service_title_1",
+          "label": "Service card 1 title",
           "default": "Lead gen funnels"
         },
         {
+          "type": "url",
+          "id": "service_link_1",
+          "label": "Service card 1 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_1",
+          "label": "Service card 1 image"
+        },
+        {
           "type": "text",
-          "id": "service_label_2",
-          "label": "Service 2",
+          "id": "service_title_2",
+          "label": "Service card 2 title",
           "default": "D2C performance"
         },
         {
+          "type": "url",
+          "id": "service_link_2",
+          "label": "Service card 2 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_2",
+          "label": "Service card 2 image"
+        },
+        {
           "type": "text",
-          "id": "service_label_3",
-          "label": "Service 3",
+          "id": "service_title_3",
+          "label": "Service card 3 title",
           "default": "Marketplace ads"
         },
         {
+          "type": "url",
+          "id": "service_link_3",
+          "label": "Service card 3 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_3",
+          "label": "Service card 3 image"
+        },
+        {
           "type": "text",
-          "id": "service_label_4",
-          "label": "Service 4",
+          "id": "service_title_4",
+          "label": "Service card 4 title",
           "default": "Quick commerce"
         },
         {
+          "type": "url",
+          "id": "service_link_4",
+          "label": "Service card 4 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_4",
+          "label": "Service card 4 image"
+        },
+        {
           "type": "text",
-          "id": "service_label_5",
-          "label": "Service 5",
+          "id": "service_title_5",
+          "label": "Service card 5 title",
           "default": "SEO sprints"
         },
         {
-          "type": "text",
-          "id": "service_label_6",
-          "label": "Service 6"
+          "type": "url",
+          "id": "service_link_5",
+          "label": "Service card 5 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_5",
+          "label": "Service card 5 image"
         },
         {
           "type": "text",
-          "id": "service_label_7",
-          "label": "Service 7"
+          "id": "service_title_6",
+          "label": "Service card 6 title"
         },
         {
-          "type": "text",
-          "id": "service_label_8",
-          "label": "Service 8"
+          "type": "url",
+          "id": "service_link_6",
+          "label": "Service card 6 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_image_6",
+          "label": "Service card 6 image"
         }
       ]
     },
