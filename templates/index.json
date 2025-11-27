@@ -204,11 +204,29 @@
             "subcopy": "Data-driven campaigns."
           }
         },
+        "service_bMepcA": {
+          "type": "service",
+          "settings": {
+            "title": "Digital Marketing",
+            "subcopy": "Data-driven campaigns.",
+            "modal_description": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>",
+            "features": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
+          }
+        },
         "service_ibzwnP": {
           "type": "service",
           "settings": {
             "title": "Brand Strategy",
             "subcopy": "Defining your soul."
+          }
+        },
+        "service_tN7JCD": {
+          "type": "service",
+          "settings": {
+            "title": "Brand Strategy",
+            "subcopy": "Defining your soul.",
+            "modal_description": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>",
+            "features": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
           }
         },
         "service_ipG9ED": {
@@ -221,7 +239,9 @@
       },
       "block_order": [
         "service_4JtHjH",
+        "service_bMepcA",
         "service_ibzwnP",
+        "service_tN7JCD",
         "service_ipG9ED"
       ],
       "name": "Ultimate Service Carousel",
