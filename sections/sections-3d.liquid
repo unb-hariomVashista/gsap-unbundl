@@ -1,8 +1,9 @@
 {% comment %}
   Unbundl — Ultimate Service Carousel
-  - Fluid horizontal scroll with mouse drag support.
-  - Rich Overlay with up to 10 services + logos.
-  - Extensive Theme Editor Controls.
+  - Section heading + subcopy
+  - Sleek arrows without circles
+  - Functional progress bar
+  - Theme editor controls for overlay colors
 {% endcomment %}
 
 <style>
@@ -22,6 +23,9 @@
     --progress-track: {{ section.settings.progress_track }};
     --progress-fill: {{ section.settings.progress_fill }};
 
+    --overlay-hero-bg: {{ section.settings.overlay_hero_bg }};
+    --overlay-hero-text: {{ section.settings.overlay_hero_text }};
+
     /* --- Typography --- */
     --font-family: {{ section.settings.font_family.family }}, {{ section.settings.font_family.fallback_families }};
     --title-size: {{ section.settings.title_size }}px;
@@ -39,6 +43,39 @@
     overflow: hidden;
   }
 
+  /* --- Section Header --- */
+  .usc-section-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 4rem auto;
+    padding: 0 2rem;
+  }
+
+  .usc-section-header__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--progress-fill);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .usc-section-header__title {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0 0 1rem 0;
+    color: var(--text-color);
+  }
+
+  .usc-section-header__subtitle {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: rgba(0,0,0,0.6);
+    margin: 0;
+  }
+
   /* --- Track --- */
   .usc-track-wrapper {
     padding-left: max(4vw, 2rem);
@@ -51,7 +88,8 @@
     gap: var(--card-gap);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 4rem;
+    scroll-behavior: smooth;
+    padding-bottom: 2rem;
     padding-right: 4vw;
     cursor: grab;
     -webkit-overflow-scrolling: touch;
@@ -59,7 +97,10 @@
     user-select: none;
   }
   .usc-track::-webkit-scrollbar { display: none; }
-  .usc-track.is-dragging { cursor: grabbing; }
+  .usc-track.is-dragging { 
+    cursor: grabbing;
+    scroll-behavior: auto;
+  }
 
   /* --- Card --- */
   .usc-card {
@@ -173,34 +214,50 @@
     align-items: center;
     gap: 1.5rem;
     padding-left: max(4vw, 2rem);
+    padding-right: max(4vw, 2rem);
     margin-top: 2rem;
-    width: fit-content;
+    justify-content: center;
   }
 
   .usc-btn {
-    width: 56px;
-    height: 56px;
-    border: 1px solid rgba(0,0,0,0.1);
-    background: var(--arrow-bg);
+    width: 48px;
+    height: 48px;
+    background: transparent;
+    border: none;
     color: var(--arrow-icon);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s ease;
+    padding: 0;
   }
+
+  @media (min-width: 768px) {
+    .usc-btn {
+      width: 64px;
+      height: 64px;
+    }
+  }
+
+  .usc-btn svg {
+    width: 100%;
+    height: 100%;
+  }
+
   .usc-btn:hover:not(:disabled) {
-    background: var(--arrow-hover-bg);
     color: var(--arrow-hover-icon);
-    border-color: var(--arrow-hover-bg);
+    transform: scale(1.1);
   }
+  
   .usc-btn:disabled {
     opacity: 0.3;
     cursor: not-allowed;
   }
 
   .usc-progress {
-    width: 240px;
+    flex: 1;
+    max-width: 400px;
     height: 4px;
     background: var(--progress-track);
     position: relative;
@@ -277,7 +334,7 @@
 
   .usc-modal__hero {
     padding: 4rem;
-    background: linear-gradient(135deg, #0055FF 0%, #0033CC 100%);
+    background: var(--overlay-hero-bg);
     text-align: center;
   }
 
@@ -286,12 +343,13 @@
     font-weight: 800;
     margin: 0 0 1rem 0;
     line-height: 1.1;
-    color: #FFFFFF;
+    color: var(--overlay-hero-text);
   }
 
   .usc-modal__subtitle {
     font-size: 1.25rem;
-    color: rgba(255,255,255,0.9);
+    color: var(--overlay-hero-text);
+    opacity: 0.9;
     margin: 0;
   }
 
@@ -369,8 +427,54 @@
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 85, 255, 0.3);
   }
+
+  /* --- Mobile Adjustments --- */
+  @media (max-width: 767px) {
+    .usc-section-header {
+      margin-bottom: 2rem;
+    }
+
+    .usc-track {
+      padding-bottom: 1rem;
+    }
+
+    .usc-controls {
+      margin-top: 1.5rem;
+    }
+
+    .usc-modal__hero {
+      padding: 2rem;
+    }
+
+    .usc-modal__title {
+      font-size: 2rem;
+    }
+
+    .usc-modal__services {
+      padding: 2rem 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    .usc-modal__footer {
+      padding: 2rem 1.5rem;
+    }
+  }
 </style>
 
+<!-- Section Header -->
+<div class="usc-section-header">
+  {% if section.settings.section_eyebrow != blank %}
+    <span class="usc-section-header__eyebrow">{{ section.settings.section_eyebrow }}</span>
+  {% endif %}
+  {% if section.settings.section_title != blank %}
+    <h2 class="usc-section-header__title">{{ section.settings.section_title }}</h2>
+  {% endif %}
+  {% if section.settings.section_subtitle != blank %}
+    <p class="usc-section-header__subtitle">{{ section.settings.section_subtitle }}</p>
+  {% endif %}
+</div>
+
+<!-- Cards Track -->
 <div class="usc-track-wrapper">
   <div class="usc-track" id="Track-{{ section.id }}">
     {% for block in section.blocks %}
@@ -401,24 +505,25 @@
       </article>
     {% endfor %}
   </div>
+</div>
 
-  <div class="usc-controls">
-    <button class="usc-btn" id="Prev-{{ section.id }}" aria-label="Previous">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M19 12H5M12 19l-7-7 7-7"/>
-      </svg>
-    </button>
-    
-    <div class="usc-progress">
-      <div class="usc-progress-bar" id="Bar-{{ section.id }}"></div>
-    </div>
-
-    <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M5 12h14M12 5l7 7-7 7"/>
-      </svg>
-    </button>
+<!-- Controls -->
+<div class="usc-controls">
+  <button class="usc-btn" id="Prev-{{ section.id }}" aria-label="Previous">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+  
+  <div class="usc-progress">
+    <div class="usc-progress-bar" id="Bar-{{ section.id }}"></div>
   </div>
+
+  <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+  </button>
 </div>
 
 <!-- Modal Overlay -->
@@ -477,6 +582,8 @@
     const modal = document.getElementById(`Modal-${sectionId}`);
     const modalClose = document.getElementById(`ModalClose-${sectionId}`);
 
+    if (!track || !prevBtn || !nextBtn || !bar) return;
+
     // --- Mouse Drag Logic ---
     let isDown = false;
     let startX;
@@ -531,7 +638,7 @@
     track.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     
-    // Initial update
+    // Initial update with delay to ensure layout is ready
     setTimeout(updateProgress, 100);
     window.addEventListener('load', updateProgress);
 
@@ -569,10 +676,14 @@
       document.body.style.overflow = '';
     }
 
-    modalClose.addEventListener('click', closeModal);
+    if (modalClose) {
+      modalClose.addEventListener('click', closeModal);
+    }
+    
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
+    
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
     });
@@ -586,6 +697,28 @@
   "settings": [
     {
       "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "section_eyebrow",
+      "label": "Eyebrow Text",
+      "default": "Our Services"
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "What We Do Best"
+    },
+    {
+      "type": "textarea",
+      "id": "section_subtitle",
+      "label": "Section Subtitle",
+      "default": "Explore our comprehensive range of services designed to elevate your brand"
+    },
+    {
+      "type": "header",
       "content": "Typography"
     },
     {
@@ -597,7 +730,7 @@
     {
       "type": "range",
       "id": "title_size",
-      "label": "Title Size (px)",
+      "label": "Card Title Size (px)",
       "min": 16,
       "max": 64,
       "step": 1,
@@ -606,7 +739,7 @@
     {
       "type": "range",
       "id": "body_size",
-      "label": "Body Size (px)",
+      "label": "Card Body Size (px)",
       "min": 12,
       "max": 24,
       "step": 1,
@@ -672,7 +805,7 @@
       "type": "color",
       "id": "arrow_hover_icon",
       "label": "Arrow Hover Icon",
-      "default": "#FFFFFF"
+      "default": "#0055FF"
     },
     {
       "type": "color",
@@ -685,6 +818,23 @@
       "id": "progress_fill",
       "label": "Progress Fill",
       "default": "#00C853"
+    },
+    {
+      "type": "header",
+      "content": "Overlay Colors"
+    },
+    {
+      "type": "color",
+      "id": "overlay_hero_bg",
+      "label": "Overlay Hero Background",
+      "default": "#030213",
+      "info": "Choose a darker blue or your brand color"
+    },
+    {
+      "type": "color",
+      "id": "overlay_hero_text",
+      "label": "Overlay Hero Text",
+      "default": "#FFFFFF"
     },
     {
       "type": "header",
