@@ -275,7 +275,6 @@
     height: 100%;
     width: 60%; /* Default 60% prefilled */
     background: {{ section.settings.progress_fill | default: '#00C853' }} !important;
-    transition: width 0.2s ease-out;
     z-index: 2;
   }
 
@@ -440,7 +439,7 @@
   .usc-modal__cta {
     display: inline-block;
     padding: 1rem 2.5rem;
-    background: linear-gradient(135deg, #6366f1, #ec4899);
+    background: #0055FF;
     color: #FFFFFF;
     text-decoration: none;
     font-weight: 700;
@@ -451,12 +450,11 @@
     border: none;
     cursor: pointer;
     transition: all 0.3s;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
   }
   
   .usc-modal__cta:hover {
+    background: #0044CC;
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.8);
   }
 
   /* --- Mobile Adjustments --- */
@@ -691,28 +689,19 @@
       const scrollLeft = track.scrollLeft;
       const scrollWidth = track.scrollWidth;
       const clientWidth = track.clientWidth;
-      const maxScroll = scrollWidth - clientWidth;
-      
-      if (maxScroll <= 0) {
-        bar.style.width = '60%';
-        if (prevBtn) prevBtn.disabled = true;
-        if (nextBtn) nextBtn.disabled = true;
-        return;
-      }
+      const maxScroll = Math.max(1, scrollWidth - clientWidth);
       
       // Map 0->maxScroll to 60%->100%
-      const scrollPercent = scrollLeft / maxScroll;
+      const scrollPercent = Math.max(0, Math.min(1, scrollLeft / maxScroll));
       const displayPercent = 60 + (scrollPercent * 40);
-      const finalPercent = Math.min(100, Math.max(60, displayPercent));
       
-      bar.style.width = `${finalPercent}%`;
+      bar.style.width = `${displayPercent}%`;
       
       if (prevBtn) prevBtn.disabled = scrollLeft <= 5;
       if (nextBtn) nextBtn.disabled = scrollLeft >= maxScroll - 5;
     }
 
-    // Multiple ways to capture scroll events
-    track.addEventListener('scroll', () => requestAnimationFrame(updateProgress), { passive: true });
+    track.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     
     // Aggressive initial updates
