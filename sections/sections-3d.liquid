@@ -1,9 +1,8 @@
 {% comment %}
   Unbundl — Ultimate Service Carousel
-  - Section heading + subcopy
-  - Sleek arrows without circles
-  - Functional progress bar
-  - Theme editor controls for overlay colors
+  - Individual overlays per card
+  - Sleek minimal arrows
+  - Fixed progress bar calculation
 {% endcomment %}
 
 <style>
@@ -15,9 +14,7 @@
     --card-hover-bg: {{ section.settings.card_hover_bg }};
     --card-hover-text: {{ section.settings.card_hover_text }};
     
-    --arrow-bg: {{ section.settings.arrow_bg }};
     --arrow-icon: {{ section.settings.arrow_icon }};
-    --arrow-hover-bg: {{ section.settings.arrow_hover_bg }};
     --arrow-hover-icon: {{ section.settings.arrow_hover_icon }};
 
     --progress-track: {{ section.settings.progress_track }};
@@ -220,8 +217,8 @@
   }
 
   .usc-btn {
-    width: 48px;
-    height: 48px;
+    width: 20px;
+    height: 20px;
     background: transparent;
     border: none;
     color: var(--arrow-icon);
@@ -233,21 +230,15 @@
     padding: 0;
   }
 
-  @media (min-width: 768px) {
-    .usc-btn {
-      width: 64px;
-      height: 64px;
-    }
-  }
-
   .usc-btn svg {
     width: 100%;
     height: 100%;
+    stroke-width: 2.5;
   }
 
   .usc-btn:hover:not(:disabled) {
     color: var(--arrow-hover-icon);
-    transform: scale(1.1);
+    transform: scale(1.2);
   }
   
   .usc-btn:disabled {
@@ -258,7 +249,7 @@
   .usc-progress {
     flex: 1;
     max-width: 400px;
-    height: 4px;
+    height: 3px;
     background: var(--progress-track);
     position: relative;
     overflow: hidden;
@@ -353,50 +344,37 @@
     margin: 0;
   }
 
-  .usc-modal__services {
+  .usc-modal__body {
     padding: 3rem 4rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
   }
 
-  .usc-service-item {
-    display: flex;
+  .usc-modal__description {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 2rem;
+  }
+
+  .usc-modal__features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1.5rem;
-    align-items: flex-start;
+    margin-top: 2rem;
+  }
+
+  .usc-modal__feature {
     padding: 1.5rem;
     background: #f9f9f9;
     border-radius: 8px;
-    transition: all 0.3s ease;
-  }
-  .usc-service-item:hover {
-    background: #f0f0f0;
-    transform: translateY(-4px);
   }
 
-  .usc-service-item__icon {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .usc-service-item__icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .usc-service-item__content h4 {
+  .usc-modal__feature h4 {
     margin: 0 0 0.5rem 0;
     font-size: 1.125rem;
     font-weight: 700;
   }
-  .usc-service-item__content p {
+
+  .usc-modal__feature p {
     margin: 0;
     font-size: 0.9rem;
     color: #666;
@@ -450,9 +428,8 @@
       font-size: 2rem;
     }
 
-    .usc-modal__services {
+    .usc-modal__body {
       padding: 2rem 1.5rem;
-      grid-template-columns: 1fr;
     }
 
     .usc-modal__footer {
@@ -481,6 +458,7 @@
       <article 
         class="usc-card" 
         data-card-index="{{ forloop.index0 }}"
+        data-modal-id="Modal-{{ section.id }}-{{ forloop.index0 }}"
         {{ block.shopify_attributes }}
       >
         <div class="usc-card__media">
@@ -510,8 +488,8 @@
 <!-- Controls -->
 <div class="usc-controls">
   <button class="usc-btn" id="Prev-{{ section.id }}" aria-label="Previous">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 18l-6-6 6-6"/>
     </svg>
   </button>
   
@@ -520,56 +498,57 @@
   </div>
 
   <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h14M12 5l7 7-7 7"/>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18l6-6-6-6"/>
     </svg>
   </button>
 </div>
 
-<!-- Modal Overlay -->
-<div class="usc-modal" id="Modal-{{ section.id }}">
-  <div class="usc-modal__content">
-    <button class="usc-modal__close" id="ModalClose-{{ section.id }}">&times;</button>
-    
-    <div class="usc-modal__hero">
-      <h2 class="usc-modal__title">{{ section.settings.modal_title }}</h2>
-      <p class="usc-modal__subtitle">{{ section.settings.modal_subtitle }}</p>
-    </div>
+<!-- Individual Modal Overlays for Each Card -->
+{% for block in section.blocks %}
+  <div class="usc-modal" id="Modal-{{ section.id }}-{{ forloop.index0 }}">
+    <div class="usc-modal__content">
+      <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
+      
+      <div class="usc-modal__hero">
+        <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
+        <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+      </div>
 
-    <div class="usc-modal__services">
-      {% for i in (1..10) %}
-        {% assign service_title = 'service_' | append: i | append: '_title' %}
-        {% assign service_desc = 'service_' | append: i | append: '_desc' %}
-        {% assign service_icon = 'service_' | append: i | append: '_icon' %}
-        
-        {% if section.settings[service_title] != blank %}
-          <div class="usc-service-item">
-            <div class="usc-service-item__icon">
-              {% if section.settings[service_icon] != blank %}
-                {{ section.settings[service_icon] | image_url: width: 96 | image_tag }}
-              {% else %}
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M12 6v6l4 2"/>
-                </svg>
-              {% endif %}
-            </div>
-            <div class="usc-service-item__content">
-              <h4>{{ section.settings[service_title] }}</h4>
-              <p>{{ section.settings[service_desc] }}</p>
-            </div>
+      <div class="usc-modal__body">
+        {% if block.settings.modal_description != blank %}
+          <div class="usc-modal__description">
+            {{ block.settings.modal_description }}
           </div>
         {% endif %}
-      {% endfor %}
-    </div>
 
-    <div class="usc-modal__footer">
-      <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
-        {{ section.settings.cta_text }}
-      </a>
+        {% if block.settings.features != blank %}
+          <div class="usc-modal__features">
+            {% assign features = block.settings.features | split: '
+' %}
+            {% for feature in features %}
+              {% if feature != blank %}
+                {% assign parts = feature | split: '|' %}
+                <div class="usc-modal__feature">
+                  <h4>{{ parts[0] | strip }}</h4>
+                  {% if parts[1] %}
+                    <p>{{ parts[1] | strip }}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="usc-modal__footer">
+        <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
+          {{ section.settings.cta_text }}
+        </a>
+      </div>
     </div>
   </div>
-</div>
+{% endfor %}
 
 <script>
   (function() {
@@ -578,9 +557,6 @@
     const prevBtn = document.getElementById(`Prev-${sectionId}`);
     const nextBtn = document.getElementById(`Next-${sectionId}`);
     const bar = document.getElementById(`Bar-${sectionId}`);
-    
-    const modal = document.getElementById(`Modal-${sectionId}`);
-    const modalClose = document.getElementById(`ModalClose-${sectionId}`);
 
     if (!track || !prevBtn || !nextBtn || !bar) return;
 
@@ -618,9 +594,15 @@
       dragDistance = Math.abs(walk);
     });
 
-    // --- Scroll Progress ---
+    // --- Scroll Progress (Fixed Calculation) ---
     function updateProgress() {
-      const maxScroll = track.scrollWidth - track.clientWidth;
+      const scrollLeft = track.scrollLeft;
+      const scrollWidth = track.scrollWidth;
+      const clientWidth = track.clientWidth;
+      
+      // Calculate max scroll (total scrollable distance)
+      const maxScroll = scrollWidth - clientWidth;
+      
       if (maxScroll <= 0) {
         bar.style.width = '100%';
         prevBtn.disabled = true;
@@ -628,18 +610,21 @@
         return;
       }
       
-      const percent = (track.scrollLeft / maxScroll) * 100;
+      // Calculate percentage: 0% at start, 100% at end
+      const percent = (scrollLeft / maxScroll) * 100;
       bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
       
-      prevBtn.disabled = track.scrollLeft <= 5;
-      nextBtn.disabled = track.scrollLeft >= maxScroll - 5;
+      // Update button states
+      prevBtn.disabled = scrollLeft <= 5;
+      nextBtn.disabled = scrollLeft >= maxScroll - 5;
     }
 
     track.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     
-    // Initial update with delay to ensure layout is ready
+    // Initial update with multiple attempts to ensure layout is ready
     setTimeout(updateProgress, 100);
+    setTimeout(updateProgress, 500);
     window.addEventListener('load', updateProgress);
 
     // --- Buttons ---
@@ -659,33 +644,57 @@
       track.scrollBy({ left: cardWidth + gap, behavior: 'smooth' });
     });
 
-    // --- Modal Logic ---
+    // --- Individual Modal Logic ---
     const cards = track.querySelectorAll('.usc-card');
     cards.forEach(card => {
       card.addEventListener('click', (e) => {
         // Only prevent if significant drag (more than 10px)
         if (dragDistance > 10) return;
         
-        modal.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
+        const modalId = card.dataset.modalId;
+        const modal = document.getElementById(modalId);
+        
+        if (modal) {
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
       });
     });
 
-    function closeModal() {
-      modal.classList.remove('is-open');
-      document.body.style.overflow = '';
-    }
-
-    if (modalClose) {
-      modalClose.addEventListener('click', closeModal);
-    }
-    
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
+    // Close buttons
+    const closeButtons = document.querySelectorAll('[data-close-modal]');
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.dataset.closeModal;
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+      });
     });
-    
+
+    // Close on backdrop click
+    const modals = document.querySelectorAll('.usc-modal');
+    modals.forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // Close on Escape
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        modals.forEach(modal => {
+          if (modal.classList.contains('is-open')) {
+            modal.classList.remove('is-open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
     });
 
   })();
@@ -785,21 +794,9 @@
     },
     {
       "type": "color",
-      "id": "arrow_bg",
-      "label": "Arrow Background",
-      "default": "#FFFFFF"
-    },
-    {
-      "type": "color",
       "id": "arrow_icon",
       "label": "Arrow Icon",
       "default": "#000000"
-    },
-    {
-      "type": "color",
-      "id": "arrow_hover_bg",
-      "label": "Arrow Hover Background",
-      "default": "#0033CC"
     },
     {
       "type": "color",
@@ -856,7 +853,8 @@
       "min": 20,
       "max": 50,
       "step": 1,
-      "default": 28
+      "default": 35,
+      "info": "Larger cards for desktop"
     },
     {
       "type": "range",
@@ -899,19 +897,7 @@
     },
     {
       "type": "header",
-      "content": "Overlay Content"
-    },
-    {
-      "type": "text",
-      "id": "modal_title",
-      "label": "Overlay Title",
-      "default": "Our Services"
-    },
-    {
-      "type": "text",
-      "id": "modal_subtitle",
-      "label": "Overlay Subtitle",
-      "default": "Everything you need to grow your brand"
+      "content": "CTA Button"
     },
     {
       "type": "text",
@@ -923,204 +909,6 @@
       "type": "url",
       "id": "cta_link",
       "label": "CTA Button Link"
-    },
-    {
-      "type": "header",
-      "content": "Service 1"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_1_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_1_title",
-      "label": "Title",
-      "default": "Performance Marketing"
-    },
-    {
-      "type": "text",
-      "id": "service_1_desc",
-      "label": "Description",
-      "default": "Data-driven campaigns that scale"
-    },
-    {
-      "type": "header",
-      "content": "Service 2"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_2_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_2_title",
-      "label": "Title",
-      "default": "Brand Strategy"
-    },
-    {
-      "type": "text",
-      "id": "service_2_desc",
-      "label": "Description",
-      "default": "Define and refine your brand identity"
-    },
-    {
-      "type": "header",
-      "content": "Service 3"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_3_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_3_title",
-      "label": "Title",
-      "default": "Web Development"
-    },
-    {
-      "type": "text",
-      "id": "service_3_desc",
-      "label": "Description",
-      "default": "High-performance platforms"
-    },
-    {
-      "type": "header",
-      "content": "Service 4"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_4_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_4_title",
-      "label": "Title",
-      "default": "Content Creation"
-    },
-    {
-      "type": "text",
-      "id": "service_4_desc",
-      "label": "Description",
-      "default": "Stories that resonate"
-    },
-    {
-      "type": "header",
-      "content": "Service 5"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_5_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_5_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_5_desc",
-      "label": "Description"
-    },
-    {
-      "type": "header",
-      "content": "Service 6"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_6_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_6_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_6_desc",
-      "label": "Description"
-    },
-    {
-      "type": "header",
-      "content": "Service 7"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_7_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_7_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_7_desc",
-      "label": "Description"
-    },
-    {
-      "type": "header",
-      "content": "Service 8"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_8_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_8_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_8_desc",
-      "label": "Description"
-    },
-    {
-      "type": "header",
-      "content": "Service 9"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_9_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_9_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_9_desc",
-      "label": "Description"
-    },
-    {
-      "type": "header",
-      "content": "Service 10"
-    },
-    {
-      "type": "image_picker",
-      "id": "service_10_icon",
-      "label": "Icon/Logo"
-    },
-    {
-      "type": "text",
-      "id": "service_10_title",
-      "label": "Title"
-    },
-    {
-      "type": "text",
-      "id": "service_10_desc",
-      "label": "Description"
     }
   ],
   "blocks": [
@@ -1144,6 +932,23 @@
           "id": "subcopy",
           "label": "Subheading",
           "default": "Short description."
+        },
+        {
+          "type": "header",
+          "content": "Overlay Content"
+        },
+        {
+          "type": "richtext",
+          "id": "modal_description",
+          "label": "Full Description",
+          "default": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Features (one per line)",
+          "info": "Format: Feature Name | Feature Description",
+          "default": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
         }
       ]
     }
