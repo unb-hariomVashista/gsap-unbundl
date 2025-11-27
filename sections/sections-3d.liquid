@@ -260,7 +260,7 @@
   .usc-progress {
     flex: 1;
     height: 4px;
-    background: var(--progress-track);
+    background: {{ section.settings.progress_track | default: '#E0E0E0' }};
     position: relative;
     overflow: hidden;
     border-radius: 2px;
@@ -271,11 +271,12 @@
     left: 0;
     top: 0;
     bottom: 0;
+    right: auto;
     height: 100%;
     width: 60%; /* Default 60% prefilled */
-    background: var(--progress-fill);
+    background: {{ section.settings.progress_fill | default: '#00C853' }} !important;
     transition: width 0.2s ease-out;
-    z-index: 1;
+    z-index: 2;
   }
 
   /* --- Overlay Modal --- */
@@ -367,26 +368,61 @@
     margin-bottom: 2rem;
   }
 
-  .usc-modal__features {
+  .usc-modal__services {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 1.5rem;
     margin-top: 2rem;
   }
 
-  .usc-modal__feature {
+  .usc-service-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
     padding: 1.5rem;
     background: #f9f9f9;
     border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  
+  a.usc-service-item--link {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  
+  .usc-service-item:hover {
+    background: #f0f0f0;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
 
-  .usc-modal__feature h4 {
+  .usc-service-item__icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .usc-service-item__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .usc-service-item__content h4 {
     margin: 0 0 0.5rem 0;
     font-size: 1.125rem;
     font-weight: 700;
+    color: #030213;
   }
-
-  .usc-modal__feature p {
+  
+  .usc-service-item__content p {
     margin: 0;
     font-size: 0.9rem;
     color: #666;
@@ -523,49 +559,73 @@
 
 <!-- Individual Modal Overlays for Each Card -->
 {% for block in section.blocks %}
-  <div class="usc-modal" id="Modal-{{ section.id }}-{{ forloop.index0 }}">
-    <div class="usc-modal__content">
-      <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
-      
-      <div class="usc-modal__hero">
-        <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
-        <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
-      </div>
+  {% if block.type == 'service' %}
+    <div class="usc-modal" id="Modal-{{ section.id }}-{{ forloop.index0 }}">
+      <div class="usc-modal__content">
+        <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
+        
+        <div class="usc-modal__hero">
+          <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
+          <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+        </div>
 
-      <div class="usc-modal__body">
-        {% if block.settings.modal_description != blank %}
-          <div class="usc-modal__description">
-            {{ block.settings.modal_description }}
-          </div>
-        {% endif %}
+        <div class="usc-modal__body">
+          {% if block.settings.modal_description != blank %}
+            <div class="usc-modal__description">
+              {{ block.settings.modal_description }}
+            </div>
+          {% endif %}
 
-        {% if block.settings.features != blank %}
-          <div class="usc-modal__features">
-            {% assign features = block.settings.features | split: '
-' %}
-            {% for feature in features %}
-              {% if feature != blank %}
-                {% assign parts = feature | split: '|' %}
-                <div class="usc-modal__feature">
-                  <h4>{{ parts[0] | strip }}</h4>
-                  {% if parts[1] %}
-                    <p>{{ parts[1] | strip }}</p>
+          {%- comment -%} Display Overlay Service Items {%- endcomment -%}
+          <div class="usc-modal__services">
+            {% for service_block in section.blocks %}
+              {% if service_block.type == 'overlay_service' %}
+                {% if service_block.settings.service_icon != blank or service_block.settings.service_name != blank %}
+                  {% if service_block.settings.service_link != blank %}
+                    <a href="{{ service_block.settings.service_link }}" class="usc-service-item usc-service-item--link">
+                  {% else %}
+                    <div class="usc-service-item">
                   {% endif %}
-                </div>
+                  
+                    <div class="usc-service-item__icon">
+                      {% if service_block.settings.service_icon != blank %}
+                        {{ service_block.settings.service_icon | image_url: width: 96 | image_tag }}
+                      {% else %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"/>
+                          <path d="M12 6v6l4 2"/>
+                        </svg>
+                      {% endif %}
+                    </div>
+                    
+                    <div class="usc-service-item__content">
+                      <h4>{{ service_block.settings.service_name }}</h4>
+                      {% if service_block.settings.service_description != blank %}
+                        <p>{{ service_block.settings.service_description }}</p>
+                      {% endif %}
+                    </div>
+                  
+                  {% if service_block.settings.service_link != blank %}
+                    </a>
+                  {% else %}
+                    </div>
+                  {% endif %}
+                {% endif %}
               {% endif %}
             {% endfor %}
           </div>
-        {% endif %}
-      </div>
+        </div>
 
-      <div class="usc-modal__footer">
-        <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
-          {{ section.settings.cta_text }}
-        </a>
+        <div class="usc-modal__footer">
+          <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
+            {{ section.settings.cta_text }}
+          </a>
+        </div>
       </div>
     </div>
-  </div>
+  {% endif %}
 {% endfor %}
+
 
 <script>
   (function() {
@@ -1010,6 +1070,37 @@
           "label": "Features (one per line)",
           "info": "Format: Feature Name | Feature Description",
           "default": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
+        }
+      ]
+    },
+    {
+      "type": "overlay_service",
+      "name": "Overlay Service Item",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "service_icon",
+          "label": "Service Icon/Logo",
+          "info": "Upload an icon or logo for this service"
+        },
+        {
+          "type": "text",
+          "id": "service_name",
+          "label": "Service Name",
+          "default": "Service Name"
+        },
+        {
+          "type": "text",
+          "id": "service_description",
+          "label": "Service Description",
+          "default": "Brief description of this service"
+        },
+        {
+          "type": "url",
+          "id": "service_link",
+          "label": "Link to Service Page",
+          "info": "Optional: Link to the dedicated service page"
         }
       ]
     }
