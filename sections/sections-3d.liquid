@@ -259,7 +259,7 @@
 
   .usc-progress {
     flex: 1;
-    height: 3px;
+    height: 4px;
     background: var(--progress-track);
     position: relative;
     overflow: hidden;
@@ -270,10 +270,12 @@
     position: absolute;
     left: 0;
     top: 0;
+    bottom: 0;
     height: 100%;
     width: 60%; /* Default 60% prefilled */
     background: var(--progress-fill);
     transition: width 0.2s ease-out;
+    z-index: 1;
   }
 
   /* --- Overlay Modal --- */
