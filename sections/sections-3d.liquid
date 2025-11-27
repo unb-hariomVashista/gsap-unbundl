@@ -578,38 +578,46 @@
 
           {%- comment -%} Display Overlay Service Items {%- endcomment -%}
           <div class="usc-modal__services">
-            {% for service_block in section.blocks %}
-              {% if service_block.type == 'overlay_service' %}
-                {% if service_block.settings.service_icon != blank or service_block.settings.service_name != blank %}
-                  {% if service_block.settings.service_link != blank %}
-                    <a href="{{ service_block.settings.service_link }}" class="usc-service-item usc-service-item--link">
-                  {% else %}
-                    <div class="usc-service-item">
-                  {% endif %}
+            {% for i in (1..6) %}
+              {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
+              {% capture name_key %}service_{{ i }}_name{% endcapture %}
+              {% capture link_key %}service_{{ i }}_link{% endcapture %}
+              {% capture html_key %}service_{{ i }}_html{% endcapture %}
+              
+              {% assign icon = block.settings[icon_key] %}
+              {% assign name = block.settings[name_key] %}
+              {% assign link = block.settings[link_key] %}
+              {% assign html_text = block.settings[html_key] %}
+
+              {% if name != blank or icon != blank %}
+                {% if link != blank %}
+                  <a href="{{ link }}" class="usc-service-item usc-service-item--link">
+                {% else %}
+                  <div class="usc-service-item">
+                {% endif %}
+                
+                  <div class="usc-service-item__icon">
+                    {% if icon != blank %}
+                      {{ icon | image_url: width: 96 | image_tag }}
+                    {% else %}
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                      </svg>
+                    {% endif %}
+                  </div>
                   
-                    <div class="usc-service-item__icon">
-                      {% if service_block.settings.service_icon != blank %}
-                        {{ service_block.settings.service_icon | image_url: width: 96 | image_tag }}
-                      {% else %}
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <circle cx="12" cy="12" r="10"/>
-                          <path d="M12 6v6l4 2"/>
-                        </svg>
-                      {% endif %}
-                    </div>
-                    
-                    <div class="usc-service-item__content">
-                      <h4>{{ service_block.settings.service_name }}</h4>
-                      {% if service_block.settings.service_description != blank %}
-                        <p>{{ service_block.settings.service_description }}</p>
-                      {% endif %}
-                    </div>
-                  
-                  {% if service_block.settings.service_link != blank %}
-                    </a>
-                  {% else %}
-                    </div>
-                  {% endif %}
+                  <div class="usc-service-item__content">
+                    <h4>{{ name }}</h4>
+                    {% if html_text != blank %}
+                      <div class="usc-service-item__description">{{ html_text }}</div>
+                    {% endif %}
+                  </div>
+                
+                {% if link != blank %}
+                  </a>
+                {% else %}
+                  </div>
                 {% endif %}
               {% endif %}
             {% endfor %}
@@ -685,11 +693,8 @@
       const clientWidth = track.clientWidth;
       const maxScroll = scrollWidth - clientWidth;
       
-      console.log('Progress Update:', { scrollLeft, scrollWidth, clientWidth, maxScroll });
-      
       if (maxScroll <= 0) {
         bar.style.width = '60%';
-        console.log('No scroll needed, setting to 60%');
         if (prevBtn) prevBtn.disabled = true;
         if (nextBtn) nextBtn.disabled = true;
         return;
@@ -701,45 +706,28 @@
       const finalPercent = Math.min(100, Math.max(60, displayPercent));
       
       bar.style.width = `${finalPercent}%`;
-      console.log('Setting progress to:', finalPercent + '%');
       
       if (prevBtn) prevBtn.disabled = scrollLeft <= 5;
       if (nextBtn) nextBtn.disabled = scrollLeft >= maxScroll - 5;
     }
 
     // Multiple ways to capture scroll events
-    let ticking = false;
-    function requestTick() {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          updateProgress();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }
-
-    track.addEventListener('scroll', requestTick, { passive: true });
-    track.addEventListener('scrollend', updateProgress, { passive: true });
+    track.addEventListener('scroll', () => requestAnimationFrame(updateProgress), { passive: true });
     window.addEventListener('resize', updateProgress);
     
     // Aggressive initial updates
     updateProgress();
-    setTimeout(updateProgress, 50);
     setTimeout(updateProgress, 100);
-    setTimeout(updateProgress, 300);
     setTimeout(updateProgress, 500);
-    setTimeout(updateProgress, 1000);
-    setTimeout(updateProgress, 2000);
     window.addEventListener('load', updateProgress);
     
     // Also update after images load
     const images = track.querySelectorAll('img');
     images.forEach(img => {
       if (img.complete) {
-        setTimeout(updateProgress, 100);
+        updateProgress();
       } else {
-        img.addEventListener('load', () => setTimeout(updateProgress, 100));
+        img.addEventListener('load', updateProgress);
       }
     });
 
@@ -1065,42 +1053,148 @@
           "default": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>"
         },
         {
-          "type": "textarea",
-          "id": "features",
-          "label": "Features (one per line)",
-          "info": "Format: Feature Name | Feature Description",
-          "default": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
-        }
-      ]
-    },
-    {
-      "type": "overlay_service",
-      "name": "Overlay Service Item",
-      "limit": 10,
-      "settings": [
+          "type": "header",
+          "content": "Sub-Service 1"
+        },
         {
           "type": "image_picker",
-          "id": "service_icon",
-          "label": "Service Icon/Logo",
-          "info": "Upload an icon or logo for this service"
+          "id": "service_1_icon",
+          "label": "Icon"
         },
         {
           "type": "text",
-          "id": "service_name",
-          "label": "Service Name",
-          "default": "Service Name"
-        },
-        {
-          "type": "text",
-          "id": "service_description",
-          "label": "Service Description",
-          "default": "Brief description of this service"
+          "id": "service_1_name",
+          "label": "Name"
         },
         {
           "type": "url",
-          "id": "service_link",
-          "label": "Link to Service Page",
-          "info": "Optional: Link to the dedicated service page"
+          "id": "service_1_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_1_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_2_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_2_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_2_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_2_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_3_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_3_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_3_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_3_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_4_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_4_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_4_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_4_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 5"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_5_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_5_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_5_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_5_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 6"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_6_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_6_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_6_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_6_html",
+          "label": "Description / HTML"
         }
       ]
     }
