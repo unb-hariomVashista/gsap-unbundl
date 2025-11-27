@@ -1,8 +1,8 @@
 {% comment %}
   Unbundl — Ultimate Service Carousel
   - Individual overlays per card
-  - Sleek minimal arrows
-  - Fixed progress bar calculation
+  - Clean styling matching client-logo-marquee
+  - Galaxy-style CTA button
 {% endcomment %}
 
 <style>
@@ -25,6 +25,8 @@
 
     /* --- Typography --- */
     --font-family: {{ section.settings.font_family.family }}, {{ section.settings.font_family.fallback_families }};
+    --eyebrow-weight: 600;
+    --title-weight: 700;
     --title-size: {{ section.settings.title_size }}px;
     --body-size: {{ section.settings.body_size }}px;
     
@@ -50,20 +52,21 @@
 
   .usc-section-header__eyebrow {
     font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
+    font-weight: var(--eyebrow-weight);
     text-transform: uppercase;
+    letter-spacing: 0.2em;
     color: var(--progress-fill);
-    margin-bottom: 1rem;
+    margin: 0 0 1rem 0;
     display: block;
   }
 
   .usc-section-header__title {
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: var(--title-weight);
+    line-height: 1.2;
     margin: 0 0 1rem 0;
     color: var(--text-color);
+    font-family: 'Mulish', sans-serif;
   }
 
   .usc-section-header__subtitle {
@@ -121,8 +124,6 @@
   .usc-card:hover {
     background-color: var(--card-hover-bg);
     color: var(--card-hover-text);
-    transform: translateY(-8px);
-    box-shadow: 0 24px 48px rgba(0,0,0,0.15);
     border-color: transparent;
   }
   
@@ -131,9 +132,8 @@
     color: var(--card-hover-text);
   }
 
-  .usc-card:hover .usc-card__arrow {
-    background: var(--card-hover-text);
-    color: var(--card-hover-bg);
+  .usc-card:hover .usc-card__arrow svg {
+    stroke: var(--card-hover-text);
   }
 
   /* Card Image */
@@ -149,6 +149,7 @@
       height: {{ section.settings.image_height_desktop }}px;
     }
   }
+  
   .usc-card__media img {
     width: 100%;
     height: 100%;
@@ -156,6 +157,7 @@
     transition: transform 0.6s ease;
     pointer-events: none;
   }
+  
   .usc-card:hover .usc-card__media img {
     transform: scale(1.05);
   }
@@ -178,7 +180,7 @@
 
   .usc-card__title {
     font-size: var(--title-size);
-    font-weight: 700;
+    font-weight: var(--title-weight);
     margin: 0;
     color: var(--text-color);
     line-height: 1.1;
@@ -187,20 +189,18 @@
 
   .usc-card__arrow {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    background: var(--text-color);
-    color: var(--card-bg);
+    width: 20px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    transition: all 0.3s ease;
   }
 
   .usc-card__arrow svg {
-    width: 16px;
-    height: 16px;
+    width: 100%;
+    height: 100%;
+    stroke: var(--text-color);
+    transition: stroke 0.3s ease;
   }
 
   .usc-card__body {
@@ -398,22 +398,27 @@
     text-align: center;
   }
 
+  /* Galaxy-style CTA Button */
   .usc-modal__cta {
     display: inline-block;
-    padding: 1.25rem 3rem;
-    background: #0055FF;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
     color: #FFFFFF;
     text-decoration: none;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 0.9rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
     transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
   }
+  
   .usc-modal__cta:hover {
-    background: #0033CC;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 85, 255, 0.3);
+    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.8);
   }
 
   /* --- Mobile Adjustments --- */
@@ -483,7 +488,7 @@
           <div class="usc-card__header">
             <h3 class="usc-card__title">{{ block.settings.title }}</h3>
             <div class="usc-card__arrow">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
             </div>
@@ -604,29 +609,26 @@
       dragDistance = Math.abs(walk);
     });
 
-    // --- Scroll Progress (Fixed Calculation) ---
+    // --- Scroll Progress ---
     function updateProgress() {
       const scrollLeft = track.scrollLeft;
       const scrollWidth = track.scrollWidth;
       const clientWidth = track.clientWidth;
       
-      // Calculate max scroll (total scrollable distance)
       const maxScroll = scrollWidth - clientWidth;
       
       if (maxScroll <= 0) {
-        bar.style.width = '60%'; // Default when no scroll needed
+        bar.style.width = '60%';
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         return;
       }
       
-      // Calculate percentage: 60% at start, 100% at end
-      // Map scrollLeft (0 to maxScroll) to (60% to 100%)
-      const scrollPercent = (scrollLeft / maxScroll);
-      const displayPercent = 60 + (scrollPercent * 40); // 60% + (0-40%)
+      // Map scroll (0 to maxScroll) to progress (60% to 100%)
+      const scrollPercent = scrollLeft / maxScroll;
+      const displayPercent = 60 + (scrollPercent * 40);
       bar.style.width = `${Math.min(100, Math.max(60, displayPercent))}%`;
       
-      // Update button states
       prevBtn.disabled = scrollLeft <= 5;
       nextBtn.disabled = scrollLeft >= maxScroll - 5;
     }
@@ -634,9 +636,10 @@
     track.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     
-    // Initial update with multiple attempts to ensure layout is ready
+    // Initial updates
     setTimeout(updateProgress, 100);
     setTimeout(updateProgress, 500);
+    setTimeout(updateProgress, 1000);
     window.addEventListener('load', updateProgress);
 
     // --- Buttons ---
@@ -660,7 +663,6 @@
     const cards = track.querySelectorAll('.usc-card');
     cards.forEach(card => {
       card.addEventListener('click', (e) => {
-        // Only prevent if significant drag (more than 10px)
         if (dragDistance > 10) return;
         
         const modalId = card.dataset.modalId;
