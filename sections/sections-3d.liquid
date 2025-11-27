@@ -573,7 +573,12 @@
     const nextBtn = document.getElementById(`Next-${sectionId}`);
     const bar = document.getElementById(`Bar-${sectionId}`);
 
-    if (!track || !prevBtn || !nextBtn || !bar) return;
+    console.log('Progress Bar Debug:', { track, prevBtn, nextBtn, bar });
+
+    if (!track || !prevBtn || !nextBtn || !bar) {
+      console.error('Missing elements!', { track, prevBtn, nextBtn, bar });
+      return;
+    }
 
     // --- Mouse Drag Logic ---
     let isDown = false;
@@ -609,38 +614,72 @@
       dragDistance = Math.abs(walk);
     });
 
-    // --- Scroll Progress ---
+    // --- Scroll Progress (Rewritten) ---
     function updateProgress() {
+      if (!track || !bar) return;
+      
       const scrollLeft = track.scrollLeft;
       const scrollWidth = track.scrollWidth;
       const clientWidth = track.clientWidth;
-      
       const maxScroll = scrollWidth - clientWidth;
+      
+      console.log('Progress Update:', { scrollLeft, scrollWidth, clientWidth, maxScroll });
       
       if (maxScroll <= 0) {
         bar.style.width = '60%';
-        prevBtn.disabled = true;
-        nextBtn.disabled = true;
+        console.log('No scroll needed, setting to 60%');
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
         return;
       }
       
-      // Map scroll (0 to maxScroll) to progress (60% to 100%)
+      // Map 0->maxScroll to 60%->100%
       const scrollPercent = scrollLeft / maxScroll;
       const displayPercent = 60 + (scrollPercent * 40);
-      bar.style.width = `${Math.min(100, Math.max(60, displayPercent))}%`;
+      const finalPercent = Math.min(100, Math.max(60, displayPercent));
       
-      prevBtn.disabled = scrollLeft <= 5;
-      nextBtn.disabled = scrollLeft >= maxScroll - 5;
+      bar.style.width = `${finalPercent}%`;
+      console.log('Setting progress to:', finalPercent + '%');
+      
+      if (prevBtn) prevBtn.disabled = scrollLeft <= 5;
+      if (nextBtn) nextBtn.disabled = scrollLeft >= maxScroll - 5;
     }
 
-    track.addEventListener('scroll', updateProgress, { passive: true });
+    // Multiple ways to capture scroll events
+    let ticking = false;
+    function requestTick() {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          updateProgress();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+
+    track.addEventListener('scroll', requestTick, { passive: true });
+    track.addEventListener('scrollend', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     
-    // Initial updates
+    // Aggressive initial updates
+    updateProgress();
+    setTimeout(updateProgress, 50);
     setTimeout(updateProgress, 100);
+    setTimeout(updateProgress, 300);
     setTimeout(updateProgress, 500);
     setTimeout(updateProgress, 1000);
+    setTimeout(updateProgress, 2000);
     window.addEventListener('load', updateProgress);
+    
+    // Also update after images load
+    const images = track.querySelectorAll('img');
+    images.forEach(img => {
+      if (img.complete) {
+        setTimeout(updateProgress, 100);
+      } else {
+        img.addEventListener('load', () => setTimeout(updateProgress, 100));
+      }
+    });
 
     // --- Buttons ---
     prevBtn.addEventListener('click', () => {
