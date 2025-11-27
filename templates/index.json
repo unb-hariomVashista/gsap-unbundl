@@ -201,14 +201,18 @@
           "type": "service",
           "settings": {
             "title": "Digital Marketing",
-            "subcopy": "Data-driven campaigns."
+            "subcopy": "Data-driven campaigns.",
+            "modal_description": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>",
+            "features": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
           }
         },
         "service_3UQetD": {
           "type": "service",
           "settings": {
             "title": "Brand Strategy",
-            "subcopy": "Defining your soul."
+            "subcopy": "Defining your soul.",
+            "modal_description": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>",
+            "features": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
           }
         },
         "service_HYe7kL": {
@@ -233,7 +237,9 @@
           "type": "service",
           "settings": {
             "title": "Web Development",
-            "subcopy": "Scalable platforms."
+            "subcopy": "Scalable platforms.",
+            "modal_description": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>",
+            "features": "Strategy | Comprehensive planning\nExecution | Flawless delivery\nResults | Measurable outcomes"
           }
         }
       },
@@ -244,27 +250,34 @@
         "service_LyzrXm",
         "service_qFRrCy"
       ],
-      "disabled": true,
       "name": "Ultimate Service Carousel",
       "settings": {
+        "section_eyebrow": "Our Services",
+        "section_title": "What We Do Best",
+        "section_subtitle": "Explore our comprehensive range of services designed to elevate your brand",
         "font_family": "inter_n4",
         "title_size": 28,
         "body_size": 16,
-        "bg_color": "#FFFFFF",
+        "bg_color": "#ffffff",
         "text_color": "#000000",
-        "card_bg": "#F9F9F9",
-        "card_hover_bg": "#0055FF",
-        "card_hover_text": "#FFFFFF",
+        "card_bg": "#f9f9f9",
+        "card_hover_bg": "#0055ff",
+        "card_hover_text": "#ffffff",
         "arrow_icon": "#000000",
-        "arrow_hover_icon": "#FFFFFF",
-        "progress_track": "#E0E0E0",
-        "progress_fill": "#00C853",
+        "arrow_hover_icon": "#ffffff",
+        "progress_track": "#9a2d2d",
+        "progress_fill": "#00c853",
+        "overlay_hero_bg": "#030213",
+        "overlay_hero_text": "#ffffff",
         "section_padding": 64,
         "card_width_desktop": 28,
         "card_width_mobile": 85,
         "card_padding": 32,
         "card_gap": 24,
-        "image_aspect_ratio": "4/3"
+        "image_height_desktop": 400,
+        "image_height_mobile": 250,
+        "cta_text": "Contact Unbundl",
+        "cta_link": ""
       }
     },
     "custom_clients_list_k8QYdR": {
