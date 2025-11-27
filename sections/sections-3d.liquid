@@ -1,205 +1,151 @@
 {% comment %}
-  Unbundl — Cinematic Service Carousel
-  - "Apple-style" large cards, sharp edges, fluid scroll.
-  - 3.5 cards visible on desktop.
-  - Hover: Blue background, White text.
-  - Click: Opens detailed Service Overlay.
-  - Bottom: Tightly clustered controls with progress bar.
+  Unbundl — Ultimate Service Carousel
+  - Fluid horizontal scroll with mouse drag support.
+  - Rich Overlay with Logos/Images & Contact Button.
+  - Extensive Theme Editor Controls for Typography, Colors, Spacing.
 {% endcomment %}
 
 <style>
   #shopify-section-{{ section.id }} {
+    /* --- Colors --- */
     --bg-color: {{ section.settings.bg_color }};
     --text-color: {{ section.settings.text_color }};
     --card-bg: {{ section.settings.card_bg }};
-    --card-hover-bg: #0055FF; /* Bright Blue */
-    --card-hover-text: #FFFFFF;
+    --card-hover-bg: {{ section.settings.card_hover_bg }};
+    --card-hover-text: {{ section.settings.card_hover_text }};
     
-    --arrow-bg: #FFFFFF;
-    --arrow-icon: #000000;
-    --arrow-hover-bg: #0033CC; /* Dark Blue */
-    --arrow-hover-icon: #FFFFFF;
+    --arrow-bg: {{ section.settings.arrow_bg }};
+    --arrow-icon: {{ section.settings.arrow_icon }};
+    --arrow-hover-bg: {{ section.settings.arrow_hover_bg }};
+    --arrow-hover-icon: {{ section.settings.arrow_hover_icon }};
 
-    --bar-track: rgba(0,0,0,0.1);
-    --bar-fill: #0055FF;
+    --progress-track: {{ section.settings.progress_track }};
+    --progress-fill: {{ section.settings.progress_fill }};
+
+    /* --- Typography --- */
+    --font-family: {{ section.settings.font_family.family }}, {{ section.settings.font_family.fallback_families }};
+    --title-size: {{ section.settings.title_size }}px;
+    --body-size: {{ section.settings.body_size }}px;
+    
+    /* --- Spacing --- */
+    --section-padding: {{ section.settings.section_padding }}px;
+    --card-padding: {{ section.settings.card_padding }}px;
+    --card-gap: {{ section.settings.card_gap }}px;
 
     background-color: var(--bg-color);
     color: var(--text-color);
-    padding: 4rem 0;
+    padding: var(--section-padding) 0;
+    font-family: var(--font-family);
     overflow: hidden;
-    position: relative;
   }
 
-  /* --- Container & Track --- */
-  .gra-container {
-    max-width: 100%;
-    padding-left: max(4vw, 2rem); /* Left offset */
+  /* --- Track --- */
+  .usc-track-wrapper {
+    padding-left: max(4vw, 2rem);
     padding-right: 0;
+    overflow: hidden;
   }
 
-  .gra-track {
+  .usc-track {
     display: flex;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 4rem; /* Space for shadows/hover scale */
-    padding-right: 4vw; /* End padding */
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
+    padding-bottom: 4rem;
+    padding-right: 4vw;
     cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    user-select: none; /* Prevent text selection while dragging */
   }
-  .gra-track::-webkit-scrollbar { display: none; }
-  .gra-track:active { cursor: grabbing; }
+  .usc-track::-webkit-scrollbar { display: none; }
+  .usc-track.is-dragging { cursor: grabbing; }
 
   /* --- Card --- */
-  .gra-card {
-    flex: 0 0 85vw; /* Mobile: 1 card + peek */
-    min-width: 0;
-    position: relative;
+  .usc-card {
+    flex: 0 0 {{ section.settings.card_width_mobile }}vw;
     background: var(--card-bg);
-    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
     border: 1px solid rgba(0,0,0,0.05);
-    /* Sharp edges as requested */
-    border-radius: 0; 
   }
 
   @media (min-width: 768px) {
-    .gra-card {
-      flex: 0 0 28vw; /* Desktop: ~3.5 cards (100 / 3.5 ≈ 28) */
+    .usc-card {
+      flex: 0 0 {{ section.settings.card_width_desktop }}vw;
     }
   }
 
   /* Hover State */
   @media (hover: hover) {
-    .gra-card:hover {
+    .usc-card:hover {
       background-color: var(--card-hover-bg);
       color: var(--card-hover-text);
-      transform: translateY(-10px);
-      box-shadow: 0 20px 40px rgba(0, 85, 255, 0.2);
+      transform: translateY(-8px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.15);
       border-color: transparent;
     }
-    
-    .gra-card:hover .gra-card__title,
-    .gra-card:hover .gra-card__body,
-    .gra-card:hover .gra-card__bullet {
+    .usc-card:hover .usc-card__title,
+    .usc-card:hover .usc-card__body {
       color: var(--card-hover-text);
-    }
-
-    .gra-card:hover .gra-card__cta {
-      background: #FFFFFF;
-      color: var(--card-hover-bg);
     }
   }
 
   /* Card Image */
-  .gra-card__media {
+  .usc-card__media {
     width: 100%;
-    aspect-ratio: 4/3;
+    aspect-ratio: {{ section.settings.image_aspect_ratio }};
     overflow: hidden;
     background: #f0f0f0;
-    position: relative;
   }
-  
-  .gra-card__media img {
+  .usc-card__media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.6s ease;
+    pointer-events: none; /* Prevent dragging image ghost */
   }
-
-  .gra-card:hover .gra-card__media img {
+  .usc-card:hover .usc-card__media img {
     transform: scale(1.05);
   }
 
   /* Card Content */
-  .gra-card__content {
-    padding: 2rem;
+  .usc-card__content {
+    padding: var(--card-padding);
     display: flex;
     flex-direction: column;
     gap: 1rem;
     flex-grow: 1;
   }
 
-  .gra-card__title {
-    font-size: 1.75rem;
+  .usc-card__title {
+    font-size: var(--title-size);
     font-weight: 700;
     margin: 0;
     color: var(--text-color);
-    transition: color 0.3s ease;
+    line-height: 1.1;
   }
 
-  .gra-card__body {
-    font-size: 1rem;
+  .usc-card__body {
+    font-size: var(--body-size);
     line-height: 1.5;
-    color: rgba(0,0,0,0.7);
+    color: rgba(0,0,0,0.7); /* Fallback opacity */
     margin: 0;
-    transition: color 0.3s ease;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
-  .gra-card__bullets {
-    list-style: none;
-    padding: 0;
-    margin: 1rem 0 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .gra-card__bullet {
+  /* --- Controls --- */
+  .usc-controls {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    color: rgba(0,0,0,0.6);
-    transition: color 0.3s ease;
-  }
-
-  .gra-card__bullet::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: currentColor;
-    border-radius: 50%;
-  }
-
-  .gra-card__cta {
-    margin-top: auto;
-    align-self: flex-start;
-    padding: 0.75rem 1.5rem;
-    background: #000;
-    color: #fff;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    border: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    /* Sharp edges */
-    border-radius: 0; 
-  }
-
-  /* --- Controls (Bottom) --- */
-  .gra-controls {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    gap: 1.5rem;
     padding-left: max(4vw, 2rem);
     margin-top: 1rem;
     width: fit-content;
   }
 
-  .gra-btn {
-    width: 48px;
-    height: 48px;
+  .usc-btn {
+    width: 56px;
+    height: 56px;
     border: 1px solid rgba(0,0,0,0.1);
     background: var(--arrow-bg);
     color: var(--arrow-icon);
@@ -208,45 +154,39 @@
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s ease;
-    border-radius: 0; /* Sharp */
   }
-
-  .gra-btn:hover:not(:disabled) {
+  .usc-btn:hover {
     background: var(--arrow-hover-bg);
     color: var(--arrow-hover-icon);
     border-color: var(--arrow-hover-bg);
   }
 
-  .gra-btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  .gra-progress {
-    width: 200px;
+  .usc-progress {
+    width: 240px;
     height: 4px;
-    background: var(--bar-track);
+    background: var(--progress-track);
     position: relative;
     overflow: hidden;
+    border-radius: 2px;
   }
 
-  .gra-progress-bar {
+  .usc-progress-bar {
     position: absolute;
     left: 0;
     top: 0;
     height: 100%;
     width: 0%;
-    background: var(--bar-fill);
-    transition: width 0.2s linear;
+    background: var(--progress-fill);
+    transition: width 0.1s linear; /* Faster update for drag */
   }
 
-  /* --- Overlay / Modal --- */
-  .gra-modal {
+  /* --- Overlay Modal --- */
+  .usc-modal {
     position: fixed;
     inset: 0;
-    z-index: 1000;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(10px);
+    z-index: 2000;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -254,157 +194,178 @@
     pointer-events: none;
     transition: opacity 0.4s ease;
   }
-
-  .gra-modal.is-open {
+  .usc-modal.is-open {
     opacity: 1;
     pointer-events: auto;
   }
 
-  .gra-modal__content {
+  .usc-modal__content {
     background: #fff;
     width: 90%;
-    max-width: 1000px;
+    max-width: 1100px;
     max-height: 90vh;
     overflow-y: auto;
     display: grid;
     grid-template-columns: 1fr;
-    position: relative;
-    transform: translateY(50px);
+    transform: translateY(40px);
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
-
   @media (min-width: 900px) {
-    .gra-modal__content {
-      grid-template-columns: 1fr 1fr;
+    .usc-modal__content {
+      grid-template-columns: 1.2fr 0.8fr;
     }
   }
-
-  .gra-modal.is-open .gra-modal__content {
+  .usc-modal.is-open .usc-modal__content {
     transform: translateY(0);
   }
 
-  .gra-modal__close {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    background: transparent;
-    border: none;
-    font-size: 2rem;
-    cursor: pointer;
-    z-index: 10;
-    color: #000;
-    line-height: 1;
+  .usc-modal__image-col {
+    position: relative;
+    min-height: 300px;
   }
-
-  .gra-modal__image {
+  .usc-modal__image {
     width: 100%;
     height: 100%;
-    min-height: 300px;
     object-fit: cover;
   }
 
-  .gra-modal__details {
+  .usc-modal__details {
     padding: 4rem;
     display: flex;
     flex-direction: column;
     gap: 2rem;
   }
 
-  .gra-modal__title {
+  .usc-modal__close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: #fff;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .usc-modal__title {
     font-size: 2.5rem;
     font-weight: 800;
     margin: 0;
+    line-height: 1.1;
   }
 
-  .gra-modal__desc {
+  .usc-modal__desc {
     font-size: 1.1rem;
     line-height: 1.6;
-    color: #444;
+    color: #555;
   }
 
-  .gra-modal__cta {
+  .usc-modal__logos {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+  }
+  .usc-modal__logo {
+    height: 32px;
+    width: auto;
+    opacity: 0.8;
+  }
+
+  .usc-modal__cta {
     align-self: flex-start;
-    padding: 1rem 2rem;
-    background: #0055FF;
-    color: white;
+    padding: 1rem 2.5rem;
+    background: #000;
+    color: #fff;
     text-decoration: none;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin-top: auto;
+    transition: opacity 0.3s;
+  }
+  .usc-modal__cta:hover {
+    opacity: 0.8;
   }
 </style>
 
-<div class="gra-container">
-  <div class="gra-track" id="Track-{{ section.id }}">
+<div class="usc-track-wrapper">
+  <div class="usc-track" id="Track-{{ section.id }}">
     {% for block in section.blocks %}
       <article 
-        class="gra-card" 
-        data-index="{{ forloop.index0 }}"
+        class="usc-card" 
         {{ block.shopify_attributes }}
       >
-        <div class="gra-card__media">
+        <div class="usc-card__media">
           {% if block.settings.image != blank %}
             {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy' }}
           {% else %}
-            <div style="width:100%;height:100%;background:#eee;display:flex;align-items:center;justify-content:center;color:#999;">No Image</div>
+            <div style="width:100%;height:100%;background:#eee;"></div>
           {% endif %}
         </div>
         
-        <div class="gra-card__content">
-          <h3 class="gra-card__title">{{ block.settings.title }}</h3>
-          <p class="gra-card__body">{{ block.settings.subcopy }}</p>
-          
-          {% if block.settings.bullets != blank %}
-            <ul class="gra-card__bullets">
-              {% assign items = block.settings.bullets | split: '
-' %}
-              {% for item in items %}
-                <li class="gra-card__bullet">{{ item }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
-
-          <button class="gra-card__cta">Contact Us</button>
+        <div class="usc-card__content">
+          <h3 class="usc-card__title">{{ block.settings.title }}</h3>
+          <p class="usc-card__body">{{ block.settings.subcopy }}</p>
         </div>
 
         <!-- Hidden Data for Modal -->
-        <script type="application/json" class="gra-data">
+        <script type="application/json" class="usc-data">
           {
             "title": {{ block.settings.title | json }},
-            "desc": {{ block.settings.subcopy | json }},
+            "desc": {{ block.settings.modal_desc | default: block.settings.subcopy | json }},
             "image": "{{ block.settings.image | image_url: width: 1200 }}",
-            "bullets": {{ block.settings.bullets | json }}
+            "logos": [
+              {% if block.settings.logo1 != blank %}"{{ block.settings.logo1 | image_url: height: 64 }}"{% endif %}
+              {% if block.settings.logo2 != blank %}, "{{ block.settings.logo2 | image_url: height: 64 }}"{% endif %}
+              {% if block.settings.logo3 != blank %}, "{{ block.settings.logo3 | image_url: height: 64 }}"{% endif %}
+            ]
           }
         </script>
       </article>
     {% endfor %}
   </div>
 
-  <div class="gra-controls">
-    <button class="gra-btn" id="Prev-{{ section.id }}" aria-label="Previous">
+  <div class="usc-controls">
+    <button class="usc-btn" id="Prev-{{ section.id }}" aria-label="Previous">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </button>
     
-    <div class="gra-progress">
-      <div class="gra-progress-bar" id="Bar-{{ section.id }}"></div>
+    <div class="usc-progress">
+      <div class="usc-progress-bar" id="Bar-{{ section.id }}"></div>
     </div>
 
-    <button class="gra-btn" id="Next-{{ section.id }}" aria-label="Next">
+    <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </button>
   </div>
 </div>
 
 <!-- Modal Overlay -->
-<div class="gra-modal" id="Modal-{{ section.id }}">
-  <div class="gra-modal__content">
-    <button class="gra-modal__close" id="ModalClose-{{ section.id }}">&times;</button>
-    <img src="" alt="" class="gra-modal__image" id="ModalImg-{{ section.id }}">
-    <div class="gra-modal__details">
-      <h2 class="gra-modal__title" id="ModalTitle-{{ section.id }}"></h2>
-      <div class="gra-modal__desc" id="ModalDesc-{{ section.id }}"></div>
-      <a href="/pages/contact" class="gra-modal__cta">Get in Touch</a>
+<div class="usc-modal" id="Modal-{{ section.id }}">
+  <div class="usc-modal__content">
+    <div class="usc-modal__image-col">
+      <img src="" alt="" class="usc-modal__image" id="ModalImg-{{ section.id }}">
+      <button class="usc-modal__close" id="ModalClose-{{ section.id }}">&times;</button>
+    </div>
+    <div class="usc-modal__details">
+      <h2 class="usc-modal__title" id="ModalTitle-{{ section.id }}"></h2>
+      <div class="usc-modal__desc" id="ModalDesc-{{ section.id }}"></div>
+      
+      <div class="usc-modal__logos" id="ModalLogos-{{ section.id }}">
+        <!-- Logos injected here -->
+      </div>
+
+      <a href="/pages/contact" class="usc-modal__cta">Contact Us</a>
     </div>
   </div>
 </div>
@@ -417,51 +378,95 @@
     const nextBtn = document.getElementById(`Next-${sectionId}`);
     const bar = document.getElementById(`Bar-${sectionId}`);
     
+    // Modal Elements
     const modal = document.getElementById(`Modal-${sectionId}`);
     const modalClose = document.getElementById(`ModalClose-${sectionId}`);
     const modalTitle = document.getElementById(`ModalTitle-${sectionId}`);
     const modalDesc = document.getElementById(`ModalDesc-${sectionId}`);
     const modalImg = document.getElementById(`ModalImg-${sectionId}`);
+    const modalLogos = document.getElementById(`ModalLogos-${sectionId}`);
 
-    // --- Scroll Logic ---
+    // --- Mouse Drag Logic ---
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+    let isDragging = false; // Distinguish click vs drag
+
+    track.addEventListener('mousedown', (e) => {
+      isDown = true;
+      isDragging = false;
+      track.classList.add('is-dragging');
+      startX = e.pageX - track.offsetLeft;
+      scrollLeft = track.scrollLeft;
+    });
+
+    track.addEventListener('mouseleave', () => {
+      isDown = false;
+      track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener('mouseup', () => {
+      isDown = false;
+      setTimeout(() => { track.classList.remove('is-dragging'); }, 0);
+    });
+
+    track.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 2; // Scroll speed
+      track.scrollLeft = scrollLeft - walk;
+      
+      if (Math.abs(walk) > 5) isDragging = true; // Threshold for drag vs click
+    });
+
+    // --- Scroll Progress ---
     function updateProgress() {
       const maxScroll = track.scrollWidth - track.clientWidth;
       const percent = (track.scrollLeft / maxScroll) * 100;
       bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-      
-      prevBtn.disabled = track.scrollLeft <= 10;
-      nextBtn.disabled = track.scrollLeft >= maxScroll - 10;
     }
 
-    function scroll(direction) {
-      const cardWidth = track.querySelector('.gra-card').offsetWidth;
-      const gap = 24; // 1.5rem
-      const scrollAmount = cardWidth + gap;
-      
-      track.scrollBy({
-        left: direction * scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-
-    prevBtn.addEventListener('click', () => scroll(-1));
-    nextBtn.addEventListener('click', () => scroll(1));
     track.addEventListener('scroll', updateProgress);
     window.addEventListener('resize', updateProgress);
-    
-    // Initial check
     setTimeout(updateProgress, 100);
 
+    // --- Buttons ---
+    prevBtn.addEventListener('click', () => {
+      const cardWidth = track.firstElementChild.offsetWidth + 24; // + gap
+      track.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const cardWidth = track.firstElementChild.offsetWidth + 24;
+      track.scrollBy({ left: cardWidth, behavior: 'smooth' });
+    });
+
     // --- Modal Logic ---
-    const cards = track.querySelectorAll('.gra-card');
+    const cards = track.querySelectorAll('.usc-card');
     cards.forEach(card => {
-      card.addEventListener('click', () => {
-        const data = JSON.parse(card.querySelector('.gra-data').textContent);
+      card.addEventListener('click', (e) => {
+        if (isDragging) return; // Don't open if dragging
+        
+        const data = JSON.parse(card.querySelector('.usc-data').textContent);
         
         modalTitle.textContent = data.title;
-        modalDesc.textContent = data.desc; // In real app, might want HTML or bullets here
+        modalDesc.innerHTML = data.desc; // Allow HTML
         modalImg.src = data.image;
         
+        // Logos
+        modalLogos.innerHTML = '';
+        if (data.logos && data.logos.length > 0) {
+          data.logos.forEach(logoSrc => {
+            if (logoSrc) {
+              const img = document.createElement('img');
+              img.src = logoSrc;
+              img.className = 'usc-modal__logo';
+              modalLogos.appendChild(img);
+            }
+          });
+        }
+
         modal.classList.add('is-open');
         document.body.style.overflow = 'hidden';
       });
@@ -476,9 +481,8 @@
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
-    
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+      if (e.key === 'Escape') closeModal();
     });
 
   })();
@@ -486,8 +490,40 @@
 
 {% schema %}
 {
-  "name": "Cinematic Service Rails",
+  "name": "Ultimate Service Carousel",
   "settings": [
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_family",
+      "label": "Font Family",
+      "default": "inter_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title Size (px)",
+      "min": 16,
+      "max": 64,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body Size (px)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
     {
       "type": "color",
       "id": "bg_color",
@@ -505,6 +541,119 @@
       "id": "card_bg",
       "label": "Card Background",
       "default": "#F9F9F9"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_bg",
+      "label": "Card Hover Background",
+      "default": "#0055FF"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_text",
+      "label": "Card Hover Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Controls Colors"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg",
+      "label": "Arrow Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon",
+      "label": "Arrow Icon",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_bg",
+      "label": "Arrow Hover Background",
+      "default": "#0033CC"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_icon",
+      "label": "Arrow Hover Icon",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "progress_track",
+      "label": "Progress Track",
+      "default": "#E0E0E0"
+    },
+    {
+      "type": "color",
+      "id": "progress_fill",
+      "label": "Progress Fill",
+      "default": "#00C853"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section Vertical Padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "card_width_desktop",
+      "label": "Card Width Desktop (vw)",
+      "min": 20,
+      "max": 50,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Card Width Mobile (vw)",
+      "min": 60,
+      "max": 95,
+      "step": 1,
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card Inner Padding",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap Between Cards",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image Aspect Ratio",
+      "options": [
+        { "value": "16/9", "label": "16:9" },
+        { "value": "4/3", "label": "4:3" },
+        { "value": "1/1", "label": "Square" },
+        { "value": "3/4", "label": "Portrait" }
+      ],
+      "default": "4/3"
     }
   ],
   "blocks": [
@@ -515,7 +664,7 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "Card Image"
         },
         {
           "type": "text",
@@ -524,50 +673,62 @@
           "default": "Service Name"
         },
         {
-          "type": "textarea",
+          "type": "text",
           "id": "subcopy",
-          "label": "Description",
-          "default": "Short description of the service."
+          "label": "Subheading",
+          "default": "Short description."
         },
         {
-          "type": "textarea",
-          "id": "bullets",
-          "label": "Bullets (one per line)",
-          "default": "Feature 1\nFeature 2"
+          "type": "header",
+          "content": "Overlay Content"
+        },
+        {
+          "type": "richtext",
+          "id": "modal_desc",
+          "label": "Full Description",
+          "default": "<p>Detailed description of the service goes here.</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo1",
+          "label": "Logo 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo2",
+          "label": "Logo 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo3",
+          "label": "Logo 3"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Cinematic Service Rails",
+      "name": "Ultimate Service Carousel",
       "blocks": [
         {
           "type": "service",
           "settings": {
             "title": "Digital Marketing",
-            "subcopy": "Data-driven campaigns that scale."
+            "subcopy": "Data-driven campaigns."
           }
         },
         {
           "type": "service",
           "settings": {
             "title": "Brand Strategy",
-            "subcopy": "Defining the soul of your business."
+            "subcopy": "Defining your soul."
           }
         },
         {
           "type": "service",
           "settings": {
             "title": "Web Development",
-            "subcopy": "High-performance platforms."
-          }
-        },
-        {
-          "type": "service",
-          "settings": {
-            "title": "Content Creation",
-            "subcopy": "Stories that resonate."
+            "subcopy": "Scalable platforms."
           }
         }
       ]
