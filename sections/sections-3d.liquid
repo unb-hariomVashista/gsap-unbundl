@@ -1,594 +1,575 @@
-{% liquid
-  assign section_id = 'growth-halo-' | append: section.id
-  assign eyebrow = section.settings.eyebrow | default: 'Service Stack'
-  assign heading = section.settings.heading | default: "Explore the engines."
-  assign subheading = section.settings.subheading | default: 'Plug into the engines that quietly drive growth.'
-  assign bodycopy = section.settings.bodycopy | default: 'Structured, calm, high-trust. Each overlay shows the exact capabilities for that engine.'
-  assign hero_align = section.settings.hero_alignment | default: 'center'
-  assign hero_max = section.settings.hero_max | default: 980
-  assign bg_color = section.settings.background_color | default: '#ffffff'
-  assign text_color = section.settings.text_color | default: '#050505'
-  assign subheading_color = section.settings.subheading_color | default: '#4b5563'
-  assign accent_color = section.settings.accent_color | default: '#0a5ef8'
-  assign overlay_cta_label = section.settings.overlay_cta_label | default: 'Contact us'
-  assign overlay_cta_link = section.settings.overlay_cta_link | default: '#'
-  assign engine_blocks = section.blocks | where: 'type', 'engine_card'
-  assign card_count = engine_blocks.size
-%}
-
-<section
-  id="{{ section_id }}"
-  class="growth-halo"
-  data-section-id="{{ section.id }}"
-  style="
-    --halo-bg: {{ bg_color }};
-    --halo-text: {{ text_color }};
-    --halo-subheading: {{ subheading_color }};
-    --halo-accent: {{ accent_color }};
-    --hero-max: {{ hero_max }}px;
-  "
->
-  <div class="growth-halo__hero" style="text-align: {{ hero_align }};">
-    {% if eyebrow != blank %}
-      <p class="hero-eyebrow">{{ eyebrow }}</p>
-    {% endif %}
-    <h2 class="hero-heading">{{ heading }}</h2>
-    {% if subheading != blank %}
-      <p class="hero-subheading">{{ subheading }}</p>
-    {% endif %}
-    {% if bodycopy != blank %}
-      <p class="hero-body">{{ bodycopy }}</p>
-    {% endif %}
-  </div>
-
-  {% if card_count > 0 %}
-    <div class="engine-row-controls">
-      <button class="engine-arrow" type="button" data-engine-arrow="prev" aria-label="Scroll engines backward">⟵</button>
-      <button class="engine-arrow" type="button" data-engine-arrow="next" aria-label="Scroll engines forward">⟶</button>
-    </div>
-
-    <div class="growth-halo__engines" data-engine-row>
-      {% for block in engine_blocks %}
-        <article class="engine-card" data-engine-card>
-          <button
-            class="engine-card__inner"
-            type="button"
-            data-overlay-trigger="{{ block.id }}"
-            aria-haspopup="dialog"
-          >
-            <div class="engine-card__media">
-              {% if block.settings.abstract_image != blank %}
-                {{ block.settings.abstract_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: block.settings.title }}
-              {% else %}
-                <span class="engine-card__media-fallback"></span>
-              {% endif %}
-              {% if block.settings.badge != blank %}
-                <span class="engine-card__badge">{{ block.settings.badge }}</span>
-              {% endif %}
-            </div>
-            <div class="engine-card__body">
-              {% if block.settings.tagline != blank %}
-                <p class="engine-card__eyebrow">{{ block.settings.tagline }}</p>
-              {% endif %}
-              <h3 class="engine-card__title">{{ block.settings.title | default: 'Engine' }}</h3>
-              {% if block.settings.short_copy != blank %}
-                <p class="engine-card__copy">{{ block.settings.short_copy }}</p>
-              {% endif %}
-            </div>
-            <div class="engine-card__cta">
-              <span>{{ block.settings.overlay_button | default: 'Explore services' }}</span>
-              <span class="engine-card__cta-icon" aria-hidden="true">↗</span>
-            </div>
-          </button>
-
-          <div class="overlay-template" id="overlay-template-{{ block.id }}" hidden>
-            <div class="overlay-block">
-              <div class="overlay-header">
-                <p class="overlay-eyebrow">{{ block.settings.overlay_tagline | default: 'Services' }}</p>
-                <h4 class="overlay-title">{{ block.settings.overlay_title | default: block.settings.title }}</h4>
-                {% if block.settings.overlay_body != blank %}
-                  <p class="overlay-body">{{ block.settings.overlay_body }}</p>
-                {% endif %}
-              </div>
-              <div class="overlay-services">
-                {% assign has_services = false %}
-                {% for i in (1..6) %}
-                  {% assign title_key = 'service_' | append: i | append: '_title' %}
-                  {% assign link_key = 'service_' | append: i | append: '_link' %}
-                  {% assign image_key = 'service_' | append: i | append: '_image' %}
-                  {% assign title = block.settings[title_key] %}
-                  {% if title == blank %}
-                    {% continue %}
-                  {% endif %}
-                  {% assign has_services = true %}
-                  <a
-                    class="overlay-service"
-                    href="{{ block.settings[link_key] | default: '#' }}"
-                    {% if block.settings[link_key] == blank %}
-                      aria-disabled="true"
-                    {% endif %}
-                  >
-                    <div class="overlay-service__media">
-                      {% if block.settings[image_key] != blank %}
-                        {{ block.settings[image_key] | image_url: width: 600 | image_tag: loading: 'lazy', alt: title }}
-                      {% else %}
-                        <span class="overlay-service__placeholder"></span>
-                      {% endif %}
-                    </div>
-                    <div class="overlay-service__info">
-                      <p class="overlay-service__title">{{ title }}</p>
-                      <span class="overlay-service__icon" aria-hidden="true">↗</span>
-                    </div>
-                  </a>
-                {% endfor %}
-                {% unless has_services %}
-                  <p class="overlay-empty">Add services for this engine to show them here.</p>
-                {% endunless %}
-              </div>
-              {% if overlay_cta_label != blank %}
-                <a class="overlay-contact" href="{{ overlay_cta_link | default: '#' }}">
-                  {{ overlay_cta_label }}
-                  <span aria-hidden="true">→</span>
-                </a>
-              {% endif %}
-            </div>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% endif %}
-
-  <div class="halo-overlay" data-overlay aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="halo-overlay__backdrop" data-overlay-close></div>
-    <div class="halo-overlay__panel">
-      <button class="overlay-close" type="button" data-overlay-close aria-label="Close services overlay">&times;</button>
-      <div class="halo-overlay__content" data-overlay-content></div>
-    </div>
-  </div>
-</section>
+{% comment %}
+  Unbundl — Cinematic Service Carousel
+  - "Apple-style" large cards, sharp edges, fluid scroll.
+  - 3.5 cards visible on desktop.
+  - Hover: Blue background, White text.
+  - Click: Opens detailed Service Overlay.
+  - Bottom: Tightly clustered controls with progress bar.
+{% endcomment %}
 
 <style>
-  #{{ section_id }} {
-    background: var(--halo-bg);
-    color: var(--halo-text);
-    padding: clamp(60px, 8vw, 120px) clamp(20px, 6vw, 80px) clamp(60px, 10vw, 140px);
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --text-color: {{ section.settings.text_color }};
+    --card-bg: {{ section.settings.card_bg }};
+    --card-hover-bg: #0055FF; /* Bright Blue */
+    --card-hover-text: #FFFFFF;
+    
+    --arrow-bg: #FFFFFF;
+    --arrow-icon: #000000;
+    --arrow-hover-bg: #0033CC; /* Dark Blue */
+    --arrow-hover-icon: #FFFFFF;
+
+    --bar-track: rgba(0,0,0,0.1);
+    --bar-fill: #0055FF;
+
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding: 4rem 0;
+    overflow: hidden;
+    position: relative;
   }
 
-  #{{ section_id }} * {
-    box-sizing: border-box;
+  /* --- Container & Track --- */
+  .gra-container {
+    max-width: 100%;
+    padding-left: max(4vw, 2rem); /* Left offset */
+    padding-right: 0;
   }
 
-  #{{ section_id }} .growth-halo__hero {
-    max-width: var(--hero-max);
-    margin: 0 auto clamp(48px, 6vw, 80px);
-  }
-
-  #{{ section_id }} .hero-eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-size: 0.85rem;
-    color: rgba(15, 23, 42, 0.45);
-  }
-
-  #{{ section_id }} .hero-heading {
-    margin: 0;
-    font-size: clamp(2.3rem, 4.5vw, 3.8rem);
-    line-height: 1.1;
-  }
-
-  #{{ section_id }} .hero-subheading {
-    margin: 1rem 0 0;
-    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
-    line-height: 1.55;
-    color: var(--halo-subheading);
-  }
-
-  #{{ section_id }} .hero-body {
-    margin-top: 0.8rem;
-    color: var(--halo-text);
-    opacity: 0.7;
-  }
-
-  #{{ section_id }} .engine-row-controls {
+  .gra-track {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-bottom: 1.2rem;
-  }
-
-  #{{ section_id }} .engine-arrow {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    background: #fff;
-    color: var(--halo-text);
-    cursor: pointer;
-    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
-  }
-
-  #{{ section_id }} .growth-halo__engines {
-    --card-gap: clamp(16px, 2vw, 32px);
-    display: flex;
-    gap: var(--card-gap);
+    gap: 1.5rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding: 1.5rem;
-    padding-bottom: 1.5rem;
+    padding-bottom: 4rem; /* Space for shadows/hover scale */
+    padding-right: 4vw; /* End padding */
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    cursor: grab;
   }
+  .gra-track::-webkit-scrollbar { display: none; }
+  .gra-track:active { cursor: grabbing; }
 
-  #{{ section_id }} .growth-halo__engines::-webkit-scrollbar {
-    display: none;
-  }
-
-  #{{ section_id }} .engine-card {
-    background: linear-gradient(180deg, #ffffff, #f7f8fc);
-    color: var(--halo-text);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 36px;
-    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
-    flex: 0 0 calc((100% - 2 * var(--card-gap)) / 3);
-    max-width: calc((100% - 2 * var(--card-gap)) / 3);
+  /* --- Card --- */
+  .gra-card {
+    flex: 0 0 85vw; /* Mobile: 1 card + peek */
+    min-width: 0;
+    position: relative;
+    background: var(--card-bg);
     scroll-snap-align: start;
-  }
-
-  @media (max-width: 1199px) {
-    #{{ section_id }} .engine-card {
-      flex: 0 0 calc((100% - var(--card-gap)) / 2);
-      max-width: calc((100% - var(--card-gap)) / 2);
-    }
-  }
-
-  @media (max-width: 768px) {
-    #{{ section_id }} .engine-card {
-      flex: 0 0 85%;
-      max-width: 85%;
-    }
-  }
-
-  #{{ section_id }} .engine-card__inner {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    text-align: left;
-    border: 0;
-    background: transparent;
-    color: inherit;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.05);
+    /* Sharp edges as requested */
+    border-radius: 0; 
   }
 
-  #{{ section_id }} .engine-card__media {
-    position: relative;
-    height: 280px;
+  @media (min-width: 768px) {
+    .gra-card {
+      flex: 0 0 28vw; /* Desktop: ~3.5 cards (100 / 3.5 ≈ 28) */
+    }
+  }
+
+  /* Hover State */
+  @media (hover: hover) {
+    .gra-card:hover {
+      background-color: var(--card-hover-bg);
+      color: var(--card-hover-text);
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 85, 255, 0.2);
+      border-color: transparent;
+    }
+    
+    .gra-card:hover .gra-card__title,
+    .gra-card:hover .gra-card__body,
+    .gra-card:hover .gra-card__bullet {
+      color: var(--card-hover-text);
+    }
+
+    .gra-card:hover .gra-card__cta {
+      background: #FFFFFF;
+      color: var(--card-hover-bg);
+    }
+  }
+
+  /* Card Image */
+  .gra-card__media {
+    width: 100%;
+    aspect-ratio: 4/3;
     overflow: hidden;
-    border-top-left-radius: 36px;
-    border-top-right-radius: 36px;
+    background: #f0f0f0;
+    position: relative;
   }
-
-  #{{ section_id }} .engine-card__media img {
+  
+  .gra-card__media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    transition: transform 0.6s ease;
   }
 
-  #{{ section_id }} .engine-card__media-fallback {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(226, 232, 240, 0.7));
+  .gra-card:hover .gra-card__media img {
+    transform: scale(1.05);
   }
 
-  #{{ section_id }} .engine-card__badge {
-    position: absolute;
-    top: 18px;
-    left: 18px;
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--halo-text);
-    padding: 0.35rem 0.9rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    border-radius: 999px;
-  }
-
-  #{{ section_id }} .engine-card__body {
+  /* Card Content */
+  .gra-card__content {
     padding: 2rem;
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex-grow: 1;
   }
 
-  #{{ section_id }} .engine-card__eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    font-size: 0.78rem;
-    margin: 0 0 0.6rem;
-    color: rgba(15, 23, 42, 0.55);
-  }
-
-  #{{ section_id }} .engine-card__title {
+  .gra-card__title {
+    font-size: 1.75rem;
+    font-weight: 700;
     margin: 0;
-    font-size: 1.5rem;
+    color: var(--text-color);
+    transition: color 0.3s ease;
   }
 
-  #{{ section_id }} .engine-card__copy {
-    margin: 0.75rem 0 0;
-    color: rgba(15, 23, 42, 0.65);
-    line-height: 1.55;
+  .gra-card__body {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgba(0,0,0,0.7);
+    margin: 0;
+    transition: color 0.3s ease;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  #{{ section_id }} .engine-card__cta {
-    padding: 0 2rem 2rem;
+  .gra-card__bullets {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .gra-card__bullet {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: rgba(0,0,0,0.6);
+    transition: color 0.3s ease;
+  }
+
+  .gra-card__bullet::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+  }
+
+  .gra-card__cta {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 0.75rem 1.5rem;
+    background: #000;
+    color: #fff;
     font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    /* Sharp edges */
+    border-radius: 0; 
   }
 
-  #{{ section_id }} .engine-card__cta-icon {
-    color: var(--halo-accent);
+  /* --- Controls (Bottom) --- */
+  .gra-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-left: max(4vw, 2rem);
+    margin-top: 1rem;
+    width: fit-content;
   }
 
-  #{{ section_id }} .halo-overlay {
+  .gra-btn {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(0,0,0,0.1);
+    background: var(--arrow-bg);
+    color: var(--arrow-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 0; /* Sharp */
+  }
+
+  .gra-btn:hover:not(:disabled) {
+    background: var(--arrow-hover-bg);
+    color: var(--arrow-hover-icon);
+    border-color: var(--arrow-hover-bg);
+  }
+
+  .gra-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .gra-progress {
+    width: 200px;
+    height: 4px;
+    background: var(--bar-track);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gra-progress-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0%;
+    background: var(--bar-fill);
+    transition: width 0.2s linear;
+  }
+
+  /* --- Overlay / Modal --- */
+  .gra-modal {
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: 1000;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
   }
 
-  #{{ section_id }} .halo-overlay.is-open {
+  .gra-modal.is-open {
     opacity: 1;
-    visibility: visible;
+    pointer-events: auto;
   }
 
-  #{{ section_id }} .halo-overlay__backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-  }
-
-  #{{ section_id }} .halo-overlay__panel {
-    position: relative;
-    width: min(1100px, 100vw);
-    height: 100vh;
+  .gra-modal__content {
+    background: #fff;
+    width: 90%;
+    max-width: 1000px;
+    max-height: 90vh;
     overflow-y: auto;
-    background: #ffffff;
-    color: #050505;
-  }
-
-  #{{ section_id }} .overlay-close {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    width: 44px;
-    height: 44px;
-    border: 1px solid rgba(15, 23, 42, 0.2);
-    background: transparent;
-    color: #050505;
-    font-size: 1.4rem;
-    cursor: pointer;
-  }
-
-  #{{ section_id }} .halo-overlay__content {
-    padding: clamp(24px, 4vw, 48px);
-  }
-
-  #{{ section_id }} .overlay-eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    font-size: 0.85rem;
-    margin: 0 0 0.6rem;
-    color: rgba(15, 23, 42, 0.55);
-  }
-
-  #{{ section_id }} .overlay-title {
-    margin: 0;
-    font-size: clamp(2rem, 3vw, 2.7rem);
-  }
-
-  #{{ section_id }} .overlay-body {
-    margin: 0.8rem 0 0;
-    color: rgba(15, 23, 42, 0.75);
-    line-height: 1.6;
-  }
-
-  #{{ section_id }} .overlay-services {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: clamp(16px, 2.5vw, 28px);
-    margin-top: clamp(24px, 4vw, 40px);
+    grid-template-columns: 1fr;
+    position: relative;
+    transform: translateY(50px);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  #{{ section_id }} .overlay-service {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    background: #f7f8fc;
-    text-decoration: none;
-    color: inherit;
-    min-height: 220px;
+  @media (min-width: 900px) {
+    .gra-modal__content {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
-  #{{ section_id }} .overlay-service__media {
-    height: 140px;
-    overflow: hidden;
+  .gra-modal.is-open .gra-modal__content {
+    transform: translateY(0);
   }
 
-  #{{ section_id }} .overlay-service__media img {
+  .gra-modal__close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: transparent;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 10;
+    color: #000;
+    line-height: 1;
+  }
+
+  .gra-modal__image {
     width: 100%;
     height: 100%;
+    min-height: 300px;
     object-fit: cover;
   }
 
-  #{{ section_id }} .overlay-service__placeholder {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(172, 186, 211, 0.4));
-  }
-
-  #{{ section_id }} .overlay-service__info {
-    padding: 1rem 1.2rem;
+  .gra-modal__details {
+    padding: 4rem;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 2rem;
   }
 
-  #{{ section_id }} .overlay-service__icon {
-    color: var(--halo-accent);
+  .gra-modal__title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0;
   }
 
-  #{{ section_id }} .overlay-empty {
-    color: rgba(15, 23, 42, 0.65);
-    margin-top: 1rem;
+  .gra-modal__desc {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #444;
   }
 
-  #{{ section_id }} .overlay-contact {
-    margin-top: clamp(24px, 4vw, 40px);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--halo-accent);
-    color: #fff;
-    padding: 0.85rem 1.4rem;
+  .gra-modal__cta {
+    align-self: flex-start;
+    padding: 1rem 2rem;
+    background: #0055FF;
+    color: white;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: auto;
   }
 </style>
 
+<div class="gra-container">
+  <div class="gra-track" id="Track-{{ section.id }}">
+    {% for block in section.blocks %}
+      <article 
+        class="gra-card" 
+        data-index="{{ forloop.index0 }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="gra-card__media">
+          {% if block.settings.image != blank %}
+            {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy' }}
+          {% else %}
+            <div style="width:100%;height:100%;background:#eee;display:flex;align-items:center;justify-content:center;color:#999;">No Image</div>
+          {% endif %}
+        </div>
+        
+        <div class="gra-card__content">
+          <h3 class="gra-card__title">{{ block.settings.title }}</h3>
+          <p class="gra-card__body">{{ block.settings.subcopy }}</p>
+          
+          {% if block.settings.bullets != blank %}
+            <ul class="gra-card__bullets">
+              {% assign items = block.settings.bullets | split: '
+' %}
+              {% for item in items %}
+                <li class="gra-card__bullet">{{ item }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <button class="gra-card__cta">Contact Us</button>
+        </div>
+
+        <!-- Hidden Data for Modal -->
+        <script type="application/json" class="gra-data">
+          {
+            "title": {{ block.settings.title | json }},
+            "desc": {{ block.settings.subcopy | json }},
+            "image": "{{ block.settings.image | image_url: width: 1200 }}",
+            "bullets": {{ block.settings.bullets | json }}
+          }
+        </script>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="gra-controls">
+    <button class="gra-btn" id="Prev-{{ section.id }}" aria-label="Previous">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    
+    <div class="gra-progress">
+      <div class="gra-progress-bar" id="Bar-{{ section.id }}"></div>
+    </div>
+
+    <button class="gra-btn" id="Next-{{ section.id }}" aria-label="Next">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div class="gra-modal" id="Modal-{{ section.id }}">
+  <div class="gra-modal__content">
+    <button class="gra-modal__close" id="ModalClose-{{ section.id }}">&times;</button>
+    <img src="" alt="" class="gra-modal__image" id="ModalImg-{{ section.id }}">
+    <div class="gra-modal__details">
+      <h2 class="gra-modal__title" id="ModalTitle-{{ section.id }}"></h2>
+      <div class="gra-modal__desc" id="ModalDesc-{{ section.id }}"></div>
+      <a href="/pages/contact" class="gra-modal__cta">Get in Touch</a>
+    </div>
+  </div>
+</div>
+
 <script>
-  (() => {
-    const section = document.getElementById('{{ section_id }}');
-    if (!section) return;
+  (function() {
+    const sectionId = "{{ section.id }}";
+    const track = document.getElementById(`Track-${sectionId}`);
+    const prevBtn = document.getElementById(`Prev-${sectionId}`);
+    const nextBtn = document.getElementById(`Next-${sectionId}`);
+    const bar = document.getElementById(`Bar-${sectionId}`);
+    
+    const modal = document.getElementById(`Modal-${sectionId}`);
+    const modalClose = document.getElementById(`ModalClose-${sectionId}`);
+    const modalTitle = document.getElementById(`ModalTitle-${sectionId}`);
+    const modalDesc = document.getElementById(`ModalDesc-${sectionId}`);
+    const modalImg = document.getElementById(`ModalImg-${sectionId}`);
 
-    const row = section.querySelector('[data-engine-row]');
-    const cards = Array.from(section.querySelectorAll('[data-engine-card]'));
-    const overlay = section.querySelector('[data-overlay]');
-    const overlayContent = section.querySelector('[data-overlay-content]');
-    const closeEls = section.querySelectorAll('[data-overlay-close]');
-    const arrowPrev = section.querySelector('[data-engine-arrow="prev"]');
-    const arrowNext = section.querySelector('[data-engine-arrow="next"]');
+    // --- Scroll Logic ---
+    function updateProgress() {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const percent = (track.scrollLeft / maxScroll) * 100;
+      bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+      
+      prevBtn.disabled = track.scrollLeft <= 10;
+      nextBtn.disabled = track.scrollLeft >= maxScroll - 10;
+    }
 
-    const openOverlay = (templateId) => {
-      if (!overlay || !overlayContent) return;
-      const template = section.querySelector(`#overlay-template-${templateId}`);
-      if (!template) return;
-      overlayContent.innerHTML = template.innerHTML;
-      overlay.classList.add('is-open');
-      overlay.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    };
+    function scroll(direction) {
+      const cardWidth = track.querySelector('.gra-card').offsetWidth;
+      const gap = 24; // 1.5rem
+      const scrollAmount = cardWidth + gap;
+      
+      track.scrollBy({
+        left: direction * scrollAmount,
+        behavior: 'smooth'
+      });
+    }
 
-    const closeOverlay = () => {
-      if (!overlay || !overlayContent) return;
-      overlay.classList.remove('is-open');
-      overlay.setAttribute('aria-hidden', 'true');
-      overlayContent.innerHTML = '';
-      document.body.style.overflow = '';
-    };
+    prevBtn.addEventListener('click', () => scroll(-1));
+    nextBtn.addEventListener('click', () => scroll(1));
+    track.addEventListener('scroll', updateProgress);
+    window.addEventListener('resize', updateProgress);
+    
+    // Initial check
+    setTimeout(updateProgress, 100);
 
-    cards.forEach((card) => {
-      const trigger = card.querySelector('[data-overlay-trigger]');
-      if (!trigger) return;
-      trigger.addEventListener('click', (event) => {
-        event.preventDefault();
-        const id = trigger.getAttribute('data-overlay-trigger');
-        openOverlay(id);
+    // --- Modal Logic ---
+    const cards = track.querySelectorAll('.gra-card');
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const data = JSON.parse(card.querySelector('.gra-data').textContent);
+        
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc; // In real app, might want HTML or bullets here
+        modalImg.src = data.image;
+        
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
       });
     });
 
-    closeEls.forEach((el) => el.addEventListener('click', closeOverlay));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeOverlay();
+    function closeModal() {
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
     });
 
-    const scrollEngines = (direction) => {
-      if (!row) return;
-      const amount = row.clientWidth * 0.85;
-      const delta = direction === 'next' ? amount : -amount;
-      row.scrollBy({ left: delta, behavior: 'smooth' });
-    };
-
-    arrowPrev && arrowPrev.addEventListener('click', () => scrollEngines('prev'));
-    arrowNext && arrowNext.addEventListener('click', () => scrollEngines('next'));
   })();
 </script>
 
 {% schema %}
 {
-  "name": "Growth engines grid",
+  "name": "Cinematic Service Rails",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Service Stack" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Explore the lineup." },
-    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Plug into the engines that quietly drive growth." },
-    { "type": "textarea", "id": "bodycopy", "label": "Body copy", "default": "Structured, calm, high-trust. Each overlay shows the exact capabilities for that engine." },
     {
-      "type": "select",
-      "id": "hero_alignment",
-      "label": "Hero alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "center"
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#FFFFFF"
     },
-    { "type": "range", "id": "hero_max", "label": "Hero max width", "min": 600, "max": 1200, "step": 20, "unit": "px", "default": 980 },
-    { "type": "color", "id": "background_color", "label": "Background color", "default": "#ffffff" },
-    { "type": "color", "id": "text_color", "label": "Text color", "default": "#050505" },
-    { "type": "color", "id": "subheading_color", "label": "Subheading color", "default": "#4b5563" },
-    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#0a5ef8" },
-    { "type": "text", "id": "overlay_cta_label", "label": "Overlay contact button label", "default": "Contact us" },
-    { "type": "url", "id": "overlay_cta_link", "label": "Overlay contact button link" }
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#F9F9F9"
+    }
   ],
   "blocks": [
     {
-      "type": "engine_card",
-      "name": "Engine card",
-      "limit": 5,
+      "type": "service",
+      "name": "Service Card",
       "settings": [
-        { "type": "text", "id": "badge", "label": "Badge text", "default": "Engine 01" },
-        { "type": "text", "id": "tagline", "label": "Eyebrow", "default": "Always-on layer" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Performance Engine" },
-        { "type": "textarea", "id": "short_copy", "label": "Short copy", "default": "Acquisition, retention and marketplace systems that run without chaos." },
-        { "type": "image_picker", "id": "abstract_image", "label": "Feature image" },
-        { "type": "text", "id": "overlay_button", "label": "Card CTA label", "default": "Explore services" },
-        { "type": "text", "id": "overlay_tagline", "label": "Overlay eyebrow", "default": "Services" },
-        { "type": "text", "id": "overlay_title", "label": "Overlay title", "default": "Performance Engine" },
-        { "type": "textarea", "id": "overlay_body", "label": "Overlay description", "default": "Choose the capability you need – we plug it into your growth stack instantly." },
-        { "type": "header", "content": "Overlay services" },
-        { "type": "image_picker", "id": "service_1_image", "label": "Service 1 image" },
-        { "type": "text", "id": "service_1_title", "label": "Service 1 title", "default": "Lead gen funnels" },
-        { "type": "url", "id": "service_1_link", "label": "Service 1 link" },
-        { "type": "image_picker", "id": "service_2_image", "label": "Service 2 image" },
-        { "type": "text", "id": "service_2_title", "label": "Service 2 title", "default": "D2C performance" },
-        { "type": "url", "id": "service_2_link", "label": "Service 2 link" },
-        { "type": "image_picker", "id": "service_3_image", "label": "Service 3 image" },
-        { "type": "text", "id": "service_3_title", "label": "Service 3 title", "default": "Marketplace ads" },
-        { "type": "url", "id": "service_3_link", "label": "Service 3 link" },
-        { "type": "image_picker", "id": "service_4_image", "label": "Service 4 image" },
-        { "type": "text", "id": "service_4_title", "label": "Service 4 title", "default": "Quick commerce" },
-        { "type": "url", "id": "service_4_link", "label": "Service 4 link" },
-        { "type": "image_picker", "id": "service_5_image", "label": "Service 5 image" },
-        { "type": "text", "id": "service_5_title", "label": "Service 5 title", "default": "SEO sprints" },
-        { "type": "url", "id": "service_5_link", "label": "Service 5 link" },
-        { "type": "image_picker", "id": "service_6_image", "label": "Service 6 image" },
-        { "type": "text", "id": "service_6_title", "label": "Service 6 title" },
-        { "type": "url", "id": "service_6_link", "label": "Service 6 link" }
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Service Name"
+        },
+        {
+          "type": "textarea",
+          "id": "subcopy",
+          "label": "Description",
+          "default": "Short description of the service."
+        },
+        {
+          "type": "textarea",
+          "id": "bullets",
+          "label": "Bullets (one per line)",
+          "default": "Feature 1\nFeature 2"
+        }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Growth engines grid",
+      "name": "Cinematic Service Rails",
       "blocks": [
-        { "type": "engine_card" },
-        { "type": "engine_card" },
-        { "type": "engine_card" }
+        {
+          "type": "service",
+          "settings": {
+            "title": "Digital Marketing",
+            "subcopy": "Data-driven campaigns that scale."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "Brand Strategy",
+            "subcopy": "Defining the soul of your business."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "Web Development",
+            "subcopy": "High-performance platforms."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "Content Creation",
+            "subcopy": "Stories that resonate."
+          }
+        }
       ]
     }
   ]
