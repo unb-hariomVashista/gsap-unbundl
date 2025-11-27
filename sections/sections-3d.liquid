@@ -139,9 +139,15 @@
   /* Card Image */
   .usc-card__media {
     width: 100%;
-    aspect-ratio: {{ section.settings.image_aspect_ratio }};
+    height: {{ section.settings.image_height_mobile }}px;
     overflow: hidden;
     background: #f0f0f0;
+  }
+  
+  @media (min-width: 768px) {
+    .usc-card__media {
+      height: {{ section.settings.image_height_desktop }}px;
+    }
   }
   .usc-card__media img {
     width: 100%;
@@ -209,11 +215,16 @@
   .usc-controls {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    padding-left: max(4vw, 2rem);
-    padding-right: max(4vw, 2rem);
-    margin-top: 2rem;
+    gap: 1rem;
+    margin: 2rem auto 0 auto;
     justify-content: center;
+    width: 40%; /* Mobile: 40% */
+  }
+  
+  @media (min-width: 768px) {
+    .usc-controls {
+      width: 20%; /* Desktop: 20% */
+    }
   }
 
   .usc-btn {
@@ -248,7 +259,6 @@
 
   .usc-progress {
     flex: 1;
-    max-width: 400px;
     height: 3px;
     background: var(--progress-track);
     position: relative;
@@ -261,9 +271,9 @@
     left: 0;
     top: 0;
     height: 100%;
-    width: 0%;
+    width: 60%; /* Default 60% prefilled */
     background: var(--progress-fill);
-    transition: width 0.1s linear;
+    transition: width 0.2s ease-out;
   }
 
   /* --- Overlay Modal --- */
@@ -604,15 +614,17 @@
       const maxScroll = scrollWidth - clientWidth;
       
       if (maxScroll <= 0) {
-        bar.style.width = '100%';
+        bar.style.width = '60%'; // Default when no scroll needed
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         return;
       }
       
-      // Calculate percentage: 0% at start, 100% at end
-      const percent = (scrollLeft / maxScroll) * 100;
-      bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+      // Calculate percentage: 60% at start, 100% at end
+      // Map scrollLeft (0 to maxScroll) to (60% to 100%)
+      const scrollPercent = (scrollLeft / maxScroll);
+      const displayPercent = 60 + (scrollPercent * 40); // 60% + (0-40%)
+      bar.style.width = `${Math.min(100, Math.max(60, displayPercent))}%`;
       
       // Update button states
       prevBtn.disabled = scrollLeft <= 5;
@@ -884,16 +896,22 @@
       "default": 24
     },
     {
-      "type": "select",
-      "id": "image_aspect_ratio",
-      "label": "Image Aspect Ratio",
-      "options": [
-        { "value": "16/9", "label": "16:9" },
-        { "value": "4/3", "label": "4:3" },
-        { "value": "1/1", "label": "Square" },
-        { "value": "3/4", "label": "Portrait" }
-      ],
-      "default": "4/3"
+      "type": "range",
+      "id": "image_height_desktop",
+      "label": "Image Height Desktop (px)",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "label": "Image Height Mobile (px)",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "default": 250
     },
     {
       "type": "header",
