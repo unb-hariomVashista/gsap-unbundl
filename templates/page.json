@@ -223,11 +223,67 @@
     },
     "service_banner2_KW4YVt": {
       "type": "service-banner2",
+      "custom_css": [
+        ".desk-content {margin-top: 7%;}",
+        "@media (max-width: 768px) {.mob-content {display: block; margin-top: 20%; }}"
+      ],
       "name": "Service Banner2",
       "settings": {
         "banner_desk": "shopify://shop_images/Frame_427319950_2_db18d229-94cc-4cce-885c-ad8eed4e5aed.png",
         "banner_mob": "shopify://shop_images/Frame_427319950_3.png",
         "link": ""
+      }
+    },
+    "review_section_dMFiJD": {
+      "type": "review-section",
+      "blocks": {
+        "review_card_GYgK4K": {
+          "type": "review_card",
+          "settings": {
+            "heading_image": "shopify://shop_images/head_1_5d950821-8ccd-4c6e-9a0c-a9730f0be80d.png",
+            "rating_image": "shopify://shop_images/stars_21d082ac-fc29-49eb-a060-37a067934ee1.png",
+            "link": "https://clutch.co/profile/unbundl-infinite-creations-private"
+          }
+        },
+        "review_card_YzaAcg": {
+          "type": "review_card",
+          "settings": {
+            "heading_image": "shopify://shop_images/image_574.png",
+            "rating_image": "shopify://shop_images/stars_21d082ac-fc29-49eb-a060-37a067934ee1.png",
+            "link": "https://share.google/cJ35WZIbOhas013Mm"
+          }
+        },
+        "review_card_d74x8n": {
+          "type": "review_card",
+          "settings": {
+            "heading_image": "shopify://shop_images/image_575.png",
+            "rating_image": "shopify://shop_images/stars_21d082ac-fc29-49eb-a060-37a067934ee1.png",
+            "link": "https://selectedfirms.co/agency/unbundl"
+          }
+        }
+      },
+      "block_order": [
+        "review_card_GYgK4K",
+        "review_card_YzaAcg",
+        "review_card_d74x8n"
+      ],
+      "name": "Review Cards",
+      "settings": {}
+    },
+    "number_speak_section_mnAX3U": {
+      "type": "number_speak_section",
+      "name": "Number Speak Section",
+      "settings": {
+        "title": "Why Global Luxury Brands Choose Our SEO Strategy",
+        "subtitle": "",
+        "num1": "17.59%",
+        "title1": "Increase In Overall impressions",
+        "num2": "117%",
+        "title2": "Grew Core keywords ranking in Google’s Top 5",
+        "num3": "135%",
+        "title3": "Rise in Organic impressions in Merchant Centre",
+        "btn_txt": "",
+        "btn_link": ""
       }
     }
   },
@@ -238,6 +294,8 @@
     "why_google_ads_eYHL8a",
     "our_service_accordion_G8QmbX",
     "real_work_impact_section_63t79M",
-    "service_banner2_KW4YVt"
+    "service_banner2_KW4YVt",
+    "review_section_dMFiJD",
+    "number_speak_section_mnAX3U"
   ]
 }
