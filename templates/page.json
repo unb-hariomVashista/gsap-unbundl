@@ -25,10 +25,48 @@
         "banner_mob": "shopify://shop_images/Frame_427318760_2.png",
         "link": "https://unbundl.com/pages/contact"
       }
+    },
+    "luxury_logos_9RRqR7": {
+      "type": "luxury-logos",
+      "blocks": {
+        "logo_8gFRt6": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427318487_e5675fad-27f6-4f30-b015-4da7cd253d89.png"
+          }
+        },
+        "logo_YcGkPf": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319943_0c92369f-905c-4f08-a5a8-3d1380155432.png"
+          }
+        },
+        "logo_dhbWVH": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319948_21f9b614-eba9-4e09-9041-0aad794c38a8.png"
+          }
+        },
+        "logo_R47Ucf": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319944_83f2583b-f412-487d-ac59-31cf142362eb.png"
+          }
+        }
+      },
+      "block_order": [
+        "logo_8gFRt6",
+        "logo_YcGkPf",
+        "logo_dhbWVH",
+        "logo_R47Ucf"
+      ],
+      "name": "Luxury Logos",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "service_main_banner_bekGrJ"
+    "service_main_banner_bekGrJ",
+    "luxury_logos_9RRqR7"
   ]
 }
