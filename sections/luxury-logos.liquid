@@ -1,0 +1,91 @@
+<section class="luxury-logos">
+  <div class="luxury-logos__container">
+    {% for block in section.blocks %}
+      {% if block.settings.logo %}
+        <div class="luxury-logos__item">
+          <img 
+            src="{{ block.settings.logo | image_url: width: 600 }}" 
+            alt="{{ block.settings.logo.alt | escape }}"
+            loading="lazy"
+          />
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% schema %}
+  {
+    "name": "Luxury Logos",
+    "settings": [],
+    "blocks": [
+      {
+        "type": "logo",
+        "name": "Logo",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "logo",
+            "label": "Upload Logo"
+          }
+        ]
+      }
+    ],
+    "max_blocks": 4,
+    "presets": [
+      {
+        "name": "Luxury Logos",
+        "blocks": [
+          { "type": "logo" },
+          { "type": "logo" },
+          { "type": "logo" },
+          { "type": "logo" }
+        ]
+      }
+    ]
+  }
+  {% endschema %}
+</section>
+
+<style>
+.luxury-logos {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.luxury-logos__container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40%;
+  gap: 40px;
+}
+
+.luxury-logos__item img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: grayscale(100%);
+}
+
+@media (max-width: 900px) {
+  .luxury-logos__container {
+    width: 70%;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .luxury-logos__container {
+    width: 90%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .luxury-logos__item img {
+    width: 100%;
+  }
+}
+</style>
