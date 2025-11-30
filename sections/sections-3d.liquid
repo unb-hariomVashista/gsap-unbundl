@@ -435,13 +435,13 @@
     text-align: center;
   }
 
-  /* Starlings Hero-style CTA Button */
+  /* Solid Blue CTA Button (No Shadow) */
   .usc-modal__cta {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     padding: 1rem 2.5rem;
-    background: #3b82f6; /* Default Starlings Blue */
+    background: #0055FF; /* Solid Blue */
     color: #FFFFFF;
     text-decoration: none;
     font-weight: 600;
@@ -450,13 +450,14 @@
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    box-shadow: none; /* Explicitly removed shadow */
   }
   
   .usc-modal__cta:hover {
+    background: #0044CC; /* Darker blue on hover */
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-    filter: brightness(1.1);
+    box-shadow: none;
+    filter: none;
   }
 
   /* --- Mobile Adjustments --- */
