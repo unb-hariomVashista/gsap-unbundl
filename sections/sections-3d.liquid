@@ -1,8 +1,8 @@
 {% comment %}
-  Unbundl — Ultimate Service Carousel
-  - Individual overlays per card
-  - Clean styling matching client-logo-marquee
-  - Galaxy-style CTA button
+  Unbundl — Ultimate Service Carousel (Rewritten)
+  - Individual overlays per card with up to 20 sub-services
+  - Robust progress bar (60% -> 100%)
+  - Clean styling and solid blue CTA (Starlings Hero Style)
 {% endcomment %}
 
 <style>
@@ -435,26 +435,28 @@
     text-align: center;
   }
 
-  /* Galaxy-style CTA Button */
+  /* Starlings Hero-style CTA Button */
   .usc-modal__cta {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
     padding: 1rem 2.5rem;
-    background: #0055FF;
+    background: #3b82f6; /* Default Starlings Blue */
     color: #FFFFFF;
     text-decoration: none;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.9rem;
-    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 8px;
     border: none;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
   }
   
   .usc-modal__cta:hover {
-    background: #0044CC;
     transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    filter: brightness(1.1);
   }
 
   /* --- Mobile Adjustments --- */
@@ -574,9 +576,9 @@
             </div>
           {% endif %}
 
-          {%- comment -%} Display Overlay Service Items {%- endcomment -%}
+          {%- comment -%} Display Overlay Service Items (Up to 20) {%- endcomment -%}
           <div class="usc-modal__services">
-            {% for i in (1..6) %}
+            {% for i in (1..20) %}
               {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
               {% capture name_key %}service_{{ i }}_name{% endcapture %}
               {% capture link_key %}service_{{ i }}_link{% endcapture %}
@@ -625,6 +627,10 @@
         <div class="usc-modal__footer">
           <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
             {{ section.settings.cta_text }}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
           </a>
         </div>
       </div>
@@ -641,22 +647,66 @@
     const nextBtn = document.getElementById(`Next-${sectionId}`);
     const bar = document.getElementById(`Bar-${sectionId}`);
 
-    console.log('Progress Bar Debug:', { track, prevBtn, nextBtn, bar });
+    if (!track || !prevBtn || !nextBtn || !bar) return;
 
-    if (!track || !prevBtn || !nextBtn || !bar) {
-      console.error('Missing elements!', { track, prevBtn, nextBtn, bar });
-      return;
+    // --- Clean Progress Bar Logic ---
+    function updateProgress() {
+      // Calculate max scrollable distance
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      
+      // Prevent division by zero if content fits perfectly
+      const denom = Math.max(1, maxScroll);
+      
+      // Calculate percentage (0 to 100) based on scroll position
+      const scrollPercent = Math.max(0, Math.min(100, (track.scrollLeft / denom) * 100));
+      
+      // Map 0-100% scroll to 60-100% visual width
+      // Formula: 60 + (scrollPercent * 0.4)
+      const displayPercent = 60 + (scrollPercent * 0.4);
+      
+      bar.style.width = `${displayPercent}%`;
+      
+      // Update button states
+      prevBtn.disabled = track.scrollLeft <= 5;
+      nextBtn.disabled = track.scrollLeft >= maxScroll - 5;
     }
+
+    // --- Event Listeners ---
+    track.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    
+    // Initial update
+    updateProgress();
+    // Update after images load to ensure scrollWidth is correct
+    window.addEventListener('load', updateProgress);
+    const images = track.querySelectorAll('img');
+    images.forEach(img => {
+      if (img.complete) updateProgress();
+      else img.addEventListener('load', updateProgress);
+    });
+
+    // --- Button Navigation ---
+    function scrollTrack(direction) {
+      const firstCard = track.querySelector('.usc-card');
+      if (!firstCard) return;
+      
+      const cardWidth = firstCard.offsetWidth;
+      const gap = parseInt(getComputedStyle(track).gap) || 24;
+      const step = cardWidth + gap;
+      
+      track.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    prevBtn.addEventListener('click', () => scrollTrack(-1));
+    nextBtn.addEventListener('click', () => scrollTrack(1));
 
     // --- Mouse Drag Logic ---
     let isDown = false;
     let startX;
     let scrollLeft;
-    let dragDistance = 0;
 
     track.addEventListener('mousedown', (e) => {
       isDown = true;
-      dragDistance = 0;
       track.classList.add('is-dragging');
       startX = e.pageX - track.offsetLeft;
       scrollLeft = track.scrollLeft;
@@ -676,76 +726,19 @@
       if (!isDown) return;
       e.preventDefault();
       const x = e.pageX - track.offsetLeft;
-      const walk = (x - startX) * 2;
+      const walk = (x - startX) * 2; // Scroll-fast
       track.scrollLeft = scrollLeft - walk;
-      
-      dragDistance = Math.abs(walk);
     });
 
-    // --- Scroll Progress (Rewritten) ---
-    function updateProgress() {
-      if (!track || !bar) return;
-      
-      const scrollLeft = track.scrollLeft;
-      const scrollWidth = track.scrollWidth;
-      const clientWidth = track.clientWidth;
-      const maxScroll = Math.max(1, scrollWidth - clientWidth);
-      
-      // Map 0->maxScroll to 60%->100%
-      const scrollPercent = Math.max(0, Math.min(1, scrollLeft / maxScroll));
-      const displayPercent = 60 + (scrollPercent * 40);
-      
-      bar.style.width = `${displayPercent}%`;
-      
-      if (prevBtn) prevBtn.disabled = scrollLeft <= 5;
-      if (nextBtn) nextBtn.disabled = scrollLeft >= maxScroll - 5;
-    }
-
-    track.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
-    
-    // Aggressive initial updates
-    updateProgress();
-    setTimeout(updateProgress, 100);
-    setTimeout(updateProgress, 500);
-    window.addEventListener('load', updateProgress);
-    
-    // Also update after images load
-    const images = track.querySelectorAll('img');
-    images.forEach(img => {
-      if (img.complete) {
-        updateProgress();
-      } else {
-        img.addEventListener('load', updateProgress);
-      }
-    });
-
-    // --- Buttons ---
-    prevBtn.addEventListener('click', () => {
-      const firstCard = track.querySelector('.usc-card');
-      if (!firstCard) return;
-      const cardWidth = firstCard.offsetWidth;
-      const gap = parseInt(getComputedStyle(track).gap) || 24;
-      track.scrollBy({ left: -(cardWidth + gap), behavior: 'smooth' });
-    });
-
-    nextBtn.addEventListener('click', () => {
-      const firstCard = track.querySelector('.usc-card');
-      if (!firstCard) return;
-      const cardWidth = firstCard.offsetWidth;
-      const gap = parseInt(getComputedStyle(track).gap) || 24;
-      track.scrollBy({ left: cardWidth + gap, behavior: 'smooth' });
-    });
-
-    // --- Individual Modal Logic ---
+    // --- Modal Logic ---
     const cards = track.querySelectorAll('.usc-card');
     cards.forEach(card => {
       card.addEventListener('click', (e) => {
-        if (dragDistance > 10) return;
+        // Prevent opening if dragging occurred (simple check)
+        if (track.classList.contains('is-dragging')) return;
         
         const modalId = card.dataset.modalId;
         const modal = document.getElementById(modalId);
-        
         if (modal) {
           modal.classList.add('is-open');
           document.body.style.overflow = 'hidden';
@@ -753,7 +746,6 @@
       });
     });
 
-    // Close buttons
     const closeButtons = document.querySelectorAll('[data-close-modal]');
     closeButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -766,7 +758,6 @@
       });
     });
 
-    // Close on backdrop click
     const modals = document.querySelectorAll('.usc-modal');
     modals.forEach(modal => {
       modal.addEventListener('click', (e) => {
@@ -777,7 +768,6 @@
       });
     });
 
-    // Close on Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         modals.forEach(modal => {
@@ -1039,7 +1029,7 @@
           "type": "richtext",
           "id": "modal_description",
           "label": "Full Description",
-          "default": "<p>Detailed description of this service goes here. Explain the benefits and what makes it unique.</p>"
+          "default": "<p>Detailed description of this service goes here.</p>"
         },
         {
           "type": "header",
@@ -1184,6 +1174,342 @@
           "type": "richtext",
           "id": "service_6_html",
           "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 7"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_7_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_7_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_7_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_7_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 8"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_8_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_8_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_8_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_8_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 9"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_9_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_9_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_9_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_9_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 10"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_10_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_10_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_10_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_10_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 11"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_11_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_11_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_11_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_11_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 12"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_12_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_12_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_12_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_12_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 13"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_13_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_13_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_13_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_13_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 14"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_14_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_14_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_14_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_14_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 15"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_15_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_15_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_15_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_15_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 16"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_16_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_16_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_16_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_16_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 17"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_17_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_17_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_17_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_17_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 18"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_18_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_18_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_18_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_18_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 19"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_19_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_19_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_19_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_19_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 20"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_20_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_20_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_20_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_20_html",
+          "label": "Description / HTML"
         }
       ]
     }
@@ -1195,29 +1521,121 @@
         {
           "type": "service",
           "settings": {
-            "title": "Digital Marketing",
-            "subcopy": "Data-driven campaigns that scale"
+            "title": "1️⃣ PERFORMANCE ENGINE",
+            "subcopy": "“Your growth engine on autopilot.”",
+            "modal_description": "<p>Everything related to performance marketing, demand gen & revenue systems.</p>",
+            "service_1_name": "Meta Ads (FB + IG)",
+            "service_2_name": "Google Ads",
+            "service_3_name": "Search",
+            "service_4_name": "Performance Max",
+            "service_5_name": "YouTube",
+            "service_6_name": "Amazon Advertising",
+            "service_7_name": "Flipkart / Marketplace Ads",
+            "service_8_name": "TikTok / Snap / Pinterest Ads",
+            "service_9_name": "Lead Generation Funnels",
+            "service_10_name": "D2C Performance Ads",
+            "service_11_name": "E-commerce Scaling",
+            "service_12_name": "Quick Commerce Ads",
+            "service_13_name": "Zepto",
+            "service_14_name": "Blinkit",
+            "service_15_name": "Instamart",
+            "service_16_name": "Retention Setup",
+            "service_17_name": "Email Marketing",
+            "service_18_name": "SMS Automations",
+            "service_19_name": "WhatsApp Flows",
+            "service_20_name": "CRO (Conversion Rate Optimization)"
           }
         },
         {
           "type": "service",
           "settings": {
-            "title": "Brand Strategy",
-            "subcopy": "Define your brand identity"
+            "title": "2️⃣ DATA & TECH ENGINE",
+            "subcopy": "“The silent infrastructure that scales everything.”",
+            "service_1_name": "Custom Dashboards",
+            "service_2_name": "BigQuery",
+            "service_3_name": "Looker Studio",
+            "service_4_name": "Meta / Google Pipelines",
+            "service_5_name": "Data Warehousing",
+            "service_6_name": "Data Hygiene & Normalization",
+            "service_7_name": "Marketing Mix Modeling (MMM)",
+            "service_8_name": "Attribution Modeling",
+            "service_9_name": "Omni-channel Data Layer Setup",
+            "service_10_name": "Pixel + GTM Implementation",
+            "service_11_name": "Shopify Development",
+            "service_12_name": "Custom Shopify 2.0 Sections",
+            "service_13_name": "Automation Systems",
+            "service_14_name": "Workflows",
+            "service_15_name": "Integrations",
+            "service_16_name": "Multi-source ingestion",
+            "service_17_name": "API Integrations",
+            "service_18_name": "CRM Setup & Automation",
+            "service_19_name": "Tracking Infrastructure",
+            "service_20_name": "Server-side tracking"
           }
         },
         {
           "type": "service",
           "settings": {
-            "title": "Web Development",
-            "subcopy": "High-performance platforms"
+            "title": "3️⃣ BRAND ENGINE",
+            "subcopy": "“Emotion, identity, perception, everything your audience feels.”",
+            "service_1_name": "Brand Strategy",
+            "service_2_name": "Brand Identity Systems",
+            "service_3_name": "Logo, Colors, Typography",
+            "service_4_name": "Visual Language Development",
+            "service_5_name": "Packaging Design",
+            "service_6_name": "Brand Guidelines",
+            "service_7_name": "Messaging Framework",
+            "service_8_name": "Positioning & Category Maps",
+            "service_9_name": "GTM Strategy",
+            "service_10_name": "Communication Design Systems",
+            "service_11_name": "Website Brand Refresh",
+            "service_12_name": "Social Media Identity",
+            "service_13_name": "Photography Direction",
+            "service_14_name": "Motion Brand Language",
+            "service_15_name": "Story Architecture for campaigns"
           }
         },
         {
           "type": "service",
           "settings": {
-            "title": "Content Creation",
-            "subcopy": "Stories that resonate"
+            "title": "4️⃣ CREATIVE LAB ENGINE",
+            "subcopy": "“Ideas, production, content—at speed and at scale.”",
+            "service_1_name": "Ad Creatives (Performance-first)",
+            "service_2_name": "Full Funnel Creative Systems",
+            "service_3_name": "UGC Production",
+            "service_4_name": "Studio Shoots",
+            "service_5_name": "Product Shoots",
+            "service_6_name": "Model Shoots",
+            "service_7_name": "Founder Videos",
+            "service_8_name": "Scriptwriting",
+            "service_9_name": "Reels & Short-form Content",
+            "service_10_name": "3D/CGI Product Animation",
+            "service_11_name": "Landing Page Creative",
+            "service_12_name": "Organic Social Content",
+            "service_13_name": "Motion Graphics",
+            "service_14_name": "Video Editing Pipelines",
+            "service_15_name": "AI-assisted Creative Production"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "5️⃣ STRATEGY & AI ENGINE",
+            "subcopy": "“Decision systems, intelligence, acceleration.”",
+            "service_1_name": "AI Consulting & Deployment",
+            "service_2_name": "AI Workflow Automation",
+            "service_3_name": "AI Content Generation Systems",
+            "service_4_name": "Creative AI Pipelines",
+            "service_5_name": "AI Agents for Marketing",
+            "service_6_name": "Process Automation",
+            "service_7_name": "Predictive Analytics",
+            "service_8_name": "Strategic Growth Roadmaps",
+            "service_9_name": "Category Creation Strategy",
+            "service_10_name": "GTM Maps & Playbooks",
+            "service_11_name": "Performance Audit & Growth Strategy",
+            "service_12_name": "90-Day Growth Blueprints",
+            "service_13_name": "Founder Advisory Sessions",
+            "service_14_name": "Pricing, Positioning, Perception Strategy"
           }
         }
       ]
