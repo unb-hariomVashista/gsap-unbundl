@@ -217,13 +217,14 @@
     align-items: center;
     gap: 1rem;
     margin: 2rem auto 0 auto;
-    justify-content: center;
-    width: 40%; /* Mobile: 40% */
+    justify-content: flex-end; /* Align to right */
+    width: 90%; /* Wider container to align with track */
+    max-width: 1400px; /* Match max-width if needed */
   }
   
   @media (min-width: 768px) {
     .usc-controls {
-      width: 20%; /* Desktop: 20% */
+      width: 92%; /* Desktop alignment */
     }
   }
 
@@ -257,26 +258,7 @@
     cursor: not-allowed;
   }
 
-  .usc-progress {
-    flex: 1;
-    height: 4px;
-    background: {{ section.settings.progress_track | default: '#E0E0E0' }};
-    position: relative;
-    overflow: hidden;
-    border-radius: 2px;
-  }
 
-  .usc-progress-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    right: auto;
-    height: 100%;
-    width: 60%; /* Default 60% prefilled */
-    background: {{ section.settings.progress_fill | default: '#00C853' }} !important;
-    z-index: 2;
-  }
 
   /* --- Overlay Modal --- */
   .usc-modal {
@@ -548,9 +530,7 @@
     </svg>
   </button>
   
-  <div class="usc-progress">
-    <div class="usc-progress-bar" id="Bar-{{ section.id }}"></div>
-  </div>
+
 
   <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -642,43 +622,35 @@
     const track = document.getElementById(`Track-${sectionId}`);
     const prevBtn = document.getElementById(`Prev-${sectionId}`);
     const nextBtn = document.getElementById(`Next-${sectionId}`);
-    const bar = document.getElementById(`Bar-${sectionId}`);
 
-    if (!track || !prevBtn || !nextBtn || !bar) return;
+    if (!track || !prevBtn || !nextBtn) return;
 
-    // --- Clean Progress Bar Logic ---
-    function updateProgress() {
+    // --- Button State Logic ---
+    function updateButtons() {
       const maxScroll = track.scrollWidth - track.clientWidth;
-      // console.log('Progress Debug:', { scrollLeft: track.scrollLeft, maxScroll, clientWidth: track.clientWidth, scrollWidth: track.scrollWidth });
       
       if (maxScroll <= 1) {
-        bar.style.width = '100%';
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         return;
       }
-      
-      const scrollPercent = Math.max(0, Math.min(100, (track.scrollLeft / maxScroll) * 100));
-      const displayPercent = 60 + (scrollPercent * 0.4);
-      
-      bar.style.width = `${displayPercent}%`;
       
       prevBtn.disabled = track.scrollLeft <= 5;
       nextBtn.disabled = track.scrollLeft >= maxScroll - 5;
     }
 
     // --- Event Listeners ---
-    track.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
     
     // Initial update
-    updateProgress();
+    updateButtons();
     // Update after images load to ensure scrollWidth is correct
-    window.addEventListener('load', updateProgress);
+    window.addEventListener('load', updateButtons);
     const images = track.querySelectorAll('img');
     images.forEach(img => {
-      if (img.complete) updateProgress();
-      else img.addEventListener('load', updateProgress);
+      if (img.complete) updateButtons();
+      else img.addEventListener('load', updateButtons);
     });
 
     // --- Button Navigation ---
