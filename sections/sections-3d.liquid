@@ -597,16 +597,11 @@
                   <div class="usc-service-item">
                 {% endif %}
                 
-                  <div class="usc-service-item__icon">
-                    {% if icon != blank %}
+                  {% if icon != blank %}
+                    <div class="usc-service-item__icon">
                       {{ icon | image_url: width: 96 | image_tag }}
-                    {% else %}
-                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="M12 6v6l4 2"/>
-                      </svg>
-                    {% endif %}
-                  </div>
+                    </div>
+                  {% endif %}
                   
                   <div class="usc-service-item__content">
                     <h4>{{ name }}</h4>
@@ -652,22 +647,20 @@
 
     // --- Clean Progress Bar Logic ---
     function updateProgress() {
-      // Calculate max scrollable distance
       const maxScroll = track.scrollWidth - track.clientWidth;
       
-      // Prevent division by zero if content fits perfectly
-      const denom = Math.max(1, maxScroll);
+      if (maxScroll <= 1) {
+        bar.style.width = '100%';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
       
-      // Calculate percentage (0 to 100) based on scroll position
-      const scrollPercent = Math.max(0, Math.min(100, (track.scrollLeft / denom) * 100));
-      
-      // Map 0-100% scroll to 60-100% visual width
-      // Formula: 60 + (scrollPercent * 0.4)
+      const scrollPercent = Math.max(0, Math.min(100, (track.scrollLeft / maxScroll) * 100));
       const displayPercent = 60 + (scrollPercent * 0.4);
       
       bar.style.width = `${displayPercent}%`;
       
-      // Update button states
       prevBtn.disabled = track.scrollLeft <= 5;
       nextBtn.disabled = track.scrollLeft >= maxScroll - 5;
     }
