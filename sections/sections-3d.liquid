@@ -446,7 +446,8 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 1rem;
-    border-radius: 8px;
+    font-size: 1rem;
+    border-radius: 0px; /* Sharpened corners */
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -648,6 +649,7 @@
     // --- Clean Progress Bar Logic ---
     function updateProgress() {
       const maxScroll = track.scrollWidth - track.clientWidth;
+      // console.log('Progress Debug:', { scrollLeft: track.scrollLeft, maxScroll, clientWidth: track.clientWidth, scrollWidth: track.scrollWidth });
       
       if (maxScroll <= 1) {
         bar.style.width = '100%';
