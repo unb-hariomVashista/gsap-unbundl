@@ -926,30 +926,6 @@
     },
     "lead_capture_CxkEDm": {
       "type": "lead-capture",
-      "blocks": {
-        "mini_EQVGat": {
-          "type": "mini",
-          "settings": {
-            "title": "Want to work with us?",
-            "body": "Tell us about your goals and we’ll suggest the best next step.",
-            "cta_text": "Contact us",
-            "cta_link": ""
-          }
-        },
-        "mini_DzJPAT": {
-          "type": "mini",
-          "settings": {
-            "title": "Want to work with us?",
-            "body": "Tell us about your goals and we’ll suggest the best next step.",
-            "cta_text": "Contact us",
-            "cta_link": ""
-          }
-        }
-      },
-      "block_order": [
-        "mini_EQVGat",
-        "mini_DzJPAT"
-      ],
       "name": "Lead Capture",
       "settings": {
         "bg": "#0B0E1C",
@@ -961,15 +937,15 @@
         "border": "rgba(255,255,255,0.2)",
         "pad_t": 96,
         "pad_b": 96,
-        "radius": 14,
-        "left_inset_desktop": 120,
+        "radius": 0,
+        "left_inset_desktop": 80,
         "grid_split_desktop": 6,
         "eyebrow": "GET IN TOUCH",
         "heading": "Let’s build something legendary",
         "body_html": "<p>Share a few details and our team will reach out fast.</p>",
         "cta_text": "Request a callback",
         "submit_text": "Request a callback",
-        "btn_bg": "#2146FF",
+        "btn_bg": "#2146ff",
         "btn_text": "#FFFFFF",
         "btn_bg_hover": "#1B37C9",
         "btn_text_hover": "#FFFFFF",
