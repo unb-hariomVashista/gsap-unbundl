@@ -924,18 +924,67 @@
         "r_txt": "<p>Our services start from ₹25000 + taxes</p>"
       }
     },
-    "unbundl_form_pkCBXG": {
-      "type": "unbundl-form",
-      "custom_css": [
-        "@media (max-width: 768px) {#unbundl-from {margin-bottom: 20rem; }}",
-        "@media (max-width: 390px) {.heading-container {background-size: contain; } .form-container {top: 35rem; } #unbundl-from {margin-bottom: 15rem; }}"
+    "lead_capture_CxkEDm": {
+      "type": "lead-capture",
+      "blocks": {
+        "mini_EQVGat": {
+          "type": "mini",
+          "settings": {
+            "title": "Want to work with us?",
+            "body": "Tell us about your goals and we’ll suggest the best next step.",
+            "cta_text": "Contact us",
+            "cta_link": ""
+          }
+        },
+        "mini_DzJPAT": {
+          "type": "mini",
+          "settings": {
+            "title": "Want to work with us?",
+            "body": "Tell us about your goals and we’ll suggest the best next step.",
+            "cta_text": "Contact us",
+            "cta_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "mini_EQVGat",
+        "mini_DzJPAT"
       ],
+      "name": "Lead Capture",
       "settings": {
-        "title": "",
-        "subtitle": "Make the 1st move and leave the rest to us",
-        "background": "shopify://shop_images/Frame_427318416_1.png",
-        "mob-background": "shopify://shop_images/Frame_427318306_1_8ce6cb0d-195f-4f0e-9b5c-2755096b9544.png",
-        "form-margin": -27
+        "bg": "#0B0E1C",
+        "text": "#FFFFFF",
+        "muted": "#B8C0CC",
+        "accent": "#2146FF",
+        "use_theme_button_color": true,
+        "surface": "rgba(255,255,255,0.05)",
+        "border": "rgba(255,255,255,0.2)",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_bg": "#2146FF",
+        "btn_text": "#FFFFFF",
+        "btn_bg_hover": "#1B37C9",
+        "btn_text_hover": "#FFFFFF",
+        "cta_style": "primary",
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "btn_radius": 4,
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day."
       }
     }
   },
@@ -949,6 +998,6 @@
     "real_work_impact_section_WhxNka",
     "case_study_grid_ApjLQw",
     "custom_work_with_RUCEwC",
-    "unbundl_form_pkCBXG"
+    "lead_capture_CxkEDm"
   ]
 }
