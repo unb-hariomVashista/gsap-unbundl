@@ -349,7 +349,8 @@
       "type": "number_speak_section_2",
       "custom_css": [
         ".image-button {display: none;}",
-        ".num_speak_container .counter h5 {text-align: center;}"
+        ".num_speak_container .counter h5 {text-align: center;}",
+        "@media screen and (max-width: 640px) {.num_speak_container {padding: 8rem 0; }}"
       ],
       "name": "Number Speak Section 2",
       "settings": {
