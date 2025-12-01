@@ -1,0 +1,1646 @@
+{% comment %}
+  Unbundl — Ultimate Service Carousel (Rewritten)
+  - Individual overlays per card with up to 20 sub-services
+  - Robust progress bar (60% -> 100%)
+  - Clean styling and solid blue CTA (Starlings Hero Style)
+{% endcomment %}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    /* --- Colors --- */
+    --bg-color: {{ section.settings.bg_color }};
+    --text-color: {{ section.settings.text_color }};
+    --card-bg: {{ section.settings.card_bg }};
+    --card-hover-bg: {{ section.settings.card_hover_bg }};
+    --card-hover-text: {{ section.settings.card_hover_text }};
+    
+    --arrow-icon: {{ section.settings.arrow_icon }};
+    --arrow-hover-icon: {{ section.settings.arrow_hover_icon }};
+
+    --progress-track: {{ section.settings.progress_track }};
+    --progress-fill: {{ section.settings.progress_fill }};
+
+    --overlay-hero-bg: {{ section.settings.overlay_hero_bg }};
+    --overlay-hero-text: {{ section.settings.overlay_hero_text }};
+
+    /* --- Typography --- */
+    --font-family: {{ section.settings.font_family.family }}, {{ section.settings.font_family.fallback_families }};
+    --eyebrow-weight: 600;
+    --title-weight: 700;
+    --title-size: {{ section.settings.title_size }}px;
+    --body-size: {{ section.settings.body_size }}px;
+    
+    /* --- Spacing --- */
+    --section-padding: {{ section.settings.section_padding }}px;
+    --card-padding: {{ section.settings.card_padding }}px;
+    --card-gap: {{ section.settings.card_gap }}px;
+
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding: var(--section-padding) 0;
+    font-family: var(--font-family);
+    overflow: hidden;
+  }
+
+  /* --- Section Header --- */
+  .usc-section-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 4rem auto;
+    padding: 0 2rem;
+  }
+
+  .usc-section-header__eyebrow {
+    font-size: 0.75rem;
+    font-weight: var(--eyebrow-weight);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--progress-fill);
+    margin: 0 0 1rem 0;
+    display: block;
+  }
+
+  .usc-section-header__title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: var(--title-weight);
+    line-height: 1.2;
+    margin: 0 0 1rem 0;
+    color: var(--text-color);
+    font-family: 'Mulish', sans-serif;
+  }
+
+  .usc-section-header__subtitle {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: rgba(0,0,0,0.6);
+    margin: 0;
+  }
+
+  /* --- Track --- */
+  .usc-track-wrapper {
+    padding-left: max(4vw, 2rem);
+    padding-right: 0;
+    overflow: hidden;
+  }
+
+  .usc-track {
+    display: flex;
+    gap: var(--card-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 2rem;
+    padding-right: 4vw;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    user-select: none;
+  }
+  .usc-track::-webkit-scrollbar { display: none; }
+  .usc-track.is-dragging { 
+    cursor: grabbing;
+    scroll-behavior: auto;
+  }
+
+  /* --- Card --- */
+  .usc-card {
+    flex: 0 0 {{ section.settings.card_width_mobile }}vw;
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(0,0,0,0.05);
+    scroll-snap-align: start;
+    cursor: pointer;
+  }
+
+  @media (min-width: 768px) {
+    .usc-card {
+      flex: 0 0 {{ section.settings.card_width_desktop }}vw;
+    }
+  }
+
+  /* Hover State */
+  .usc-card:hover {
+    background-color: var(--card-hover-bg);
+    color: var(--card-hover-text);
+    border-color: transparent;
+  }
+  
+  .usc-card:hover .usc-card__title,
+  .usc-card:hover .usc-card__body {
+    color: var(--card-hover-text);
+  }
+
+  .usc-card:hover .usc-card__arrow svg {
+    stroke: var(--card-hover-text);
+  }
+
+  /* Card Image */
+  .usc-card__media {
+    width: 100%;
+    height: {{ section.settings.image_height_mobile }}px;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+  
+  @media (min-width: 768px) {
+    .usc-card__media {
+      height: {{ section.settings.image_height_desktop }}px;
+    }
+  }
+  
+  .usc-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+    pointer-events: none;
+  }
+  
+  .usc-card:hover .usc-card__media img {
+    transform: scale(1.05);
+  }
+
+  /* Card Content */
+  .usc-card__content {
+    padding: var(--card-padding);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex-grow: 1;
+  }
+
+  .usc-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .usc-card__title {
+    font-size: var(--title-size);
+    font-weight: var(--title-weight);
+    margin: 0;
+    color: var(--text-color);
+    line-height: 1.1;
+    transition: color 0.3s ease;
+  }
+
+  .usc-card__arrow {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .usc-card__arrow svg {
+    width: 100%;
+    height: 100%;
+    stroke: var(--text-color);
+    transition: stroke 0.3s ease;
+  }
+
+  .usc-card__body {
+    font-size: var(--body-size);
+    line-height: 1.5;
+    color: rgba(0,0,0,0.7);
+    margin: 0;
+    transition: color 0.3s ease;
+  }
+
+  /* --- Controls --- */
+  .usc-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem auto 0 auto;
+    justify-content: center;
+    width: 40%; /* Mobile: 40% */
+  }
+  
+  @media (min-width: 768px) {
+    .usc-controls {
+      width: 20%; /* Desktop: 20% */
+    }
+  }
+
+  .usc-btn {
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    color: var(--arrow-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+  }
+
+  .usc-btn svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 2.5;
+  }
+
+  .usc-btn:hover:not(:disabled) {
+    color: var(--arrow-hover-icon);
+    transform: scale(1.2);
+  }
+  
+  .usc-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .usc-progress {
+    flex: 1;
+    height: 4px;
+    background: {{ section.settings.progress_track | default: '#E0E0E0' }};
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .usc-progress-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: auto;
+    height: 100%;
+    width: 60%; /* Default 60% prefilled */
+    background: {{ section.settings.progress_fill | default: '#00C853' }} !important;
+    z-index: 2;
+  }
+
+  /* --- Overlay Modal --- */
+  .usc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(3, 2, 19, 0.75);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .usc-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .usc-modal__content {
+    background: #FFFFFF;
+    width: 90%;
+    max-width: 1200px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(40px);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+  }
+  
+  .usc-modal.is-open .usc-modal__content {
+    transform: translateY(0);
+  }
+
+  .usc-modal__close {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    background: #030213;
+    color: #FFFFFF;
+    border: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+  .usc-modal__close:hover {
+    background: #0055FF;
+  }
+
+  .usc-modal__hero {
+    padding: 4rem;
+    background: var(--overlay-hero-bg);
+    text-align: center;
+  }
+
+  .usc-modal__title {
+    font-size: 3rem;
+    font-weight: 800;
+    margin: 0 0 1rem 0;
+    line-height: 1.1;
+    color: var(--overlay-hero-text);
+  }
+
+  .usc-modal__subtitle {
+    font-size: 1.25rem;
+    color: var(--overlay-hero-text);
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  .usc-modal__body {
+    padding: 3rem 4rem;
+  }
+
+  .usc-modal__description {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 2rem;
+  }
+
+  .usc-modal__services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .usc-service-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  
+  a.usc-service-item--link {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  
+  .usc-service-item:hover {
+    background: #f0f0f0;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .usc-service-item__icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .usc-service-item__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .usc-service-item__content h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #030213;
+  }
+  
+  .usc-service-item__content p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  .usc-modal__footer {
+    padding: 3rem 4rem;
+    background: #F5F5F5;
+    color: #030213;
+    text-align: center;
+  }
+
+  /* Solid Blue CTA Button (No Shadow) */
+  .usc-modal__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2.5rem;
+    background: #0055FF; /* Solid Blue */
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: none; /* Explicitly removed shadow */
+  }
+  
+  .usc-modal__cta:hover {
+    background: #0044CC; /* Darker blue on hover */
+    transform: translateY(-2px);
+    box-shadow: none;
+    filter: none;
+  }
+
+  /* --- Mobile Adjustments --- */
+  @media (max-width: 767px) {
+    .usc-section-header {
+      margin-bottom: 2rem;
+    }
+
+    .usc-track {
+      padding-bottom: 1rem;
+    }
+
+    .usc-controls {
+      margin-top: 1.5rem;
+    }
+
+    .usc-modal__hero {
+      padding: 2rem;
+    }
+
+    .usc-modal__title {
+      font-size: 2rem;
+    }
+
+    .usc-modal__body {
+      padding: 2rem 1.5rem;
+    }
+
+    .usc-modal__footer {
+      padding: 2rem 1.5rem;
+    }
+  }
+</style>
+
+<!-- Section Header -->
+<div class="usc-section-header">
+  {% if section.settings.section_eyebrow != blank %}
+    <span class="usc-section-header__eyebrow">{{ section.settings.section_eyebrow }}</span>
+  {% endif %}
+  {% if section.settings.section_title != blank %}
+    <h2 class="usc-section-header__title">{{ section.settings.section_title }}</h2>
+  {% endif %}
+  {% if section.settings.section_subtitle != blank %}
+    <p class="usc-section-header__subtitle">{{ section.settings.section_subtitle }}</p>
+  {% endif %}
+</div>
+
+<!-- Cards Track -->
+<div class="usc-track-wrapper">
+  <div class="usc-track" id="Track-{{ section.id }}">
+    {% for block in section.blocks %}
+      <article 
+        class="usc-card" 
+        data-card-index="{{ forloop.index0 }}"
+        data-modal-id="Modal-{{ section.id }}-{{ forloop.index0 }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="usc-card__media">
+          {% if block.settings.image != blank %}
+            {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy' }}
+          {% else %}
+            <div style="width:100%;height:100%;background:#eee;"></div>
+          {% endif %}
+        </div>
+        
+        <div class="usc-card__content">
+          <div class="usc-card__header">
+            <h3 class="usc-card__title">{{ block.settings.title }}</h3>
+            <div class="usc-card__arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </div>
+          <p class="usc-card__body">{{ block.settings.subcopy }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="usc-controls">
+  <button class="usc-btn" id="Prev-{{ section.id }}" aria-label="Previous">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 18l-6-6 6-6"/>
+    </svg>
+  </button>
+  
+  <div class="usc-progress">
+    <div class="usc-progress-bar" id="Bar-{{ section.id }}"></div>
+  </div>
+
+  <button class="usc-btn" id="Next-{{ section.id }}" aria-label="Next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18l6-6-6-6"/>
+    </svg>
+  </button>
+</div>
+
+<!-- Individual Modal Overlays for Each Card -->
+{% for block in section.blocks %}
+  {% if block.type == 'service' %}
+    <div class="usc-modal" id="Modal-{{ section.id }}-{{ forloop.index0 }}">
+      <div class="usc-modal__content">
+        <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
+        
+        <div class="usc-modal__hero">
+          <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
+          <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+        </div>
+
+        <div class="usc-modal__body">
+          {% if block.settings.modal_description != blank %}
+            <div class="usc-modal__description">
+              {{ block.settings.modal_description }}
+            </div>
+          {% endif %}
+
+          {%- comment -%} Display Overlay Service Items (Up to 20) {%- endcomment -%}
+          <div class="usc-modal__services">
+            {% for i in (1..20) %}
+              {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
+              {% capture name_key %}service_{{ i }}_name{% endcapture %}
+              {% capture link_key %}service_{{ i }}_link{% endcapture %}
+              {% capture html_key %}service_{{ i }}_html{% endcapture %}
+              
+              {% assign icon = block.settings[icon_key] %}
+              {% assign name = block.settings[name_key] %}
+              {% assign link = block.settings[link_key] %}
+              {% assign html_text = block.settings[html_key] %}
+
+              {% if name != blank or icon != blank %}
+                {% if link != blank %}
+                  <a href="{{ link }}" class="usc-service-item usc-service-item--link">
+                {% else %}
+                  <div class="usc-service-item">
+                {% endif %}
+                
+                  <div class="usc-service-item__icon">
+                    {% if icon != blank %}
+                      {{ icon | image_url: width: 96 | image_tag }}
+                    {% else %}
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                      </svg>
+                    {% endif %}
+                  </div>
+                  
+                  <div class="usc-service-item__content">
+                    <h4>{{ name }}</h4>
+                    {% if html_text != blank %}
+                      <div class="usc-service-item__description">{{ html_text }}</div>
+                    {% endif %}
+                  </div>
+                
+                {% if link != blank %}
+                  </a>
+                {% else %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="usc-modal__footer">
+          <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
+            {{ section.settings.cta_text }}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endfor %}
+
+
+<script>
+  (function() {
+    const sectionId = "{{ section.id }}";
+    const track = document.getElementById(`Track-${sectionId}`);
+    const prevBtn = document.getElementById(`Prev-${sectionId}`);
+    const nextBtn = document.getElementById(`Next-${sectionId}`);
+    const bar = document.getElementById(`Bar-${sectionId}`);
+
+    if (!track || !prevBtn || !nextBtn || !bar) return;
+
+    // --- Clean Progress Bar Logic ---
+    function updateProgress() {
+      // Calculate max scrollable distance
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      
+      // Prevent division by zero if content fits perfectly
+      const denom = Math.max(1, maxScroll);
+      
+      // Calculate percentage (0 to 100) based on scroll position
+      const scrollPercent = Math.max(0, Math.min(100, (track.scrollLeft / denom) * 100));
+      
+      // Map 0-100% scroll to 60-100% visual width
+      // Formula: 60 + (scrollPercent * 0.4)
+      const displayPercent = 60 + (scrollPercent * 0.4);
+      
+      bar.style.width = `${displayPercent}%`;
+      
+      // Update button states
+      prevBtn.disabled = track.scrollLeft <= 5;
+      nextBtn.disabled = track.scrollLeft >= maxScroll - 5;
+    }
+
+    // --- Event Listeners ---
+    track.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    
+    // Initial update
+    updateProgress();
+    // Update after images load to ensure scrollWidth is correct
+    window.addEventListener('load', updateProgress);
+    const images = track.querySelectorAll('img');
+    images.forEach(img => {
+      if (img.complete) updateProgress();
+      else img.addEventListener('load', updateProgress);
+    });
+
+    // --- Button Navigation ---
+    function scrollTrack(direction) {
+      const firstCard = track.querySelector('.usc-card');
+      if (!firstCard) return;
+      
+      const cardWidth = firstCard.offsetWidth;
+      const gap = parseInt(getComputedStyle(track).gap) || 24;
+      const step = cardWidth + gap;
+      
+      track.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    prevBtn.addEventListener('click', () => scrollTrack(-1));
+    nextBtn.addEventListener('click', () => scrollTrack(1));
+
+    // --- Mouse Drag Logic ---
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    track.addEventListener('mousedown', (e) => {
+      isDown = true;
+      track.classList.add('is-dragging');
+      startX = e.pageX - track.offsetLeft;
+      scrollLeft = track.scrollLeft;
+    });
+
+    track.addEventListener('mouseleave', () => {
+      isDown = false;
+      track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener('mouseup', () => {
+      isDown = false;
+      track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 2; // Scroll-fast
+      track.scrollLeft = scrollLeft - walk;
+    });
+
+    // --- Modal Logic ---
+    const cards = track.querySelectorAll('.usc-card');
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        // Prevent opening if dragging occurred (simple check)
+        if (track.classList.contains('is-dragging')) return;
+        
+        const modalId = card.dataset.modalId;
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    const closeButtons = document.querySelectorAll('[data-close-modal]');
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.dataset.closeModal;
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    const modals = document.querySelectorAll('.usc-modal');
+    modals.forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modals.forEach(modal => {
+          if (modal.classList.contains('is-open')) {
+            modal.classList.remove('is-open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+    });
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Ultimate Service Carousel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "section_eyebrow",
+      "label": "Eyebrow Text",
+      "default": "Our Services"
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "What We Do Best"
+    },
+    {
+      "type": "textarea",
+      "id": "section_subtitle",
+      "label": "Section Subtitle",
+      "default": "Explore our comprehensive range of services designed to elevate your brand"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_family",
+      "label": "Font Family",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Card Title Size (px)",
+      "min": 16,
+      "max": 64,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Card Body Size (px)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#F9F9F9"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_bg",
+      "label": "Card Hover Background",
+      "default": "#0055FF"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_text",
+      "label": "Card Hover Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon",
+      "label": "Arrow Icon",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_icon",
+      "label": "Arrow Hover Icon",
+      "default": "#0055FF"
+    },
+    {
+      "type": "color",
+      "id": "progress_track",
+      "label": "Progress Track",
+      "default": "#E0E0E0"
+    },
+    {
+      "type": "color",
+      "id": "progress_fill",
+      "label": "Progress Fill",
+      "default": "#00C853"
+    },
+    {
+      "type": "header",
+      "content": "Overlay Colors"
+    },
+    {
+      "type": "color",
+      "id": "overlay_hero_bg",
+      "label": "Overlay Hero Background",
+      "default": "#030213",
+      "info": "Choose a darker blue or your brand color"
+    },
+    {
+      "type": "color",
+      "id": "overlay_hero_text",
+      "label": "Overlay Hero Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section Vertical Padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "card_width_desktop",
+      "label": "Card Width Desktop (vw)",
+      "min": 20,
+      "max": 50,
+      "step": 1,
+      "default": 35,
+      "info": "Larger cards for desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Card Width Mobile (vw)",
+      "min": 60,
+      "max": 95,
+      "step": 1,
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card Inner Padding",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap Between Cards",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "label": "Image Height Desktop (px)",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "label": "Image Height Mobile (px)",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "default": 250
+    },
+    {
+      "type": "header",
+      "content": "CTA Button"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA Button Text",
+      "default": "Contact Unbundl"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Card Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Service Name"
+        },
+        {
+          "type": "text",
+          "id": "subcopy",
+          "label": "Subheading",
+          "default": "Short description."
+        },
+        {
+          "type": "header",
+          "content": "Overlay Content"
+        },
+        {
+          "type": "richtext",
+          "id": "modal_description",
+          "label": "Full Description",
+          "default": "<p>Detailed description of this service goes here.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_1_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_1_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_1_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_1_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_2_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_2_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_2_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_2_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_3_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_3_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_3_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_3_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_4_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_4_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_4_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_4_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 5"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_5_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_5_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_5_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_5_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 6"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_6_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_6_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_6_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_6_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 7"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_7_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_7_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_7_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_7_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 8"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_8_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_8_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_8_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_8_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 9"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_9_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_9_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_9_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_9_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 10"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_10_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_10_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_10_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_10_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 11"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_11_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_11_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_11_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_11_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 12"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_12_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_12_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_12_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_12_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 13"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_13_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_13_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_13_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_13_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 14"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_14_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_14_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_14_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_14_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 15"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_15_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_15_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_15_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_15_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 16"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_16_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_16_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_16_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_16_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 17"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_17_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_17_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_17_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_17_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 18"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_18_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_18_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_18_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_18_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 19"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_19_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_19_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_19_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_19_html",
+          "label": "Description / HTML"
+        },
+        {
+          "type": "header",
+          "content": "Sub-Service 20"
+        },
+        {
+          "type": "image_picker",
+          "id": "service_20_icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "service_20_name",
+          "label": "Name"
+        },
+        {
+          "type": "url",
+          "id": "service_20_link",
+          "label": "Link"
+        },
+        {
+          "type": "richtext",
+          "id": "service_20_html",
+          "label": "Description / HTML"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ultimate Service Carousel",
+      "blocks": [
+        {
+          "type": "service",
+          "settings": {
+            "title": "1️⃣ PERFORMANCE ENGINE",
+            "subcopy": "“Your growth engine on autopilot.”",
+            "modal_description": "<p>Everything related to performance marketing, demand gen & revenue systems.</p>",
+            "service_1_name": "Meta Ads (FB + IG)",
+            "service_2_name": "Google Ads",
+            "service_3_name": "Search",
+            "service_4_name": "Performance Max",
+            "service_5_name": "YouTube",
+            "service_6_name": "Amazon Advertising",
+            "service_7_name": "Flipkart / Marketplace Ads",
+            "service_8_name": "TikTok / Snap / Pinterest Ads",
+            "service_9_name": "Lead Generation Funnels",
+            "service_10_name": "D2C Performance Ads",
+            "service_11_name": "E-commerce Scaling",
+            "service_12_name": "Quick Commerce Ads",
+            "service_13_name": "Zepto",
+            "service_14_name": "Blinkit",
+            "service_15_name": "Instamart",
+            "service_16_name": "Retention Setup",
+            "service_17_name": "Email Marketing",
+            "service_18_name": "SMS Automations",
+            "service_19_name": "WhatsApp Flows",
+            "service_20_name": "CRO (Conversion Rate Optimization)"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "2️⃣ DATA & TECH ENGINE",
+            "subcopy": "“The silent infrastructure that scales everything.”",
+            "service_1_name": "Custom Dashboards",
+            "service_2_name": "BigQuery",
+            "service_3_name": "Looker Studio",
+            "service_4_name": "Meta / Google Pipelines",
+            "service_5_name": "Data Warehousing",
+            "service_6_name": "Data Hygiene & Normalization",
+            "service_7_name": "Marketing Mix Modeling (MMM)",
+            "service_8_name": "Attribution Modeling",
+            "service_9_name": "Omni-channel Data Layer Setup",
+            "service_10_name": "Pixel + GTM Implementation",
+            "service_11_name": "Shopify Development",
+            "service_12_name": "Custom Shopify 2.0 Sections",
+            "service_13_name": "Automation Systems",
+            "service_14_name": "Workflows",
+            "service_15_name": "Integrations",
+            "service_16_name": "Multi-source ingestion",
+            "service_17_name": "API Integrations",
+            "service_18_name": "CRM Setup & Automation",
+            "service_19_name": "Tracking Infrastructure",
+            "service_20_name": "Server-side tracking"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "3️⃣ BRAND ENGINE",
+            "subcopy": "“Emotion, identity, perception, everything your audience feels.”",
+            "service_1_name": "Brand Strategy",
+            "service_2_name": "Brand Identity Systems",
+            "service_3_name": "Logo, Colors, Typography",
+            "service_4_name": "Visual Language Development",
+            "service_5_name": "Packaging Design",
+            "service_6_name": "Brand Guidelines",
+            "service_7_name": "Messaging Framework",
+            "service_8_name": "Positioning & Category Maps",
+            "service_9_name": "GTM Strategy",
+            "service_10_name": "Communication Design Systems",
+            "service_11_name": "Website Brand Refresh",
+            "service_12_name": "Social Media Identity",
+            "service_13_name": "Photography Direction",
+            "service_14_name": "Motion Brand Language",
+            "service_15_name": "Story Architecture for campaigns"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "4️⃣ CREATIVE LAB ENGINE",
+            "subcopy": "“Ideas, production, content—at speed and at scale.”",
+            "service_1_name": "Ad Creatives (Performance-first)",
+            "service_2_name": "Full Funnel Creative Systems",
+            "service_3_name": "UGC Production",
+            "service_4_name": "Studio Shoots",
+            "service_5_name": "Product Shoots",
+            "service_6_name": "Model Shoots",
+            "service_7_name": "Founder Videos",
+            "service_8_name": "Scriptwriting",
+            "service_9_name": "Reels & Short-form Content",
+            "service_10_name": "3D/CGI Product Animation",
+            "service_11_name": "Landing Page Creative",
+            "service_12_name": "Organic Social Content",
+            "service_13_name": "Motion Graphics",
+            "service_14_name": "Video Editing Pipelines",
+            "service_15_name": "AI-assisted Creative Production"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "title": "5️⃣ STRATEGY & AI ENGINE",
+            "subcopy": "“Decision systems, intelligence, acceleration.”",
+            "service_1_name": "AI Consulting & Deployment",
+            "service_2_name": "AI Workflow Automation",
+            "service_3_name": "AI Content Generation Systems",
+            "service_4_name": "Creative AI Pipelines",
+            "service_5_name": "AI Agents for Marketing",
+            "service_6_name": "Process Automation",
+            "service_7_name": "Predictive Analytics",
+            "service_8_name": "Strategic Growth Roadmaps",
+            "service_9_name": "Category Creation Strategy",
+            "service_10_name": "GTM Maps & Playbooks",
+            "service_11_name": "Performance Audit & Growth Strategy",
+            "service_12_name": "90-Day Growth Blueprints",
+            "service_13_name": "Founder Advisory Sessions",
+            "service_14_name": "Pricing, Positioning, Perception Strategy"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

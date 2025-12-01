@@ -19,6 +19,7 @@
     },
     "service_banner_GNcGBX": {
       "type": "service-banner",
+      "disabled": true,
       "settings": {
         "img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner.value }}",
         "mob-img": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_mob.value }}",
@@ -27,6 +28,313 @@
         "title": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_title.value }}",
         "url": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_link.value }}",
         "btn-text": "{{ page.metafields.custom.best_shopify_agency.value.main_banner_button_text.value }}"
+      }
+    },
+    "services_main_section_UtaKDd": {
+      "type": "services-main-section",
+      "name": "Services Main Section",
+      "settings": {
+        "banner_image": "shopify://shop_images/Banner_new.png",
+        "banner_image_mob": "shopify://shop_images/Banner_Mob_12da884e-7265-4e95-a411-33617b90b672.png",
+        "top_heading": "As a leading Shopify Agency in Delhi NCR, we create custom, high-performing Shopify stores for B2B and D2C brands",
+        "main_heading": "Unbundl is Your",
+        "left_heading": "Shopify",
+        "highlight_1": "Expert",
+        "highlight_1_color": "yellow",
+        "highlight_2": "Architect",
+        "highlight_2_color": "red",
+        "highlight_3": "Developer",
+        "highlight_3_color": "green",
+        "highlight_4": "Designer",
+        "highlight_4_color": "blue",
+        "button_1_text": "Get Free Website Audit",
+        "button_1_link": "https://unbundl.com/pages/contact",
+        "button_2_text": "",
+        "button_2_link": ""
+      }
+    },
+    "services_trust_logo_UJ7iLh": {
+      "type": "services-trust-logo",
+      "blocks": {
+        "logo_wzkykh": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_588.png"
+          }
+        },
+        "logo_RjFqPW": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Group_1321314155.png"
+          }
+        },
+        "logo_terK7W": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_587.png"
+          }
+        },
+        "logo_iifAtf": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_2147224356.png"
+          }
+        },
+        "logo_XYRT4J": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_591.png"
+          }
+        },
+        "logo_BtPbze": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_584.png"
+          }
+        },
+        "logo_eyg3tb": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_588.png"
+          }
+        },
+        "logo_FmtPTF": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Group_1321314155.png"
+          }
+        },
+        "logo_rRGxE6": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_587.png"
+          }
+        },
+        "logo_rrdijT": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_2147224356.png"
+          }
+        },
+        "logo_i7f3qX": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_591.png"
+          }
+        },
+        "logo_7FVmHY": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/image_584.png"
+          }
+        }
+      },
+      "block_order": [
+        "logo_wzkykh",
+        "logo_RjFqPW",
+        "logo_terK7W",
+        "logo_iifAtf",
+        "logo_XYRT4J",
+        "logo_BtPbze",
+        "logo_eyg3tb",
+        "logo_FmtPTF",
+        "logo_rRGxE6",
+        "logo_rrdijT",
+        "logo_i7f3qX",
+        "logo_7FVmHY"
+      ],
+      "name": "Services Trust Logo",
+      "settings": {
+        "speed": 50,
+        "heading": "Trusted by top innovators",
+        "clutch_logo": "shopify://shop_images/clu.png",
+        "designrush_logo": "shopify://shop_images/Top_Shopify_Designers_And_Developers_97b6815e-1b2a-44c0-a1a8-8d73b9236e87.png",
+        "google_logo": "shopify://shop_images/go.png"
+      }
+    },
+    "number_speak_section_dev_PLkHNN": {
+      "type": "number_speak_section_dev",
+      "name": "Number Speak Section Dev",
+      "settings": {
+        "title": "Numbers speak louder than words",
+        "subtitle": "Unbundl is a Shopify website development company and Shopify partner, specializing in building and growing D2C and B2B businesses.",
+        "num1": "11",
+        "title1": "Years of experience as a Shopify website development company and Shopify partner",
+        "num2": "100",
+        "title2": "Shopify websites developed by Unbundl",
+        "num3": "10",
+        "title3": "Categories served include beauty, fashion, home, and many more.",
+        "btn_txt": "View Our Shopify Development Work",
+        "btn_link": "https://unbundl.com/pages/digital-marketing-case-studies"
+      }
+    },
+    "our_service_accordion_6tf3gL": {
+      "type": "our-service-accordion",
+      "blocks": {
+        "accordion_item_XzEznc": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Consulting",
+            "content": "<p> Our e-commerce consulting guides platform choice, timelines, and project planning for smooth, goal-aligned Shopify development.</p>"
+          }
+        },
+        "accordion_item_Nd8yra": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "UI/UX",
+            "content": "<p>Our Shopify UI/UX designs are intuitive, mobile-friendly, and conversion-focused, creating an engaging experience that retains customers.</p>"
+          }
+        },
+        "accordion_item_eVJBC4": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Custom Shopify Development",
+            "content": "<p>We build custom Shopify features, apps, and integrations to optimise your store’s performance and growth.</p>"
+          }
+        },
+        "accordion_item_Dhb3pq": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Shopify Migrations",
+            "content": "<p>Seamless Shopify migrations from platforms like WooCommerce or Magento with zero downtime and secure data transfer.</p>"
+          }
+        },
+        "accordion_item_icRWVg": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Shopify Optimisation",
+            "content": "<p>We optimise Shopify stores for SEO, speed, and conversions to boost organic traffic and online visibility.</p>"
+          }
+        },
+        "accordion_item_aDefVh": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Shopify Support",
+            "content": "<p>Reliable Shopify support for updates, bug fixes, security, and performance, keeping your store running smoothly.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_XzEznc",
+        "accordion_item_Nd8yra",
+        "accordion_item_eVJBC4",
+        "accordion_item_Dhb3pq",
+        "accordion_item_icRWVg",
+        "accordion_item_aDefVh"
+      ],
+      "settings": {
+        "blue-title": "",
+        "title": "Our Services",
+        "subtitle": "<p>Unlike traditional web design firms that excel in either design or development often asking you to compromise on one, <strong>Unbundl</strong> stands out as a leading Shopify development company in India, delivering the best of both worlds.</p><p>As a full-service <strong>Shopify development agency</strong>, we are dedicated to crafting bold, original visions for your brand and online presence. From stunning aesthetics to seamless functionality, we bring your ideas to life with unmatched creativity and technical expertise. Whether you’re seeking a trusted Shopify website development company or competitive Shopify website development costs in Delhi/NCR, Unbundl offers comprehensive solutions to elevate your online platform.</p>",
+        "button_text": "",
+        "button_link": ""
+      }
+    },
+    "client_logo_section_LbUYqa": {
+      "type": "client-logo-section",
+      "blocks": {
+        "logo_tCE6XL": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/faber_b73272ac-ade7-4b1c-8145-8a2afe2b374c.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_fLx9aH": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/hands_9aad6ff4-f861-4ec6-a66b-c1a4b5c15933.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_M6p8DB": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/includ.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_hwY9QX": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/muscle-mind.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_YHKhV7": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/et.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_eMzbiQ": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/mobiboost.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_Yqi7i4": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/wops.webp",
+            "logo-alt": ""
+          }
+        },
+        "logo_MyQdF9": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_3.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_cNnTta": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Group_17_1.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_mDqXxe": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Mask_group_2_cb9af119-7646-4f4e-957d-196b2f7510ca.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_7kcLpk": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/Astriscience_0370c62f-137a-4b18-8eec-7fa0f4c14e6e.png",
+            "logo-alt": ""
+          }
+        },
+        "logo_GJpYkf": {
+          "type": "Logo",
+          "settings": {
+            "logo": "shopify://shop_images/flexify.webp",
+            "logo-alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "logo_tCE6XL",
+        "logo_fLx9aH",
+        "logo_M6p8DB",
+        "logo_hwY9QX",
+        "logo_YHKhV7",
+        "logo_eMzbiQ",
+        "logo_Yqi7i4",
+        "logo_MyQdF9",
+        "logo_cNnTta",
+        "logo_mDqXxe",
+        "logo_7kcLpk",
+        "logo_GJpYkf"
+      ],
+      "name": "Client Logo Section",
+      "settings": {
+        "heading": ""
       }
     },
     "marquee_animation_Mn7rB8": {
@@ -99,6 +407,7 @@
         "slide_9aeRnH",
         "slide_9r9kJM"
       ],
+      "disabled": true,
       "settings": {}
     },
     "servicing_img_with_txt_igkTqG": {
@@ -793,6 +1102,11 @@
   "order": [
     "main",
     "service_banner_GNcGBX",
+    "services_main_section_UtaKDd",
+    "services_trust_logo_UJ7iLh",
+    "number_speak_section_dev_PLkHNN",
+    "our_service_accordion_6tf3gL",
+    "client_logo_section_LbUYqa",
     "marquee_animation_Mn7rB8",
     "servicing_img_with_txt_igkTqG",
     "capability_section_a6riar",

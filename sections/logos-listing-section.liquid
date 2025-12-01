@@ -640,7 +640,7 @@
     <div class="container-parent">
       <div class="container">
         <div class="category-container">
-
+          <h1 style="color: white; font-weight: 700; font-size: 24px; margin-top: 0;">Digital Marketing Success Stories</h1>
           <button class="select-services-input" id="select-services-btn">
             <p>Select Services</p>
             <svg width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1229,6 +1229,32 @@
     initializeCategoryCounts(); 
 
     desktopTabButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const selectedCategory = button.getAttribute('data-tab');
+
+    // ALWAYS single select
+    desktopTabButtons.forEach(btn => btn.classList.remove('active'));
+    button.classList.add('active');
+
+    // FILTER LOGIC
+    if (selectedCategory === 'all') {
+      desktopCaseStudies.forEach(card => card.style.display = 'block');
+      return;
+    }
+
+    desktopCaseStudies.forEach(card => {
+      const cats = (card.dataset.category || '')
+        .split(',')
+        .map(c => c.trim());
+
+      card.style.display = cats.includes(selectedCategory)
+        ? 'block'
+        : 'none';
+    });
+  });
+});
+
+    {% comment %} desktopTabButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const clickedCategory = button.getAttribute('data-tab');  
         // If this is the "all" button, toggle it exclusively
@@ -1267,7 +1293,7 @@
           card.style.display = isMatch ? 'block' : 'none';
         });
       });
-    });
+    }); {% endcomment %}
   </script>
 
     {% schema %}

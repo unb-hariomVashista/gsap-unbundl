@@ -1,0 +1,723 @@
+{% comment %}
+  ═══════════════════════════════════════════════════════════════════════
+  STARLINGS HERO - Cloud Flock Effect with Hero Text
+  ═══════════════════════════════════════════════════════════════════════
+  - Pure flock simulation background
+  - Hero text with CTA
+  - No marquee cards
+{% endcomment %}
+
+{% liquid
+  assign neon_1 = section.settings.neon_color_1 | default: '#0f172a'
+  assign neon_2 = section.settings.neon_color_2 | default: '#1e293b'
+  assign neon_3 = section.settings.neon_color_3 | default: '#334155'
+  
+  assign pt = section.settings.padding_top | default: 120
+  assign pb = section.settings.padding_bottom | default: 120
+  assign max_w = section.settings.content_max_width | default: 1200
+  
+  assign h_d = section.settings.heading_size_desktop | default: 72
+  assign h_m = section.settings.heading_size_mobile | default: 40
+  assign p_s = section.settings.subcopy_size | default: 18
+%}
+
+<section id="starlings-hero-{{ section.id }}" class="starlings-hero-section"
+  style="
+    --neon-1: {{ neon_1 }};
+    --neon-2: {{ neon_2 }};
+    --neon-3: {{ neon_3 }};
+    --pt: {{ pt }}px;
+    --pb: {{ pb }}px;
+    --max-w: {{ max_w }}px;
+    --h-size-d: {{ h_d }}px;
+    --h-size-m: {{ h_m }}px;
+    --p-size: {{ p_s }}px;
+    --bird-density: {{ section.settings.bird_density | default: 1.0 }};
+  ">
+  
+  <div class="starlings-sky">
+    <canvas id="canvas-{{ section.id }}"></canvas>
+    <div class="sky-overlay">
+      <div class="starlings-content">
+    <div class="hero-text-wrapper" style="
+      text-align: {{ section.settings.text_alignment }};
+    ">
+      {% if section.settings.pretitle != blank %}
+        <span class="hero-pretitle" style="color: {{ section.settings.pretitle_color }}">
+          {{ section.settings.pretitle }}
+        </span>
+      {% endif %}
+      
+      <h1 class="hero-heading" style="color: {{ section.settings.heading_color }}">
+        {{ section.settings.heading | default: "Your Brand's Growth Team for Media, Creative & Technology" }}
+      </h1>
+      
+      {% if section.settings.subcopy != blank %}
+        <div class="hero-subcopy" style="color: {{ section.settings.subcopy_color }}">
+          {{ section.settings.subcopy }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.cta_label != blank %}
+        <a href="{{ section.settings.cta_link | default: '#' }}" class="hero-cta" style="
+          background: {{ section.settings.cta_bg_color }};
+          color: {{ section.settings.cta_text_color }};
+          border-radius: {{ section.settings.cta_radius }}px;
+        ">
+          {{ section.settings.cta_label }}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+    </div>
+  </div>
+
+  
+</section>
+
+<style>
+  @keyframes neonFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .starlings-hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 600px;
+    max-height: 720px;
+    height: 720px;
+    background: linear-gradient(-45deg, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-1));
+    background-size: 400% 400%;
+    animation: neonFlow 20s ease infinite;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .starlings-hero-section {
+      height: 600px;
+      max-height: 600px;
+      min-height: 500px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .starlings-hero-section {
+      height: 500px;
+      max-height: 500px;
+      min-height: 450px;
+    }
+  }
+
+  .starlings-sky {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .starlings-sky canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sky-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 100%);
+    pointer-events: none;
+    padding-top: 200px;
+  }
+
+  .starlings-content {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: var(--pt) 2rem var(--pb);
+  }
+
+  .hero-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .hero-pretitle {
+    display: block;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .hero-heading {
+    font-size: clamp(var(--h-size-m), 5vw, var(--h-size-d));
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+    letter-spacing: -0.02em;
+    max-width: 1000px;
+  }
+
+  .hero-subcopy {
+    font-size: clamp(1rem, 1.5vw, var(--p-size));
+    line-height: 1.6;
+    max-width: 700px;
+    opacity: 0.9;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    margin-top: 1rem;
+  }
+
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    filter: brightness(1.1);
+  }
+
+  .hero-cta svg {
+    transition: transform 0.3s ease;
+  }
+
+  .hero-cta:hover svg {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 768px) {
+    .hero-heading {
+      font-size: var(--h-size-m);
+    }
+    
+    .hero-cta {
+      padding: 0.875rem 2rem;
+      font-size: 0.9375rem;
+    }
+    .sky-overlay {
+      padding-top: 60px
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    const sectionEl = document.getElementById('starlings-hero-{{ section.id }}');
+    if (!sectionEl) return;
+
+    const canvas = document.getElementById('canvas-{{ section.id }}');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let birds = [];
+    let BIRD_COUNT = 0;
+    let grid = {};
+    let isMobile = window.innerWidth < 768;
+    let lastFrame = 0;
+    const frameInterval = 1000 / 60;
+    const CLOUD_MIN = 0; // Expanded range for more clouds
+    const CLOUD_MAX = 1;
+
+    const config = {
+      perception: 64,
+      separation: 22,
+      cohesion: 0.012, // Increased for tighter cloud formations
+      alignment: 0.045,
+      separationForce: 0.08,
+      centerForce: 0.00045,
+      altitudeForce: 0.0009,
+      maxSpeed: isMobile ? 2.4 : 3.6,
+      maxForce: 0.085,
+      mouseRepulsion: 220,
+      mouseForce: 0.7,
+      color: '{{ section.settings.bird_color | default: "#ffffff" }}',
+      radius: isMobile ? 1.2 : 1.9,
+      glow: isMobile ? 3 : 7
+    };
+
+    const mouse = { x: -9999, y: -9999 };
+
+    class Bird {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = randomAltitude();
+        this.vx = (Math.random() - 0.5) * config.maxSpeed;
+        this.vy = (Math.random() - 0.5) * config.maxSpeed;
+        this.ax = 0;
+        this.ay = 0;
+      }
+    }
+
+    function randomAltitude() {
+      return (Math.random() * (CLOUD_MAX - CLOUD_MIN) + CLOUD_MIN) * height;
+    }
+
+    function syncDeviceConfig() {
+      isMobile = window.innerWidth < 768;
+      config.radius = isMobile ? 1.2 : 1.9;
+      config.maxSpeed = isMobile ? 2.4 : 3.6;
+      config.mouseRepulsion = isMobile ? 160 : 220;
+      config.glow = isMobile ? 3 : 7;
+    }
+
+    function calculateBirdCount() {
+      const densityMult = parseFloat(getComputedStyle(sectionEl).getPropertyValue('--bird-density').trim()) || 1.0;
+      const bandHeight = height * (CLOUD_MAX - CLOUD_MIN);
+      const area = width * Math.max(bandHeight, 1);
+      const base = isMobile ? 350 : 650; // Increased density
+      const density = Math.min(Math.max(area / 420000, 0.6), 1.4);
+      return Math.round(base * density * densityMult);
+    }
+
+    function initBirds() {
+      birds = new Array(BIRD_COUNT);
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        birds[i] = new Bird();
+      }
+    }
+
+    function resize(force = false) {
+      const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
+      width = parentRect && parentRect.width ? parentRect.width : window.innerWidth;
+      height = parentRect && parentRect.height ? parentRect.height : window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      syncDeviceConfig();
+      const desiredBirds = calculateBirdCount();
+      if (force || desiredBirds !== BIRD_COUNT || birds.length === 0) {
+        BIRD_COUNT = desiredBirds;
+        initBirds();
+      }
+    }
+
+    function setMouseFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        resetMouse();
+        return;
+      }
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    }
+
+    function resetMouse() {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    }
+
+    function handlePointer(e) {
+      setMouseFromEvent(e);
+    }
+
+    function applyBehaviors(b) {
+      const gridSize = config.perception;
+      const gx = Math.floor(b.x / gridSize);
+      const gy = Math.floor(b.y / gridSize);
+      let alignX = 0, alignY = 0;
+      let cohX = 0, cohY = 0;
+      let sepX = 0, sepY = 0;
+      let neighbors = 0;
+
+      for (let ix = -1; ix <= 1; ix++) {
+        for (let iy = -1; iy <= 1; iy++) {
+          const key = ((gx + ix) << 16) | (gy + iy);
+          const cell = grid[key];
+          if (!cell) continue;
+          for (let j = 0; j < cell.length; j++) {
+            const other = birds[cell[j]];
+            if (other === b) continue;
+            const dx = b.x - other.x;
+            const dy = b.y - other.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq > config.perception * config.perception) continue;
+
+            alignX += other.vx;
+            alignY += other.vy;
+            cohX += other.x;
+            cohY += other.y;
+
+            if (distSq < config.separation * config.separation) {
+              const dist = Math.sqrt(distSq) || 1;
+              sepX += dx / dist;
+              sepY += dy / dist;
+            }
+            neighbors++;
+          }
+        }
+      }
+
+      if (neighbors > 0) {
+        alignX /= neighbors;
+        alignY /= neighbors;
+        const alignMag = Math.hypot(alignX, alignY) || 1;
+        alignX = (alignX / alignMag) * config.maxSpeed - b.vx;
+        alignY = (alignY / alignMag) * config.maxSpeed - b.vy;
+
+        cohX = (cohX / neighbors) - b.x;
+        cohY = (cohY / neighbors) - b.y;
+        const cohMag = Math.hypot(cohX, cohY) || 1;
+        const cohSteerX = (cohX / cohMag) * config.maxSpeed - b.vx;
+        const cohSteerY = (cohY / cohMag) * config.maxSpeed - b.vy;
+
+        const sepMag = Math.hypot(sepX, sepY) || 1;
+        sepX = (sepX / sepMag) * config.maxSpeed - b.vx;
+        sepY = (sepY / sepMag) * config.maxSpeed - b.vy;
+
+        b.ax += alignX * config.alignment;
+        b.ay += alignY * config.alignment;
+        b.ax += cohSteerX * config.cohesion;
+        b.ay += cohSteerY * config.cohesion;
+        b.ax += sepX * config.separationForce;
+        b.ay += sepY * config.separationForce;
+      }
+
+      const altitudeCenter = height * ((CLOUD_MAX + CLOUD_MIN) / 2);
+      const altitudeRange = height * (CLOUD_MAX - CLOUD_MIN);
+      const altitudeDelta = (b.y - altitudeCenter) / Math.max(altitudeRange, 1);
+      b.ay -= altitudeDelta * config.altitudeForce;
+
+      const centerX = width / 2;
+      const centerY = height * (CLOUD_MIN + (CLOUD_MAX - CLOUD_MIN) * 0.4);
+      b.ax += (centerX - b.x) * config.centerForce;
+      b.ay += (centerY - b.y) * config.centerForce;
+
+      const mdx = b.x - mouse.x;
+      const mdy = b.y - mouse.y;
+      const mdSq = mdx * mdx + mdy * mdy;
+      if (mdSq < config.mouseRepulsion * config.mouseRepulsion) {
+        const md = Math.sqrt(mdSq) || 1;
+        const intensity = (config.mouseRepulsion - md) / config.mouseRepulsion;
+        const push = intensity * intensity * config.mouseForce * 20;
+        b.ax += (mdx / md) * push;
+        b.ay += (mdy / md) * push;
+      }
+
+      if (b.y < height * CLOUD_MIN) {
+        b.ay += (height * CLOUD_MIN - b.y) * 0.003;
+      } else if (b.y > height * CLOUD_MAX) {
+        b.ay -= (b.y - height * CLOUD_MAX) * 0.003;
+      }
+    }
+
+    function updateAndDraw(time = 0) {
+      if (!lastFrame) lastFrame = time;
+      const deltaMs = time - lastFrame;
+      if (deltaMs < frameInterval) {
+        requestAnimationFrame(updateAndDraw);
+        return;
+      }
+      const delta = Math.min(deltaMs / frameInterval, 2);
+      lastFrame = time;
+
+      if (!BIRD_COUNT) {
+        requestAnimationFrame(updateAndDraw);
+        return;
+      }
+
+      grid = {};
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        const b = birds[i];
+        const gx = Math.floor(b.x / config.perception);
+        const gy = Math.floor(b.y / config.perception);
+        const key = (gx << 16) | gy;
+        if (!grid[key]) grid[key] = [];
+        grid[key].push(i);
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.fillStyle = config.color;
+      ctx.globalAlpha = 0.85;
+      ctx.shadowColor = config.color;
+      ctx.shadowBlur = config.glow;
+      ctx.beginPath();
+
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        const b = birds[i];
+        applyBehaviors(b);
+
+        const accMag = Math.hypot(b.ax, b.ay);
+        if (accMag > config.maxForce) {
+          b.ax = (b.ax / accMag) * config.maxForce;
+          b.ay = (b.ay / accMag) * config.maxForce;
+        }
+
+        b.vx += b.ax * delta;
+        b.vy += b.ay * delta;
+
+        const speed = Math.hypot(b.vx, b.vy);
+        if (speed > config.maxSpeed) {
+          b.vx = (b.vx / speed) * config.maxSpeed;
+          b.vy = (b.vy / speed) * config.maxSpeed;
+        }
+
+        b.x += b.vx * delta;
+        b.y += b.vy * delta;
+        b.ax = 0;
+        b.ay = 0;
+
+        if (b.x < -50) b.x = width + 50;
+        if (b.x > width + 50) b.x = -50;
+        if (b.y < height * (CLOUD_MIN - 0.02)) b.y = height * CLOUD_MAX;
+        if (b.y > height * (CLOUD_MAX + 0.05)) b.y = height * CLOUD_MIN;
+
+        ctx.moveTo(b.x, b.y);
+        ctx.arc(b.x, b.y, config.radius, 0, Math.PI * 2);
+      }
+
+      ctx.fill();
+      ctx.restore();
+      requestAnimationFrame(updateAndDraw);
+    }
+
+    window.addEventListener('resize', () => resize(true));
+    window.addEventListener('pointermove', handlePointer, { passive: true });
+    window.addEventListener('pointerdown', handlePointer, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(evt => {
+      window.addEventListener(evt, resetMouse);
+    });
+    document.addEventListener('pointerleave', resetMouse);
+
+    resize(true);
+    requestAnimationFrame(updateAndDraw);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Starlings Hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Content Max Width",
+      "default": 1200
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 32,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading Size (Desktop)",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Size (Mobile)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "subcopy_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subcopy Size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Colors & Background"
+    },
+    {
+      "type": "color",
+      "id": "neon_color_1",
+      "label": "Background Color 1",
+      "default": "#0f172a"
+    },
+    {
+      "type": "color",
+      "id": "neon_color_2",
+      "label": "Background Color 2",
+      "default": "#1e293b"
+    },
+    {
+      "type": "color",
+      "id": "neon_color_3",
+      "label": "Background Color 3",
+      "default": "#334155"
+    },
+    {
+      "type": "color",
+      "id": "pretitle_color",
+      "label": "Pretitle Color",
+      "default": "#60a5fa"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "subcopy_color",
+      "label": "Subcopy Color",
+      "default": "#cbd5e1"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "CTA Background",
+      "default": "#3b82f6"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "CTA Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Flock Settings"
+    },
+    {
+      "type": "color",
+      "id": "bird_color",
+      "label": "Particle Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "bird_density",
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Particle Density",
+      "default": 1.0
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "pretitle",
+      "label": "Pretitle (optional)"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your Brand's Growth Team for Media, Creative & Technology"
+    },
+    {
+      "type": "textarea",
+      "id": "subcopy",
+      "label": "Subcopy",
+      "default": "Transformation Partner with experience of working with more than 150+ Brands across 10+ industries."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Label",
+      "default": "Explore"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Link"
+    },
+    {
+      "type": "range",
+      "id": "cta_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "CTA Corner Radius",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Starlings Hero"
+    }
+  ]
+}
+{% endschema %}
