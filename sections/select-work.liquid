@@ -32,7 +32,7 @@
     --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
     
     --grid-gap: {{ section.settings.grid_gap }}px;
-    --card-radius: 16px;
+    --card-radius: {{ section.settings.card_radius }}px;
   }
 
   /* --- Shell --- */
@@ -129,23 +129,32 @@
     color: #FFFFFF; /* Always white text on card overlay */
     transform: translateZ(0); /* Hardware accel */
     transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  
+  .work-card.has-shadow {
     box-shadow: 0 10px 40px rgba(7,8,29,0.16);
   }
 
   /* Desktop Spans */
   @media (min-width: 768px) {
-    .work-card.span-small { grid-column: span 4; aspect-ratio: 1/1; }
-    .work-card.span-wide { grid-column: span 8; aspect-ratio: 16/9; }
-    .work-card.span-tall { grid-column: span 4; grid-row: span 2; aspect-ratio: 1/2; }
-    .work-card.span-hero { grid-column: span 12; aspect-ratio: 21/9; }
+    .work-card.span-33 { grid-column: span 4; aspect-ratio: 1/1; }
+    .work-card.span-50 { grid-column: span 6; aspect-ratio: 4/3; }
+    .work-card.span-66 { grid-column: span 8; aspect-ratio: 16/9; }
+    .work-card.span-100 { grid-column: span 12; aspect-ratio: 21/9; }
   }
 
   /* Hover Effects */
   @media (hover: hover) {
-    .work-card:hover {
+    .work-card.hover-scale:hover {
       transform: scale(1.02);
-      box-shadow: 0 20px 60px rgba(7,8,29,0.25);
       z-index: 5;
+    }
+    .work-card.hover-lift:hover {
+      transform: translateY(-8px);
+      z-index: 5;
+    }
+    .work-card.has-shadow:hover {
+      box-shadow: 0 20px 60px rgba(7,8,29,0.25);
     }
   }
 
@@ -262,7 +271,7 @@
     border-radius: 50%;
     background: var(--brand-blue); /* Unbundl Blue Background */
     pointer-events: none;
-    z-index: 9999;
+    z-index: 2147483647; /* Max Z-Index */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -388,7 +397,9 @@
     <!-- Grid -->
     <div class="select-work__grid">
       {% for block in section.blocks %}
-        <a href="{{ block.settings.link | default: '#' }}" class="work-card span-{{ block.settings.card_size }}" {{ block.shopify_attributes }}>
+        <a href="{{ block.settings.link | default: '#' }}" 
+           class="work-card span-{{ block.settings.card_size }} {% if section.settings.show_shadows %}has-shadow{% endif %} hover-{{ section.settings.hover_effect }}" 
+           {{ block.shopify_attributes }}>
           
           <!-- Media -->
           <div class="work-card__media">
@@ -470,70 +481,103 @@
 
 <script>
   (function() {
-    const section = document.getElementById('select-work-{{ section.id }}');
-    const grid = section.querySelector('.select-work__grid');
-    const cursor = document.getElementById('cursor-{{ section.id }}');
-    const cards = section.querySelectorAll('.work-card');
+    function initSelectWork() {
+      const section = document.getElementById('select-work-{{ section.id }}');
+      if (!section) return;
 
-    // --- Intersection Observer for Fade In ---
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            entry.target.classList.add('is-visible');
-          }, index * 100); // Staggered delay
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
+      const grid = section.querySelector('.select-work__grid');
+      const cursor = document.getElementById('cursor-{{ section.id }}');
+      const cards = section.querySelectorAll('.work-card');
 
-    cards.forEach(card => observer.observe(card));
-
-    // --- Custom Cursor Logic (Desktop Only) ---
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      let mouseX = 0, mouseY = 0;
-      let cursorX = 0, cursorY = 0;
-      let isHoveringGrid = false;
-
-      // Track mouse position
-      document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-      });
-
-      // Smooth follow loop
-      function animateCursor() {
-        const dx = mouseX - cursorX;
-        const dy = mouseY - cursorY;
-        
-        cursorX += dx * 0.15; // Smoothness factor
-        cursorY += dy * 0.15;
-
-        cursor.style.left = `${cursorX}px`;
-        cursor.style.top = `${cursorY}px`;
-
-        requestAnimationFrame(animateCursor);
-      }
-      animateCursor();
-
-      // Show/Hide Cursor
-      grid.addEventListener('mouseenter', () => {
-        isHoveringGrid = true;
-        cursor.classList.add('is-active');
-      });
-
-      grid.addEventListener('mouseleave', () => {
-        isHoveringGrid = false;
-        cursor.classList.remove('is-active');
-      });
-
-      // Optional: Hide default cursor on cards
-      cards.forEach(card => {
-        card.addEventListener('mouseenter', () => {
-          if(isHoveringGrid) cursor.classList.add('is-active');
+      // --- Intersection Observer for Fade In ---
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.classList.add('is-visible');
+            }, index * 100); // Staggered delay
+            observer.unobserve(entry.target);
+          }
         });
-      });
+      }, { threshold: 0.1 });
+
+      cards.forEach(card => observer.observe(card));
+
+      // --- Custom Cursor Logic (Desktop Only) ---
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let isHoveringGrid = false;
+
+        // Track mouse position
+        const updateMouse = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+        };
+        document.addEventListener('mousemove', updateMouse);
+
+        // Smooth follow loop
+        let animationFrameId;
+        function animateCursor() {
+          const dx = mouseX - cursorX;
+          const dy = mouseY - cursorY;
+          
+          cursorX += dx * 0.15; // Smoothness factor
+          cursorY += dy * 0.15;
+
+          cursor.style.left = `${cursorX}px`;
+          cursor.style.top = `${cursorY}px`;
+
+          animationFrameId = requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Show/Hide Cursor
+        const showCursor = () => {
+          isHoveringGrid = true;
+          cursor.classList.add('is-active');
+        };
+        const hideCursor = () => {
+          isHoveringGrid = false;
+          cursor.classList.remove('is-active');
+        };
+
+        grid.addEventListener('mouseenter', showCursor);
+        grid.addEventListener('mouseleave', hideCursor);
+
+        // Optional: Hide default cursor on cards
+        cards.forEach(card => {
+          card.addEventListener('mouseenter', () => {
+            if(isHoveringGrid) cursor.classList.add('is-active');
+          });
+        });
+
+        // Cleanup function for re-initialization
+        return () => {
+          document.removeEventListener('mousemove', updateMouse);
+          grid.removeEventListener('mouseenter', showCursor);
+          grid.removeEventListener('mouseleave', hideCursor);
+          cancelAnimationFrame(animationFrameId);
+        };
+      }
     }
+
+    // Initialize
+    let cleanup = initSelectWork();
+
+    // Re-initialize on Theme Editor updates
+    document.addEventListener('shopify:section:load', function(event) {
+      if (event.detail.sectionId === '{{ section.id }}') {
+        if (cleanup) cleanup();
+        cleanup = initSelectWork();
+      }
+    });
+    
+    document.addEventListener('shopify:section:unload', function(event) {
+      if (event.detail.sectionId === '{{ section.id }}') {
+        if (cleanup) cleanup();
+      }
+    });
   })();
 </script>
 
@@ -575,6 +619,19 @@
         { "value": "dark", "label": "Dark" }
       ],
       "default": "light"
+    },
+    { "type": "range", "id": "card_radius", "min": 0, "max": 40, "step": 2, "unit": "px", "label": "Card Corner Radius", "default": 16 },
+    { "type": "checkbox", "id": "show_shadows", "label": "Show Card Shadows", "default": true },
+    {
+      "type": "select",
+      "id": "hover_effect",
+      "label": "Card Hover Effect",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "scale", "label": "Scale Up" },
+        { "value": "lift", "label": "Lift Up" }
+      ],
+      "default": "scale"
     },
     
     {
@@ -624,12 +681,12 @@
           "id": "card_size",
           "label": "Card Size",
           "options": [
-            { "value": "small", "label": "Small (1x1)" },
-            { "value": "wide", "label": "Wide (16x9)" },
-            { "value": "tall", "label": "Tall (1x2)" },
-            { "value": "hero", "label": "Hero (Full Width)" }
+            { "value": "33", "label": "33% (1/3)" },
+            { "value": "50", "label": "50% (1/2)" },
+            { "value": "66", "label": "66% (2/3)" },
+            { "value": "100", "label": "100% (Full)" }
           ],
-          "default": "small"
+          "default": "33"
         },
 
         { "type": "header", "content": "Service Tags" },
@@ -646,9 +703,9 @@
     {
       "name": "Select Work Grid",
       "blocks": [
-        { "type": "work_item", "settings": { "card_size": "wide", "title": "Project Alpha" } },
-        { "type": "work_item", "settings": { "card_size": "small", "title": "Project Beta" } },
-        { "type": "work_item", "settings": { "card_size": "small", "title": "Project Gamma" } }
+        { "type": "work_item", "settings": { "card_size": "66", "title": "Project Alpha" } },
+        { "type": "work_item", "settings": { "card_size": "33", "title": "Project Beta" } },
+        { "type": "work_item", "settings": { "card_size": "33", "title": "Project Gamma" } }
       ]
     }
   ]
