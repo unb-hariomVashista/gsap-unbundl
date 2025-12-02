@@ -479,6 +479,50 @@
         "cta_link": ""
       }
     },
+    "select_work_nKbrye": {
+      "type": "select-work",
+      "blocks": {
+        "work_item_RA9bVW": {
+          "type": "work_item",
+          "settings": {
+            "client": "asasasasa",
+            "title": "asasa",
+            "link": "",
+            "card_padding": 24,
+            "text_align": "left",
+            "title_size": 20,
+            "client_size": 24,
+            "media_type": "image",
+            "video_url": "",
+            "card_size": "hero",
+            "service_label_1": "",
+            "service_icon_1": "shopify://shop_images/ai.jpg",
+            "service_label_2": "",
+            "service_label_3": ""
+          }
+        }
+      },
+      "block_order": [
+        "work_item_RA9bVW"
+      ],
+      "name": "Select Work Grid",
+      "settings": {
+        "section_width_desktop": 100,
+        "section_width_mobile": 100,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "grid_gap": 24,
+        "eyebrow": "SELECT WORK",
+        "heading": "Real work, real impact.",
+        "subheading": "",
+        "bg_color": "#F9FAFF",
+        "background_style": "light",
+        "cta_label": "View all work",
+        "cta_link": ""
+      }
+    },
     "custom_clients_list_k8QYdR": {
       "type": "custom_clients_list",
       "blocks": {
@@ -928,10 +972,10 @@
       "type": "lead-capture",
       "name": "Lead Capture",
       "settings": {
-        "bg": "#0B0E1C",
-        "text": "#FFFFFF",
-        "muted": "#B8C0CC",
-        "accent": "#2146FF",
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "accent": "#2146ff",
         "use_theme_button_color": false,
         "surface": "#00000005",
         "border": "#00000005",
@@ -945,10 +989,10 @@
         "body_html": "<p>Share a few details and our team will reach out fast.</p>",
         "cta_text": "Request a callback",
         "submit_text": "Request a callback",
-        "btn_bg": "#2146FF",
-        "btn_text": "#FFFFFF",
-        "btn_bg_hover": "#1B37C9",
-        "btn_text_hover": "#FFFFFF",
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_bg_hover": "#1b37c9",
+        "btn_text_hover": "#ffffff",
         "cta_style": "primary",
         "include_last_name": false,
         "include_phone": true,
@@ -969,6 +1013,7 @@
     "home3d_Y8ppJW",
     "client_logo_marquee_Qbc9F9",
     "sections_3d_arKcEw",
+    "select_work_nKbrye",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
     "real_work_impact_section_WhxNka",
