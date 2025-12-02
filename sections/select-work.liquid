@@ -129,18 +129,27 @@
     color: #FFFFFF; /* Always white text on card overlay */
     transform: translateZ(0); /* Hardware accel */
     transition: transform 0.35s ease, box-shadow 0.35s ease;
+    /* Default to full width on mobile */
+    grid-column: span 1; 
   }
   
   .work-card.has-shadow {
     box-shadow: 0 10px 40px rgba(7,8,29,0.16);
   }
 
-  /* Desktop Spans */
+  /* Desktop Spans & Legacy Support */
   @media (min-width: 768px) {
+    /* New Percentage Classes */
     .work-card.span-33 { grid-column: span 4; aspect-ratio: 1/1; }
     .work-card.span-50 { grid-column: span 6; aspect-ratio: 4/3; }
     .work-card.span-66 { grid-column: span 8; aspect-ratio: 16/9; }
     .work-card.span-100 { grid-column: span 12; aspect-ratio: 21/9; }
+
+    /* Legacy Classes (Backward Compatibility) */
+    .work-card.span-small { grid-column: span 4; aspect-ratio: 1/1; } /* 33% */
+    .work-card.span-wide { grid-column: span 8; aspect-ratio: 16/9; } /* 66% */
+    .work-card.span-tall { grid-column: span 4; grid-row: span 2; aspect-ratio: 1/2; } /* Tall */
+    .work-card.span-hero { grid-column: span 12; aspect-ratio: 21/9; } /* 100% */
   }
 
   /* Hover Effects */
