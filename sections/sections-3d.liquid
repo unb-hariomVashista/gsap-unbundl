@@ -263,23 +263,23 @@
 
 
   /* ============================================
-     OVERLAY MODAL - Apple-Inspired Design
+     OVERLAY MODAL - Sharp & Modern Design
      ============================================ */
   
-  /* Backdrop with frosted glass effect */
+  /* Backdrop with strong blur effect */
   .usc-modal {
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(0, 0, 0, 0.4); /* Lighter, more elegant backdrop */
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(24px) saturate(120%);
+    -webkit-backdrop-filter: blur(24px) saturate(120%);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), backdrop-filter 0.25s ease;
     padding: 20px;
   }
   
@@ -288,21 +288,21 @@
     pointer-events: auto;
   }
 
-  /* Modal Container - Clean white with subtle shadow */
+  /* Modal Container - Sharp edges, clean white */
   .usc-modal__content {
     background: #FFFFFF;
     width: 100%;
-    max-width: 980px; /* Slightly narrower for elegance */
+    max-width: 980px;
     max-height: 85vh;
-    border-radius: 20px; /* Apple-style rounded corners */
+    border-radius: 0; /* Sharp corners */
     overflow: hidden;
-    transform: scale(0.95) translateY(20px);
+    transform: scale(0.96) translateY(30px);
     opacity: 0;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     box-shadow: 
-      0 0 0 0.5px rgba(0, 0, 0, 0.04),
-      0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      0 0 0 1px rgba(0, 0, 0, 0.08),
+      0 30px 60px -12px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
   }
@@ -312,32 +312,42 @@
     opacity: 1;
   }
 
-  /* Close Button - Minimal and elegant */
+  /* Fast close animation */
+  .usc-modal.is-closing {
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 1, 1), backdrop-filter 0.2s ease;
+    opacity: 0;
+  }
+
+  .usc-modal.is-closing .usc-modal__content {
+    transition: all 0.2s cubic-bezier(0.4, 0, 1, 1);
+    transform: scale(0.94) translateY(20px);
+    opacity: 0;
+  }
+
+  /* Close Button - Sharp and minimal */
   .usc-modal__close {
     position: absolute;
     top: 20px;
     right: 20px;
-    background: rgba(0, 0, 0, 0.05);
-    backdrop-filter: blur(10px);
-    color: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.7);
     border: none;
     width: 36px;
     height: 36px;
-    border-radius: 50%;
+    border-radius: 0; /* Sharp corners */
     font-size: 20px;
     cursor: pointer;
     z-index: 10;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
     font-weight: 300;
   }
   
   .usc-modal__close:hover {
-    background: rgba(0, 0, 0, 0.08);
-    color: rgba(0, 0, 0, 0.9);
-    transform: scale(1.05);
+    background: rgba(0, 0, 0, 0.12);
+    color: rgba(0, 0, 0, 1);
   }
 
   /* Scrollable Body */
@@ -366,14 +376,14 @@
     font-weight: 700;
     margin: 0 0 12px 0;
     line-height: 1.1;
-    color: #1d1d1f; /* Apple's dark text */
+    color: #1d1d1f;
     letter-spacing: -0.02em;
     font-family: 'Mulish', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .usc-modal__subtitle {
     font-size: 17px;
-    color: #6e6e73; /* Apple's secondary text */
+    color: #6e6e73;
     opacity: 1;
     margin: 0;
     line-height: 1.5;
@@ -408,9 +418,9 @@
     gap: 16px;
     align-items: flex-start;
     padding: 20px;
-    background: #f5f5f7; /* Apple's light gray */
-    border-radius: 12px;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f5f5f7;
+    border-radius: 0; /* Sharp corners */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 1px solid transparent;
   }
   
@@ -425,7 +435,7 @@
     border-color: rgba(0, 0, 0, 0.08);
     transform: translateY(-2px);
     box-shadow: 
-      0 0 0 0.5px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(0, 0, 0, 0.04),
       0 8px 16px -4px rgba(0, 0, 0, 0.08);
   }
 
@@ -434,7 +444,7 @@
     flex-shrink: 0;
     width: 44px;
     height: 44px;
-    border-radius: 10px;
+    border-radius: 0; /* Sharp corners */
     overflow: hidden;
     background: #ffffff;
     display: flex;
@@ -474,34 +484,36 @@
     text-align: center;
   }
 
-  /* Apple-style CTA Button */
+  /* Unbundl-style CTA Button - Sharp edges */
   .usc-modal__cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 14px 32px;
-    background: #0071e3; /* Apple blue */
+    padding: 16px 36px;
+    background: #2146FF; /* Unbundl blue */
     color: #FFFFFF;
     text-decoration: none;
-    font-weight: 500;
-    font-size: 17px;
-    border-radius: 980px; /* Pill shape */
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 0; /* Sharp corners - no rounding */
     border: none;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: none;
     min-width: 200px;
+    text-transform: none;
+    letter-spacing: 0;
   }
   
   .usc-modal__cta:hover {
-    background: #0077ed;
-    transform: scale(1.02);
-    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+    background: #1a38cc;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(33, 70, 255, 0.3);
   }
 
   .usc-modal__cta:active {
-    transform: scale(0.98);
+    transform: translateY(0);
   }
 
   /* --- Mobile Adjustments --- */
@@ -512,7 +524,7 @@
 
     .usc-modal__content {
       max-height: 90vh;
-      border-radius: 16px;
+      border-radius: 0;
     }
 
     .usc-modal__hero {
@@ -835,8 +847,12 @@
         const modalId = btn.dataset.closeModal;
         const modal = document.getElementById(modalId);
         if (modal) {
-          modal.classList.remove('is-open');
-          document.body.style.overflow = '';
+          // Fast close animation
+          modal.classList.add('is-closing');
+          setTimeout(() => {
+            modal.classList.remove('is-open', 'is-closing');
+            document.body.style.overflow = '';
+          }, 200); // Match CSS transition duration
         }
       });
     });
@@ -845,8 +861,12 @@
     modals.forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
-          modal.classList.remove('is-open');
-          document.body.style.overflow = '';
+          // Fast close animation
+          modal.classList.add('is-closing');
+          setTimeout(() => {
+            modal.classList.remove('is-open', 'is-closing');
+            document.body.style.overflow = '';
+          }, 200);
         }
       });
     });
@@ -855,8 +875,12 @@
       if (e.key === 'Escape') {
         modals.forEach(modal => {
           if (modal.classList.contains('is-open')) {
-            modal.classList.remove('is-open');
-            document.body.style.overflow = '';
+            // Fast close animation
+            modal.classList.add('is-closing');
+            setTimeout(() => {
+              modal.classList.remove('is-open', 'is-closing');
+              document.body.style.overflow = '';
+            }, 200);
           }
         });
       }
