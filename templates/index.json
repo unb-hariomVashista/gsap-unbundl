@@ -482,11 +482,11 @@
     "select_work_nKbrye": {
       "type": "select-work",
       "blocks": {
-        "work_item_RA9bVW": {
+        "work_item_aJtDLa": {
           "type": "work_item",
           "settings": {
-            "client": "asasasasa",
-            "title": "asasa",
+            "client": "",
+            "title": "",
             "link": "",
             "card_padding": 24,
             "text_align": "left",
@@ -494,18 +494,57 @@
             "client_size": 24,
             "media_type": "image",
             "video_url": "",
-            "card_size": "hero",
+            "card_size": "33",
             "service_label_1": "",
-            "service_icon_1": "shopify://shop_images/ai.jpg",
             "service_label_2": "",
+            "service_label_3": ""
+          }
+        },
+        "work_item_j3WFDD": {
+          "type": "work_item",
+          "settings": {
+            "client": "",
+            "title": "",
+            "link": "",
+            "card_padding": 24,
+            "text_align": "left",
+            "title_size": 20,
+            "client_size": 12,
+            "media_type": "image",
+            "video_url": "",
+            "card_size": "66",
+            "service_label_1": "",
+            "service_label_2": "",
+            "service_label_3": ""
+          }
+        },
+        "work_item_MrwCPH": {
+          "type": "work_item",
+          "settings": {
+            "client": "Clove",
+            "title": "Clove Dental",
+            "link": "",
+            "card_padding": 24,
+            "text_align": "left",
+            "title_size": 20,
+            "client_size": 12,
+            "media_type": "image",
+            "image": "shopify://shop_images/Data_technology.jpg",
+            "video_url": "",
+            "card_size": "100",
+            "service_label_1": "lalal",
+            "service_icon_1": "shopify://shop_images/Frame_2147224360.png",
+            "service_label_2": "bababa",
+            "service_icon_2": "shopify://shop_images/image_588.png",
             "service_label_3": ""
           }
         }
       },
       "block_order": [
-        "work_item_RA9bVW"
+        "work_item_aJtDLa",
+        "work_item_j3WFDD",
+        "work_item_MrwCPH"
       ],
-      "disabled": true,
       "name": "Select Work Grid",
       "settings": {
         "section_width_desktop": 100,
@@ -518,8 +557,10 @@
         "eyebrow": "SELECT WORK",
         "heading": "Real work, real impact.",
         "subheading": "",
-        "bg_color": "#F9FAFF",
+        "bg_color": "#f9faff",
         "background_style": "light",
+        "card_radius": 16,
+        "show_shadows": true,
         "cta_label": "View all work",
         "cta_link": ""
       }
