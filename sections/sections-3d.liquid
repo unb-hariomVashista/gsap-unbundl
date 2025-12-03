@@ -260,110 +260,158 @@
 
 
 
-  /* --- Overlay Modal --- */
+
+
+  /* ============================================
+     OVERLAY MODAL - Apple-Inspired Design
+     ============================================ */
+  
+  /* Backdrop with frosted glass effect */
   .usc-modal {
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(3, 2, 19, 0.75);
-    backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.4); /* Lighter, more elegant backdrop */
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 20px;
   }
+  
   .usc-modal.is-open {
     opacity: 1;
     pointer-events: auto;
   }
 
+  /* Modal Container - Clean white with subtle shadow */
   .usc-modal__content {
     background: #FFFFFF;
-    width: 90%;
-    max-width: 1200px;
-    max-height: 90vh;
-    overflow-y: auto;
-    transform: translateY(40px);
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100%;
+    max-width: 980px; /* Slightly narrower for elegance */
+    max-height: 85vh;
+    border-radius: 20px; /* Apple-style rounded corners */
+    overflow: hidden;
+    transform: scale(0.95) translateY(20px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
-    box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+    box-shadow: 
+      0 0 0 0.5px rgba(0, 0, 0, 0.04),
+      0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
   }
   
   .usc-modal.is-open .usc-modal__content {
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
+    opacity: 1;
   }
 
+  /* Close Button - Minimal and elegant */
   .usc-modal__close {
     position: absolute;
-    top: 2rem;
-    right: 2rem;
-    background: #030213;
-    color: #FFFFFF;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(10px);
+    color: rgba(0, 0, 0, 0.6);
     border: none;
-    width: 48px;
-    height: 48px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    font-size: 1.5rem;
+    font-size: 20px;
     cursor: pointer;
     z-index: 10;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 300;
   }
+  
   .usc-modal__close:hover {
-    background: #0055FF;
+    background: rgba(0, 0, 0, 0.08);
+    color: rgba(0, 0, 0, 0.9);
+    transform: scale(1.05);
   }
 
+  /* Scrollable Body */
+  .usc-modal__scroll-container {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: calc(85vh - 0px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .usc-modal__scroll-container::-webkit-scrollbar {
+    width: 0px;
+  }
+
+  /* Hero Section - Clean and minimal */
   .usc-modal__hero {
-    padding: 4rem;
-    background: var(--overlay-hero-bg);
+    padding: 64px 48px 48px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
     text-align: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
   .usc-modal__title {
-    font-size: 3rem;
-    font-weight: 800;
-    margin: 0 0 1rem 0;
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 700;
+    margin: 0 0 12px 0;
     line-height: 1.1;
-    color: var(--overlay-hero-text);
+    color: #1d1d1f; /* Apple's dark text */
+    letter-spacing: -0.02em;
+    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .usc-modal__subtitle {
-    font-size: 1.25rem;
-    color: var(--overlay-hero-text);
-    opacity: 0.9;
+    font-size: 17px;
+    color: #6e6e73; /* Apple's secondary text */
+    opacity: 1;
     margin: 0;
+    line-height: 1.5;
+    font-weight: 400;
+    max-width: 600px;
+    margin: 0 auto;
   }
 
+  /* Body Content */
   .usc-modal__body {
-    padding: 3rem 4rem;
+    padding: 48px;
   }
 
   .usc-modal__description {
-    font-size: 1.125rem;
-    line-height: 1.8;
-    color: #444;
-    margin-bottom: 2rem;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #1d1d1f;
+    margin-bottom: 40px;
+    font-weight: 400;
   }
 
+  /* Services Grid - Clean cards */
   .usc-modal__services {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
+    gap: 16px;
+    margin-top: 32px;
   }
 
   .usc-service-item {
     display: flex;
-    gap: 1.5rem;
+    gap: 16px;
     align-items: flex-start;
-    padding: 1.5rem;
-    background: #f9f9f9;
-    border-radius: 8px;
-    transition: all 0.3s ease;
+    padding: 20px;
+    background: #f5f5f7; /* Apple's light gray */
+    border-radius: 12px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
   }
   
   a.usc-service-item--link {
@@ -373,21 +421,26 @@
   }
   
   .usc-service-item:hover {
-    background: #f0f0f0;
-    transform: translateY(-4px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 
+      0 0 0 0.5px rgba(0, 0, 0, 0.04),
+      0 8px 16px -4px rgba(0, 0, 0, 0.08);
   }
 
+  /* Service Icon */
   .usc-service-item__icon {
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     overflow: hidden;
-    background: #fff;
+    background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   }
   
   .usc-service-item__icon img {
@@ -396,58 +449,118 @@
     object-fit: contain;
   }
 
+  /* Service Content */
   .usc-service-item__content h4 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #030213;
+    margin: 0 0 4px 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1d1d1f;
+    letter-spacing: -0.01em;
   }
   
   .usc-service-item__content p {
     margin: 0;
-    font-size: 0.9rem;
-    color: #666;
-    line-height: 1.4;
+    font-size: 15px;
+    color: #6e6e73;
+    line-height: 1.5;
+    font-weight: 400;
   }
 
+  /* Footer CTA */
   .usc-modal__footer {
-    padding: 3rem 4rem;
-    background: #F5F5F5;
-    color: #030213;
+    padding: 32px 48px;
+    background: #fbfbfd;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
     text-align: center;
   }
 
-  /* Solid Blue CTA Button (No Shadow) */
+  /* Apple-style CTA Button */
   .usc-modal__cta {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 2.5rem;
-    background: #0055FF; /* Solid Blue */
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    background: #0071e3; /* Apple blue */
     color: #FFFFFF;
     text-decoration: none;
-    font-weight: 600;
-    font-size: 1rem;
-    font-size: 1rem;
-    border-radius: 0px; /* Sharpened corners */
+    font-weight: 500;
+    font-size: 17px;
+    border-radius: 980px; /* Pill shape */
     border: none;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: none; /* Explicitly removed shadow */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none;
+    min-width: 200px;
   }
   
   .usc-modal__cta:hover {
-    background: #0044CC; /* Darker blue on hover */
-    transform: translateY(-2px);
-    box-shadow: none;
-    filter: none;
+    background: #0077ed;
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+  }
+
+  .usc-modal__cta:active {
+    transform: scale(0.98);
   }
 
   /* --- Mobile Adjustments --- */
   @media (max-width: 767px) {
-    .usc-section-header {
-      margin-bottom: 2rem;
+    .usc-modal {
+      padding: 12px;
     }
+
+    .usc-modal__content {
+      max-height: 90vh;
+      border-radius: 16px;
+    }
+
+    .usc-modal__hero {
+      padding: 48px 24px 32px;
+    }
+
+    .usc-modal__title {
+      font-size: 28px;
+    }
+
+    .usc-modal__subtitle {
+      font-size: 15px;
+    }
+
+    .usc-modal__body {
+      padding: 32px 24px;
+    }
+
+    .usc-modal__description {
+      font-size: 15px;
+    }
+
+    .usc-modal__services {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .usc-service-item {
+      padding: 16px;
+    }
+
+    .usc-modal__footer {
+      padding: 24px;
+    }
+
+    .usc-modal__cta {
+      width: 100%;
+      font-size: 16px;
+    }
+
+    .usc-modal__close {
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+    }
+  }
 
     .usc-track {
       padding-bottom: 1rem;
@@ -546,69 +659,71 @@
       <div class="usc-modal__content">
         <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
         
-        <div class="usc-modal__hero">
-          <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
-          <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
-        </div>
+        <div class="usc-modal__scroll-container">
+          <div class="usc-modal__hero">
+            <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
+            <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+          </div>
 
-        <div class="usc-modal__body">
-          {% if block.settings.modal_description != blank %}
-            <div class="usc-modal__description">
-              {{ block.settings.modal_description }}
-            </div>
-          {% endif %}
+          <div class="usc-modal__body">
+            {% if block.settings.modal_description != blank %}
+              <div class="usc-modal__description">
+                {{ block.settings.modal_description }}
+              </div>
+            {% endif %}
 
-          {%- comment -%} Display Overlay Service Items (Up to 20) {%- endcomment -%}
-          <div class="usc-modal__services">
-            {% for i in (1..20) %}
-              {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
-              {% capture name_key %}service_{{ i }}_name{% endcapture %}
-              {% capture link_key %}service_{{ i }}_link{% endcapture %}
-              {% capture html_key %}service_{{ i }}_html{% endcapture %}
-              
-              {% assign icon = block.settings[icon_key] %}
-              {% assign name = block.settings[name_key] %}
-              {% assign link = block.settings[link_key] %}
-              {% assign html_text = block.settings[html_key] %}
-
-              {% if name != blank or icon != blank %}
-                {% if link != blank %}
-                  <a href="{{ link }}" class="usc-service-item usc-service-item--link">
-                {% else %}
-                  <div class="usc-service-item">
-                {% endif %}
+            {%- comment -%} Display Overlay Service Items (Up to 20) {%- endcomment -%}
+            <div class="usc-modal__services">
+              {% for i in (1..20) %}
+                {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
+                {% capture name_key %}service_{{ i }}_name{% endcapture %}
+                {% capture link_key %}service_{{ i }}_link{% endcapture %}
+                {% capture html_key %}service_{{ i }}_html{% endcapture %}
                 
-                  {% if icon != blank %}
-                    <div class="usc-service-item__icon">
-                      {{ icon | image_url: width: 96 | image_tag }}
-                    </div>
+                {% assign icon = block.settings[icon_key] %}
+                {% assign name = block.settings[name_key] %}
+                {% assign link = block.settings[link_key] %}
+                {% assign html_text = block.settings[html_key] %}
+
+                {% if name != blank or icon != blank %}
+                  {% if link != blank %}
+                    <a href="{{ link }}" class="usc-service-item usc-service-item--link">
+                  {% else %}
+                    <div class="usc-service-item">
                   {% endif %}
                   
-                  <div class="usc-service-item__content">
-                    <h4>{{ name }}</h4>
-                    {% if html_text != blank %}
-                      <div class="usc-service-item__description">{{ html_text }}</div>
+                    {% if icon != blank %}
+                      <div class="usc-service-item__icon">
+                        {{ icon | image_url: width: 96 | image_tag }}
+                      </div>
                     {% endif %}
-                  </div>
-                
-                {% if link != blank %}
-                  </a>
-                {% else %}
-                  </div>
+                    
+                    <div class="usc-service-item__content">
+                      <h4>{{ name }}</h4>
+                      {% if html_text != blank %}
+                        <div class="usc-service-item__description">{{ html_text }}</div>
+                      {% endif %}
+                    </div>
+                  
+                  {% if link != blank %}
+                    </a>
+                  {% else %}
+                    </div>
+                  {% endif %}
                 {% endif %}
-              {% endif %}
-            {% endfor %}
+              {% endfor %}
+            </div>
           </div>
-        </div>
 
-        <div class="usc-modal__footer">
-          <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
-            {{ section.settings.cta_text }}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
+          <div class="usc-modal__footer">
+            <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
+              {{ section.settings.cta_text }}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </div>
