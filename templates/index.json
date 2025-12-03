@@ -533,6 +533,7 @@
         "work_item_qi6FAM",
         "work_item_hbFVEQ"
       ],
+      "disabled": true,
       "name": "Select Work Grid",
       "settings": {
         "section_width_desktop": 100,
@@ -542,10 +543,15 @@
         "padding_top_mobile": 56,
         "padding_bottom_mobile": 56,
         "grid_gap": 24,
+        "mobile_columns": "1",
+        "gap_image_text": 20,
+        "gap_text_icons": 16,
+        "icon_size": 24,
+        "chip_gap": 8,
         "eyebrow": "SELECT WORK",
         "heading": "Real work, real impact.",
         "subheading": "",
-        "bg_color": "#F9FAFF",
+        "bg_color": "#f9faff",
         "background_style": "light",
         "cta_label": "View all work",
         "cta_link": ""
