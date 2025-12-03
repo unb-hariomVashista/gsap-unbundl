@@ -121,7 +121,7 @@
   .work-card {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px; /* Increased gap for better spacing */
     text-decoration: none;
     color: var(--text-color);
     position: relative;
@@ -201,27 +201,32 @@
   .work-card__details {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
+    padding: 0 4px; /* Slight padding alignment */
   }
 
   .work-card__info {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     width: 100%;
-    color: var(--text-color); /* Dark text now */
+    color: var(--text-color);
   }
 
   .work-card__client {
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    opacity: 0.7;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
     font-weight: 600;
+    font-size: 12px; /* Smaller, cleaner */
+    line-height: 1;
   }
 
   .work-card__title {
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.1;
+    font-size: 24px; /* Larger, more prominent */
+    letter-spacing: -0.02em;
   }
 
   /* --- Service Chips --- */
@@ -235,19 +240,20 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(var(--text-color-rgb), 0.05);
-    border: 1px solid rgba(var(--text-color-rgb), 0.1);
-    padding: 6px 12px;
-    border-radius: 4px;
-    font-size: 12px;
+    background: transparent;
+    border: 1px solid rgba(var(--text-color-rgb), 0.2);
+    padding: 4px 10px;
+    border-radius: 100px; /* Pill shape */
+    font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
     color: var(--text-color);
+    opacity: 0.8;
   }
 
   .work-chip img {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     object-fit: contain;
   }
 
@@ -416,10 +422,10 @@
             {% if block.settings.client != blank or block.settings.title != blank %}
               <div class="work-card__info">
                 {% if block.settings.client != blank %}
-                  <span class="work-card__client" style="font-size: {{ block.settings.client_size }}px;">{{ block.settings.client }}</span>
+                  <span class="work-card__client">{{ block.settings.client }}</span>
                 {% endif %}
                 {% if block.settings.title != blank %}
-                  <h3 class="work-card__title" style="font-size: {{ block.settings.title_size }}px;">{{ block.settings.title }}</h3>
+                  <h3 class="work-card__title">{{ block.settings.title }}</h3>
                 {% endif %}
               </div>
             {% endif %}
