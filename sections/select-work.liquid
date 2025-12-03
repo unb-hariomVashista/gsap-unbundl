@@ -34,7 +34,7 @@
     --grid-gap: {{ section.settings.grid_gap }}px;
     --card-radius: 0px;
 
-    /* Card Spacing Control */
+    /* Card Spacing Control (Desktop Defaults) */
     --gap-image-text: {{ section.settings.gap_image_text }}px;
     --gap-text-icons: {{ section.settings.gap_text_icons }}px;
     --icon-size: {{ section.settings.icon_size }}px;
@@ -130,11 +130,23 @@
   .work-card {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-image-text); /* Controlled by settings */
+    /* 
+       Mobile Spacing:
+       Use a tighter fixed gap on mobile (16px) for image-to-text 
+       to ensure the content feels connected to the visual.
+    */
+    gap: 16px; 
     text-decoration: none;
     color: var(--text-color);
     position: relative;
     grid-column: span 1; 
+  }
+
+  @media (min-width: 768px) {
+    .work-card {
+      /* Use user-defined setting on desktop */
+      gap: var(--gap-image-text);
+    }
   }
 
   /* --- Image Wrapper --- */
@@ -192,46 +204,67 @@
     display: block;
   }
 
-  /* --- Content --- */
+  /* --- Content Wrapper --- */
   .work-card__details {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-text-icons); /* Controlled by settings */
-    padding: 0 4px;
+    /* 
+       Mobile Spacing Rationale:
+       The gap between the text block (Client/Title) and the Service Chips
+       should be distinct but not disconnected. 
+       10px provides a clear separation without breaking the card unit.
+    */
+    gap: 10px; 
+    padding: 0 2px;
   }
 
+  @media (min-width: 768px) {
+    .work-card__details {
+      gap: var(--gap-text-icons); /* User controlled on desktop */
+    }
+  }
+
+  /* --- Text Group (Client + Title) --- */
   .work-card__info {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    /* 
+       Hierarchy Rationale:
+       The Client Name acts as an "Eyebrow" to the Project Title.
+       They should be grouped very tightly (4px) to be read as a single context.
+    */
+    gap: 4px; 
     width: 100%;
     color: var(--text-color);
   }
 
+  /* --- Hierarchy Level 2: Client Name --- */
   .work-card__client {
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    opacity: 0.6;
+    opacity: 0.6; /* Visual recession to establish hierarchy */
     font-weight: 600;
-    font-size: 12px;
-    line-height: 1;
+    font-size: 11px; /* Mobile base size */
+    line-height: 1.2;
   }
 
+  /* --- Hierarchy Level 1: Project Title --- */
   .work-card__title {
     font-weight: 700;
-    line-height: 1.1;
-    font-size: 22px;
+    line-height: 1.1; /* Tight leading for headings */
+    font-size: 20px; /* Mobile base size: Large enough to be the hero */
     letter-spacing: -0.01em;
   }
 
   @media (min-width: 768px) {
+    .work-card__client { font-size: 12px; }
     .work-card__title { font-size: 26px; }
   }
 
   /* --- Service Chips --- */
   .work-card__chips {
     display: flex;
-    gap: var(--chip-gap); /* Controlled by settings */
+    gap: var(--chip-gap);
     flex-wrap: wrap;
   }
 
@@ -240,6 +273,7 @@
     align-items: center;
     gap: 8px;
     background: transparent;
+    /* Subtle border to define the chip without heavy visual weight */
     border: 1px solid rgba(var(--text-color-rgb), 0.15);
     padding: 6px 12px;
     border-radius: 100px;
@@ -251,7 +285,7 @@
   }
 
   .work-chip img {
-    width: var(--icon-size); /* Controlled by settings */
+    width: var(--icon-size);
     height: var(--icon-size);
     object-fit: contain;
   }
