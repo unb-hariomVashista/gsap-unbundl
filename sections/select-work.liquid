@@ -33,6 +33,12 @@
     
     --grid-gap: {{ section.settings.grid_gap }}px;
     --card-radius: 0px;
+
+    /* Card Spacing Control */
+    --gap-image-text: {{ section.settings.gap_image_text }}px;
+    --gap-text-icons: {{ section.settings.gap_text_icons }}px;
+    --icon-size: {{ section.settings.icon_size }}px;
+    --chip-gap: {{ section.settings.chip_gap }}px;
   }
 
   /* --- Shell --- */
@@ -107,7 +113,7 @@
     display: grid;
     /* Mobile: Controlled by schema */
     grid-template-columns: repeat({{ section.settings.mobile_columns }}, 1fr);
-    gap: 24px; /* Restored to a healthier gap */
+    gap: 24px;
     margin-bottom: 48px;
   }
 
@@ -124,7 +130,7 @@
   .work-card {
     display: flex;
     flex-direction: column;
-    gap: 16px; /* Better spacing between image and content */
+    gap: var(--gap-image-text); /* Controlled by settings */
     text-decoration: none;
     color: var(--text-color);
     position: relative;
@@ -156,7 +162,7 @@
     .work-card.span-100 { grid-column: span 12; }
     .work-card.span-100 .work-card__image-wrapper { aspect-ratio: 21/9; }
 
-    /* Legacy Support (CRITICAL FIX for existing blocks) */
+    /* Legacy Support */
     .work-card.span-small { grid-column: span 4; }
     .work-card.span-small .work-card__image-wrapper { aspect-ratio: 1/1; }
     
@@ -190,7 +196,7 @@
   .work-card__details {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--gap-text-icons); /* Controlled by settings */
     padding: 0 4px;
   }
 
@@ -225,7 +231,7 @@
   /* --- Service Chips --- */
   .work-card__chips {
     display: flex;
-    gap: 8px;
+    gap: var(--chip-gap); /* Controlled by settings */
     flex-wrap: wrap;
   }
 
@@ -245,8 +251,8 @@
   }
 
   .work-chip img {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-size); /* Controlled by settings */
+    height: var(--icon-size);
     object-fit: contain;
   }
 
@@ -265,7 +271,7 @@
     align-items: center;
     justify-content: center;
     transform: translate(-50%, -50%) scale(0);
-    transition: transform 0.05s linear, opacity 0.15s ease; /* Extremely fast follow */
+    transition: transform 0.05s linear, opacity 0.15s ease;
     opacity: 0;
   }
 
@@ -401,7 +407,7 @@
               {% if block.settings.service_label_1 != blank %}
                 <div class="work-chip">
                   {% if block.settings.service_icon_1 != blank %}
-                    {{ block.settings.service_icon_1 | image_url: width: 36 | image_tag }}
+                    {{ block.settings.service_icon_1 | image_url: width: 64 | image_tag }}
                   {% endif %}
                   {{ block.settings.service_label_1 }}
                 </div>
@@ -409,7 +415,7 @@
               {% if block.settings.service_label_2 != blank %}
                 <div class="work-chip">
                   {% if block.settings.service_icon_2 != blank %}
-                    {{ block.settings.service_icon_2 | image_url: width: 36 | image_tag }}
+                    {{ block.settings.service_icon_2 | image_url: width: 64 | image_tag }}
                   {% endif %}
                   {{ block.settings.service_label_2 }}
                 </div>
@@ -417,7 +423,7 @@
               {% if block.settings.service_label_3 != blank %}
                 <div class="work-chip">
                   {% if block.settings.service_icon_3 != blank %}
-                    {{ block.settings.service_icon_3 | image_url: width: 36 | image_tag }}
+                    {{ block.settings.service_icon_3 | image_url: width: 64 | image_tag }}
                   {% endif %}
                   {{ block.settings.service_label_3 }}
                 </div>
@@ -561,6 +567,15 @@
       "default": "1"
     },
     
+    {
+      "type": "header",
+      "content": "Card Spacing & Layout"
+    },
+    { "type": "range", "id": "gap_image_text", "min": 0, "max": 64, "step": 4, "unit": "px", "label": "Gap: Image Bottom to Text", "default": 20 },
+    { "type": "range", "id": "gap_text_icons", "min": 0, "max": 64, "step": 4, "unit": "px", "label": "Gap: Text Bottom to Icons", "default": 16 },
+    { "type": "range", "id": "icon_size", "min": 12, "max": 64, "step": 2, "unit": "px", "label": "Service Icon Size", "default": 24 },
+    { "type": "range", "id": "chip_gap", "min": 0, "max": 32, "step": 2, "unit": "px", "label": "Gap between Service Chips", "default": 8 },
+
     {
       "type": "header",
       "content": "Content"
