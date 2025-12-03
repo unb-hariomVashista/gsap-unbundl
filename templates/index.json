@@ -479,54 +479,49 @@
         "cta_link": ""
       }
     },
-    "select_work_qgGaNy": {
+    "select_work_mn77tk": {
       "type": "select-work",
       "blocks": {
-        "work_item_jiPDC8": {
+        "work_item_pRmBy9": {
           "type": "work_item",
           "settings": {
-            "client": "Clove Dental",
-            "title": "Project Alpha",
+            "client": "Clove",
+            "title": "",
             "link": "",
             "text_align": "left",
             "media_type": "image",
-            "image": "shopify://shop_images/Data_technology.jpg",
             "video_url": "",
-            "card_size": "hero",
+            "card_size": "wide",
+            "service_label_1": "lala",
+            "service_label_2": "lala",
+            "service_label_3": ""
+          }
+        },
+        "work_item_qi6FAM": {
+          "type": "work_item",
+          "settings": {
+            "client": "",
+            "title": "Project Beta",
+            "link": "",
+            "text_align": "left",
+            "media_type": "image",
+            "video_url": "",
+            "card_size": "small",
             "service_label_1": "",
             "service_label_2": "",
             "service_label_3": ""
           }
         },
-        "work_item_qgw3iY": {
+        "work_item_hbFVEQ": {
           "type": "work_item",
           "settings": {
-            "client": "Aplha therata gamma",
-            "title": "Project Beta",
-            "link": "",
-            "text_align": "left",
-            "media_type": "image",
-            "image": "shopify://shop_images/unbundl_Business_strategy_Market_insight_Pricing__positioning_f687db8c-38c6-4b4d-a0a9-39b9b43d8a52_1.png",
-            "video_url": "",
-            "card_size": "hero",
-            "service_label_1": "aamaa",
-            "service_icon_1": "shopify://shop_images/image_588.png",
-            "service_label_2": "tatat",
-            "service_icon_2": "shopify://shop_images/Frame_2147224362.png",
-            "service_label_3": ""
-          }
-        },
-        "work_item_U7FtaF": {
-          "type": "work_item",
-          "settings": {
-            "client": "faber",
+            "client": "",
             "title": "Project Gamma",
             "link": "",
             "text_align": "left",
             "media_type": "image",
-            "image": "shopify://shop_images/Data_technology.jpg",
             "video_url": "",
-            "card_size": "hero",
+            "card_size": "small",
             "service_label_1": "",
             "service_label_2": "",
             "service_label_3": ""
@@ -534,9 +529,9 @@
         }
       },
       "block_order": [
-        "work_item_jiPDC8",
-        "work_item_qgw3iY",
-        "work_item_U7FtaF"
+        "work_item_pRmBy9",
+        "work_item_qi6FAM",
+        "work_item_hbFVEQ"
       ],
       "name": "Select Work Grid",
       "settings": {
@@ -546,12 +541,11 @@
         "padding_bottom_desktop": 96,
         "padding_top_mobile": 56,
         "padding_bottom_mobile": 56,
-        "grid_gap": 8,
-        "mobile_columns": "1",
+        "grid_gap": 24,
         "eyebrow": "SELECT WORK",
         "heading": "Real work, real impact.",
         "subheading": "",
-        "bg_color": "#f9faff",
+        "bg_color": "#F9FAFF",
         "background_style": "light",
         "cta_label": "View all work",
         "cta_link": ""
@@ -1047,7 +1041,7 @@
     "home3d_Y8ppJW",
     "client_logo_marquee_Qbc9F9",
     "sections_3d_arKcEw",
-    "select_work_qgGaNy",
+    "select_work_mn77tk",
     "custom_clients_list_k8QYdR",
     "custom_services_79pqQL",
     "real_work_impact_section_WhxNka",
