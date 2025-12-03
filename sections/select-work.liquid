@@ -125,7 +125,6 @@
     text-decoration: none;
     color: var(--text-color);
     position: relative;
-    /* Default to full width on mobile */
     grid-column: span 1; 
   }
 
@@ -172,18 +171,22 @@
     .work-card.span-hero .work-card__image-wrapper { aspect-ratio: 21/9; }
   }
 
-  /* --- Media & Hover Flip --- */
+  /* --- Media & Hover Effect --- */
   .work-card__media {
     width: 100%;
     height: 100%;
     position: absolute;
     inset: 0;
-    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: opacity 0.4s ease;
   }
 
-  .work-card:hover .work-card__media {
-    /* Flip effect: Scale X -1 mirrors the image */
-    transform: scale(1.05) scaleX(-1);
+  .work-card__media.is-hover {
+    opacity: 0;
+    z-index: 2;
+  }
+
+  .work-card:hover .work-card__media.is-hover {
+    opacity: 1;
   }
 
   .work-card__media img,
@@ -194,32 +197,11 @@
     display: block;
   }
 
-  /* --- Overlay --- */
-  .work-card__overlay {
-    position: absolute;
-    inset: 0;
-    /* Stronger gradient for better text visibility */
-    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%);
-    opacity: 0.6; /* Always visible a bit */
-    transition: opacity 0.35s ease;
-    z-index: 2;
-  }
-
-  .work-card:hover .work-card__overlay {
-    opacity: 0.9; /* Darker on hover */
-  }
-
-  /* --- Content (Title/Client) --- */
-  .work-card__content {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    z-index: 3;
+  /* --- Content (Title/Client - Now Below Image) --- */
+  .work-card__details {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    pointer-events: none; /* Let clicks pass through */
+    gap: 12px;
   }
 
   .work-card__info {
@@ -227,37 +209,36 @@
     flex-direction: column;
     gap: 4px;
     width: 100%;
-    color: #FFFFFF; /* Always white on overlay */
+    color: var(--text-color); /* Dark text now */
   }
 
   .work-card__client {
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    opacity: 0.9;
+    opacity: 0.7;
     font-weight: 600;
   }
 
   .work-card__title {
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.2;
   }
 
-  /* --- Service Chips (Below Card) --- */
+  /* --- Service Chips --- */
   .work-card__chips {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 0; /* Spacing handled by flex gap of container */
   }
 
   .work-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(var(--text-color-rgb), 0.05); /* Subtle background */
+    background: rgba(var(--text-color-rgb), 0.05);
     border: 1px solid rgba(var(--text-color-rgb), 0.1);
     padding: 6px 12px;
-    border-radius: 4px; /* Slight radius for tags, or 0 if preferred */
+    border-radius: 4px;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -268,7 +249,6 @@
     width: 14px;
     height: 14px;
     object-fit: contain;
-    /* No invert filter needed if background is light/default */
   }
 
   /* --- Custom Cursor --- */
@@ -381,7 +361,6 @@
   @media (max-width: 1023px) {
     .select-work__cursor { display: none !important; }
     .work-card { cursor: pointer; }
-    .work-card__overlay { opacity: 0.6; }
   }
 </style>
 
@@ -410,8 +389,8 @@
           
           <!-- Image Wrapper -->
           <div class="work-card__image-wrapper">
-            <!-- Media -->
-            <div class="work-card__media">
+            <!-- Main Media -->
+            <div class="work-card__media is-primary">
               {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
                 <video autoplay muted loop playsinline poster="{{ block.settings.image | image_url: width: 800 }}">
                   <source src="{{ block.settings.video_url }}" type="video/mp4">
@@ -423,46 +402,55 @@
               {% endif %}
             </div>
 
-            <!-- Overlay -->
-            <div class="work-card__overlay"></div>
+            <!-- Hover Media -->
+            {% if block.settings.hover_image != blank %}
+              <div class="work-card__media is-hover">
+                {{ block.settings.hover_image | image_url: width: 1200 | image_tag: loading: 'lazy' }}
+              </div>
+            {% endif %}
+          </div>
 
-            <!-- Content (Title/Client) -->
-            <div class="work-card__content" style="padding: {{ block.settings.card_padding }}px; text-align: {{ block.settings.text_align }};">
-              <div class="work-card__info" style="align-items: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
+          <!-- Details (Below Image) -->
+          <div class="work-card__details" style="align-items: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %}; text-align: {{ block.settings.text_align }};">
+            
+            {% if block.settings.client != blank or block.settings.title != blank %}
+              <div class="work-card__info">
                 {% if block.settings.client != blank %}
                   <span class="work-card__client" style="font-size: {{ block.settings.client_size }}px;">{{ block.settings.client }}</span>
                 {% endif %}
-                <h3 class="work-card__title" style="font-size: {{ block.settings.title_size }}px;">{{ block.settings.title }}</h3>
+                {% if block.settings.title != blank %}
+                  <h3 class="work-card__title" style="font-size: {{ block.settings.title_size }}px;">{{ block.settings.title }}</h3>
+                {% endif %}
               </div>
-            </div>
-          </div>
+            {% endif %}
 
-          <!-- Service Chips (Below Image) -->
-          <div class="work-card__chips" style="justify-content: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
-            {% if block.settings.service_label_1 != blank %}
-              <div class="work-chip">
-                {% if block.settings.service_icon_1 != blank %}
-                  {{ block.settings.service_icon_1 | image_url: width: 20 | image_tag }}
-                {% endif %}
-                {{ block.settings.service_label_1 }}
-              </div>
-            {% endif %}
-            {% if block.settings.service_label_2 != blank %}
-              <div class="work-chip">
-                {% if block.settings.service_icon_2 != blank %}
-                  {{ block.settings.service_icon_2 | image_url: width: 20 | image_tag }}
-                {% endif %}
-                {{ block.settings.service_label_2 }}
-              </div>
-            {% endif %}
-            {% if block.settings.service_label_3 != blank %}
-              <div class="work-chip">
-                {% if block.settings.service_icon_3 != blank %}
-                  {{ block.settings.service_icon_3 | image_url: width: 20 | image_tag }}
-                {% endif %}
-                {{ block.settings.service_label_3 }}
-              </div>
-            {% endif %}
+            <!-- Service Chips -->
+            <div class="work-card__chips" style="justify-content: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
+              {% if block.settings.service_label_1 != blank %}
+                <div class="work-chip">
+                  {% if block.settings.service_icon_1 != blank %}
+                    {{ block.settings.service_icon_1 | image_url: width: 20 | image_tag }}
+                  {% endif %}
+                  {{ block.settings.service_label_1 }}
+                </div>
+              {% endif %}
+              {% if block.settings.service_label_2 != blank %}
+                <div class="work-chip">
+                  {% if block.settings.service_icon_2 != blank %}
+                    {{ block.settings.service_icon_2 | image_url: width: 20 | image_tag }}
+                  {% endif %}
+                  {{ block.settings.service_label_2 }}
+                </div>
+              {% endif %}
+              {% if block.settings.service_label_3 != blank %}
+                <div class="work-chip">
+                  {% if block.settings.service_icon_3 != blank %}
+                    {{ block.settings.service_icon_3 | image_url: width: 20 | image_tag }}
+                  {% endif %}
+                  {{ block.settings.service_label_3 }}
+                </div>
+              {% endif %}
+            </div>
           </div>
         </a>
       {% endfor %}
@@ -664,6 +652,7 @@
           "default": "image"
         },
         { "type": "image_picker", "id": "image", "label": "Image / Video Poster" },
+        { "type": "image_picker", "id": "hover_image", "label": "Hover Image" },
         { "type": "url", "id": "video_url", "label": "Video URL (mp4)" },
         
         { "type": "header", "content": "Layout" },
