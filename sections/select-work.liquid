@@ -210,11 +210,10 @@
     flex-direction: column;
     /* 
        Mobile Spacing Rationale:
-       The gap between the text block (Client/Title) and the Service Chips
-       should be distinct but not disconnected. 
-       10px provides a clear separation without breaking the card unit.
+       Tight gap (8px) between the top row (client/tags) and title
+       to maintain visual cohesion while establishing hierarchy.
     */
-    gap: 10px; 
+    gap: 8px; 
     padding: 0 2px;
   }
 
@@ -224,18 +223,13 @@
     }
   }
 
-  /* --- Text Group (Client + Title) --- */
-  .work-card__info {
+  /* --- Top Row: Client Name + Service Tags --- */
+  .work-card__top-row {
     display: flex;
-    flex-direction: column;
-    /* 
-       Hierarchy Rationale:
-       The Client Name acts as an "Eyebrow" to the Project Title.
-       They should be grouped very tightly (4px) to be read as a single context.
-    */
-    gap: 4px; 
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    color: var(--text-color);
   }
 
   /* --- Hierarchy Level 2: Client Name --- */
@@ -246,26 +240,16 @@
     font-weight: 600;
     font-size: 11px; /* Mobile base size */
     line-height: 1.2;
+    flex-shrink: 0; /* Prevent client name from shrinking */
   }
 
-  /* --- Hierarchy Level 1: Project Title --- */
-  .work-card__title {
-    font-weight: 700;
-    line-height: 1.1; /* Tight leading for headings */
-    font-size: 20px; /* Mobile base size: Large enough to be the hero */
-    letter-spacing: -0.01em;
-  }
-
-  @media (min-width: 768px) {
-    .work-card__client { font-size: 12px; }
-    .work-card__title { font-size: 26px; }
-  }
-
-  /* --- Service Chips --- */
+  /* --- Service Chips (Right-aligned) --- */
   .work-card__chips {
     display: flex;
     gap: var(--chip-gap);
     flex-wrap: wrap;
+    justify-content: flex-end; /* Right-align tags */
+    flex-shrink: 1; /* Allow tags to wrap if needed */
   }
 
   .work-chip {
@@ -288,6 +272,20 @@
     width: var(--icon-size);
     height: var(--icon-size);
     object-fit: contain;
+  }
+
+  /* --- Hierarchy Level 1: Project Title --- */
+  .work-card__title {
+    font-weight: 700;
+    line-height: 1.1; /* Tight leading for headings */
+    font-size: 20px; /* Mobile base size: Large enough to be the hero */
+    letter-spacing: -0.01em;
+    width: 100%; /* Full width below the top row */
+  }
+
+  @media (min-width: 768px) {
+    .work-card__client { font-size: 12px; }
+    .work-card__title { font-size: 26px; }
   }
 
   /* --- Custom Cursor --- */
@@ -423,46 +421,49 @@
           </div>
 
           <!-- Details -->
-          <div class="work-card__details" style="align-items: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %}; text-align: {{ block.settings.text_align }};">
+          <div class="work-card__details">
             
-            {% if block.settings.client != blank or block.settings.title != blank %}
-              <div class="work-card__info">
-                {% if block.settings.client != blank %}
-                  <span class="work-card__client">{{ block.settings.client }}</span>
+            <!-- Top Row: Client Name (left) + Service Tags (right) -->
+            <div class="work-card__top-row">
+              <!-- Client Name -->
+              {% if block.settings.client != blank %}
+                <span class="work-card__client">{{ block.settings.client }}</span>
+              {% endif %}
+
+              <!-- Service Chips (right-aligned) -->
+              <div class="work-card__chips">
+                {% if block.settings.service_label_1 != blank %}
+                  <div class="work-chip">
+                    {% if block.settings.service_icon_1 != blank %}
+                      {{ block.settings.service_icon_1 | image_url: width: 64 | image_tag }}
+                    {% endif %}
+                    {{ block.settings.service_label_1 }}
+                  </div>
                 {% endif %}
-                {% if block.settings.title != blank %}
-                  <h3 class="work-card__title">{{ block.settings.title }}</h3>
+                {% if block.settings.service_label_2 != blank %}
+                  <div class="work-chip">
+                    {% if block.settings.service_icon_2 != blank %}
+                      {{ block.settings.service_icon_2 | image_url: width: 64 | image_tag }}
+                    {% endif %}
+                    {{ block.settings.service_label_2 }}
+                  </div>
+                {% endif %}
+                {% if block.settings.service_label_3 != blank %}
+                  <div class="work-chip">
+                    {% if block.settings.service_icon_3 != blank %}
+                      {{ block.settings.service_icon_3 | image_url: width: 64 | image_tag }}
+                    {% endif %}
+                    {{ block.settings.service_label_3 }}
+                  </div>
                 {% endif %}
               </div>
+            </div>
+
+            <!-- Project Title (full width below) -->
+            {% if block.settings.title != blank %}
+              <h3 class="work-card__title">{{ block.settings.title }}</h3>
             {% endif %}
 
-            <!-- Service Chips -->
-            <div class="work-card__chips" style="justify-content: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
-              {% if block.settings.service_label_1 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_1 != blank %}
-                    {{ block.settings.service_icon_1 | image_url: width: 64 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_1 }}
-                </div>
-              {% endif %}
-              {% if block.settings.service_label_2 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_2 != blank %}
-                    {{ block.settings.service_icon_2 | image_url: width: 64 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_2 }}
-                </div>
-              {% endif %}
-              {% if block.settings.service_label_3 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_3 != blank %}
-                    {{ block.settings.service_icon_3 | image_url: width: 64 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_3 }}
-                </div>
-              {% endif %}
-            </div>
           </div>
         </a>
       {% endfor %}
