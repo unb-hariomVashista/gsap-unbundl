@@ -32,7 +32,7 @@
     --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
     
     --grid-gap: {{ section.settings.grid_gap }}px;
-    --card-radius: {{ section.settings.card_radius }}px;
+    --card-radius: 0px; /* Force 0px as requested */
   }
 
   /* --- Shell --- */
@@ -117,67 +117,73 @@
     }
   }
 
-  /* --- Card Spans --- */
+  /* --- Card Container --- */
   .work-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--text-color);
+    position: relative;
+    /* Default to full width on mobile */
+    grid-column: span 1; 
+  }
+
+  /* --- Image Wrapper --- */
+  .work-card__image-wrapper {
     position: relative;
     border-radius: var(--card-radius);
     overflow: hidden;
     background: #E0E0E0;
     aspect-ratio: 4/3; /* Default mobile aspect */
-    cursor: none; /* Hide default cursor on desktop */
-    text-decoration: none;
-    color: #FFFFFF; /* Always white text on card overlay */
-    transform: translateZ(0); /* Hardware accel */
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-    /* Default to full width on mobile */
-    grid-column: span 1; 
+    transform: translateZ(0);
+    transition: box-shadow 0.35s ease;
   }
-  
-  .work-card.has-shadow {
+
+  .work-card.has-shadow .work-card__image-wrapper {
     box-shadow: 0 10px 40px rgba(7,8,29,0.16);
   }
 
-  /* Desktop Spans & Legacy Support */
+  /* Desktop Spans */
   @media (min-width: 768px) {
-    /* New Percentage Classes */
-    .work-card.span-33 { grid-column: span 4; aspect-ratio: 1/1; }
-    .work-card.span-50 { grid-column: span 6; aspect-ratio: 4/3; }
-    .work-card.span-66 { grid-column: span 8; aspect-ratio: 16/9; }
-    .work-card.span-100 { grid-column: span 12; aspect-ratio: 21/9; }
+    .work-card.span-33 { grid-column: span 4; }
+    .work-card.span-33 .work-card__image-wrapper { aspect-ratio: 1/1; }
+    
+    .work-card.span-50 { grid-column: span 6; }
+    .work-card.span-50 .work-card__image-wrapper { aspect-ratio: 4/3; }
+    
+    .work-card.span-66 { grid-column: span 8; }
+    .work-card.span-66 .work-card__image-wrapper { aspect-ratio: 16/9; }
+    
+    .work-card.span-100 { grid-column: span 12; }
+    .work-card.span-100 .work-card__image-wrapper { aspect-ratio: 21/9; }
 
-    /* Legacy Classes (Backward Compatibility) */
-    .work-card.span-small { grid-column: span 4; aspect-ratio: 1/1; } /* 33% */
-    .work-card.span-wide { grid-column: span 8; aspect-ratio: 16/9; } /* 66% */
-    .work-card.span-tall { grid-column: span 4; grid-row: span 2; aspect-ratio: 1/2; } /* Tall */
-    .work-card.span-hero { grid-column: span 12; aspect-ratio: 21/9; } /* 100% */
+    /* Legacy Support */
+    .work-card.span-small { grid-column: span 4; }
+    .work-card.span-small .work-card__image-wrapper { aspect-ratio: 1/1; }
+    
+    .work-card.span-wide { grid-column: span 8; }
+    .work-card.span-wide .work-card__image-wrapper { aspect-ratio: 16/9; }
+    
+    .work-card.span-tall { grid-column: span 4; grid-row: span 2; }
+    .work-card.span-tall .work-card__image-wrapper { aspect-ratio: 1/2; }
+    
+    .work-card.span-hero { grid-column: span 12; }
+    .work-card.span-hero .work-card__image-wrapper { aspect-ratio: 21/9; }
   }
 
-  /* Hover Effects */
-  @media (hover: hover) {
-    .work-card.hover-scale:hover {
-      transform: scale(1.02);
-      z-index: 5;
-    }
-    .work-card.hover-lift:hover {
-      transform: translateY(-8px);
-      z-index: 5;
-    }
-    .work-card.has-shadow:hover {
-      box-shadow: 0 20px 60px rgba(7,8,29,0.25);
-    }
-  }
-
-  /* --- Media --- */
+  /* --- Media & Hover Flip --- */
   .work-card__media {
     width: 100%;
     height: 100%;
     position: absolute;
     inset: 0;
-    transition: transform 0.35s ease;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   .work-card:hover .work-card__media {
-    transform: scale(1.05);
+    /* Flip effect: Scale X -1 mirrors the image */
+    transform: scale(1.05) scaleX(-1);
   }
 
   .work-card__media img,
@@ -192,34 +198,28 @@
   .work-card__overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.8) 100%);
-    opacity: 0;
+    /* Stronger gradient for better text visibility */
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%);
+    opacity: 0.6; /* Always visible a bit */
     transition: opacity 0.35s ease;
     z-index: 2;
   }
 
   .work-card:hover .work-card__overlay {
-    opacity: 1;
+    opacity: 0.9; /* Darker on hover */
   }
 
-  /* --- Content --- */
+  /* --- Content (Title/Client) --- */
   .work-card__content {
     position: absolute;
     bottom: 0;
     left: 0;
     width: 100%;
     z-index: 3;
-    transform: translateY(20px);
-    opacity: 0;
-    transition: transform 0.35s ease, opacity 0.35s ease;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-
-  .work-card:hover .work-card__content {
-    transform: translateY(0);
-    opacity: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    pointer-events: none; /* Let clicks pass through */
   }
 
   .work-card__info {
@@ -227,47 +227,48 @@
     flex-direction: column;
     gap: 4px;
     width: 100%;
+    color: #FFFFFF; /* Always white on overlay */
   }
 
   .work-card__client {
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    opacity: 0.8;
+    opacity: 0.9;
     font-weight: 600;
   }
 
   .work-card__title {
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.1;
   }
 
-  /* --- Service Chips --- */
+  /* --- Service Chips (Below Card) --- */
   .work-card__chips {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    max-width: 50%;
+    margin-top: 0; /* Spacing handled by flex gap of container */
   }
 
   .work-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.2);
-    backdrop-filter: blur(4px);
+    background: rgba(var(--text-color-rgb), 0.05); /* Subtle background */
+    border: 1px solid rgba(var(--text-color-rgb), 0.1);
     padding: 6px 12px;
-    border-radius: 20px;
+    border-radius: 4px; /* Slight radius for tags, or 0 if preferred */
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+    color: var(--text-color);
   }
 
   .work-chip img {
     width: 14px;
     height: 14px;
     object-fit: contain;
-    filter: brightness(0) invert(1); /* Make icons white */
+    /* No invert filter needed if background is light/default */
   }
 
   /* --- Custom Cursor --- */
@@ -278,23 +279,22 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: var(--brand-blue); /* Unbundl Blue Background */
+    background: var(--brand-blue);
     pointer-events: none;
-    z-index: 2147483647; /* Max Z-Index */
+    z-index: 2147483647;
     display: flex;
     align-items: center;
     justify-content: center;
     transform: translate(-50%, -50%) scale(0);
     transition: transform 0.15s ease-out, opacity 0.15s ease;
     opacity: 0;
-    mix-blend-mode: normal;
   }
 
   .select-work__cursor-text {
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    color: #FFFFFF; /* White text */
+    color: #FFFFFF;
     letter-spacing: 0.05em;
   }
 
@@ -339,12 +339,11 @@
     transition: transform 0.3s ease;
   }
 
-  /* Ink Fill Effect */
   .btn-ink::before {
     content: '';
     position: absolute;
     top: 50%;
-    right: 24px; /* Anchor near arrow */
+    right: 24px;
     width: 20px;
     height: 20px;
     background: var(--brand-blue);
@@ -360,11 +359,11 @@
   }
 
   .btn-ink:hover::before {
-    transform: translate(50%, -50%) scale(30); /* Expand to fill */
+    transform: translate(50%, -50%) scale(30);
   }
 
   .btn-ink:hover .btn-ink__arrow {
-    transform: rotate(-45deg); /* Point up-right */
+    transform: rotate(-45deg);
   }
 
   /* --- Intersection Observer Animation --- */
@@ -382,8 +381,7 @@
   @media (max-width: 1023px) {
     .select-work__cursor { display: none !important; }
     .work-card { cursor: pointer; }
-    .work-card__overlay { opacity: 1; background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%); }
-    .work-card__content { opacity: 1; transform: translateY(0); }
+    .work-card__overlay { opacity: 0.6; }
   }
 </style>
 
@@ -407,61 +405,64 @@
     <div class="select-work__grid">
       {% for block in section.blocks %}
         <a href="{{ block.settings.link | default: '#' }}" 
-           class="work-card span-{{ block.settings.card_size }} {% if section.settings.show_shadows %}has-shadow{% endif %} hover-{{ section.settings.hover_effect }}" 
+           class="work-card span-{{ block.settings.card_size }} {% if section.settings.show_shadows %}has-shadow{% endif %}" 
            {{ block.shopify_attributes }}>
           
-          <!-- Media -->
-          <div class="work-card__media">
-            {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
-              <video autoplay muted loop playsinline poster="{{ block.settings.image | image_url: width: 800 }}">
-                <source src="{{ block.settings.video_url }}" type="video/mp4">
-              </video>
-            {% elsif block.settings.image != blank %}
-              {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy' }}
-            {% else %}
-              <div style="width:100%;height:100%;background:#ccc;"></div>
-            {% endif %}
+          <!-- Image Wrapper -->
+          <div class="work-card__image-wrapper">
+            <!-- Media -->
+            <div class="work-card__media">
+              {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
+                <video autoplay muted loop playsinline poster="{{ block.settings.image | image_url: width: 800 }}">
+                  <source src="{{ block.settings.video_url }}" type="video/mp4">
+                </video>
+              {% elsif block.settings.image != blank %}
+                {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy' }}
+              {% else %}
+                <div style="width:100%;height:100%;background:#ccc;"></div>
+              {% endif %}
+            </div>
+
+            <!-- Overlay -->
+            <div class="work-card__overlay"></div>
+
+            <!-- Content (Title/Client) -->
+            <div class="work-card__content" style="padding: {{ block.settings.card_padding }}px; text-align: {{ block.settings.text_align }};">
+              <div class="work-card__info" style="align-items: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
+                {% if block.settings.client != blank %}
+                  <span class="work-card__client" style="font-size: {{ block.settings.client_size }}px;">{{ block.settings.client }}</span>
+                {% endif %}
+                <h3 class="work-card__title" style="font-size: {{ block.settings.title_size }}px;">{{ block.settings.title }}</h3>
+              </div>
+            </div>
           </div>
 
-          <!-- Overlay -->
-          <div class="work-card__overlay"></div>
-
-          <!-- Content -->
-          <div class="work-card__content" style="padding: {{ block.settings.card_padding }}px; text-align: {{ block.settings.text_align }};">
-            <div class="work-card__info" style="align-items: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
-              {% if block.settings.client != blank %}
-                <span class="work-card__client" style="font-size: {{ block.settings.client_size }}px;">{{ block.settings.client }}</span>
-              {% endif %}
-              <h3 class="work-card__title" style="font-size: {{ block.settings.title_size }}px;">{{ block.settings.title }}</h3>
-            </div>
-
-            <!-- Service Chips -->
-            <div class="work-card__chips">
-              {% if block.settings.service_label_1 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_1 != blank %}
-                    {{ block.settings.service_icon_1 | image_url: width: 20 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_1 }}
-                </div>
-              {% endif %}
-              {% if block.settings.service_label_2 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_2 != blank %}
-                    {{ block.settings.service_icon_2 | image_url: width: 20 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_2 }}
-                </div>
-              {% endif %}
-              {% if block.settings.service_label_3 != blank %}
-                <div class="work-chip">
-                  {% if block.settings.service_icon_3 != blank %}
-                    {{ block.settings.service_icon_3 | image_url: width: 20 | image_tag }}
-                  {% endif %}
-                  {{ block.settings.service_label_3 }}
-                </div>
-              {% endif %}
-            </div>
+          <!-- Service Chips (Below Image) -->
+          <div class="work-card__chips" style="justify-content: {% if block.settings.text_align == 'center' %}center{% elsif block.settings.text_align == 'right' %}flex-end{% else %}flex-start{% endif %};">
+            {% if block.settings.service_label_1 != blank %}
+              <div class="work-chip">
+                {% if block.settings.service_icon_1 != blank %}
+                  {{ block.settings.service_icon_1 | image_url: width: 20 | image_tag }}
+                {% endif %}
+                {{ block.settings.service_label_1 }}
+              </div>
+            {% endif %}
+            {% if block.settings.service_label_2 != blank %}
+              <div class="work-chip">
+                {% if block.settings.service_icon_2 != blank %}
+                  {{ block.settings.service_icon_2 | image_url: width: 20 | image_tag }}
+                {% endif %}
+                {{ block.settings.service_label_2 }}
+              </div>
+            {% endif %}
+            {% if block.settings.service_label_3 != blank %}
+              <div class="work-chip">
+                {% if block.settings.service_icon_3 != blank %}
+                  {{ block.settings.service_icon_3 | image_url: width: 20 | image_tag }}
+                {% endif %}
+                {{ block.settings.service_label_3 }}
+              </div>
+            {% endif %}
           </div>
         </a>
       {% endfor %}
@@ -496,15 +497,15 @@
 
       const grid = section.querySelector('.select-work__grid');
       const cursor = document.getElementById('cursor-{{ section.id }}');
-      const cards = section.querySelectorAll('.work-card');
+      const cards = section.querySelectorAll('.work-card__image-wrapper'); // Target image wrapper for hover
 
       // --- Intersection Observer for Fade In ---
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry, index) => {
           if (entry.isIntersecting) {
             setTimeout(() => {
-              entry.target.classList.add('is-visible');
-            }, index * 100); // Staggered delay
+              entry.target.closest('.work-card').classList.add('is-visible');
+            }, index * 100);
             observer.unobserve(entry.target);
           }
         });
@@ -518,20 +519,18 @@
         let cursorX = 0, cursorY = 0;
         let isHoveringGrid = false;
 
-        // Track mouse position
         const updateMouse = (e) => {
           mouseX = e.clientX;
           mouseY = e.clientY;
         };
         document.addEventListener('mousemove', updateMouse);
 
-        // Smooth follow loop
         let animationFrameId;
         function animateCursor() {
           const dx = mouseX - cursorX;
           const dy = mouseY - cursorY;
           
-          cursorX += dx * 0.15; // Smoothness factor
+          cursorX += dx * 0.15;
           cursorY += dy * 0.15;
 
           cursor.style.left = `${cursorX}px`;
@@ -541,7 +540,6 @@
         }
         animateCursor();
 
-        // Show/Hide Cursor
         const showCursor = () => {
           isHoveringGrid = true;
           cursor.classList.add('is-active');
@@ -551,30 +549,25 @@
           cursor.classList.remove('is-active');
         };
 
-        grid.addEventListener('mouseenter', showCursor);
-        grid.addEventListener('mouseleave', hideCursor);
-
-        // Optional: Hide default cursor on cards
+        // Only show cursor when hovering the image part
         cards.forEach(card => {
-          card.addEventListener('mouseenter', () => {
-            if(isHoveringGrid) cursor.classList.add('is-active');
-          });
+          card.addEventListener('mouseenter', showCursor);
+          card.addEventListener('mouseleave', hideCursor);
         });
 
-        // Cleanup function for re-initialization
         return () => {
           document.removeEventListener('mousemove', updateMouse);
-          grid.removeEventListener('mouseenter', showCursor);
-          grid.removeEventListener('mouseleave', hideCursor);
+          cards.forEach(card => {
+            card.removeEventListener('mouseenter', showCursor);
+            card.removeEventListener('mouseleave', hideCursor);
+          });
           cancelAnimationFrame(animationFrameId);
         };
       }
     }
 
-    // Initialize
     let cleanup = initSelectWork();
 
-    // Re-initialize on Theme Editor updates
     document.addEventListener('shopify:section:load', function(event) {
       if (event.detail.sectionId === '{{ section.id }}') {
         if (cleanup) cleanup();
@@ -629,19 +622,8 @@
       ],
       "default": "light"
     },
-    { "type": "range", "id": "card_radius", "min": 0, "max": 40, "step": 2, "unit": "px", "label": "Card Corner Radius", "default": 16 },
-    { "type": "checkbox", "id": "show_shadows", "label": "Show Card Shadows", "default": true },
-    {
-      "type": "select",
-      "id": "hover_effect",
-      "label": "Card Hover Effect",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "scale", "label": "Scale Up" },
-        { "value": "lift", "label": "Lift Up" }
-      ],
-      "default": "scale"
-    },
+    { "type": "range", "id": "card_radius", "min": 0, "max": 40, "step": 2, "unit": "px", "label": "Card Corner Radius", "default": 0 },
+    { "type": "checkbox", "id": "show_shadows", "label": "Show Card Shadows", "default": false },
     
     {
       "type": "header",
