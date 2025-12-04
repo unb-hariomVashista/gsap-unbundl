@@ -24,8 +24,10 @@
   
   assign c_w_desktop = section.settings.card_width_desktop | default: 220
   assign c_w_mobile = section.settings.card_width_mobile | default: 120
-  assign c_h = section.settings.card_height | default: 320
+  assign c_h_desktop = section.settings.card_height | default: 320
+  assign c_h_mobile = section.settings.card_height_mobile | default: 240
   assign c_r = section.settings.card_radius | default: 16
+  assign c_padding = section.settings.card_padding | default: 15
   # Renamed setting to force reset of gap value
   assign c_gap = section.settings.card_spacing_px | default: 20
 %}
@@ -45,8 +47,10 @@
     --p-size: {{ p_s }}px;
     --c-w-d: {{ c_w_desktop }}px;
     --c-w-m: {{ c_w_mobile }}px;
-    --c-h: {{ c_h }}px;
+    --c-h-d: {{ c_h_desktop }}px;
+    --c-h-m: {{ c_h_mobile }}px;
     --c-r: {{ c_r }}px;
+    --c-padding: {{ c_padding }}px;
     --c-gap: {{ c_gap }}px;
     --bird-density: {{ section.settings.bird_density | default: 1.0 }};
   ">
@@ -292,7 +296,7 @@
   .marquee-card {
     position: relative;
     flex: 0 0 var(--c-w-d);
-    height: var(--c-h);
+    height: var(--c-h-d);
     margin-right: var(--c-gap); /* Use margin for spacing */
     border-radius: var(--c-r);
     background: rgba(30, 41, 59, 0.4);
@@ -325,7 +329,7 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    padding: 15px;
+    padding: var(--c-padding);
     background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
     transform: translateY(100%);
     transition: transform 0.3s ease;
@@ -350,6 +354,7 @@
   @media (max-width: 768px) {
     .marquee-card {
       flex: 0 0 var(--c-w-m);
+      height: var(--c-h-m);
     }
   }
 </style>
@@ -1108,8 +1113,18 @@
       "max": 800,
       "step": 10,
       "unit": "px",
-      "label": "Card Height",
+      "label": "Card Height (Desktop)",
       "default": 320
+    },
+    {
+      "type": "range",
+      "id": "card_height_mobile",
+      "min": 100,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "label": "Card Height (Mobile)",
+      "default": 240
     },
     {
       "type": "range",
@@ -1120,6 +1135,17 @@
       "unit": "px",
       "label": "Card Radius",
       "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Content Padding",
+      "default": 10,
+      "info": "Padding inside the card label area"
     },
     {
       "type": "range",
