@@ -798,9 +798,10 @@
             const delta = x - this.lastX;
             this.lastX = x;
 
-            const dragFactor = 1.0; // Reduced sensitivity
-            this.progress += delta * dragFactor;
-            this.velocity = delta * dragFactor; 
+            // INVERTED: Drag left = move left, Drag right = move right
+            const dragFactor = 1.0;
+            this.progress -= delta * dragFactor; // Changed from += to -=
+            this.velocity = -delta * dragFactor; // Changed from delta to -delta
         } else {
             this.lastX = x; // Sync lastX to avoid jumps when drag starts
         }
