@@ -90,17 +90,20 @@
       <div class="marquee-row" data-direction="left" data-speed="{{ section.settings.speed_top }}">
         <div class="marquee-track">
           {% for block in section.blocks %}
-            <div class="marquee-card">
-              {% if block.settings.image != blank %}
-                {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
-              {% else %}
-                <div class="card-placeholder"></div>
-              {% endif %}
-              <div class="card-content">
-                <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
+            {% assign row_setting = block.settings.row | default: 'both' %}
+            {% if row_setting == 'top' or row_setting == 'both' %}
+              <div class="marquee-card">
+                {% if block.settings.image != blank %}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
+                {% else %}
+                  <div class="card-placeholder"></div>
+                {% endif %}
+                <div class="card-content">
+                  <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
+                </div>
+                <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
               </div>
-              <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
-            </div>
+            {% endif %}
           {% endfor %}
         </div>
       </div>
@@ -108,18 +111,21 @@
       <!-- Bottom Row -->
       <div class="marquee-row" data-direction="right" data-speed="{{ section.settings.speed_bottom }}">
         <div class="marquee-track">
-          {% for block in section.blocks reversed %}
-            <div class="marquee-card">
-              {% if block.settings.image != blank %}
-                {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
-              {% else %}
-                <div class="card-placeholder"></div>
-              {% endif %}
-              <div class="card-content">
-                <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
+          {% for block in section.blocks %}
+            {% assign row_setting = block.settings.row | default: 'both' %}
+            {% if row_setting == 'bottom' or row_setting == 'both' %}
+              <div class="marquee-card">
+                {% if block.settings.image != blank %}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'card-img' }}
+                {% else %}
+                  <div class="card-placeholder"></div>
+                {% endif %}
+                <div class="card-content">
+                  <span class="card-label">{{ block.settings.title | default: 'Project' }}</span>
+                </div>
+                <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
               </div>
-              <a href="{{ block.settings.link | default: '#' }}" class="card-link"></a>
-            </div>
+            {% endif %}
           {% endfor %}
         </div>
       </div>
@@ -666,9 +672,9 @@
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
         // Base speed (px per frame-ish). 
-        // Use the raw value from settings, scaled down slightly for frame-based logic
+        // Use the raw value from settings, scaled down for better control
         const rawSpeed = parseFloat(element.dataset.speed) || 30;
-        this.baseSpeed = rawSpeed * 0.05;
+        this.baseSpeed = rawSpeed * 0.03; // Reduced from 0.05 to 0.03 for slower, more controllable speed
 
         // Duplicate content for seamless loop
         const content = this.track.innerHTML;
@@ -1151,7 +1157,19 @@
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Image" },
         { "type": "text", "id": "title", "label": "Title", "default": "Project" },
-        { "type": "url", "id": "link", "label": "Link" }
+        { "type": "url", "id": "link", "label": "Link" },
+        {
+          "type": "select",
+          "id": "row",
+          "label": "Display in Row",
+          "options": [
+            { "value": "top", "label": "Top Row Only" },
+            { "value": "bottom", "label": "Bottom Row Only" },
+            { "value": "both", "label": "Both Rows" }
+          ],
+          "default": "both",
+          "info": "Choose which marquee row(s) this card appears in"
+        }
       ]
     }
   ],
