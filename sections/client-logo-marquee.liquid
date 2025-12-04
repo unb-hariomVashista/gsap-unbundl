@@ -367,8 +367,8 @@
   if (!tracks.length) return;
 
   /**
-   * Scroll-Based Speed Controller
-   * Smooth cumulative acceleration while scrolling
+   * Scroll-Based Speed Controller - FIXED VERSION
+   * Prevents runaway acceleration by only running when needed
    */
   class ScrollSpeedController {
     constructor(track) {
@@ -382,16 +382,18 @@
       this.lastScrollY = window.scrollY;
       this.lastScrollTime = Date.now();
       this.isVisible = false;
+      this.isActive = false; // NEW: Track if we should be running
       
-      // Hardcoded config - very slow and subtle
-      this.maxBoost = 0.15; // Max 15% acceleration
-      this.boostRate = 0.0015; // Very slow accumulation
-      this.decayRate = 0.97; // Very gentle decay
-      this.lerpFactor = 0.05; // Extra smooth interpolation
+      // Config - very conservative
+      this.maxBoost = 0.12; // Max 12% acceleration
+      this.boostRate = 0.001; // Slower accumulation
+      this.decayRate = 0.94; // Faster decay
+      this.lerpFactor = 0.08; // Smooth interpolation
       this.scrollTimeout = null;
-      this.resetDelay = 1000; // Reset after 1 second of no scrolling
+      this.resetDelay = 800; // Reset faster
       
       this.rafId = null;
+      this.observer = null;
       
       this.init();
     }
@@ -400,35 +402,53 @@
       this.tick = this.tick.bind(this);
       this.onScroll = this.onScroll.bind(this);
       this.resetBoost = this.resetBoost.bind(this);
+      this.startRAF = this.startRAF.bind(this);
+      this.stopRAF = this.stopRAF.bind(this);
       
       // Setup visibility observer
-      const observer = new IntersectionObserver(
+      this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             this.isVisible = entry.isIntersecting;
-            // Reset when leaving viewport
+            
+            // CRITICAL: Reset everything when leaving viewport
             if (!entry.isIntersecting) {
               this.resetBoost();
+              this.stopRAF();
+              // Reset animation to default
+              this.track.style.animationDuration = '';
             }
           });
         },
-        { threshold: 0.2 }
+        { threshold: 0.1 }
       );
-      observer.observe(section);
+      this.observer.observe(section);
       
       // Listen to scroll
       window.addEventListener('scroll', this.onScroll, { passive: true });
-      
-      // Start RAF loop
-      this.rafId = requestAnimationFrame(this.tick);
     }
 
     resetBoost() {
       this.targetBoost = 0;
       this.speedBoost = 0;
+      this.isActive = false;
+    }
+
+    startRAF() {
+      if (!this.rafId) {
+        this.rafId = requestAnimationFrame(this.tick);
+      }
+    }
+
+    stopRAF() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
     }
 
     onScroll() {
+      // CRITICAL: Only process if section is visible
       if (!this.isVisible) return;
       
       const now = Date.now();
@@ -443,70 +463,101 @@
       if (timeDelta > 100) return;
       
       // Only process if there's actual scroll movement
-      if (Math.abs(scrollDelta) < 0.3) return;
+      if (Math.abs(scrollDelta) < 0.5) return;
       
       // Clear existing timeout
       if (this.scrollTimeout) {
         clearTimeout(this.scrollTimeout);
       }
       
-      // Accumulate target boost based on scroll direction
-      this.targetBoost += scrollDelta * this.boostRate;
+      // Accumulate target boost based on scroll speed
+      const scrollSpeed = Math.abs(scrollDelta) / timeDelta;
+      const boostIncrement = scrollSpeed * this.boostRate;
       
-      // CRITICAL: Clamp target boost to prevent runaway
+      // Apply boost in scroll direction
+      if (scrollDelta > 0) {
+        this.targetBoost += boostIncrement;
+      } else {
+        this.targetBoost -= boostIncrement;
+      }
+      
+      // CRITICAL: Hard clamp to prevent runaway
       this.targetBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.targetBoost));
       
+      // Mark as active and start RAF if not running
+      this.isActive = true;
+      this.startRAF();
+      
       // Set timeout to reset after scrolling stops
-      this.scrollTimeout = setTimeout(this.resetBoost, this.resetDelay);
+      this.scrollTimeout = setTimeout(() => {
+        this.resetBoost();
+      }, this.resetDelay);
     }
 
     tick() {
+      // CRITICAL: Only run if active and visible
+      if (!this.isActive || !this.isVisible) {
+        this.stopRAF();
+        return;
+      }
+      
       // Smooth interpolation from current to target boost
       this.speedBoost += (this.targetBoost - this.speedBoost) * this.lerpFactor;
       
-      // Apply decay to target when not scrolling
+      // Apply decay to target
       this.targetBoost *= this.decayRate;
       
-      // CRITICAL: Hard clamp both values to prevent drift
+      // CRITICAL: Hard clamp both values
       this.targetBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.targetBoost));
       this.speedBoost = Math.max(-this.maxBoost, Math.min(this.maxBoost, this.speedBoost));
       
       // Stop at very small values
-      if (Math.abs(this.targetBoost) < 0.001) {
+      const threshold = 0.002;
+      if (Math.abs(this.targetBoost) < threshold) {
         this.targetBoost = 0;
       }
-      if (Math.abs(this.speedBoost) < 0.001) {
+      if (Math.abs(this.speedBoost) < threshold) {
         this.speedBoost = 0;
       }
       
-      // Calculate final speed multiplier (1.0 = normal, 1.15 = max, 0.85 = min)
+      // If both are zero, stop RAF and reset
+      if (this.targetBoost === 0 && this.speedBoost === 0) {
+        this.track.style.animationDuration = '';
+        this.isActive = false;
+        this.stopRAF();
+        return;
+      }
+      
+      // Calculate final speed multiplier (1.0 = normal)
       const speedMultiplier = 1 + this.speedBoost;
       
       // CRITICAL: Safety clamp on final multiplier
-      const safeMult = Math.max(0.85, Math.min(1.15, speedMultiplier));
+      const safeMult = Math.max(0.88, Math.min(1.12, speedMultiplier));
       
       // Apply to animation duration
       const rowNum = this.row.dataset.row;
+      this.track.style.animationDuration = 
+        `calc(var(--clm-row${rowNum}-dur) / ${safeMult.toFixed(4)})`;
       
-      if (Math.abs(this.speedBoost) > 0.001) {
-        this.track.style.animationDuration = 
-          `calc(var(--clm-row${rowNum}-dur) / ${safeMult.toFixed(4)})`;
-      } else {
-        // Reset to default when boost is zero
-        this.track.style.animationDuration = '';
-      }
-      
+      // Continue RAF loop
       this.rafId = requestAnimationFrame(this.tick);
     }
 
     destroy() {
-      if (this.rafId) {
-        cancelAnimationFrame(this.rafId);
-      }
+      this.stopRAF();
+      
       if (this.scrollTimeout) {
         clearTimeout(this.scrollTimeout);
       }
+      
+      if (this.observer) {
+        this.observer.disconnect();
+      }
+      
       window.removeEventListener('scroll', this.onScroll);
+      
+      // Reset animation
+      this.track.style.animationDuration = '';
     }
   }
 
