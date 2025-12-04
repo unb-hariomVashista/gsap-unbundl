@@ -263,10 +263,10 @@
 
 
   /* ============================================
-     OVERLAY MODAL - Sharp & Modern Design
+     OVERLAY MODAL - Apple-Style Full-Screen
      ============================================ */
   
-  /* Backdrop with strong blur effect */
+  /* Backdrop with strong blur */
   .usc-modal {
     position: fixed;
     inset: 0;
@@ -280,7 +280,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), backdrop-filter 0.25s ease;
-    padding: 20px;
+    padding: 0; /* Full-screen on mobile */
   }
   
   .usc-modal.is-open {
@@ -288,23 +288,37 @@
     pointer-events: auto;
   }
 
-  /* Modal Container - Sharp edges, clean white */
+  /* Modal Container - Full-screen on mobile, centered on desktop */
   .usc-modal__content {
     background: #FFFFFF;
     width: 100%;
-    max-width: 980px;
-    max-height: 85vh;
-    border-radius: 0; /* Sharp corners */
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0; /* Sharp on mobile */
     overflow: hidden;
     transform: scale(0.96) translateY(30px);
     opacity: 0;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
-    box-shadow: 
-      0 0 0 1px rgba(0, 0, 0, 0.08),
-      0 30px 60px -12px rgba(0, 0, 0, 0.35);
+    box-shadow: none;
     display: flex;
     flex-direction: column;
+  }
+
+  @media (min-width: 768px) {
+    .usc-modal {
+      padding: 20px;
+    }
+
+    .usc-modal__content {
+      max-width: 900px;
+      max-height: 90vh;
+      border-radius: 16px;
+      box-shadow: 
+        0 0 0 1px rgba(0, 0, 0, 0.08),
+        0 30px 60px -12px rgba(0, 0, 0, 0.35);
+    }
   }
   
   .usc-modal.is-open .usc-modal__content {
@@ -324,20 +338,20 @@
     opacity: 0;
   }
 
-  /* Close Button - Sharp and minimal */
+  /* Close Button - Sharp */
   .usc-modal__close {
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 16px;
+    right: 16px;
     background: rgba(0, 0, 0, 0.06);
     color: rgba(0, 0, 0, 0.7);
     border: none;
     width: 36px;
     height: 36px;
-    border-radius: 0; /* Sharp corners */
+    border-radius: 50%; /* Keep round for close button */
     font-size: 20px;
     cursor: pointer;
-    z-index: 10;
+    z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -350,11 +364,18 @@
     color: rgba(0, 0, 0, 1);
   }
 
+  @media (min-width: 768px) {
+    .usc-modal__close {
+      top: 20px;
+      right: 20px;
+    }
+  }
+
   /* Scrollable Body */
   .usc-modal__scroll-container {
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: calc(85vh - 0px);
+    flex: 1;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -363,18 +384,38 @@
     width: 0px;
   }
 
-  /* Hero Section - Clean and minimal */
+  /* Hero Image at Top */
+  .usc-modal__image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #f5f5f7;
+    overflow: hidden;
+  }
+
+  .usc-modal__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Hero Section - Title and subtitle */
   .usc-modal__hero {
-    padding: 64px 48px 48px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-    text-align: center;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 32px 24px 24px;
+    background: #ffffff;
+    text-align: left;
+  }
+
+  @media (min-width: 768px) {
+    .usc-modal__hero {
+      padding: 40px 48px 32px;
+    }
   }
 
   .usc-modal__title {
-    font-size: clamp(32px, 4vw, 44px);
+    font-size: clamp(24px, 4vw, 36px);
     font-weight: 700;
-    margin: 0 0 12px 0;
+    margin: 0 0 8px 0;
     line-height: 1.1;
     color: #1d1d1f;
     letter-spacing: -0.02em;
@@ -382,44 +423,48 @@
   }
 
   .usc-modal__subtitle {
-    font-size: 17px;
+    font-size: 15px;
     color: #6e6e73;
     opacity: 1;
     margin: 0;
     line-height: 1.5;
     font-weight: 400;
-    max-width: 600px;
-    margin: 0 auto;
   }
 
   /* Body Content */
   .usc-modal__body {
-    padding: 48px;
+    padding: 0 24px 120px;
+  }
+
+  @media (min-width: 768px) {
+    .usc-modal__body {
+      padding: 0 48px 140px;
+    }
   }
 
   .usc-modal__description {
-    font-size: 17px;
-    line-height: 1.7;
+    font-size: 15px;
+    line-height: 1.6;
     color: #1d1d1f;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
     font-weight: 400;
   }
 
-  /* Services Grid - Clean cards */
+  /* Services Grid - Clean list without descriptions */
   .usc-modal__services {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
   }
 
   .usc-service-item {
     display: flex;
     gap: 16px;
-    align-items: flex-start;
-    padding: 20px;
+    align-items: center;
+    padding: 16px;
     background: #f5f5f7;
-    border-radius: 0; /* Sharp corners */
+    border-radius: 12px;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 1px solid transparent;
   }
@@ -431,12 +476,8 @@
   }
   
   .usc-service-item:hover {
-    background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.08);
-    transform: translateY(-2px);
-    box-shadow: 
-      0 0 0 1px rgba(0, 0, 0, 0.04),
-      0 8px 16px -4px rgba(0, 0, 0, 0.08);
+    background: #ebebed;
+    border-color: rgba(0, 0, 0, 0.06);
   }
 
   /* Service Icon */
@@ -444,7 +485,7 @@
     flex-shrink: 0;
     width: 44px;
     height: 44px;
-    border-radius: 0; /* Sharp corners */
+    border-radius: 10px;
     overflow: hidden;
     background: #ffffff;
     display: flex;
@@ -454,56 +495,58 @@
   }
   
   .usc-service-item__icon img {
-    width: 100%;
-    height: 100%;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
   }
 
-  /* Service Content */
+  /* Service Content - Title only, no description */
   .usc-service-item__content h4 {
-    margin: 0 0 4px 0;
+    margin: 0;
     font-size: 17px;
     font-weight: 600;
     color: #1d1d1f;
     letter-spacing: -0.01em;
   }
-  
-  .usc-service-item__content p {
-    margin: 0;
-    font-size: 15px;
-    color: #6e6e73;
-    line-height: 1.5;
-    font-weight: 400;
-  }
 
-  /* Footer CTA */
+  /* Sticky Footer with Contact Button */
   .usc-modal__footer {
-    padding: 32px 48px;
-    background: #fbfbfd;
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 24px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid rgba(0, 0, 0, 0.06);
-    text-align: center;
+    z-index: 10;
   }
 
-  /* Unbundl-style CTA Button - Sharp edges */
+  @media (min-width: 768px) {
+    .usc-modal__footer {
+      padding: 24px 48px;
+    }
+  }
+
+  /* Contact Us CTA Button */
   .usc-modal__cta {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 16px 36px;
-    background: #2146FF; /* Unbundl blue */
+    width: 100%;
+    padding: 16px 32px;
+    background: #2146FF;
     color: #FFFFFF;
     text-decoration: none;
     font-weight: 600;
-    font-size: 16px;
-    border-radius: 0; /* Sharp corners - no rounding */
+    font-size: 17px;
+    border-radius: 12px;
     border: none;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: none;
-    min-width: 200px;
-    text-transform: none;
-    letter-spacing: 0;
+    box-shadow: 0 4px 12px rgba(33, 70, 255, 0.2);
   }
   
   .usc-modal__cta:hover {
@@ -514,6 +557,14 @@
 
   .usc-modal__cta:active {
     transform: translateY(0);
+  }
+
+  .usc-modal__cta svg {
+    transition: transform 0.2s ease;
+  }
+
+  .usc-modal__cta:hover svg {
+    transform: translateX(4px);
   }
 
   /* --- Mobile Adjustments --- */
@@ -672,9 +723,19 @@
         <button class="usc-modal__close" data-close-modal="Modal-{{ section.id }}-{{ forloop.index0 }}">&times;</button>
         
         <div class="usc-modal__scroll-container">
+          <!-- Hero Image -->
+          {% if block.settings.image != blank %}
+            <div class="usc-modal__image">
+              {{ block.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy' }}
+            </div>
+          {% endif %}
+
+          <!-- Title & Subtitle -->
           <div class="usc-modal__hero">
             <h2 class="usc-modal__title">{{ block.settings.title }}</h2>
-            <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+            {% if block.settings.subcopy != blank %}
+              <p class="usc-modal__subtitle">{{ block.settings.subcopy }}</p>
+            {% endif %}
           </div>
 
           <div class="usc-modal__body">
@@ -684,18 +745,16 @@
               </div>
             {% endif %}
 
-            {%- comment -%} Display Overlay Service Items (Up to 20) {%- endcomment -%}
+            {%- comment -%} Display Services - Title only, no descriptions {%- endcomment -%}
             <div class="usc-modal__services">
               {% for i in (1..20) %}
                 {% capture icon_key %}service_{{ i }}_icon{% endcapture %}
                 {% capture name_key %}service_{{ i }}_name{% endcapture %}
                 {% capture link_key %}service_{{ i }}_link{% endcapture %}
-                {% capture html_key %}service_{{ i }}_html{% endcapture %}
                 
                 {% assign icon = block.settings[icon_key] %}
                 {% assign name = block.settings[name_key] %}
                 {% assign link = block.settings[link_key] %}
-                {% assign html_text = block.settings[html_key] %}
 
                 {% if name != blank or icon != blank %}
                   {% if link != blank %}
@@ -712,9 +771,6 @@
                     
                     <div class="usc-service-item__content">
                       <h4>{{ name }}</h4>
-                      {% if html_text != blank %}
-                        <div class="usc-service-item__description">{{ html_text }}</div>
-                      {% endif %}
                     </div>
                   
                   {% if link != blank %}
@@ -726,16 +782,17 @@
               {% endfor %}
             </div>
           </div>
+        </div>
 
-          <div class="usc-modal__footer">
-            <a href="{{ section.settings.cta_link }}" class="usc-modal__cta">
-              {{ section.settings.cta_text }}
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
+        <!-- Sticky Contact Button -->
+        <div class="usc-modal__footer">
+          <a href="/pages/contact" class="usc-modal__cta">
+            Contact Us
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
         </div>
       </div>
     </div>
