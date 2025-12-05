@@ -1,0 +1,131 @@
+<style>
+  /* ---------------- Spin Widget Preview ---------------- */
+  .spin-widget {
+    --font-size: 14px;
+    --interval-ms: 1500;
+    --normal-color: #333;
+    --bg-color: #ffffff;
+
+    font-size: var(--font-size);
+    color: var(--normal-color);
+    background: var(--bg-color);
+
+    width: 100%;
+    padding: 12px 12px 14px;
+  }
+
+  .spin-widget-viewport {
+    overflow: hidden;
+    height: 22px;
+    position: relative;
+  }
+
+  .spin-widget-line {
+    display: grid;
+    grid-auto-rows: auto;
+    transition: transform 0.5s ease-in-out;
+  }
+
+  .spin-widget-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    gap: 4px;
+  }
+
+  .spin-widget-strong {
+    font-weight: 700;
+    color: var(--strong-color, #000);
+  }
+  .builder-wrapper .message-row {
+    background: #a8a6a6;
+    padding: 10px 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+  }
+  .builder-wrapper .message-row input:last-child {
+    margin-bottom: 0;
+  }
+  @media (max-width: 768px) {
+    .spin-widget {
+      padding-inline: 2px;
+    }
+  }
+</style>
+
+<div class="builder-wrapper editor_container">
+
+  <!-- LEFT PREVIEW -->
+  <div class="preview-panel preview-area">
+
+    <section id="spinPreview" class="spin-widget">
+      <div class="spin-widget-viewport" id="spinViewport">
+        <div class="spin-widget-line" id="spinLine"></div>
+      </div>
+    </section>
+
+
+  </div>
+
+  <!-- RIGHT SETTINGS -->
+  <div class="settings-panel editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button class="copyCodeBtn" id="copySpinCodeBtn">Copy Code</button>
+    </div>
+
+    <div class="input-group control-group">
+      <label>Font Size</label>
+      <select id="fontSizeInput">
+        <option value="14" selected>Small</option>
+        <option value="16">Medium</option>
+        <option value="18">Large</option>
+      </select>
+
+
+      <label>Strong Text Color</label>
+      <input
+        type="color"
+        id="strongColorInput"
+        value="#000000" />
+
+      <label>Normal Text Color</label>
+      <input
+        type="color"
+        id="normalColorInput"
+        value="#333333" />
+
+      <label>Background Color</label>
+      <input
+        type="color"
+        id="bgColorInput"
+        value="#ffffff" />
+
+      <label>Interval Speed (ms)</label>
+      <input
+        type="number"
+        id="intervalInput"
+        value="1500" />
+    </div>
+
+    <div class="control-group">
+      <h3>Messages</h3>
+      <div id="messagesContainer" class="messages-list"></div>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+  {
+    "name": "Spin Message",
+    "settings": [],
+
+    "presets": [
+      {
+        "name": "Spin Message"
+      }
+    ]
+  }
+{% endschema %}
