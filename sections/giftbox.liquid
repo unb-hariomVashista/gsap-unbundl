@@ -1,0 +1,160 @@
+<div class="editor_container">
+  <!-- LEFT SIDE — PREVIEW -->
+  <div class="preview-area">
+    <div id="preview-section" class="custom-section">
+      <div class="section-content">
+        <h2 id="preview-title">FREE GIFTS WITH YOUR FIRST ORDER</h2>
+      </div>
+
+      <!-- LIVE PREVIEW GRID -->
+      <div id="steps-preview" class="steps-container free-gift-grid">
+        <div class="step-card free-gift-card">
+          <span class="gift-badge">FREE
+            <span>$9</span>
+          </span>
+          <img
+            src="https://cdn.shopify.com/s/files/1/0774/7816/6842/files/input_kopyasi_32.png?v=1764764783"
+            width="100%"
+            height="auto">
+          <h3>Sample Gift 1</h3>
+        </div>
+
+        <div class="step-card free-gift-card">
+          <span class="gift-badge">FREE
+            <span>$19</span>
+          </span>
+          <img
+            src="https://cdn.shopify.com/s/files/1/0774/7816/6842/files/input_kopyasi_31.png?v=1764764662"
+            width="100%"
+            height="auto">
+          <h3>Sample Gift 2</h3>
+        </div>
+
+        <div class="step-card free-gift-card">
+          <span class="gift-badge">FREE
+            <span>$29</span>
+          </span>
+          <img
+            src="https://cdn.shopify.com/s/files/1/0774/7816/6842/files/input_kopyasi_33.png?v=1764764662"
+            width="100%"
+            height="auto">
+          <h3>Sample Gift 3</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE — EDITOR PANEL -->
+  <div class="editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button id="copyCodeBtn" class="copyCodeBtn">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <h4>Header Content</h4>
+      <label>Title:</label>
+      <input
+        type="text"
+        id="titleInput"
+        value="FREE GIFTS WITH YOUR FIRST ORDER">
+    </div>
+
+    <div class="control-group">
+      <h4>Header Styling</h4>
+      <label>Text Color:</label>
+      <input
+        type="color"
+        id="headerColorPicker"
+        value="#4A4A4A">
+
+      <label>Font Size:</label>
+      <select id="headerFontSize">
+        <option value="14px" selected>Small</option>
+        <option value="20px">Medium</option>
+        <option value="24px">Large</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <h4>Gift Cards</h4>
+      <div id="steps-input-container">
+
+        <!-- Gift Card 1 -->
+        <div class="step-input-block" data-index="0">
+          <h4>Gift Card 1</h4>
+
+          <label>Badge:</label>
+          <input type="text" class="step-badge-input">
+
+          <label>Title:</label>
+          <input type="text" class="step-title-input">
+
+          <label>Image URL:</label>
+          <input type="text" class="step-image-input">
+
+          <label>Card Background:</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+        <!-- Gift Card 2 -->
+        <div class="step-input-block" data-index="1">
+          <h4>Gift Card 2</h4>
+
+          <label>Badge:</label>
+          <input type="text" class="step-badge-input">
+
+          <label>Title:</label>
+          <input type="text" class="step-title-input">
+
+          <label>Image URL:</label>
+          <input type="text" class="step-image-input">
+
+          <label>Card Background:</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+        <!-- Gift Card 3 -->
+        <div class="step-input-block" data-index="2">
+          <h4>Gift Card 3</h4>
+
+          <label>Badge:</label>
+          <input type="text" class="step-badge-input">
+
+          <label>Title:</label>
+          <input type="text" class="step-title-input">
+
+          <label>Image URL:</label>
+          <input type="text" class="step-image-input">
+
+          <label>Card Background:</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="control-group">
+      <h4>Background</h4>
+      <label>Background Color:</label>
+      <input
+        type="color"
+        id="bgColorPicker"
+        value="#ffffff">
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Product Grid",
+    "settings": [],
+
+    "presets": [
+      {
+        "name": "Product Grid"
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,115 @@
+<!-- COUNTDOWN BUILDER (Preview + Editor) -->
+<div class="editor_container" id="countdown-builder-wrap">
+
+  <!-- LEFT SIDE — PREVIEW -->
+  <div class="preview-area">
+    <div id="countdown-preview-section" class="custom-section">
+      <div class="section-content">
+        {% comment %} <h2 id="countdown-preview-title">Welcome Offer Ends Soon</h2> {% endcomment %}
+      </div>
+
+      <!-- LIVE PREVIEW GRID -->
+      <div
+        id="countdown-preview"
+        class="countdown-container"
+        style="display:flex;align-items:center;justify-content:center;flex-wrap: wrap;gap:16px;padding:6px 12px;">
+        <!-- inline: title then boxes -->
+        <div id="countdown-title-wrap" style="margin-right:12px;"></div>
+
+        <div id="countdown-boxes" style="display:flex;gap:8px;align-items:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE — EDITOR PANEL -->
+  <div class="editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button id="countdownCopyBtn" class="copyCodeBtn">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <h4>Target (Countdown To)</h4>
+      <label>Target Date:</label>
+      <input type="date" id="countdownDate">
+
+      <label>Target Time:</label>
+      <input
+        type="time"
+        id="countdownTime"
+        value="00:00">
+      <small style="display:block;margin-top:6px;color:#666">Example: 2025-12-08 and 00:00 = 8 December 2025 12:00 AM</small>
+    </div>
+
+    <div class="control-group">
+      <h4>Preview Controls</h4>
+      <button id="countdownStartPreview" class="copyCodeBtn">Start Preview</button>
+      <button id="countdownStopPreview" class="copyCodeBtn">Stop Preview</button>
+    </div>
+
+    <div class="control-group">
+      <h4>Content</h4>
+      <label>Title:</label>
+      <input
+        type="text"
+        id="countdownTitleInput"
+        value="Welcome Offer Ends Soon">
+    </div>
+
+    <div class="control-group">
+      <h4>Styling</h4>
+      <label>Title Color:</label>
+      <input
+        type="color"
+        id="countdownTitleColor"
+        value="#8E1919">
+
+      <label>Title Font Size:</label>
+      <select id="countdownTitleSize">
+        <option value="14px">Small</option>
+        <option value="18px" selected>Medium</option>
+        <option value="22px">Large</option>
+      </select>
+
+      <label>Section Background:</label>
+      <input
+        type="color"
+        id="countdownBgColor"
+        value="#FFE5E5">
+
+      <label>Box Background:</label>
+      <input
+        type="color"
+        id="countdownBoxBg"
+        value="#FFE5E5">
+
+      <label>Box Border Color:</label>
+      <input
+        type="color"
+        id="countdownBoxBorder"
+        value="#8E1919">
+
+      <label>Box Text Color:</label>
+      <input
+        type="color"
+        id="countdownBoxText"
+        value="#8E1919">
+    </div>
+
+
+  </div>
+</div>
+
+
+{% schema %}
+  {
+    "name": "Countdown Builder",
+    "settings": [],
+
+    "presets": [
+      {
+        "name": "Countdown Builder"
+      }
+    ]
+  }
+{% endschema %}
