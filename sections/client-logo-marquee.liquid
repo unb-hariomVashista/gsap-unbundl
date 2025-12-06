@@ -201,8 +201,8 @@
   }
 
   .clm-heading {
-    font-size: clamp(32px, 5vw, 56px);
-    font-weight: 700;
+    font-size: clamp(var(--clm-heading-size-m), 5vw, var(--clm-heading-size-d));
+    font-weight: var(--clm-heading-weight);
     line-height: 1.2;
     letter-spacing: -0.01em;
     margin: 0;
@@ -723,7 +723,7 @@
       "max": 80,
       "step": 2,
       "unit": "px",
-      "default": 56
+      "default": 48
     },
     {
       "type": "range",
@@ -733,7 +733,7 @@
       "max": 48,
       "step": 2,
       "unit": "px",
-      "default": 32
+      "default": 28
     },
     {
       "type": "range",
@@ -742,7 +742,7 @@
       "min": 400,
       "max": 900,
       "step": 100,
-      "default": 700
+      "default": 600
     },
     {
       "type": "range",
