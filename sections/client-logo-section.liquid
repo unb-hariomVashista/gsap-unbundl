@@ -141,12 +141,12 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    opacity: 1;
-    filter: grayscale(0%);
+    opacity: 0.7;
+    filter: grayscale(100%);
     transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  /* Desktop: Subtle hover effect */
+  /* Desktop: Grayscale to color on hover */
   @media (min-width: 768px) {
     .cls-logo-item:hover {
       transform: scale(1.15);
@@ -155,11 +155,11 @@
 
     .cls-logo-item:hover img {
       opacity: 1;
-      filter: brightness(1.1);
+      filter: grayscale(0%);
     }
   }
 
-  /* Mobile: Larger logos, minimal padding */
+  /* Mobile: Larger logos, minimal padding, full color */
   @media (max-width: 767px) {
     .cls-logo-item {
       padding: 8px !important;
@@ -172,6 +172,8 @@
       min-width: 60px !important;
       width: auto !important;
       height: auto !important;
+      opacity: 1 !important;
+      filter: grayscale(0%) !important;
     }
 
     .cls-logo-item:active {
