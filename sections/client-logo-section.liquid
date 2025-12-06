@@ -100,7 +100,7 @@
   @media (max-width: 767px) {
     .cls-grid {
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      gap: 16px !important;
     }
 
     /* Hide logos beyond first 9 initially */
@@ -159,16 +159,17 @@
     }
   }
 
-  /* Mobile: Larger logos, simpler */
+  /* Mobile: Larger logos, minimal padding */
   @media (max-width: 767px) {
     .cls-logo-item {
-      padding: 24px !important;
-      min-height: 140px !important;
+      padding: 8px !important;
+      min-height: 120px !important;
     }
 
     .cls-logo-item img {
-      max-height: 120px !important;
-      min-width: 80px !important;
+      max-height: 140px !important;
+      max-width: 100% !important;
+      min-width: 60px !important;
       width: auto !important;
       height: auto !important;
     }
