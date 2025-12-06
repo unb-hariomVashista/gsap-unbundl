@@ -1,14 +1,14 @@
 {% comment %}
-  Client Logo Section - Static Grid
-  - Heading + Subheading structure matching design system
-  - Optimized for 28+ logos in clean grid
-  - Theme editor controls for spacing
+  Client Logo Section - Expandable Grid
+  - Desktop: All logos visible with zoom effect
+  - Mobile: 9 logos per page, expandable to show 27 total
+  - Contact Us CTA button
 {% endcomment %}
 
 {% liquid
   assign bg_color = section.settings.bg_color | default: '#F9FAFF'
   assign text_color = section.settings.text_color | default: '#07081D'
-  assign eyebrow_color = section.settings.eyebrow_color | default: '#6A83FF'
+  assign eyebrow_color = section.settings.eyebrow_color | default: '#2146FF'
   
   assign heading_size_d = section.settings.heading_size_desktop | default: 48
   assign heading_size_m = section.settings.heading_size_mobile | default: 28
@@ -17,7 +17,6 @@
   assign section_padding_top = section.settings.section_padding_top | default: 80
   assign section_padding_bottom = section.settings.section_padding_bottom | default: 80
   assign logo_gap = section.settings.logo_gap | default: 40
-  assign logo_opacity = section.settings.logo_opacity | default: 0.7
 %}
 
 <style>
@@ -31,7 +30,6 @@
     --section-pt: {{ section_padding_top }}px;
     --section-pb: {{ section_padding_bottom }}px;
     --logo-gap: {{ logo_gap }}px;
-    --logo-opacity: {{ logo_opacity }};
     
     background-color: var(--bg-color);
     padding: var(--section-pt) 0 var(--section-pb);
@@ -39,9 +37,9 @@
     position: relative;
   }
 
-  /* Header Section - Matching design system */
+  /* Header Section */
   .cls-header {
-    max-width: 1200px;
+    max-width: 900px;
     margin: 0 auto 60px;
     padding: 0 24px;
     text-align: center;
@@ -69,61 +67,72 @@
   }
 
   .cls-subheading {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.6;
     color: #6e6e73;
     margin: 0;
-    max-width: 700px;
-    margin: 0 auto;
     font-family: 'Mulish', sans-serif;
   }
 
-  /* Logo Grid - Optimized for 28+ logos */
+  /* Logo Grid Container */
   .cls-container {
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
   }
 
+  /* Desktop Grid - All logos visible */
   .cls-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--logo-gap);
     align-items: center;
+    margin-bottom: 48px;
   }
 
-  @media (min-width: 640px) {
-    .cls-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .cls-grid {
       grid-template-columns: repeat(4, 1fr);
     }
   }
 
-  @media (min-width: 1024px) {
+  /* Mobile: 3x3 grid pages */
+  @media (max-width: 767px) {
     .cls-grid {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* Hide logos beyond first 9 initially */
+    .cls-logo-item:nth-child(n+10) {
+      display: none;
+    }
+
+    /* Show next 9 when page-2 is active */
+    .cls-grid.show-page-2 .cls-logo-item:nth-child(n+10):nth-child(-n+18) {
+      display: flex;
+    }
+
+    /* Show last 9 when page-3 is active */
+    .cls-grid.show-page-3 .cls-logo-item:nth-child(n+19):nth-child(-n+27) {
+      display: flex;
+    }
+
+    /* Show all when expanded */
+    .cls-grid.expanded .cls-logo-item {
+      display: flex !important;
     }
   }
 
-  @media (min-width: 1280px) {
-    .cls-grid {
-      grid-template-columns: repeat(7, 1fr);
-    }
-  }
-
-  /* Logo Item */
+  /* Logo Item with Zoom Effect */
   .cls-logo-item {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    min-height: 80px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
   }
 
   .cls-logo-item img {
@@ -132,30 +141,128 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    opacity: var(--logo-opacity);
+    opacity: 0.7;
     filter: grayscale(100%);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .cls-logo-item:hover img {
-    opacity: 1;
-    filter: grayscale(0%);
-    transform: scale(1.05);
-  }
-
-  /* Mobile adjustments */
-  @media (max-width: 767px) {
-    .cls-header {
-      margin-bottom: 40px;
+  /* Desktop: Fluid zoom on hover */
+  @media (min-width: 768px) {
+    .cls-logo-item:hover {
+      transform: scale(1.15);
+      z-index: 10;
     }
 
+    .cls-logo-item:hover img {
+      opacity: 1;
+      filter: grayscale(0%);
+    }
+  }
+
+  /* Mobile: Simple tap effect */
+  @media (max-width: 767px) {
     .cls-logo-item {
       padding: 16px;
-      min-height: 60px;
+      min-height: 80px;
     }
 
     .cls-logo-item img {
-      max-height: 40px;
+      max-height: 50px;
+    }
+
+    .cls-logo-item:active {
+      transform: scale(0.95);
+    }
+  }
+
+  /* Show More Button (Mobile Only) */
+  .cls-show-more {
+    display: none;
+    justify-content: center;
+    margin: 32px 0 40px;
+  }
+
+  @media (max-width: 767px) {
+    .cls-show-more {
+      display: flex;
+    }
+
+    .cls-show-more.hidden {
+      display: none;
+    }
+  }
+
+  .cls-show-more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: transparent;
+    color: var(--eyebrow-color);
+    border: 2px solid var(--eyebrow-color);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    font-family: 'Mulish', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .cls-show-more-btn:hover {
+    background: var(--eyebrow-color);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 70, 255, 0.2);
+  }
+
+  .cls-show-more-btn svg {
+    transition: transform 0.3s ease;
+  }
+
+  .cls-show-more-btn:hover svg {
+    transform: translateY(2px);
+  }
+
+  /* Contact CTA */
+  .cls-cta-wrapper {
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  .cls-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 36px;
+    background: #2146FF;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    border-radius: 12px;
+    font-family: 'Mulish', sans-serif;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(33, 70, 255, 0.2);
+  }
+
+  .cls-cta:hover {
+    background: #1a38cc;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(33, 70, 255, 0.3);
+  }
+
+  .cls-cta svg {
+    transition: transform 0.3s ease;
+  }
+
+  .cls-cta:hover svg {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 767px) {
+    .cls-cta {
+      padding: 14px 28px;
+      font-size: 16px;
     }
   }
 </style>
@@ -178,7 +285,7 @@
 
   <!-- Logo Grid -->
   <div class="cls-container">
-    <div class="cls-grid">
+    <div class="cls-grid" id="logo-grid-{{ section.id }}">
       {% for block in section.blocks %}
         <div class="cls-logo-item" {{ block.shopify_attributes }}>
           {% if block.settings.logo != blank %}
@@ -193,8 +300,59 @@
         </div>
       {% endfor %}
     </div>
+
+    <!-- Show More Button (Mobile Only) -->
+    <div class="cls-show-more" id="show-more-{{ section.id }}">
+      <button class="cls-show-more-btn" id="show-more-btn-{{ section.id }}">
+        Show more
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contact CTA -->
+    {% if section.settings.cta_label != blank %}
+      <div class="cls-cta-wrapper">
+        <a href="{{ section.settings.cta_link | default: '/pages/contact' }}" class="cls-cta">
+          {{ section.settings.cta_label }}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    {% endif %}
   </div>
 </section>
+
+<script>
+  (function() {
+    const grid = document.getElementById('logo-grid-{{ section.id }}');
+    const showMoreWrapper = document.getElementById('show-more-{{ section.id }}');
+    const showMoreBtn = document.getElementById('show-more-btn-{{ section.id }}');
+    
+    if (!grid || !showMoreBtn) return;
+
+    let currentPage = 1;
+    const totalPages = 3;
+
+    showMoreBtn.addEventListener('click', function() {
+      currentPage++;
+
+      if (currentPage === 2) {
+        grid.classList.add('show-page-2');
+        showMoreBtn.textContent = 'Show more';
+      } else if (currentPage === 3) {
+        grid.classList.add('show-page-3');
+        showMoreBtn.textContent = 'Show more';
+      } else if (currentPage > 3) {
+        grid.classList.add('expanded');
+        showMoreWrapper.classList.add('hidden');
+      }
+    });
+  })();
+</script>
 
 {% schema %}
 {
@@ -215,13 +373,24 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "200+ Top Brands of the World"
+      "default": "Trusted by 150+ Global Brands"
     },
     {
       "type": "textarea",
       "id": "subheading",
       "label": "Subheading",
-      "default": "We've partnered with leading brands across industries to deliver exceptional Shopify experiences."
+      "default": "From funded startups to Fortune 500s - businesses worldwide rely on Squareboat for expert software development, UI/UX design, and IT staff augmentation."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Button Label",
+      "default": "Contact Us"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
     },
     {
       "type": "header",
@@ -258,7 +427,7 @@
     },
     {
       "type": "header",
-      "content": "Spacing & Layout"
+      "content": "Spacing"
     },
     {
       "type": "range",
@@ -291,15 +460,6 @@
       "default": 40
     },
     {
-      "type": "range",
-      "id": "logo_opacity",
-      "label": "Logo Opacity",
-      "min": 0.3,
-      "max": 1,
-      "step": 0.1,
-      "default": 0.7
-    },
-    {
       "type": "header",
       "content": "Colors"
     },
@@ -319,7 +479,7 @@
       "type": "color",
       "id": "eyebrow_color",
       "label": "Eyebrow Color",
-      "default": "#6A83FF"
+      "default": "#2146FF"
     }
   ],
   "blocks": [
@@ -344,6 +504,19 @@
     {
       "name": "Client Logo Grid",
       "blocks": [
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
         { "type": "logo" },
         { "type": "logo" },
         { "type": "logo" },
