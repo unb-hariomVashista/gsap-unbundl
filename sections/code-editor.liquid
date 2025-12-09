@@ -74,7 +74,7 @@
           </svg>
         </span>
         <div class="modal-body" id="modal-body-{{ block.id }}">
-          <p>Loading...</p>
+          <p style="text-align: center; font-size: 20px; font-weight: 700;">Loading...</p>
         </div>
       </div>
     </div>
@@ -190,7 +190,9 @@
       giftbox: "{{ 'giftbox.js' | asset_url }}",
       countdownbuilder: "{{ 'countdownbuilder.js' | asset_url }}",
       spinmessage: "{{ 'spinmessage.js' | asset_url }}",
-      // Add more as needed
+      comparisontable: "{{ 'comparisontable.js' | asset_url }}",
+      premiumbadges: "{{ 'premiumbadges.js' | asset_url }}",
+      topsellerbadge:  "{{ 'topsellerbadge.js' | asset_url }}"
     };
 
     async function loadSection(sectionHandle) {
@@ -227,7 +229,7 @@
 
         // Show modal with loading
         modal.style.display = 'block';
-        modalBody.innerHTML = '<p>Loading...</p>';
+        modalBody.innerHTML = '<p style="text-align: center; font-size: 20px; font-weight: 700;">Loading...</p>';
 
         // Load section HTML
         const html = await loadSection(sectionHandle);
