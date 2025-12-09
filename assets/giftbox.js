@@ -1,5 +1,5 @@
 function giftbox() {
-  console.log("GIFTBOX STARTED");
+  // console.log("GIFTBOX STARTED");
 
   const previewSection = document.getElementById("preview-section");
   const previewTitle = document.getElementById("preview-title");

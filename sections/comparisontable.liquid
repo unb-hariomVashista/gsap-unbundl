@@ -1,0 +1,111 @@
+<style>
+  .control--color-group label {
+    font-weight: 700;
+    color: #000;
+  }
+  .control--color-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+</style>
+<div class="editor_container" id="comparison-builder">
+  <!-- LEFT: Preview -->
+  <div class="preview-area">
+    <div
+      id="comparison-preview-section"
+      class="custom-section"
+      style="padding:18px;">
+      <div class="section-content">
+        <h2 id="comparison-preview-title" style="text-align:center;margin-bottom:8px;">Why Do Our Customers
+          <span style="color:#2f9b5f">Choose Us</span>
+          ?</h2>
+      </div>
+      <div id="comparison-preview" style="display:flex;justify-content:center;">
+        <div id="comparison-table-wrap" style="max-width:1200px;width:100%;"></div>
+      </div>
+    </div>
+  </div>
+  <!-- RIGHT: Editor -->
+  <div class="editor-panel">
+    <div class="controls-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>EDITOR</h3>
+      <button id="cmpCopyBtn" class="copyCodeBtn">Copy Code</button>
+    </div>
+    <div class="control-group">
+      <h4>Table Options</h4>
+      <div style="display:flex;gap:8px;margin:15px 0;">
+        <button id="addColBtn" class="copyCodeBtn">+ Add Column</button>
+        <button id="removeColBtn" class="copyCodeBtn">− Remove Column</button>
+      </div>
+    </div>
+    <!-- NEW COLOR OPTIONS -->
+    <div style="margin-top:20px;">
+      <div class="control--color-group">
+        <label>Header Background:</label>
+        <input
+          type="color"
+          id="cmpHeadBg"
+          value="#1f7f4f"
+          style="width:120px;height:40px;">
+      </div>
+      <div class="control--color-group">
+        <label>Header Text Color:</label>
+        <input
+          type="color"
+          id="cmpHeadText"
+          value="#ffffff"
+          style="width:120px;height:40px;">
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="control--color-group">
+        <label>Row Odd Background:</label>
+        <input
+          type="color"
+          id="cmpRowOdd"
+          value="#ffffff"
+          style="width:120px;height:40px;">
+      </div>
+      <div style="margin-bottom:12px;" class="control--color-group">
+        <label>Row Even Background:</label>
+        <input
+          type="color"
+          id="cmpRowEven"
+          value="#fafafa"
+          style="width:120px;height:40px;">
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="control--color-group">
+        <label>Check Icon Color:</label>
+        <input
+          type="color"
+          id="cmpCheckColor"
+          value="#2bb673"
+          style="width:120px;height:40px;">
+      </div>
+      <div class="control--color-group">
+        <label>Cross Icon Color:</label>
+        <input
+          type="color"
+          id="cmpCrossColor"
+          value="#e65a56"
+          style="width:120px;height:40px;">
+      </div>
+    </div>
+    <div class="control-group">
+      <h4>Columns</h4>
+      <div id="columns-editor"></div>
+    </div>
+    <div class="control-group">
+      <h4>Features (Rows)</h4>
+      <div style="display:flex;gap:8px;margin:20px 0;">
+        <button id="addRowBtn" class="copyCodeBtn">+ Add Feature</button>
+        <button id="removeLastRowBtn" class="copyCodeBtn">− Remove Last Feature</button>
+      </div>
+      <div id="rows-editor" style="display:flex;flex-direction:column;gap:15px;overflow:auto;"></div>
+    </div>
+  </div>
+</div>

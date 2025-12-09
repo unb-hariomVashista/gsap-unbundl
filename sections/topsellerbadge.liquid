@@ -1,0 +1,122 @@
+<style>
+  .premium-badge {
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    border: 2px solid #e53975;
+    background: #fff;
+    padding: 0;
+    overflow: hidden;
+    width: max-content;
+  }
+
+  .premium-left {
+    background: #e53975;
+    color: #fff;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .premium-content {
+    padding: 8px 12px;
+  }
+
+  .premium-text-title {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .premium-text-sub {
+    font-size: 10px;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+</style>
+
+<div class="editor_container" id="badge-builder">
+
+  <!-- LEFT — PREVIEW -->
+  <div class="preview-area">
+    <div id="badge-preview">
+      <div class="premium-badge" id="badge">
+
+        <div class="premium-left" id="leftTextBox">#1</div>
+
+        <div class="premium-content">
+          <div class="premium-text-title" id="badgeTitle">BESTSELLER OF 2025</div>
+          <div class="premium-text-sub" id="badgeSubtitle">The best against the cold</div>
+        </div>
+
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- RIGHT — CONTROLS -->
+  <div class="controls-area editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button class="copyCodeBtn" id="copyBadgeCode">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <label>Left Text (#1):</label>
+      <input
+        type="text"
+        id="leftTextInput"
+        value="#1">
+    </div>
+
+    <div class="control-group">
+      <label>Title:</label>
+      <input
+        type="text"
+        id="badgeTitleInput"
+        value="BESTSELLER OF 2025">
+    </div>
+
+    <div class="control-group">
+      <label>Subtitle:</label>
+      <input
+        type="text"
+        id="badgeSubtitleInput"
+        value="The best against the cold">
+    </div>
+
+    <div class="control-group">
+      <h4>Colors</h4>
+
+      <label>Left Box Color:</label>
+      <input
+        type="color"
+        id="leftBgPicker"
+        value="#e53975">
+
+      <label>Border Color:</label>
+      <input
+        type="color"
+        id="borderColorPicker"
+        value="#e53975">
+
+      <label>Text Color:</label>
+      <input
+        type="color"
+        id="textColorPicker"
+        value="#000000">
+    </div>
+
+    <div class="control-group">
+      <h4>Background</h4>
+
+      <label>Badge Background:</label>
+      <input
+        type="color"
+        id="badgeBgPicker"
+        value="#ffffff">
+    </div>
+  </div>
+</div>

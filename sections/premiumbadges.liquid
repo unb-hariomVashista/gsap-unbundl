@@ -1,0 +1,141 @@
+<style>
+  .premium-badge-container {
+    max-width: 800px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .premium-badge-container .badge-card {
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .badge-card h3.badge-text {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+  }
+</style>
+<div class="editor_container" id="premium-badge-builder">
+
+  <!-- LEFT SIDE — PREVIEW -->
+  <div class="preview-area">
+    <div id="preview-section" class="custom-section">
+      <div id="steps-preview" class="premium-badge-container">
+
+        <!-- Badge 1 -->
+        <div class=" badge-card">
+          <img
+            class="badge-icon"
+            src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/plane.svg?v=1765174513"
+            width="12" />
+          <h3 class="badge-text">Fast Shipping</h3>
+        </div>
+
+        <!-- Badge 2 -->
+        <div class=" badge-card">
+          <img
+            class="badge-icon"
+            src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/support.svg?v=1765174513"
+            width="12" />
+          <h3 class="badge-text">24/7 Support</h3>
+        </div>
+
+        <!-- Badge 3 -->
+        <div class=" badge-card">
+          <img
+            class="badge-icon"
+            src="https://cdn.shopify.com/s/files/1/0569/9570/9022/files/return.svg?v=1765174513"
+            width="12" />
+          <h3 class="badge-text">30 Days Return</h3>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE — EDITOR -->
+  <div class="editor-panel">
+
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button id="copyCodeBtn" class="copyCodeBtn">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <h4>Badge Items</h4>
+
+      <div id="steps-input-container">
+
+        <!-- Badge 1 -->
+        <div class="step-input-block" data-index="0">
+          <h4>Badge 1</h4>
+
+          <label>Image URL</label>
+          <input type="text" class="step-image-input">
+
+          <label>Title</label>
+          <input type="text" class="step-title-input">
+
+          <label>Background</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+        <!-- Badge 2 -->
+        <div class="step-input-block" data-index="1">
+          <h4>Badge 2</h4>
+
+          <label>Image URL</label>
+          <input type="text" class="step-image-input">
+
+          <label>Title</label>
+          <input type="text" class="step-title-input">
+
+          <label>Background</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+        <!-- Badge 3 -->
+        <div class="step-input-block" data-index="2">
+          <h4>Badge 3</h4>
+
+          <label>Image URL</label>
+          <input type="text" class="step-image-input">
+
+          <label>Title</label>
+          <input type="text" class="step-title-input">
+
+          <label>Background</label>
+          <input type="color" class="step-bg-input">
+        </div>
+
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h4>Global Styling</h4>
+
+      <label>Text Color:</label>
+      <input
+        type="color"
+        id="headerColorPicker"
+        value="#000000">
+
+      <label>Font Size</label>
+      <select id="headerFontSize">
+        <option value="10px">Small</option>
+        <option value="12px" selected>Medium</option>
+        <option value="14px">Large</option>
+      </select>
+
+      <label>Background Color</label>
+      <input
+        type="color"
+        id="bgColorPicker"
+        value="#ffffff">
+    </div>
+
+  </div>
+</div>
