@@ -46,12 +46,42 @@
             "preview": "shopify://shop_images/Copilot_20251205_181617.webp",
             "section_to_render": "spinmessage"
           }
+        },
+        "card_VHbbpG": {
+          "type": "card",
+          "settings": {
+            "title": "Comparison Table",
+            "desc": "Compare product variations side-by-side. Helps customers choose and increases AOV",
+            "preview": "shopify://shop_images/Copilot_20251206_111010.webp",
+            "section_to_render": "comparisontable"
+          }
+        },
+        "card_3ePBmK": {
+          "type": "card",
+          "settings": {
+            "title": "Premium Badge",
+            "desc": "Mark high-quality products. Justifies premium pricing and exclusivity",
+            "preview": "shopify://shop_images/Copilot_20251206_174904.webp",
+            "section_to_render": "premiumbadges"
+          }
+        },
+        "card_jC6QDr": {
+          "type": "card",
+          "settings": {
+            "title": "Top Seller Badge",
+            "desc": "Highlight top-selling products. Social proof that drives purchase decisions",
+            "preview": "shopify://shop_images/Copilot_20251208_132428.webp",
+            "section_to_render": "topsellerbadge"
+          }
         }
       },
       "block_order": [
         "card_tTjymi",
         "card_4EaqCC",
-        "card_kwPmzY"
+        "card_kwPmzY",
+        "card_VHbbpG",
+        "card_3ePBmK",
+        "card_jC6QDr"
       ],
       "name": "Code Editor",
       "settings": {}
