@@ -1,5 +1,9 @@
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
 
+<script>
+  document.currentScript.closest('.shopify-section').dataset.headerTheme = 'light';
+</script>
+
 <article class="article-template" itemscope itemtype="https://schema.org/BlogPosting">
   <meta itemprop="mainEntityOfPage" content="{{ shop.url }}{{ article.url }}">
   {%- for block in section.blocks -%}
@@ -393,7 +397,6 @@
 
     document.head.appendChild(script);
   });
-  <script>document.currentScript.closest('.shopify-section').dataset.headerTheme = 'light';</script>
 </script>
 
 
