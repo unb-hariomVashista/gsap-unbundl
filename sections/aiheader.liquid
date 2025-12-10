@@ -507,11 +507,24 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   color:var(--cta-primary) !important;
 }
 
+/* FORCE LIGHT HEADER ON BLOG PAGES */
+.force-light-header {
+  background: var(--bg-light) !important;
+  color: var(--txt-light) !important;
+}
+
+.force-light-header.ub-header--transparent {
+  background: var(--bg-light) !important;
+  color: var(--txt-light) !important;
+  box-shadow: var(--shadow-light) !important;
+}
+
+
 {%- endstyle -%}
 
 <div class="header-spacer"></div>
 
-<header id="ubHeader" class="ub-header ub-header--transparent" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
+<header id="ubHeader" class="ub-header ub-header--transparent {% if template == 'article' %}ub-header--light force-light-header{% endif %}" data-hide-threshold="{{ section.settings.scroll_threshold | default: 200 }}" data-top-threshold="50" data-transparent="{{ section.settings.allow_transparent_top | default: true }}">
   <div class="ub-header__inner">
 
   <a href="{{ routes.root_url }}"
