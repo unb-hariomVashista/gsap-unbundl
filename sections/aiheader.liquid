@@ -726,7 +726,6 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
 
   /* Theme detection (sets header classes + data-ub-theme = light|dark) */
   const topThreshold = 50;
-  let initialThemeApplied = false;
   const allowTransparentTop = (header.dataset.transparent === 'true');
 
   const guessTheme = (el) => {
@@ -753,9 +752,6 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
     if (scrollY < topThreshold) {
       if (!allowTransparentTop) {
         t = 'light';
-      } else if (!initialThemeApplied) {
-        // Prevent transparent theme on first paint
-        t = "light";
       } else {
         const sample = document.elementFromPoint(innerWidth/2, (header.offsetHeight||80)+2) || document.body;
         t = (guessTheme(sample) === 'light') ? 'light' : 'transparent';
@@ -782,8 +778,6 @@ html[data-ub-theme="dark"] .ub-mega__top{ border-bottom:1px solid rgba(255,255,2
   // CRITICAL: Apply theme immediately on load, don't wait
   rescan();
   setTimeout(rescan, 50);
-
-  setTimeout(() => { initialThemeApplied = true; }, 200);
 
   /* Hide header on scroll down (unless drawer open) */
   let lastY = scrollY; const hideTh = Number(header.dataset.hideThreshold || 200);
