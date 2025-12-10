@@ -1,11 +1,10 @@
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
 
+<!-- THE FIX -->
+<div class="shopify-section surface--light" data-header-theme="light"> jergtwekas</div>
+
 <article class="article-template" itemscope itemtype="https://schema.org/BlogPosting">
   <meta itemprop="mainEntityOfPage" content="{{ shop.url }}{{ article.url }}">
-
-    <!-- THE FIX -->
-  <div class="shopify-section surface--light" data-header-theme="light"> jergtwekas</div>
-
   {%- for block in section.blocks -%}
     {%- case block.type -%}
 
