@@ -99,9 +99,12 @@
     },
     "video_XKketw": {
       "type": "video",
+      "custom_css": [
+        ".video-section h2 {text-align: center; font-weight: 700;}"
+      ],
       "name": "t:sections.video.presets.name",
       "settings": {
-        "heading": "<strong>How it Works</strong>",
+        "heading": "How it Works",
         "heading_size": "h1",
         "enable_video_looping": false,
         "video": "shopify://files/videos/code-editor.mp4",
