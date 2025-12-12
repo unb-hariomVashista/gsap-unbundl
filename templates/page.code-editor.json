@@ -114,7 +114,7 @@
         "full_width": false,
         "color_scheme": "",
         "padding_top": 20,
-        "padding_bottom": 36
+        "padding_bottom": 20
       }
     },
     "better_way_to_customize_6rgtwc": {
@@ -160,6 +160,57 @@
         "btn1_text": "Watch Tutorial",
         "btn2_text": "Browse Sections"
       }
+    },
+    "white_label_accordion_cPWWTW": {
+      "type": "white-label-accordion",
+      "blocks": {
+        "accordion_item_FrFMXT": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Do I need to install any apps?",
+            "content": "No! All sections are built with pure Liquid code and don't require any third-party apps. This means no monthly fees and better performance."
+          }
+        },
+        "accordion_item_Ay8GCM": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Will these sections slow down my store?",
+            "content": "Not at all! Our sections are optimized for performance and use minimal, clean code. They're designed to load fast and not impact your store's speed."
+          }
+        },
+        "accordion_item_axEFRw": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Can I customize the colors and text?",
+            "content": "Yes! Every section is fully customizable. You can change colors, text, images, and other settings using SCKit editor."
+          }
+        },
+        "accordion_item_grnDhk": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Do these work with all Shopify themes?",
+            "content": "Yes! Our sections work with any Shopify theme that supports Online Store 2.0 (which is virtually all modern themes)."
+          }
+        },
+        "accordion_item_qgzJXy": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "What if I need help with installation?",
+            "content": "We provide detailed video tutorials and step-by-step guides. If you still need help, our support team is here to assist you."
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_FrFMXT",
+        "accordion_item_Ay8GCM",
+        "accordion_item_axEFRw",
+        "accordion_item_grnDhk",
+        "accordion_item_qgzJXy"
+      ],
+      "name": "white label accordion",
+      "settings": {
+        "accordion_title": "Frequently Asked Questions"
+      }
     }
   },
   "order": [
@@ -167,6 +218,7 @@
     "service_main_banner_9Bte4m",
     "code_editor_e8TnDK",
     "video_XKketw",
-    "better_way_to_customize_6rgtwc"
+    "better_way_to_customize_6rgtwc",
+    "white_label_accordion_cPWWTW"
   ]
 }
