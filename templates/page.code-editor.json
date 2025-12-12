@@ -84,11 +84,58 @@
         "card_jC6QDr"
       ],
       "name": "Code Editor",
-      "settings": {}
+      "settings": {
+        "title": "Shopify Sections"
+      }
+    },
+    "better_way_to_customize_6rgtwc": {
+      "type": "better-way-to-customize",
+      "blocks": {
+        "step_gmxwyT": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 1",
+            "step_color": "blue",
+            "title": "Open Theme Editor",
+            "description": "Go to your Shopify admin → Online Store → Themes → Customize"
+          }
+        },
+        "step_nAgEm8": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 2",
+            "step_color": "yellow",
+            "title": "Choose & Customize",
+            "description": "Browse our sections, customize colors and text to match your brand"
+          }
+        },
+        "step_KNBKmT": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 3",
+            "step_color": "green",
+            "title": "Copy & Paste Code",
+            "description": "Add a \"Custom Liquid\" section and paste the generated code"
+          }
+        }
+      },
+      "block_order": [
+        "step_gmxwyT",
+        "step_nAgEm8",
+        "step_KNBKmT"
+      ],
+      "name": "Better way to customize",
+      "settings": {
+        "heading": "A better way to customize your Shopify store",
+        "subtext": "Works with Online Store 2.0 (add to any page).",
+        "btn1_text": "Watch Tutorial",
+        "btn2_text": "Browse Sections"
+      }
     }
   },
   "order": [
     "main",
-    "code_editor_e8TnDK"
+    "code_editor_e8TnDK",
+    "better_way_to_customize_6rgtwc"
   ]
 }
