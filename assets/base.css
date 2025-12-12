@@ -3874,7 +3874,9 @@ details-disclosure > details {
   text-align: left;
   border-top: 1px solid #dde8ff;
 }
-
+div#featureBadge {
+  padding: 16px;
+}
 
 @media (max-width: 768px) {
   .preview-area {

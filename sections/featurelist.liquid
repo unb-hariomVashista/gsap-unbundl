@@ -1,0 +1,86 @@
+<div class="editor_container" id="badge-builder">
+
+  <div class="preview-area">
+    <div id="feature-list-preview">
+      <div class="feature-list-badge" id="featureBadge">
+        <div class="feature-item">
+          <span class="feature-icon" style="color: #4CAF50;">✔</span>
+          <span id="feature1Text">Easily Changeable 8 Different Heads</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon" style="color: #4CAF50;">✔</span>
+          <span id="feature2Text">Waterproof Charging Unit</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon" style="color: #4CAF50;">✔</span>
+          <span id="feature3Text">3.5 hours continuous operation time</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="controls-area editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button class="copyCodeBtn" id="copyFeatureCode">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <label>Feature 1 Text:</label>
+      <input
+        type="text"
+        id="feature1Input"
+        value="Easily Changeable 8 Different Heads">
+    </div>
+
+    <div class="control-group">
+      <label>Feature 2 Text:</label>
+      <input
+        type="text"
+        id="feature2Input"
+        value="Waterproof Charging Unit">
+    </div>
+
+    <div class="control-group">
+      <label>Feature 3 Text:</label>
+      <input
+        type="text"
+        id="feature3Input"
+        value="3.5 hours continuous operation time">
+    </div>
+
+    <div class="control-group">
+      <h4>Colors & Style</h4>
+
+      <label>Font Size:</label>
+      <select id="fontSizeSelect">
+        <option value="small">Small</option>
+        <option value="medium" selected>Medium</option>
+        <option value="large">Large</option>
+      </select>
+      <label>Icon Color:</label>
+      <input
+        type="color"
+        id="iconColorPicker"
+        value="#4CAF50">
+
+      <label>Text Color:</label>
+      <input
+        type="color"
+        id="textColorPicker"
+        value="#333333">
+
+    </div>
+
+    <div class="control-group">
+      <h4>Background</h4>
+      <label>Badge Background:</label>
+      <input
+        type="color"
+        id="badgeBgPicker"
+        value="#ffffff">
+    </div>
+
+  </div>
+</div>

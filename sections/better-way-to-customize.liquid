@@ -2,7 +2,7 @@
   .customize_store {
     max-width: 1320px;
     padding: 30px 20px;
-    margin: 80px auto 40px;
+    margin: 60px auto;
     text-align: center;
     border-radius: 8px;
     border: 1px solid #e5e5e5;
@@ -85,6 +85,7 @@
     font-size: 1.4rem;
     text-decoration: none;
     font-weight: 600;
+    cursor: pointer;
   }
 
   .customize_store__btn--dark {
@@ -169,7 +170,7 @@
     <div class="customize_store__buttons">
 
       {% if section.settings.btn1_text != blank %}
-        <button class="customize_store__btn customize_store__btn--dark">
+        <button class="customize_store__btn customize_store__btn--dark" onclick="window.location.href = '#video-section'">
           ▶ &nbsp;{{ section.settings.btn1_text }}</button>
       {% endif %}
 
