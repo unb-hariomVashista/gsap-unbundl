@@ -23,7 +23,7 @@ function topsellerbadge() {
 
   document.getElementById("badgeSubtitle").style.color =
     document.getElementById("textColorPicker").value;
-}
+
 
 // Attach listeners
 document.querySelectorAll("input, select").forEach((el) => {
@@ -65,5 +65,5 @@ copyCodeBtn.addEventListener("click", () => {
     copyCodeBtn.style.transform = "scale(1)";
   }, 2000);
 });
-
+}
 topsellerbadge();

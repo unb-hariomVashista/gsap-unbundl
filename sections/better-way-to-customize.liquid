@@ -1,0 +1,300 @@
+<style>
+  .customize_store {
+    max-width: 1320px;
+    padding: 30px 20px;
+    margin: 80px auto 40px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid #e5e5e5;
+  }
+
+  .customize_store__heading {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .customize_store__subtext {
+    font-size: 1.4rem;
+    color: #3e3a3a;
+    max-width: 70rem;
+    margin: 0 auto 4rem;
+    line-height: 1.6;
+  }
+
+  /* Steps container */
+  .customize_store__steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.4rem;
+    margin-bottom: 4rem;
+  }
+
+  .customize_store__card {
+    padding: 3rem 2rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .customize_store__step {
+    display: inline-block;
+    padding: 0.4rem 1.2rem;
+    border-radius: 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .customize_store__step--blue {
+    background: #e6f0ff;
+    color: #2d6cdf;
+  }
+  .customize_store__step--yellow {
+    background: #fff4d6;
+    color: #d6a21d;
+  }
+  .customize_store__step--green {
+    background: #d9ffe7;
+    color: #1a9e53;
+  }
+
+  .customize_store__title {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .customize_store__desc {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: #000;
+  }
+
+  /* Buttons */
+  .customize_store__buttons {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .customize_store__btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    border-radius: 0.8rem;
+    font-size: 1.4rem;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .customize_store__btn--dark {
+    background: #000;
+    color: #fff;
+  }
+
+  .customize_store__btn--light {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .customize_store__steps {
+      grid-template-columns: 1fr;
+    }
+
+    .customize_store__heading {
+      font-size: 2rem;
+    }
+
+    .customize_store__desc,
+    .customize_store__subtext {
+      font-size: 1.3rem;
+    }
+    .customize_store {
+      margin-inline: 16px;
+      padding-inline: 12px;
+    }
+    .customize_store__btn {
+      padding: 0.8rem 1rem;
+      width: 100%;
+    }
+  }
+
+</style>
+
+<section class="customize_store">
+  <div class="customize_store__container">
+
+    {% if section.settings.heading != blank %}
+      <h2 class="customize_store__heading">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    {% if section.settings.subtext != blank %}
+      <p class="customize_store__subtext">
+        {{ section.settings.subtext }}
+      </p>
+    {% endif %}
+
+    <div class="customize_store__steps">
+
+      {% for block in section.blocks %}
+        <div class="customize_store__card" {{ block.shopify_attributes }}>
+
+          <span class="
+            customize_store__step
+            {% if block.settings.step_color == 'blue' %} customize_store__step--blue
+            {% elsif block.settings.step_color == 'yellow' %} customize_store__step--yellow
+            {% elsif block.settings.step_color == 'green' %} customize_store__step--green
+            {% endif %}
+          ">
+            {{ block.settings.step_label }}
+          </span>
+
+          <h3 class="customize_store__title">
+            {{ block.settings.title }}
+          </h3>
+
+          <p class="customize_store__desc">
+            {{ block.settings.description }}
+          </p>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+    <div class="customize_store__buttons">
+
+      {% if section.settings.btn1_text != blank %}
+        <button class="customize_store__btn customize_store__btn--dark">
+          ▶ &nbsp;{{ section.settings.btn1_text }}</button>
+      {% endif %}
+
+      {% if section.settings.btn2_text != blank %}
+        <button onclick="window.location.href = '#feature-card-container'" class="customize_store__btn customize_store__btn--light">
+          {{ section.settings.btn2_text }}
+        </button>
+      {% endif %}
+
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+  {
+    "name": "Better way to customize",
+    "tag": "section",
+    "class": "customize_store_section",
+    "settings": [
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "A better way to customize your Shopify store"
+      },
+      {
+        "type": "textarea",
+        "id": "subtext",
+        "label": "Subtext",
+        "default": " Works with Online Store 2.0 (add to any page)."
+      },
+
+      {
+        "type": "header",
+        "content": "Buttons"
+      },
+      {
+        "type": "text",
+        "id": "btn1_text",
+        "label": "Button 1 Text",
+        "default": "Watch Tutorial"
+      }, {
+        "type": "text",
+        "id": "btn2_text",
+        "label": "Button 2 Text",
+        "default": "Browse Sections"
+      }
+    ],
+
+    "blocks": [
+      {
+        "type": "step",
+        "name": "Step Card",
+        "settings": [
+          {
+            "type": "text",
+            "id": "step_label",
+            "label": "Step Label",
+            "default": "Step 1"
+          }, {
+            "type": "select",
+            "id": "step_color",
+            "label": "Label Color Style",
+            "options": [
+              {
+                "value": "blue",
+                "label": "Blue"
+              }, {
+                "value": "yellow",
+                "label": "Yellow"
+              }, {
+                "value": "green",
+                "label": "Green"
+              }
+            ],
+            "default": "blue"
+          }, {
+            "type": "text",
+            "id": "title",
+            "label": "Card Title",
+            "default": "Open Theme Editor"
+          }, {
+            "type": "textarea",
+            "id": "description",
+            "label": "Card Description",
+            "default": "Go to your Shopify admin → Online Store → Themes → Customize"
+          }
+        ]
+      }
+    ],
+
+    "max_blocks": 3,
+
+    "presets": [
+      {
+        "name": "Better way to customize",
+        "blocks": [
+          {
+            "type": "step",
+            "settings": {
+              "step_label": "Step 1",
+              "step_color": "blue",
+              "title": "Open Theme Editor",
+              "description": "Go to your Shopify admin → Online Store → Themes → Customize"
+            }
+          }, {
+            "type": "step",
+            "settings": {
+              "step_label": "Step 2",
+              "step_color": "yellow",
+              "title": "Choose & Customize",
+              "description": "Browse our sections, customize colors and text to match your brand"
+            }
+          }, {
+            "type": "step",
+            "settings": {
+              "step_label": "Step 3",
+              "step_color": "green",
+              "title": "Copy & Paste Code",
+              "description": "Add a \"Custom Liquid\" section and paste the generated code"
+            }
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}
