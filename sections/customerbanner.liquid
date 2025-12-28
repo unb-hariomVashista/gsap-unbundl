@@ -1,0 +1,169 @@
+<style>
+  div#customerBanner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 5px 20px;
+  }
+  div#customerBanner span#badgeText {
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  div#customerBanner div#imageContainer {
+    display: inline-flex;
+  }
+</style>
+<div class="editor_container" id="badge-builder">
+
+  <div class="preview-area">
+    <div id="customer-badge-preview">
+      <div
+        class="customer-badge"
+        id="customerBanner"
+        style="background: #008080; color: #FFFFFF;">
+        <div id="imageContainer" class="image-container">
+          <img
+            id="customerImage"
+            src="https://cdn.shopify.com/s/files/1/0774/7816/6842/files/customer.webp?v=1766942806"
+            alt="Customer Profile"
+            style="width: 100px; height: auto;  object-fit: cover; margin-right: 10px;">
+        </div>
+        <span id="badgeText">1,000,000+ HAPPY CUSTOMERS</span>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="controls-area editor-panel">
+    <div class="controls-header">
+      <h3>Editor</h3>
+      <button class="copyCodeBtn" id="copyCustomerCode">Copy Code</button>
+    </div>
+
+    <div class="control-group">
+      <label>Banner Text:</label>
+      <input
+        type="text"
+        id="badgeTextInput"
+        value="1,000,000+ HAPPY CUSTOMERS">
+    </div>
+
+    <div class="control-group">
+      <label>Image URL (e.g., Profile Picture):</label>
+      <input
+        type="text"
+        id="imageUrlInput"
+        value="https://cdn.shopify.com/s/files/1/0774/7816/6842/files/customer.webp?v=1766942806">
+    </div>
+    <div class="control-group">
+      <h4>Style & Colors</h4>
+
+      <label>Font Size:</label>
+      <select id="fontSizeSelect">
+        <option value="small">Small
+        </option>
+        <option value="medium" selected>Medium</option>
+        <option value="large">Large)</option>
+      </select>
+
+      <label>Text Color:</label>
+      <input
+        type="color"
+        id="textColorPicker"
+        value="#FFFFFF">
+    </div>
+
+    <div class="control-group">
+      <h4>Background Type</h4>
+
+      <label>Type:</label>
+      <select id="backgroundTypeSelect">
+        <option value="gradient" selected>Gradient</option>
+        <option value="solid">Solid Color</option>
+      </select>
+
+      <div id="solidColorGroup">
+        <label>Solid Color:</label>
+        <input
+          type="color"
+          id="solidBgPicker"
+          value="#008080">
+      </div>
+
+      <div id="gradientGroup" style="display: none;">
+        <label>Gradient Start Color:</label>
+        <input
+          type="color"
+          id="gradientStartPicker"
+          value="#4abf8f">
+
+        <label>Gradient End Color:</label>
+        <input
+          type="color"
+          id="gradientEndPicker"
+          value="#1cbcc3">
+
+        <label>Gradient Direction:</label>
+        <select id="gradientDirectionSelect">
+          <option value="to right" selected>Left to Right (→)</option>
+          <option value="to bottom">Top to Bottom (↓)</option>
+          <option value="to bottom right">Diagonal (↘)</option>
+          <option value="to top">Bottom to Top (↑)</option>
+          <option value="to left">Right to Left (←)</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="ats2-section">
+      <div class="ats2-card">
+
+        <h2 class="ats2-title">How to Add to Shopify</h2>
+
+        <div class="ats2-steps">
+
+          <div class="ats2-step">
+            <div class="ats2-number">1</div>
+            <div class="ats2-content">
+              <h3 class="ats2-step-title">Open Theme Editor</h3>
+              <p class="ats2-step-text">Go to Online Store → Themes → Customize</p>
+            </div>
+          </div>
+
+          <div class="ats2-step">
+            <div class="ats2-number">2</div>
+            <div class="ats2-content">
+              <h3 class="ats2-step-title">Add Custom Liquid</h3>
+              <p class="ats2-step-text">Click "Add Section" → "Custom Liquid"</p>
+            </div>
+          </div>
+
+          <div class="ats2-step">
+            <div class="ats2-number">3</div>
+            <div class="ats2-content">
+              <h3 class="ats2-step-title">Paste the Code</h3>
+              <p class="ats2-step-text">Copy the code above and paste it into the Custom Liquid section</p>
+            </div>
+          </div>
+
+          <div class="ats2-step">
+            <div class="ats2-number">4</div>
+            <div class="ats2-content">
+              <h3 class="ats2-step-title">Save Changes</h3>
+              <p class="ats2-step-text">Click "Save" to apply the changes to your theme</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="ats2-footer">
+          Need help? Our support team is available 24/7 to assist you with implementation.
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
