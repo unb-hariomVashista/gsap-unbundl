@@ -122,12 +122,137 @@
         "cta_text": "",
         "cta_link": ""
       }
+    },
+    "our_service_accordion_xnUTqQ": {
+      "type": "our-service-accordion",
+      "blocks": {
+        "accordion_item_CxPnRb": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Data Migration & Integrity",
+            "content": "<p>Magento stores typically contain large, intricate datasets. We migrate all store data with full fidelity, including product catalogues, configurable products, customer profiles, order history, store credit, customer groups, tax rules, media assets, and <strong>SEO</strong> metadata. Complex Magento attributes, multi-store setups, and custom fields are accurately restructured for Shopify, ensuring zero data loss and complete operational consistency.</p>"
+          }
+        },
+        "accordion_item_6VFCtw": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Custom Development & Feature Enhancements",
+            "content": "<p>Many Magento stores rely on custom modules and bespoke functionalities. Our shopify development team reconstructs and enhances these features within Shopify’s ecosystem through custom app development, automation workflows, and tailored Shopify Plus capabilities. We replace Magento-specific modules with scalable Shopify solutions while maintaining your required business logic and performance standards.</p>"
+          }
+        },
+        "accordion_item_btYbmp": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Theme & Design Optimization",
+            "content": "<p>We re-engineer your Magento storefront for Shopify by rebuilding the visual experience in a way that maintains brand identity while improving usability, speed, and accessibility. Our redesign or adaptation process ensures your new Shopify theme is optimized for cleaner architecture, better performance, and higher conversion.</p>"
+          }
+        },
+        "accordion_item_qP3GVx": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "SEO Preservation & Optimization",
+            "content": "<p>Migrating from Magento to Shopify requires precise SEO management due to differences in URL structures, routing, and metadata handling. We execute a comprehensive SEO migration framework that includes 301 mapping, metadata transfer, schema replication, indexing checks, and error resolution. Your search visibility is fully preserved and primed for post-migration growth.</p>"
+          }
+        },
+        "accordion_item_GBKAah": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Payment Gateway & Checkout Integration",
+            "content": "<p>We configure Shopify Payments and third-party gateways to match your existing Magento checkout experience while streamlining the workflow for Shopify’s optimized environment. This includes B2B pricing strategies, multi-currency rules, tax configurations, subscription setups, and any specialized logic previously handled by Magento extensions.</p>"
+          }
+        },
+        "accordion_item_X6mzD9": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "App & Integration Migration",
+            "content": "<p>Magento relies heavily on extensions and backend integrations. We evaluate your existing stack and migrate or replace all required functionality using Shopify-compatible apps or custom-built solutions. ERP, CRM, OMS, PIM, fulfillment platforms, and marketing automation tools are reconnected with smooth data flow and reliable performance.</p>"
+          }
+        },
+        "accordion_item_zYLDjK": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Conversion & Performance Optimization",
+            "content": "<p>Post-migration, we fine-tune your Shopify store for enhanced speed, product discovery, search functionality, and funnel performance. Our optimization ensures that the transition from Magento to Shopify not only maintains your current KPIs but also strengthens your long-term revenue and operational efficiency.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_CxPnRb",
+        "accordion_item_6VFCtw",
+        "accordion_item_btYbmp",
+        "accordion_item_qP3GVx",
+        "accordion_item_GBKAah",
+        "accordion_item_X6mzD9",
+        "accordion_item_zYLDjK"
+      ],
+      "name": "Our Service Accordion",
+      "settings": {
+        "blue-title": "",
+        "title": "Magento to Shopify Migration Services by Unbundl",
+        "subtitle": "<p>Migrating from Magento to Shopify requires a disciplined, technically sound approach that goes far beyond moving data. It involves reconstructing complex Magento workflows, preserving business logic, protecting revenue, and ensuring operational continuity. With extensive experience delivering enterprise-grade Magento to Shopify and Shopify Plus migrations for B2B and D2C brands, Unbundl provides an end-to-end replatforming solution that delivers a seamless transition without impacting SEO performance, customer experience, or internal systems.</p>",
+        "button_text": "Schedule a call",
+        "button_link": "https://unbundl.com/pages/contact"
+      }
+    },
+    "why_google_ads_LrPpNm": {
+      "type": "why-google-ads",
+      "blocks": {
+        "benefit_a79UqJ": {
+          "type": "benefit",
+          "settings": {
+            "title": "Magento to Shopify Migration",
+            "description": "We manage a complete Magento to Shopify migration, transferring products, categories, customer data, order history, store configurations, custom attributes, and SEO metadata with full accuracy. Complex catalogues, multi-store setups, and Magento-specific workflows are rebuilt on Shopify to maintain business logic consistency and stable performance."
+          }
+        },
+        "benefit_XB4qWD": {
+          "type": "benefit",
+          "settings": {
+            "title": "Magento B2B to Shopify Plus Migration",
+            "description": "For brands using Magento B2B features, we migrate company accounts, B2B pricing rules, quotes, customer groups, tiered pricing, and approval workflows into Shopify Plus. We replicate essential operations using native tools or custom development to ensure enterprise-level readiness."
+          }
+        },
+        "benefit_q9c4w8": {
+          "type": "benefit",
+          "settings": {
+            "title": "Magento Headless to Shopify Headless Migration",
+            "description": "For headless storefronts, we transition your frontend to a Shopify headless environment using Hydrogen or custom frameworks, improving speed, maintainability, and scalability while preserving your overall architecture."
+          }
+        },
+        "benefit_P3m3jn": {
+          "type": "benefit",
+          "settings": {
+            "title": "Extension & Module Migration from Magento",
+            "description": "We assess your existing Magento extensions and map them to equivalent Shopify apps or custom-built solutions. This includes modules for search, PIM/ERP, reviews, checkout logic, and automation workflows to maintain operational consistency."
+          }
+        },
+        "benefit_ACJdnK": {
+          "type": "benefit",
+          "settings": {
+            "title": "Custom Magento Features Re-Engineered for Shopify",
+            "description": "Advanced Magento features such as catalogue rules, custom product types, dynamic pricing, and complex workflows are re-engineered using Shopify Functions, custom apps, and backend logic to ensure your store retains all essential capabilities post-migration."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_a79UqJ",
+        "benefit_XB4qWD",
+        "benefit_q9c4w8",
+        "benefit_P3m3jn",
+        "benefit_ACJdnK"
+      ],
+      "name": "Why Google Ads",
+      "settings": {
+        "heading": "Migrate from Magento to Shopify",
+        "body": "<p>Unbundl delivers specialized <strong>Magento to Shopify migration</strong> services for brands moving away from Magento’s complex infrastructure. Our migration to Shopify process ensures <strong>zero data loss</strong>, <strong>SEO preservation</strong>, <strong>operational continuity</strong>, and a seamless transition to Shopify or Shopify Plus without business disruption.</p>"
+      }
     }
   },
   "order": [
     "main",
     "migration_hero_banner_x3eVFx",
     "switch_to_shopify_6k8eKi",
-    "why_white_label_iQqwDX"
+    "why_white_label_iQqwDX",
+    "our_service_accordion_xnUTqQ",
+    "why_google_ads_LrPpNm"
   ]
 }
