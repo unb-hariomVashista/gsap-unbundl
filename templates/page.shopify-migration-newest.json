@@ -67,6 +67,41 @@
         "padding_bottom": 36
       }
     },
+    "switch_to_shopify_Q9Yqbh": {
+      "type": "switch-to-shopify",
+      "blocks": {
+        "heading_b7reG4": {
+          "type": "heading",
+          "settings": {
+            "heading": "<strong>Switch Your Website to Shopify with Unbundl</strong>",
+            "heading_size": "h1"
+          }
+        },
+        "text_7fwCyA": {
+          "type": "text",
+          "settings": {
+            "text": "<p>With 11+ years of experience in Shopify migrations and development, Unbundl makes your Shopify transition seamless. We handle the migration of your website data, customise your store, ensuring zero downtime and an uninterrupted customer experience. No matter your current platform, we make moving to Shopify smooth, efficient, and tailored to your business needs.</p>"
+          }
+        },
+        "button_hXXwdU": {
+          "type": "button",
+          "settings": {
+            "button_label": "Migrate to Shopify",
+            "button_link": "https://unbundl.com/pages/contact"
+          }
+        }
+      },
+      "block_order": [
+        "heading_b7reG4",
+        "text_7fwCyA",
+        "button_hXXwdU"
+      ],
+      "name": "Custom Migrate Section",
+      "settings": {
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
     "new_service_partner_pwfWHa": {
       "type": "new-service-partner",
       "blocks": {
@@ -668,6 +703,7 @@
   "order": [
     "main",
     "migration_hero_banner_JmN3in",
+    "switch_to_shopify_Q9Yqbh",
     "new_service_partner_pwfWHa",
     "why_white_label_raNWr8",
     "our_service_accordion_7KqTyU",
