@@ -190,6 +190,7 @@
 <script>
   document.addEventListener("DOMContentLoaded", function() {
     const accordions = document.querySelectorAll('.our-service-acc .acc-item-{{ section.id }}');
+    console.log(page.id);
 
     accordions.forEach((item) => {
       const title = item.querySelector('.our-service-acc .accordion-title');
