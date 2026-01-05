@@ -14,6 +14,18 @@
     overflow: hidden;
   }
 
+  .ind-first-part.center-head {
+    text-align: center;
+  }
+
+  .ind-first-part.center-head h5,
+  .ind-first-part.center-head h2,
+  .ind-first-part.center-head p {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .ind-first-part h5 {
     margin: 0;
     color: #1732B5;
@@ -131,12 +143,24 @@
         opacity: 0;
         pointer-events: auto;
     }
+
+    .ind-first-part.center-head {
+      text-align: left;
+    }
+
+    .ind-first-part.center-head h5,
+    .ind-first-part.center-head h2,
+    .ind-first-part.center-head p {
+      text-align: left;
+      margin-left: auto;
+      margin-right: auto;
+    }
   }
 </style>
 
 <div class="ind-wrapper">
   <div class="ind-container">
-    <div class="ind-first-part">
+    <div class="ind-first-part {% if section.settings.center_heading %}center-head{% endif %}">
       <h5>{{ section.settings.heading1 }}</h5>
       <h2>{{ section.settings.heading2 }}</h2>
       <p>{{ section.settings.para }}</p>
@@ -221,6 +245,12 @@ document.addEventListener('DOMContentLoaded', () => {
       "label": "para",
       "default": "We've empowered businesses across diverse industries to meet and exceed their digital goals. By transforming challenges into opportunities, we've consistently delivered measurable success."
     },
+    {
+      "type": "checkbox",
+      "id": "center_heading",
+      "label": "Center align heading section?",
+      "default": false
+    }
   ],
   "blocks": [
     {

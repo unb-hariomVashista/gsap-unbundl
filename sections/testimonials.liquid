@@ -1,0 +1,444 @@
+<style>
+    .testimonials-container {
+        {% if section.settings.background_style == 'white' %}
+            background: #ffffff;
+        {% else %}
+            background: linear-gradient(260deg, #000419 0%, #0D1952 100%);
+        {% endif %}
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+
+    #section-{{ section.id }} .tc-container.page-width {
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: 0;
+        margin-right: 0;
+        max-width: 100%;
+    }
+
+    #section-{{ section.id }} .testimonials-heading h2 {
+        font-size: 40px;
+        font-weight: 700;
+        margin: 0 140px 60px 140px;
+        line-height: 1.25;
+        color: 
+            {% if section.settings.heading_color_mode == 'black' %} #000 
+            {% elsif section.settings.heading_color_mode == 'white' %} #fff
+            {% else %}
+                {% if section.settings.background_style == 'white' %}
+                  #000
+                {% else %}
+                  #fff
+                {% endif %}
+            {% endif %};
+        text-align: center;
+    }
+
+    #section-{{ section.id }} .testimonials {
+        padding-left: 120px;
+        display: flex;
+        gap: 40px;
+        flex-wrap: nowrap;
+        flex-direction: row;
+        overflow: scroll;
+        scroll-behavior: smooth;
+        margin: 0 0 40px 0;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    #section-{{ section.id }} .testimonials::-webkit-scrollbar {
+        display: none;           
+    }
+
+    #section-{{ section.id }} .testimonial-container {
+        height: 360px;
+        overflow: hidden;
+        border-radius: 4px;
+        padding: 24px;
+        width: 480px;
+        flex: 0 0 auto;
+        background: linear-gradient(260.84deg, #07081C 2.68%, #08091C 59.86%);
+        color: white;
+        flex-shrink: 0;
+    }
+
+    #section-{{ section.id }} .testimonial-container.expanded {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    #section-{{ section.id }}  .testimonial-container.light {
+        background: #F4F4F4;
+        color: #111;
+    }
+
+    #section-{{ section.id }}  .name-logo-container {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    #section-{{ section.id }}  .name {
+        font-size: 24px;
+        line-height: 28px;
+        letter-spacing: 0;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    #section-{{ section.id }}  .test-logo img {
+        margin: 0;
+        padding: 0;
+        height: 40px;
+    }
+
+    #section-{{ section.id }}  .comma {
+        margin-top: 24px;
+        margin-bottom: 16px;
+    }
+
+    #section-{{ section.id }} .read-more {
+        margin-top: auto;
+        color: #B5B6C5;
+        text-decoration: underline;
+        float: right;
+        text-align: right;
+        font-weight: 600;
+        font-size: 18px;
+    }
+    
+    #section-{{ section.id }}  .read-more:hover {
+        cursor: pointer;
+    }
+
+    #section-{{ section.id }} .testimonial-text-wrapper {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #section-{{ section.id }} .testimonial-text {
+        font-weight: 300;
+        font-size: 18px;
+        line-height: 1.45;
+        color: #B5B6C5;
+        letter-spacing: 0;
+    }
+
+    #section-{{ section.id }}  .scroll-buttons {
+        margin-right: 120px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 20px;
+    }
+    #section-{{ section.id }}  .read-more.light {
+        color: #111;
+    }
+    #section-{{ section.id }}  .scroll-buttons button {
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+
+    #section-{{ section.id }}  .scroll-buttons button svg.light path {
+        stroke: #111;
+    }
+    #section-{{ section.id }}  #mobile-line {
+        display: none;
+    }
+
+    @media(max-width:990px) {
+        #section-{{ section.id }}  .testimonials {
+            padding-left: 20px;
+        }
+
+        #section-{{ section.id }}  .testimonial-container {
+            padding: 16px;
+            scroll-snap-align: center;
+            width: 360px;
+            height: 400px;
+        }
+
+        #section-{{ section.id }}  .name-logo-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+         #section-{{ section.id }} .name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #CBCBCB;
+        }
+
+        #section-{{ section.id }}  .test-logo img {
+            height: 32px;
+        }
+
+        #section-{{ section.id }}  .read-more {
+            font-size: 16px;
+        }
+
+        #section-{{ section.id }}  .scroll-buttons {
+            display: none;
+        }
+
+        #section-{{ section.id }}  #mobile-line {
+            display: block;
+            height: 1px;
+            width: 100%;
+            background: #5B5F78;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+    }
+
+    @media(max-width:749px) {
+        #section-{{ section.id }} .testimonials-heading h2 {
+            font-size: 32px;
+            margin: 0 20px 60px 20px;
+        }
+    }
+</style>
+
+<div id="section-{{ section.id }}" class="testimonials-container">
+    <div class="tc-container page-width">
+        {% if section.settings.section_title != blank %}
+            <div class="testimonials-heading">
+                <h2 class="mulish-Bold">{{ section.settings.section_title }}</h2>
+            </div>
+        {% endif %}
+
+        <div class="testimonials">
+            {% for block in section.blocks %}
+                <div class="testimonial-container {% if section.settings.dark_mode == false %}light{% endif %}">
+                    <div class="name-logo-container">
+                        <div class="test-logo">
+                            {% if section.settings.dark_mode %}
+                                {% if block.settings.logo_dark != blank %}
+                                    <img src="{{ block.settings.logo_dark | img_url: '200x' }}" alt="logo">
+                                {% elsif block.settings.logo_light != blank %}
+                                    <img src="{{ block.settings.logo_light | img_url: '200x' }}" alt="logo">
+                                {% endif %}
+                            {% else %}
+                                {% if block.settings.logo_light != blank %}
+                                    <img src="{{ block.settings.logo_light | img_url: '200x' }}" alt="logo">
+                                {% elsif block.settings.logo_dark != blank %}
+                                    <img src="{{ block.settings.logo_dark | img_url: '200x' }}" alt="logo">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div id="mobile-line"></div>
+                        <p class="name">{{ block.settings.testimonee }}</p>
+                    </div>
+
+                    <div class="comma">
+                      <svg width="24" height="14" viewBox="0 0 24 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M11.7458 0L8.0678 14H0L5.81356 0H11.7458ZM23.3729 0L19.6949 14H11.6271L17.3814 0H23.3729Z" fill="#13187D"/>
+                      </svg>
+                    </div>
+
+                    <div class="testimonial-text-wrapper">
+                        <div class="testimonial-text short-text">
+                            {{ block.settings.testimonial_text | truncate: 150, "..." }}
+                        </div>
+
+                        <div class="testimonial-text full-text" style="display:none;">
+                            {{ block.settings.testimonial_text }}
+                        </div>
+                        <p class="read-more {% if section.settings.dark_mode == false %}light{% endif %}">read more</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="scroll-buttons">
+            <button id="prev">
+                <svg class="{% if section.settings.dark_mode == false %}light{% endif %}" width="13" height="21" viewBox="0 0 13 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11.125 1.06055L2.125 10.0605L11.125 19.0605" stroke="#DADADA" stroke-width="3"/>
+                </svg>
+            </button>
+            <button id="next">
+                <svg class="{% if section.settings.dark_mode == false %}light{% endif %}" width="13" height="21" viewBox="0 0 13 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.0625 1.06055L10.0625 10.0605L1.0625 19.0605" stroke="#DADADA" stroke-width="3"/>
+                </svg>
+            </button>
+        </div>  
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    document.querySelectorAll('.testimonial-text-wrapper').forEach(wrapper => {
+        const shortText = wrapper.querySelector('.short-text');
+        const fullText  = wrapper.querySelector('.full-text');
+        const button    = wrapper.querySelector('.read-more');
+        const card      = wrapper.closest('.testimonial-container');
+
+        if (shortText.innerHTML === fullText.innerHTML) {
+            button.style.display = 'none';
+            return;
+        }
+
+        button.addEventListener('click', () => {
+
+            const expanded = card.classList.toggle('expanded');
+
+            if (expanded) {
+                shortText.style.display = 'none';
+                fullText.style.display = 'block';
+                button.textContent = 'show less';
+            } else {
+                shortText.style.display = 'block';
+                fullText.style.display = 'none';
+                button.textContent = 'read more';
+            }
+        });
+    });
+
+    document.getElementById('prev').addEventListener('click', () => {
+        document.querySelector('.testimonials').scrollLeft -= 480;
+    });
+
+    document.getElementById('next').addEventListener('click', () => {
+        document.querySelector('.testimonials').scrollLeft += 480;
+    });
+
+});
+
+
+{% comment %} document.addEventListener('DOMContentLoaded', () => {
+
+    document.querySelectorAll('.testimonial-text-wrapper').forEach(wrapper => {
+        const shortText = wrapper.querySelector('.short-text');
+        const fullText  = wrapper.querySelector('.full-text');
+        const button    = wrapper.querySelector('.read-more');
+
+        if (shortText.innerHTML === fullText.innerHTML) {
+            button.style.display = 'none';
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            const expanded = button.classList.toggle('expanded');
+
+            if (expanded) {
+                shortText.style.display = 'none';
+                fullText.style.display  = 'block';
+                button.textContent = 'show less';
+            } else {
+                shortText.style.display = 'block';
+                fullText.style.display  = 'none';
+                button.textContent = 'read more';
+            }
+        });
+    });
+
+    document.getElementById('prev').addEventListener('click', () => {
+            document.querySelector('.testimonials').scrollLeft -= 480;
+    })
+    
+    document.getElementById('next').addEventListener('click', () => {
+        document.querySelector('.testimonials').scrollLeft += 480;
+    })
+}); {% endcomment %}
+</script>
+
+{% schema %}
+{
+    "name": "Testimonials",
+    "settings": [
+        {
+            "type": "text",
+            "id": "section_title",
+            "label": "Section Heading"
+        },
+        {
+            "id": "dark_mode",
+            "type": "checkbox",
+            "label": "Dark Mode",
+            "default": true
+        },
+        {
+          "type": "select",
+          "id": "background_style",
+          "label": "Background Style",
+          "default": "gradient",
+          "options": [
+            { "value": "gradient", "label": "Default Gradient" },
+            { "value": "white", "label": "White Background" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "heading_color_mode",
+          "label": "Heading Color",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Auto (based on background)" },
+            { "value": "black", "label": "Always Black" },
+            { "value": "white", "label": "Always White" }
+          ]
+        },
+        {
+            "type": "range",
+            "id": "padding_top",
+            "label": "Padding Top",
+            "min": 0,
+            "max": 120,
+            "step": 5,
+            "default": 60
+        },
+        {
+            "type": "range",
+            "id": "padding_bottom",
+            "label": "Padding Bottom",
+            "min": 0,
+            "max": 120,
+            "step": 5,
+            "default": 60
+        }
+    ],
+    "blocks": [
+        {
+            "type": "testimonial",
+            "name": "Testimonial",
+            "settings": [
+                {
+                    "id": "testimonee",
+                    "type": "text",
+                    "label": "Testimonee Name"
+                },
+                {
+                    "id": "logo_dark",
+                    "type": "image_picker",
+                    "label": "Logo - Dark Mode"
+                },
+                {
+                    "id": "logo_light",
+                    "type": "image_picker",
+                    "label": "Logo - Light Mode"
+                },
+                {
+                    "id": "testimonial_text",
+                    "type": "richtext",
+                    "label": "Testimonial Text"
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "Testimonials",
+            "category": "Custom"
+        }
+    ]
+}
+{% endschema %}

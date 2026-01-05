@@ -73,12 +73,14 @@
         {{ section.settings.heading | default: "A Starling's Flight" }}
       </h1>
       
-      <div class="hero-subcopy" style="color: {{ section.settings.subcopy_color }}">
-        {{ section.settings.subcopy | default: "A starling's flight, known as a murmuration, is a spectacular aerial ballet..." }}
+      {% if section.settings.subcopy != blank %}
+        <div class="hero-subcopy" style="color: {{ section.settings.subcopy_color }}">
+          {{ section.settings.subcopy | default: "A starling's flight, known as a murmuration, is a spectacular aerial ballet..." }}
+        </div>
+      {% endif %}
+nown as a murmuration, is a spectacular aerial ballet..." }}
       </div>
-
-      {% if section.settings.cta_label != blank %}
-        <a href="{{ section.settings.cta_link | default: '#' }}" class="hero-cta" style="
+gs.cta_link | default: '#' }}" class="hero-cta" style="
           background: {{ section.settings.cta_bg_color }};
           color: {{ section.settings.cta_text_color }};
           border-radius: {{ section.settings.cta_radius }}px;

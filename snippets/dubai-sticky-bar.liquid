@@ -1,0 +1,75 @@
+<style>
+  #dubai-sticky-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #0B0E1C;
+    color: #fff;
+    padding: 14px 22px;
+    z-index: 999999;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .dubai-bar-inner {
+    max-width: 1400px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dubai-bar-text {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .dubai-bar-cta {
+    font-weight: 700;
+    padding: 14px 28px;
+    font-size: 18px;
+    background: #5d45ff;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    margin-top: 5px;
+  }
+
+  @media (max-width: 640px) {
+    .dubai-bar-text {
+      font-size: 14px;
+    }
+
+    .dubai-bar-cta {
+      font-size: 14px;
+      width: 60%;
+      padding: 14px 20px;
+    }
+  }
+</style>
+
+<div id="dubai-sticky-bar">
+  <div class="dubai-bar-inner">
+    <span class="dubai-bar-text">Grow Your Business With Expert Support.</span>
+    <button class="dubai-bar-cta" id="dubai-open-popup">Enquire Now</button>
+  </div>
+</div>
+
+{% assign sid = 'dubai-popup' %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var popup = document.getElementById("dubai-lead-popup-{{ sid }}");
+  var openBtn = document.getElementById("dubai-open-popup");
+
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      popup.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+  }
+});
+</script>

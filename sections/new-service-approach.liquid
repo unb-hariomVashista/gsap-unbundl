@@ -4,7 +4,7 @@
     background: linear-gradient(193deg, #0A0A0F, #000000);
     color: #fff;
     padding: 40px 120px;
-    margin-top: 80px;
+    margin-top: {{ section.settings.margin_top }}px;
     margin-bottom: 0;
   }
   .hiring-section__head-block {
@@ -73,6 +73,40 @@
     line-height: 140%;
   }
 
+  .card-cta-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .card-btn-cta {
+    display: flex;
+    justify-content: center;
+    min-width: 150px;
+    padding: 0.9rem 2.2rem;
+    border-radius: 6px;
+    font-size: 1.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    border: 2px solid #5d45ff;
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .card-btn-cta:hover {
+    background-color: #5d45ff;
+    color: white;
+  }
+
+  @media (max-width: 600px) {
+    .card-btn-cta {
+      font-size: 1.6rem;
+      padding: 0.8rem 1rem;
+    }
+  }
+
   @media screen and (max-width: 990px) {
     .hiring-section {
       padding: 40px 60px;
@@ -118,7 +152,6 @@
     .hiring-section__card-desc {
       font-size: 1.8rem;
     }
-
   }
 
   @media (max-width: 480px) {
@@ -143,11 +176,11 @@
 
 <div class="hiring-section">
   <div class="hiring-section__head-block">
-    <h2 class="hiring-section__head">{{ section.settings.heading | default: "Unbundl’s Hiring, Simplified" }}</h2>
+    <h2 class="hiring-section__head">{{ section.settings.heading | default: 'Unbundl’s Hiring, Simplified' }}</h2>
     {% if section.settings.subheading != blank %}
-    <div class="hiring-section__subhead">
-      {{ section.settings.subheading }}
-    </div>
+      <div class="hiring-section__subhead">
+        {{ section.settings.subheading }}
+      </div>
     {% endif %}
   </div>
   <div class="hiring-section__cards hide-scrollbar">
@@ -156,6 +189,13 @@
         <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
         <div class="hiring-section__card-title">{{ card.settings.title }}</div>
         <div class="hiring-section__card-desc">{{ card.settings.description }}</div>
+        {% if card.settings.button_text != blank %}
+          <div class="card-cta-wrapper">
+            <a href="{{ card.settings.button_link }}" class="card-btn-cta">
+              {{ card.settings.button_text }}
+            </a>
+          </div>
+        {% endif %}
       </div>
     {% endfor %}
   </div>
@@ -176,6 +216,16 @@
       "id": "subheading",
       "label": "Section Subheading",
       "default": "Our process is fast, transparent, and designed to respect your time."
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Margin Top",
+      "unit": "px",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "default": 80
     }
   ],
   "blocks": [
@@ -194,6 +244,16 @@
           "id": "description",
           "label": "Card Description",
           "default": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
         }
       ]
     }
