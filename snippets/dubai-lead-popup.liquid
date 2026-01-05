@@ -1,0 +1,287 @@
+{% assign sid = 'dubai-popup' %}
+
+<style>
+  #dubai-lead-popup-{{ sid }}[hidden] {
+    display: none !important;
+  }
+
+  #dubai-lead-popup-{{ sid }} {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #dubai-lead-popup-{{ sid }} .ub-popup__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    cursor: pointer;
+    backdrop-filter: blur(2px);
+  }
+
+  #dubai-lead-popup-{{ sid }} .ub-popup__dialog {
+    position: relative;
+    width: min(1120px, calc(100vw - 48px));
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.45);
+    background: transparent;
+  }
+
+  #dubai-lead-popup-{{ sid }} .ub-popup__close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 28px;
+    background: none;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    z-index: 20;
+  }
+
+  #lead-capture-{{ sid }} {
+    --bg: #0B0E1C;
+    --text: #FFFFFF;
+    --muted: rgba(255,255,255,.75);
+    --accent: #2146FF;
+    --surface: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.15);
+    --radius: 14px;
+    --btn-bg: #2146FF;
+    --btn-text: #fff;
+    --btn-bg-hover: #1B37C9;
+
+    background: var(--bg);
+    color: var(--text);
+    padding: 48px 56px;
+    font-family: 'Mulish', sans-serif;
+    border-radius: 20px;
+  }
+
+  #lead-capture-{{ sid }} .lc__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  @media (min-width: 900px) {
+    #lead-capture-{{ sid }} .lc__inner {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+    }
+  }
+
+  #lead-capture-{{ sid }} .lc__eyebrow {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  #lead-capture-{{ sid }} .lc__title {
+    color: var(--text);
+    font-size: clamp(36px, 6vw, 62px);
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 18ch;
+  }
+
+  #lead-capture-{{ sid }} .lc__body {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  #lead-capture-{{ sid }} .lc__card {
+    padding: 18px;
+  }
+
+  #lead-capture-{{ sid }} .lc__fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (min-width: 640px) {
+    #lead-capture-{{ sid }} .lc__fields {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  #lead-capture-{{ sid }} .field input,
+  #lead-capture-{{ sid }} .field textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: #fff;
+    transition: 0.2s;
+  }
+
+  #lead-capture-{{ sid }} .field textarea {
+    min-height: 140px;
+    grid-column: 1 / -1;
+    resize: vertical;
+  }
+
+  #lead-capture-{{ sid }} .field input:focus,
+  #lead-capture-{{ sid }} .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(33,70,255,.25);
+    outline: none;
+  }
+
+  #lead-capture-{{ sid }} .lc__submit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 16px;
+    gap: 10px;
+  }
+
+  #lead-capture-{{ sid }} .ub-cta {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    padding: 14px 26px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    border: 2px solid var(--btn-bg);
+    width: auto;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  #lead-capture-{{ sid }} .ub-cta:hover {
+    background: var(--btn-bg-hover);
+    border-color: var(--btn-bg-hover);
+    transform: translateY(-2px);
+  }
+
+  #lead-capture-{{ sid }} .lc__fineprint {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    #lead-capture-{{ sid }} {
+      padding: 28px 20px;
+    }
+    #lead-capture-{{ sid }} .lc__title {
+      font-size: 28px;
+    }
+    #lead-capture-dubai- .lc__eyebrow{
+      font-size: 12px;
+    }
+  }
+</style>
+
+<div id="dubai-lead-popup-{{ sid }}" hidden aria-hidden="true">
+  <div class="ub-popup__backdrop" data-dubai-close></div>
+
+  <div class="ub-popup__dialog">
+    <button class="ub-popup__close" aria-label="Close popup" data-dubai-close>✕</button>
+
+    <section id="lead-capture-{{ sid }}">
+      <div class="lc__inner">
+
+        <div class="lc__copy">
+          <p class="lc__eyebrow">GET IN TOUCH</p>
+          <h2 class="lc__title">Let’s build something legendary</h2>
+          <div class="lc__body">Share a few details and our team will reach out fast.</div>
+        </div>
+
+        <div class="lc__form">
+          <div class="lc__card">
+
+            {% assign popup_form_id = 'DubaiContact-' | append: sid %}
+
+            {% form 'contact', id: popup_form_id %}
+
+              <div class="lc__fields">
+              
+                <div class="field">
+                  <input type="text" name="contact[name]" placeholder="Your Name" required>
+                </div>
+              
+                <div class="field">
+                  <input type="email" name="contact[email]" placeholder="Email" required>
+                </div>
+              
+                <div class="field">
+                  <input type="text" name="contact[company]" placeholder="Company">
+                </div>
+              
+                <div class="field">
+                  <input type="tel" name="contact[phone]" placeholder="Phone">
+                </div>
+              
+                <div class="field" style="grid-column:1/-1;">
+                  <textarea name="contact[comment]" placeholder="Your Message"></textarea>
+                </div>
+              
+              </div>
+            
+              <div class="lc__submit">
+                <button type="submit" class="ub-cta">
+                  Request a callback →
+                </button>
+                <div class="lc__fineprint">We reply within one business day.</div>
+              </div>            
+            {% endform %}
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  var popup = document.getElementById("dubai-lead-popup-{{ sid }}");
+  var dialog = popup.querySelector(".ub-popup__dialog");
+
+  function openDubaiPopup() {
+    popup.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDubaiPopup() {
+    popup.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  {% comment %} setTimeout(openDubaiPopup, 1000); {% endcomment %}
+
+  popup.addEventListener("click", function (e) {
+    if (e.target.closest("[data-dubai-close]")) {
+      closeDubaiPopup();
+    }
+    if (!dialog.contains(e.target)) {
+      closeDubaiPopup();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDubaiPopup();
+  });
+</script>

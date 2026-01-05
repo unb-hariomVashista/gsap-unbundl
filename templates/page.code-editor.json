@@ -17,6 +17,15 @@
         "padding_bottom": 28
       }
     },
+    "service_main_banner_9Bte4m": {
+      "type": "service_main_banner",
+      "name": "Service Main Banner",
+      "settings": {
+        "banner_desk": "shopify://shop_images/Banner_new.png",
+        "banner_mob": "shopify://shop_images/Banner_Mob_12da884e-7265-4e95-a411-33617b90b672.png",
+        "link": ""
+      }
+    },
     "code_editor_e8TnDK": {
       "type": "code-editor",
       "blocks": {
@@ -73,6 +82,33 @@
             "preview": "shopify://shop_images/Copilot_20251209_165754.webp",
             "section_to_render": "topsellerbadge"
           }
+        },
+        "card_NcJB8K": {
+          "type": "card",
+          "settings": {
+            "title": "Feature List",
+            "desc": "List product benefits clearly. Helps customers understand value proposition",
+            "preview": "shopify://shop_images/Copilot_20251212_183828.webp",
+            "section_to_render": "featurelist"
+          }
+        },
+        "card_B67xUy": {
+          "type": "card",
+          "settings": {
+            "title": "Loved By Customers",
+            "desc": "Customer satisfaction statistics. Numbers that prove your product quality",
+            "preview": "shopify://shop_images/Copilot_20251215_150727.webp",
+            "section_to_render": "lovedbycustomer"
+          }
+        },
+        "card_qL8Rdg": {
+          "type": "card",
+          "settings": {
+            "title": "Customer Banner",
+            "desc": "Showcase happy customers with photos. Visual social proof that builds trust",
+            "preview": "shopify://shop_images/ChatGPT_Image_Dec_29_2025_12_10_29_AM.webp",
+            "section_to_render": "customerbanner"
+          }
         }
       },
       "block_order": [
@@ -81,14 +117,142 @@
         "card_kwPmzY",
         "card_VHbbpG",
         "card_3ePBmK",
-        "card_jC6QDr"
+        "card_jC6QDr",
+        "card_NcJB8K",
+        "card_B67xUy",
+        "card_qL8Rdg"
       ],
       "name": "Code Editor",
-      "settings": {}
+      "settings": {
+        "title": "Shopify Sections"
+      }
+    },
+    "video_XKketw": {
+      "type": "video",
+      "custom_css": [
+        ".video-section h2 {text-align: center; font-weight: 700;}",
+        ".video-section {max-width: 1320px; padding-inline: 20px;}"
+      ],
+      "name": "t:sections.video.presets.name",
+      "settings": {
+        "heading": "How it Works",
+        "heading_size": "h1",
+        "enable_video_looping": false,
+        "video": "shopify://files/videos/code-editor.mp4",
+        "video_url": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+        "description": "",
+        "full_width": false,
+        "color_scheme": "",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "better_way_to_customize_6rgtwc": {
+      "type": "better-way-to-customize",
+      "blocks": {
+        "step_gmxwyT": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 1",
+            "step_color": "blue",
+            "title": "Open Theme Editor",
+            "description": "Go to your Shopify admin → Online Store → Themes → Customize"
+          }
+        },
+        "step_nAgEm8": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 2",
+            "step_color": "yellow",
+            "title": "Choose & Customize",
+            "description": "Browse our sections, customize colors and text to match your brand"
+          }
+        },
+        "step_KNBKmT": {
+          "type": "step",
+          "settings": {
+            "step_label": "Step 3",
+            "step_color": "green",
+            "title": "Copy & Paste Code",
+            "description": "Add a \"Custom Liquid\" section and paste the generated code"
+          }
+        }
+      },
+      "block_order": [
+        "step_gmxwyT",
+        "step_nAgEm8",
+        "step_KNBKmT"
+      ],
+      "name": "Better way to customize",
+      "settings": {
+        "heading": "A better way to customize your Shopify store",
+        "subtext": "Works with Online Store 2.0 (add to any page).",
+        "btn1_text": "Watch Tutorial",
+        "btn2_text": "Browse Sections"
+      }
+    },
+    "white_label_accordion_cPWWTW": {
+      "type": "white-label-accordion",
+      "blocks": {
+        "accordion_item_FrFMXT": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Do I need to install any apps?",
+            "content": "No! All sections are built with pure Liquid code and don't require any third-party apps. This means no monthly fees and better performance."
+          }
+        },
+        "accordion_item_Ay8GCM": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Will these sections slow down my store?",
+            "content": "Not at all! Our sections are optimized for performance and use minimal, clean code. They're designed to load fast and not impact your store's speed."
+          }
+        },
+        "accordion_item_axEFRw": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Can I customize the colors and text?",
+            "content": "Yes! Every section is fully customizable. You can change colors, text, images, and other settings using SCKit editor."
+          }
+        },
+        "accordion_item_grnDhk": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Do these work with all Shopify themes?",
+            "content": "Yes! Our sections work with any Shopify theme that supports Online Store 2.0 (which is virtually all modern themes)."
+          }
+        },
+        "accordion_item_qgzJXy": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "What if I need help with installation?",
+            "content": "We provide detailed video tutorials and step-by-step guides. If you still need help, our support team is here to assist you."
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_FrFMXT",
+        "accordion_item_Ay8GCM",
+        "accordion_item_axEFRw",
+        "accordion_item_grnDhk",
+        "accordion_item_qgzJXy"
+      ],
+      "custom_css": [
+        ".white-label-accordion.page-width {max-width: 1320px; padding: 0 20px; margin: 60px auto;}",
+        ".white-label-accordion-container h2 {padding-top: 0;}"
+      ],
+      "name": "white label accordion",
+      "settings": {
+        "accordion_title": "Frequently Asked Questions"
+      }
     }
   },
   "order": [
     "main",
-    "code_editor_e8TnDK"
+    "service_main_banner_9Bte4m",
+    "code_editor_e8TnDK",
+    "video_XKketw",
+    "better_way_to_customize_6rgtwc",
+    "white_label_accordion_cPWWTW"
   ]
 }

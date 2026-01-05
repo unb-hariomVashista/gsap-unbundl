@@ -130,7 +130,7 @@ function spinmessage() {
 .spin-widget-item {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   white-space: nowrap;
   gap: 4px;
 }

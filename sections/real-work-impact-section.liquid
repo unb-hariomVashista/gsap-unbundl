@@ -103,18 +103,17 @@
     flex-direction:column;
 }
  .case-study-section ul li{
-font-weight: 700;
+    font-weight: 700;
     color:#E6E6E6;
-font-size: 18px;
-line-height: 125%;
-letter-spacing: 0%;
-text-align: center;
-vertical-align: middle;
-display: flex
-;
+    font-size: 18px;
+    line-height: 125%;
+    letter-spacing: 0%;
+    text-align: left;
+    vertical-align: middle;
+    display: flex;
     align-items: center;
     gap: 4px;
-  }
+}
 
 
 .case-study-section ul li img{
@@ -270,30 +269,35 @@ transition: background-color 0.4s ease;
             
             {% if block.settings.text1!=blank %}
               <li>
-                <img src="{{ block.settings.icon1 | image_url }}" width="auto" height="auto" alt="Case Study Image" class="case-study-image">
+                {% if block.settings.icon1 %}
+                  <img src="{{ block.settings.icon1 | image_url }}" width="auto" height="auto" alt="Case Study Image" class="case-study-image">
+                {% endif %}
                 {{ block.settings.text1 }}</li>
             {% endif %}
             {% if block.settings.text2!=blank %}
               <li>
-                <img src="{{ block.settings.icon2 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
-                
+                {% if block.settings.icon2 %}
+                  <img src="{{ block.settings.icon2 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
+                {% endif %}
                 {{ block.settings.text2 }}</li>
             {% endif %}
             {% if block.settings.text3!=blank %}
               <li>
-                <img src="{{ block.settings.icon3 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
-                
+                {% if block.settings.icon3 %}
+                  <img src="{{ block.settings.icon3 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
+                {% endif %}
                 {{ block.settings.text3 }}</li>
             {% endif %}
             {% if block.settings.text4!=blank %}
               <li>
-                <img src="{{ block.settings.icon4 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
-                
+                {% if block.settings.icon4 %}
+                  <img src="{{ block.settings.icon4 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
+                {% endif %}
                 {{ block.settings.text4 }}</li>
             {% endif %}
             {% if block.settings.text5!=blank %}
               <li>
-                <img src="{{ block.settings.icon5 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
+                  <img src="{{ block.settings.icon5 | image_url }}"  width="24px" height="24px"  alt="Case Study Image" class="case-study-image">
                 
                 {{ block.settings.text5 }}</li>
             {% endif %}

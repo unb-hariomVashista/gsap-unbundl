@@ -1,0 +1,322 @@
+<style>
+  .dubai-agency {
+    position: relative;
+    width: 100%;
+    padding: 180px 0;
+    color: #ffffff;
+    overflow: hidden;
+
+    background-image:
+      linear-gradient(
+        120deg,
+        rgba(7, 8, 29, 0.95) 0%,
+        rgba(7, 8, 29, 0.75) 40%,
+        rgba(0, 0, 0, 0.4) 100%
+      ),
+      url({{ section.settings.banner_desk | image_url }});
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .dubai-agency-container {
+    position: relative;
+    z-index: 3;
+    width: 90%;
+    max-width: 1350px;
+    margin: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 50px;
+    flex-wrap: wrap;
+  }
+
+  .dubai-agency-left {
+    flex: 1 1 55%;
+    padding: 40px 0;
+  }
+
+  .dubai-agency-heading {
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: #ffffff;
+  }
+
+  .dubai-agency-highlight {
+    color: #ffe500;
+  }
+
+  .dubai-agency-desc {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: #ffffff;
+  }
+
+  .dubai-agency-box {
+    flex: 1 1 38%;
+    background: rgba(8, 8, 8, 0.62);
+    padding: 30px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid #1f1f1f;
+  }
+
+  .dubai-agency-box-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 18px;
+  }
+
+  .dubai-agency-input,
+  .dubai-agency-textarea {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #0e0e0e;
+    color: #ffffff;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .dubai-agency-input::placeholder,
+  .dubai-agency-textarea::placeholder {
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .dubai-agency-button {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    background: #5d45ff;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    margin-top: 5px;
+  }
+
+  @media (max-width: 749px) {
+    .dubai-agency-heading {
+      font-size: 32px;
+    }
+    .dubai-agency-desc{
+      font-size: 18px;
+    }
+    .dubai-agency-left{
+      padding: 0
+    }
+    .dubai-agency {
+      padding: 120px 0 60px 0;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(7, 8, 29, 0.95) 0%,
+          rgba(7, 8, 29, 0.7) 50%,
+          rgba(0, 0, 0, 0.35) 100%
+        ),
+        url({{ section.settings.banner_mob | image_url }});
+    }
+  }
+</style>
+
+<section class="dubai-agency">
+
+  <div class="dubai-agency-container">
+
+    <!-- LEFT TEXT -->
+    <div class="dubai-agency-left">
+      <h2 class="dubai-agency-heading">{{ section.settings.heading_1 }}</h2>
+
+      <h2 class="dubai-agency-heading">
+        {{ section.settings.heading_part_1 }}
+        <span class="dubai-agency-highlight">{{ section.settings.heading_part_2 }}</span>
+        {{ section.settings.heading_part_3 }}
+      </h2>
+
+      <p class="dubai-agency-desc">{{ section.settings.description_1 }}</p>
+      <p class="dubai-agency-desc">{{ section.settings.description_2 }}</p>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="dubai-agency-box">
+      <h3 class="dubai-agency-box-title">{{ section.settings.box_heading }}</h3>
+
+      <form id="DubaiAgencyForm" class="dubai-agency-form">
+        <input type="text" class="dubai-agency-input" name="contact[name]" placeholder="{{ section.settings.field_1 }}" required>
+        <input type="email" class="dubai-agency-input" name="contact[email]" placeholder="{{ section.settings.field_2 }}" required>
+        <input type="text" class="dubai-agency-input" name="contact[phone]" placeholder="Phone Number" required>
+        <textarea rows="4" class="dubai-agency-textarea" name="contact[project]" placeholder="{{ section.settings.field_3 }}" required></textarea>
+
+        <div class="success-msg" style="color:#8bf88b; display:none; margin-top:10px;">Message sent successfully!</div>
+        <div class="error-msg" style="color:#ff8a8a; display:none; margin-top:10px;">Something went wrong. Try again.</div>
+
+        <button class="dubai-agency-button" type="submit">{{ section.settings.button_text }}</button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+
+<script>
+  const readAsBase64 = (file) =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.readAsDataURL(file);
+    }
+  );
+
+  const DubaiForm = document.getElementById('DubaiAgencyForm');
+
+  DubaiForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = DubaiForm.querySelector('.dubai-agency-button');
+    const successMsg = DubaiForm.querySelector('.success-msg');
+    const errorMsg = DubaiForm.querySelector('.error-msg');
+
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    btn.innerText = 'Submitting...';
+
+    const formData = new FormData();
+    formData.append('name', DubaiForm.elements['contact[name]'].value);
+    formData.append('email', DubaiForm.elements['contact[email]'].value);
+    formData.append('phone', DubaiForm.elements['contact[phone]'].value);
+    formData.append('project', DubaiForm.elements['contact[project]'].value);
+    formData.append('page', window.location.href);
+
+    try {
+      const res = await fetch(
+        'https://script.google.com/macros/s/AKfycbwsG0dCo3S688ye1fSuBMvzwGePqZ4smU23euXxipvM2K_v44TovfhBxp_7dK9nUdTNZQ/exec',
+        { method: 'POST', body: formData }
+      );
+
+      const result = await res.json();
+      btn.innerText = '{{ section.settings.button_text }}';
+
+      if (result.status === 'success') {
+        successMsg.style.display = 'block';
+
+        DubaiForm.reset();
+
+        setTimeout(() => {
+          successMsg.style.display = 'none';
+        }, 8000);
+      } else {
+        errorMsg.style.display = 'block';
+        setTimeout(() => (errorMsg.style.display = 'none'), 8000);
+      }
+    } catch (err) {
+      btn.innerText = '{{ section.settings.button_text }}';
+      errorMsg.style.display = 'block';
+      setTimeout(() => (errorMsg.style.display = 'none'), 8000);
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Dubai Agency Main Section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner_desk",
+      "label": "Desktop Banner Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_mob",
+      "label": "Mobile Banner Image"
+    },
+
+    {
+      "type": "text",
+      "id": "heading_1",
+      "label": "Heading Line 1",
+      "default": "We Are Dubai’s Leading"
+    },
+
+    {
+      "type": "text",
+      "id": "heading_part_1",
+      "label": "Heading - Part 1",
+      "default": "Shopify"
+    },
+    {
+      "type": "text",
+      "id": "heading_part_2",
+      "label": "Heading - Highlight",
+      "default": "Plus Partner"
+    },
+    {
+      "type": "text",
+      "id": "heading_part_3",
+      "label": "Heading - Part 3",
+      "default": "Development Agency"
+    },
+
+    {
+      "type": "textarea",
+      "id": "description_1",
+      "label": "Paragraph 1"
+    },
+    {
+      "type": "textarea",
+      "id": "description_2",
+      "label": "Paragraph 2"
+    },
+
+    {
+      "type": "header",
+      "content": "Form Box"
+    },
+    {
+      "type": "text",
+      "id": "box_heading",
+      "label": "Form Heading",
+      "default": "Get Free Quote!"
+    },
+
+    {
+      "type": "text",
+      "id": "field_1",
+      "label": "Field 1 Placeholder",
+      "default": "Your Name"
+    },
+    {
+      "type": "text",
+      "id": "field_2",
+      "label": "Field 2 Placeholder",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "field_3",
+      "label": "Field 3 Placeholder",
+      "default": "What's your project about?"
+    },
+
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Submit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dubai Agency Main Section"
+    }
+  ]
+}
+{% endschema %}

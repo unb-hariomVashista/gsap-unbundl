@@ -273,21 +273,12 @@
   }
 </style>
 
-<section id="client-logo-section-{{ section.id }}">
-  <!-- Header -->
-  <div class="cls-header">
-    {% if section.settings.eyebrow != blank %}
-      <span class="cls-eyebrow">{{ section.settings.eyebrow }}</span>
-    {% endif %}
-    
-    {% if section.settings.heading != blank %}
-      <h2 class="cls-heading">{{ section.settings.heading }}</h2>
-    {% endif %}
-    
-    {% if section.settings.subheading != blank %}
-      <p class="cls-subheading">{{ section.settings.subheading }}</p>
-    {% endif %}
-  </div>
+<section class="clients_section">
+  <div class="clients__bg-one"></div>
+  <div class="clients__bg-two"></div>
+
+  <div class="">
+    <h2 class="clients__heading">{{ section.settings.heading | default: "Trusted Clients" }}</h2>
 
   <!-- Logo Grid -->
   <div class="cls-container">
@@ -332,29 +323,39 @@
   </div>
 </section>
 
-<script>
-  (function() {
-    const grid = document.getElementById('logo-grid-{{ section.id }}');
-    const showMoreWrapper = document.getElementById('show-more-{{ section.id }}');
-    const showMoreBtn = document.getElementById('show-more-btn-{{ section.id }}');
-    
-    if (!grid || !showMoreBtn) return;
-
-    let currentPage = 1;
-    const totalPages = 3;
-
-    showMoreBtn.addEventListener('click', function() {
-      currentPage++;
-
-      if (currentPage === 2) {
-        grid.classList.add('show-page-2');
-        showMoreBtn.textContent = 'Show more';
-      } else if (currentPage === 3) {
-        grid.classList.add('show-page-3');
-        showMoreBtn.textContent = 'Show more';
-      } else if (currentPage > 3) {
-        grid.classList.add('expanded');
-        showMoreWrapper.classList.add('hidden');
+{% schema %}
+  {
+    "name": "Client Logo Section",
+    "tag": "section",
+    "settings": [
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "Trusted Clients"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "Logo",
+        "name": "Logo",
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "logo",
+            "label": "Logo"
+          }, {
+            "type": "text",
+            "id": "logo-alt",
+            "label": "Logo alt"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Client Logo Section",
+        "settings": {}
       }
     });
   })();
