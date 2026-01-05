@@ -1,0 +1,613 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 100,
+        "padding_bottom": 28
+      }
+    },
+    "migration_hero_banner_x3eVFx": {
+      "type": "migration-hero-banner",
+      "blocks": {
+        "heading_Unpehx": {
+          "type": "heading",
+          "settings": {
+            "heading": "<strong>BigCommerce → Shopify Migration</strong>",
+            "heading_size": "h1"
+          }
+        },
+        "text_ezMnVV": {
+          "type": "text",
+          "settings": {
+            "text": "<p><strong>Shift your store to Shopify without losing data, breaking pages, or slowing sales. Everything is rebuilt for scale and long-term growth.</strong></p>",
+            "text_style": "body"
+          }
+        },
+        "button_n7hFeb": {
+          "type": "button",
+          "settings": {
+            "button_label": "Start Your Migration",
+            "button_link": "https://unbundl.com/pages/contact",
+            "button_style_secondary": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_Unpehx",
+        "text_ezMnVV",
+        "button_n7hFeb"
+      ],
+      "custom_css": [
+        ".image-with-text__content {padding-top: 100px;}",
+        "@media (min-width: 1180px) {.image-with-text__content {padding-top: 180px; }}"
+      ],
+      "name": "Shopify Migration Hero Banner",
+      "settings": {
+        "section_class": "",
+        "image": "shopify://shop_images/Group_1321314154.png",
+        "image-alt": "",
+        "height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "top",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "section_color_scheme": "",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "switch_to_shopify_6k8eKi": {
+      "type": "switch-to-shopify",
+      "blocks": {
+        "heading_GxLB6m": {
+          "type": "heading",
+          "settings": {
+            "heading": "<strong>Switch from BigCommerce to Shopify with Unbundl</strong>",
+            "heading_size": "h1"
+          }
+        },
+        "text_zzWW4V": {
+          "type": "text",
+          "settings": {
+            "text": "<p>With over 11+ years of hands-on experience in eCommerce development and platform transitions, Unbundl delivers a highly structured and reliable BigCommerce to Shopify migration service. Our team has managed migrations for brands ranging from emerging D2C businesses to large-scale B2B operations, giving us a deep understanding of the technical and operational challenges involved.</p><p>Every migration to Shopify follows a rigorous process focused on data integrity, SEO preservation, and uninterrupted customer experience.</p>"
+          }
+        },
+        "button_QyVW6M": {
+          "type": "button",
+          "settings": {
+            "button_label": "",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "heading_GxLB6m",
+        "text_zzWW4V",
+        "button_QyVW6M"
+      ],
+      "name": "Custom Migrate Section",
+      "settings": {
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "why_white_label_iQqwDX": {
+      "type": "why-white-label",
+      "name": "why white label",
+      "settings": {
+        "section_heading": "Why Migrate to Shopify with Unbundl?",
+        "paragraph_text": "Unbundl provides a dependable, enterprise-grade replatforming process. You get a controlled, predictable migration with zero sales disruption, full data accuracy, and a Shopify build engineered for performance from day one.",
+        "col1_title1": "Enterprise-Grade Security & Reliability",
+        "col1_content1": "Shopify’s cloud infrastructure offers PCI DSS compliance, 99.99% uptime, and scalable bandwidth. We reinforce this by handling your migration with strict data protection protocols and full audit trails. Product information, customer records, order history, and content are transferred with complete integrity throughout the process.",
+        "col1_title2": "Global Commerce Readiness",
+        "col1_content2": "Shopify’s native support for multi-currency, multi-language, and global tax compliance enables seamless international expansion. We align pricing logic, tax rules, geolocation handling, and multi-region catalogues exactly the way your global operations require.",
+        "col1_title3": "Scalable & Flexible Architecture",
+        "col1_content3": "From mid-market D2C brands to high-volume B2B enterprises, Unbundl has migrated BigCommerce stores of every complexity. We rebuild multi-store setups, large catalogues, and advanced workflows so your Shopify environment can grow without friction.",
+        "col2_image": "shopify://shop_images/logo-662a1389e4313.webp",
+        "col3_title1": "ROI-Focused Migration",
+        "col3_content1": "Every component of our migration is designed to preserve revenue continuity and optimise conversion performance. We protect rankings with precise redirect mapping, recreate UX patterns that drive sales, and refine your storefront for faster load times and cleaner navigation.",
+        "col3_title2": "Custom Integrations & Performance Optimisation",
+        "col3_content2": "Unbundl integrates Shopify with ERPs, CRMs, OMS platforms, and automation tools tailored to your operational stack. Checkout optimisation, API-level integrations, and speed enhancements are standard, not add-ons.",
+        "col3_title3": "",
+        "col3_content3": "",
+        "cta_text": "",
+        "cta_link": ""
+      }
+    },
+    "our_service_accordion_xnUTqQ": {
+      "type": "our-service-accordion",
+      "blocks": {
+        "accordion_item_hfkBGk": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Data Migration & Integrity",
+            "content": "<p>BigCommerce stores typically contain large, intricate datasets. We migrate all store data with full fidelity, including product catalogues, configurable products, customer profiles, order history, store credit, customer groups, tax rules, media assets, and SEO metadata.<br/> <strong>We also migrate blogs, pages, redirects, reviews, metafields, and custom fields, ensuring nothing breaks and nothing is lost.</strong></p>"
+          }
+        },
+        "accordion_item_7MVzUr": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Custom Development & Feature Enhancements",
+            "content": "<p>Many BigCommerce stores rely on custom modules and bespoke functionalities. <strong>We recreate every essential workflow using Shopify Functions, custom apps, and automation tailored to your stack.</strong> BigCommerce-specific logic is rebuilt in a scalable way suited to Shopify’s architecture.</p>"
+          }
+        },
+        "accordion_item_GhQeXL": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Theme & Design Optimisation",
+            "content": "<p>We re-engineer your storefront for Shopify by rebuilding the visual experience in a way that maintains brand identity while improving usability, speed, and accessibility. <strong>Your new theme is optimised for a lighter structure, modern UX patterns, and cleaner conversion paths.</strong></p>"
+          }
+        },
+        "accordion_item_Acd4fF": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "SEO Preservation & Optimisation",
+            "content": "<p>Migrating requires precise SEO management due to differences in URL structures and routing. <strong>We handle 301s, canonical logic, schema consistency, metadata migration, and indexing validation to preserve your rankings.</strong></p>"
+          }
+        },
+        "accordion_item_MVUJfb": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Payment Gateway & Checkout Integration",
+            "content": "<p>We configure Shopify Payments and third-party gateways to match your existing BigCommerce checkout logic.<br/> <strong>B2B pricing, multi-currency rules, subscription setups, and regional tax requirements are fully rebuilt.</strong></p>"
+          }
+        },
+        "accordion_item_4RyTpb": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "App & Integration Migration",
+            "content": "<p>BigCommerce relies heavily on extensions and backend integrations. <strong>We map each integration, replace or rebuild it, and ensure clean data flow across ERP, CRM, OMS, PIM, fulfilment, and marketing systems.</strong></p>"
+          }
+        },
+        "accordion_item_L3KBfe": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Conversion & Performance Optimisation",
+            "content": "<p>Post-migration, we fine-tune your Shopify store for enhanced speed, product discovery, search functionality, and funnel performance. <strong>Your site launches faster, cleaner, and optimised for growth, not just stability.</strong></p>"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_hfkBGk",
+        "accordion_item_7MVzUr",
+        "accordion_item_GhQeXL",
+        "accordion_item_Acd4fF",
+        "accordion_item_MVUJfb",
+        "accordion_item_4RyTpb",
+        "accordion_item_L3KBfe"
+      ],
+      "name": "Our Service Accordion",
+      "settings": {
+        "blue-title": "",
+        "title": "BigCommerce to Shopify Migration Services by Unbundl",
+        "subtitle": "<p>Migrating from BigCommerce to Shopify requires a disciplined, technically sound approach that goes far beyond moving data. It involves reconstructing complex workflows, preserving business logic, protecting revenue, and ensuring operational continuity. <strong>Our end-to-end migration framework ensures your business doesn’t miss a beat before, during, or after launch.</strong></p>",
+        "button_text": "Schedule a call",
+        "button_link": "https://unbundl.com/pages/contact"
+      }
+    },
+    "why_google_ads_LrPpNm": {
+      "type": "why-google-ads",
+      "blocks": {
+        "benefit_a79UqJ": {
+          "type": "benefit",
+          "settings": {
+            "title": "BigCommerce to Shopify Migration",
+            "description": "We manage the full migration: products, categories, customer data, order history, store configurations, custom attributes, SEO metadata, and more. Complex catalogues and custom automation rules are rebuilt inside Shopify with accuracy and stability."
+          }
+        },
+        "benefit_XB4qWD": {
+          "type": "benefit",
+          "settings": {
+            "title": "BigCommerce B2B → Shopify Plus",
+            "description": "For brands using BigCommerce B2B capabilities: Company accounts, quotes, pricing rules, approval flows, customer groups, and advanced permissions are rebuilt using native Shopify B2B or custom logic."
+          }
+        },
+        "benefit_q9c4w8": {
+          "type": "benefit",
+          "settings": {
+            "title": "BigCommerce Headless → Shopify Headless",
+            "description": "We migrate your headless architecture using Hydrogen or custom frameworks, improving speed, flexibility, and long-term maintainability."
+          }
+        },
+        "benefit_P3m3jn": {
+          "type": "benefit",
+          "settings": {
+            "title": "Extension & Module Migration",
+            "description": "Every extension you rely on is evaluated and replaced with a Shopify-compatible app or rebuilt through custom development."
+          }
+        },
+        "benefit_ACJdnK": {
+          "type": "benefit",
+          "settings": {
+            "title": "Custom BigCommerce Features Re-Engineered",
+            "description": "Advanced features such as catalogue rules, dynamic pricing, and custom product types are recreated using Shopify Functions and app-level logic for long-term reliability."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_a79UqJ",
+        "benefit_XB4qWD",
+        "benefit_q9c4w8",
+        "benefit_P3m3jn",
+        "benefit_ACJdnK"
+      ],
+      "name": "Why Google Ads",
+      "settings": {
+        "heading": "Migrate from BigCommerce to Shopify",
+        "body": "<p>Unbundl delivers specialised migration services for brands leaving BigCommerce’s complex infrastructure. <strong>Our process guarantees no data loss, no SEO drop, and no interruption to sales or operations.</strong></p>"
+      }
+    },
+    "our_service_accordion_Wc7nPe": {
+      "type": "our-service-accordion",
+      "blocks": {
+        "accordion_item_UQEyhd": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Data Migration & Integrity",
+            "content": "<p><strong>Full-fidelity migration of catalogues, customers, orders, content, media, tax rules, redirects, and SEO metadata.</strong></p>"
+          }
+        },
+        "accordion_item_NQCwea": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Custom Development & Feature Enhancements",
+            "content": "<p><strong>Every BigCommerce-specific flow is rebuilt or improved for Shopify so nothing breaks and everything scales.</strong></p>"
+          }
+        },
+        "accordion_item_MGD6J7": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Theme & Design Optimisation",
+            "content": "<p><strong>Your storefront is rebuilt with better UX, cleaner navigation, and faster performance tuned for Shopify’s ecosystem.</strong></p>"
+          }
+        },
+        "accordion_item_HjJnNz": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "SEO Preservation & Optimisation",
+            "content": "<p><strong>We maintain URL equity, recreate metadata, preserve schema, and protect rankings with a thorough redirect plan.</strong></p>"
+          }
+        },
+        "accordion_item_aDzrpL": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Payment Gateway & Checkout Integration",
+            "content": "<p><strong>From advanced B2B pricing to subscription flows and regional tax rules, we configure everything end-to-end</strong></p>"
+          }
+        },
+        "accordion_item_CfYeUy": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "App & Integration Migration",
+            "content": "<p><strong>ERP, CRM, OMS, PIM, fulfilment, reviews, and automation tools are migrated and tested thoroughly.</strong></p>"
+          }
+        },
+        "accordion_item_8PwEG9": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Conversion & Performance Optimisation",
+            "content": "<p><strong>Speed, search, UX, and funnel flows are optimised for stronger conversions starting day one.</strong></p>"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_UQEyhd",
+        "accordion_item_NQCwea",
+        "accordion_item_MGD6J7",
+        "accordion_item_HjJnNz",
+        "accordion_item_aDzrpL",
+        "accordion_item_CfYeUy",
+        "accordion_item_8PwEG9"
+      ],
+      "name": "Our Service Accordion",
+      "settings": {
+        "blue-title": "",
+        "title": "BigCommerce to Shopify Migration Services Unbundl Offers",
+        "subtitle": "<p>Migrating from BigCommerce to Shopify involves far more than moving data; it’s about safeguarding business continuity and unlocking scalable growth. <strong>We deliver migrations built for speed, accuracy, and enterprise readiness.</strong></p>",
+        "button_text": "Migrate to Shopify",
+        "button_link": "https://unbundl.com/pages/contact"
+      }
+    },
+    "service_slider_L4dnkz": {
+      "type": "service-slider",
+      "blocks": {
+        "card_a6tgnX": {
+          "type": "card",
+          "settings": {
+            "step": "Step - 1",
+            "title": "Discovery & Analysis",
+            "content": "<p><strong>A full audit of your BigCommerce data, workflows, custom logic, and integrations to map the exact migration scope.</strong></p>"
+          }
+        },
+        "card_9RGfjf": {
+          "type": "card",
+          "settings": {
+            "step": "STEP - 2",
+            "title": "Strategic Planning",
+            "content": "<p><strong>A tailored migration blueprint with timelines, feature mapping, URL strategy, and technical dependencies clearly defined.</strong></p>"
+          }
+        },
+        "card_P8iAbK": {
+          "type": "card",
+          "settings": {
+            "step": "STEP - 3",
+            "title": "Data Migration & Integration",
+            "content": "<p><strong>All BigCommerce data is migrated securely and rebuilt to match Shopify’s frameworks without losing structure.</strong></p>"
+          }
+        },
+        "card_ddP7mp": {
+          "type": "card",
+          "settings": {
+            "step": "STEP - 4",
+            "title": "Quality Assurance & Testing",
+            "content": "<p><strong>Every element is tested in checkout, mobile, integrations, data accuracy, redirects, and storefront behaviour.</strong></p>"
+          }
+        },
+        "card_hpDK37": {
+          "type": "card",
+          "settings": {
+            "step": "STEP - 5",
+            "title": "Launch & Post-Migration Optimization",
+            "content": "<p><strong>After launch, we monitor SEO, </strong><a href=\"https://unbundl.com/pages/ui-ux-design-agency-india\"><span style=\"text-decoration:underline\"><strong>UX</strong></span></a><strong>, speed, and performance, making refinements to ensure stable growth.</strong></p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_a6tgnX",
+        "card_9RGfjf",
+        "card_P8iAbK",
+        "card_ddP7mp",
+        "card_hpDK37"
+      ],
+      "name": "Service Slider",
+      "settings": {
+        "head": "Shopify Migration Processes with Unbundl",
+        "subtitle": "We follow a structured, end-to-end process to migrate your store to Shopify while ensuring data integrity, uninterrupted operations, and full post-migration readiness. ",
+        "btn_txt": "Connect Now",
+        "btn_link": "shopify://pages/contact"
+      }
+    },
+    "trusted_style_compare_khaktF": {
+      "type": "trusted-style-compare",
+      "blocks": {
+        "bad_point_UP44na": {
+          "type": "bad_point",
+          "settings": {
+            "text": "<p>Store downtime during migration</p>"
+          }
+        },
+        "bad_point_JDEaYn": {
+          "type": "bad_point",
+          "settings": {
+            "text": "<p>Incomplete or inconsistent data transfer</p>"
+          }
+        },
+        "bad_point_9Ltqhr": {
+          "type": "bad_point",
+          "settings": {
+            "text": "<p>Loss of SEO performance</p>"
+          }
+        },
+        "bad_point_TEHbzh": {
+          "type": "bad_point",
+          "settings": {
+            "text": "<p>Missed deadlines</p>"
+          }
+        },
+        "bad_point_3rmAXc": {
+          "type": "bad_point",
+          "settings": {
+            "text": "<p>Unclear communication</p>"
+          }
+        },
+        "good_point_n67zcd": {
+          "type": "good_point",
+          "settings": {
+            "text": "<p>Your store stays live through the entire migration.</p>"
+          }
+        },
+        "good_point_JnR9i3": {
+          "type": "good_point",
+          "settings": {
+            "text": "<p>All customer, product, and order data is migrated with precision.</p>"
+          }
+        },
+        "good_point_mFVYbw": {
+          "type": "good_point",
+          "settings": {
+            "text": "<p>SEO settings and metadata are preserved to protect rankings.</p>"
+          }
+        },
+        "good_point_nffBpJ": {
+          "type": "good_point",
+          "settings": {
+            "text": "<p>Timelines are respected, and communication stays clear and proactive.</p>"
+          }
+        },
+        "good_point_JFKVm3": {
+          "type": "good_point",
+          "settings": {
+            "text": "<p>Our Shopify team manages every integration, QA cycle, and custom feature.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "bad_point_UP44na",
+        "bad_point_JDEaYn",
+        "bad_point_9Ltqhr",
+        "bad_point_TEHbzh",
+        "bad_point_3rmAXc",
+        "good_point_n67zcd",
+        "good_point_JnR9i3",
+        "good_point_mFVYbw",
+        "good_point_nffBpJ",
+        "good_point_JFKVm3"
+      ],
+      "name": "Trusted style compare",
+      "settings": {
+        "heading": "Why Unbundl is Your Trusted BigCommerce → Shopify Partner",
+        "subheading": "<p>Migrating requires precision, technical depth, and dependable execution. <strong>We deliver migrations with strict accuracy, fast communication, and zero shortcuts.</strong></p>",
+        "left_title": "Practices We Avoid",
+        "mid_title": "Unbundl’s Workflow",
+        "cta_title": "",
+        "cta_text": "<p>We operate a certified Shopify development team capable of handling complex B2B, headless, multi-store, and enterprise-grade migrations with confidence.</p>",
+        "button_text": "Get in Touch",
+        "button_link": "https://unbundl.com/pages/contact"
+      }
+    },
+    "case_study_cards_ajwPJm": {
+      "type": "case-study-cards",
+      "blocks": {
+        "case_yf3GxE": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/story_home.webp",
+            "title": "Story@Home",
+            "content": "Story@Home, a leading home furnishing brand, partnered with Unbundl to upgrade from Shopify 1.0 to 2.0. With a complete UI/UX revamp and performance-focused migration, the brand saw a 37% rise in traffic and a 19% boost in conversions within three months.",
+            "url": "shopify://pages/story-at-home-shopify-case-study"
+          }
+        },
+        "case_mD8hmA": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/astrology.webp",
+            "title": "Astroscience",
+            "content": "Unbundl helped Astroscience, a Vedic astrology consultancy, migrate from WordPress to Shopify to eliminate security risks, boost performance, and streamline operations. The result was a faster, more secure, and SEO-optimized store that automated personalized report generation, enhanced global reach, and increased conversions.",
+            "url": "shopify://pages/astroscience-shopify-development-case-study"
+          }
+        },
+        "case_4eqJMb": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/hands_carpet.webp",
+            "title": "Hands Carpets",
+            "content": "Unbundl transformed Hands Carpets’ digital presence by consolidating multiple regional stores into a single Shopify platform. With custom app development, dynamic delivery timelines, and location-aware features, we streamlined operations, improved checkout efficiency, and enhanced the overall shopping experience for global customers.",
+            "url": "shopify://pages/hands-carpets-shopify-web-development-case-study"
+          }
+        },
+        "case_Ajtmc3": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/larisa_ab90f1d7-5c09-4113-b428-58f14d8ad0f0.webp",
+            "title": "LaRiSa Resorts",
+            "content": "Unbundl helped LaRiSa Resorts, a premium hospitality brand, modernise its online presence by migrating from PHP to Shopify, revamping the UI/UX, and integrating Simplotel for seamless hotel bookings. We saw a 78% increase in direct bookings, 23% higher conversion rate, and a 17% drop in bounce rate, delivering a faster, smarter, and more engaging digital experience aligned with the brand’s luxury positioning.",
+            "url": "shopify://pages/larisa-resort-shopify-case-study"
+          }
+        }
+      },
+      "block_order": [
+        "case_yf3GxE",
+        "case_mD8hmA",
+        "case_4eqJMb",
+        "case_Ajtmc3"
+      ],
+      "name": "Case study cards",
+      "settings": {
+        "title": "Case Study"
+      }
+    },
+    "service_faqs_4rLWpy": {
+      "type": "service-faqs",
+      "blocks": {
+        "faq_e4JzRD": {
+          "type": "faq",
+          "settings": {
+            "title": "Can you migrate our complex BigCommerce catalogue to Shopify without losing structure?",
+            "ans": "<p>Yes. Our <strong>BigCommerce to Shopify migration</strong> process covers <strong>configurable products</strong>, <strong>custom attributes</strong>, <strong>tiered pricing</strong>, and <strong>catalogue rules</strong>. We reconstruct these in Shopify or <strong>Shopify Plus</strong> using custom solutions to maintain catalogue accuracy.</p>"
+          }
+        },
+        "faq_ERgPmJ": {
+          "type": "faq",
+          "settings": {
+            "title": "Will our BigCommerce B2B features work on Shopify Plus?",
+            "ans": "<p>Yes. In most <strong>BigCommerce to Shopify migrations</strong>, we replicate or enhance <strong>B2B pricing</strong>, <strong>company accounts</strong>, <strong>quotes</strong>, and <strong>approval workflows</strong> using native <strong>Shopify B2B</strong>, apps, or custom development.</p>"
+          }
+        },
+        "faq_TjNbbB": {
+          "type": "faq",
+          "settings": {
+            "title": "Can you rebuild our ERP, CRM, and PIM integrations during the migration?",
+            "ans": "<p>Absolutely. As part of our <strong>Shopify migration services</strong>, we map every <strong>Bigcommerce</strong> integration and rebuild it using <strong>Shopify APIs</strong>, middleware, or Shopify-approved apps. All integrations are tested end-to-end before launch.</p>"
+          }
+        },
+        "faq_4TFpaQ": {
+          "type": "faq",
+          "settings": {
+            "title": "How do you protect SEO during the Bigcommerce to Shopify migration?",
+            "ans": "<p>We preserve SEO using structured <strong>URL mapping</strong>, <strong>301 redirects</strong>, <strong>metadata migration</strong>, and <strong>schema adjustments</strong>. This is a standard part of every <strong>enterprise Shopify migration</strong> we deliver.</p>"
+          }
+        },
+        "faq_QPRPE9": {
+          "type": "faq",
+          "settings": {
+            "title": "Can you migrate our BigCommerce customer data and order history to Shopify?",
+            "ans": "<p>Yes. In our <strong>BigCommerce to Shopify migration</strong> workflow, we migrate <strong>customers</strong>, <strong>orders</strong>, <strong>addresses</strong>, <strong>segments</strong>, and <strong>transactional data</strong> with full fidelity. BigCommerce-specific fields are normalised before import.</p>"
+          }
+        },
+        "faq_LRaxPE": {
+          "type": "faq",
+          "settings": {
+            "title": "What if our BigCommerce extensions don’t exist on Shopify?",
+            "ans": "<p>We rebuild required functionality using <strong>Shopify Functions</strong>, custom apps, or alternative integrations. Our role as a <strong>Shopify migration partner</strong> is to ensure all essential business logic is retained or improved.</p>"
+          }
+        },
+        "faq_iAcVen": {
+          "type": "faq",
+          "settings": {
+            "title": "Will there be downtime when switching from BigCommerce to Shopify?",
+            "ans": "<p>No. Your <strong>BigCommerce</strong> store continues to run while we build and test your new Shopify setup. Final cutover is handled during low-traffic hours to ensure a smooth and uninterrupted launch.</p>"
+          }
+        },
+        "faq_FDDi8U": {
+          "type": "faq",
+          "settings": {
+            "title": "Do you provide support after the Shopify migration is complete?",
+            "ans": "<p>Yes. We offer <strong>post-migration optimisation</strong>, performance monitoring, UX enhancements, and technical support to ensure your new <strong>Shopify store</strong> or <strong>Shopify Plus store</strong> performs from day one.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_e4JzRD",
+        "faq_ERgPmJ",
+        "faq_TjNbbB",
+        "faq_4TFpaQ",
+        "faq_QPRPE9",
+        "faq_LRaxPE",
+        "faq_iAcVen",
+        "faq_FDDi8U"
+      ],
+      "name": "Service Faqs",
+      "settings": {
+        "title": "Frequently Asked Questions"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "migration_hero_banner_x3eVFx",
+    "switch_to_shopify_6k8eKi",
+    "why_white_label_iQqwDX",
+    "our_service_accordion_xnUTqQ",
+    "why_google_ads_LrPpNm",
+    "our_service_accordion_Wc7nPe",
+    "service_slider_L4dnkz",
+    "trusted_style_compare_khaktF",
+    "case_study_cards_ajwPJm",
+    "service_faqs_4rLWpy"
+  ]
+}

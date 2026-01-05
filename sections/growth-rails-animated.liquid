@@ -26,7 +26,9 @@
     /* --- Typography --- */
     --font-family: {{ section.settings.font_family.family }}, {{ section.settings.font_family.fallback_families }};
     --eyebrow-weight: 600;
-    --title-weight: 700;
+    --title-weight: {{ section.settings.heading_weight | default: 700 }};
+    --title-size-mobile: {{ section.settings.heading_size_mobile | default: 32 }}px;
+    --title-size-desktop: {{ section.settings.heading_size_desktop | default: 56 }}px;
     --title-size: {{ section.settings.title_size }}px;
     --body-size: {{ section.settings.body_size }}px;
     
@@ -61,8 +63,8 @@
   }
 
   .usc-section-header__title {
-    font-size: clamp(32px, 5vw, 56px);
-    font-weight: 700;
+    font-size: clamp(var(--title-size-mobile), 5vw, var(--title-size-desktop));
+    font-weight: var(--title-weight);
     line-height: 1.2;
     letter-spacing: -0.01em;
     margin: 0 0 1rem 0;
@@ -1002,6 +1004,35 @@
       "max": 24,
       "step": 1,
       "default": 16
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Section Heading Size (Mobile)",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Section Heading Size (Desktop)",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Section Heading Weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 600
     },
     {
       "type": "header",
