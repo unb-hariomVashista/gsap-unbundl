@@ -74,12 +74,14 @@
     font-family: 'Mulish', sans-serif;
   }
 
+  /* Logo Grid Container */
   .cls-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
   }
 
+  /* Desktop Grid - All logos visible */
   .cls-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -94,29 +96,35 @@
     }
   }
 
+  /* Mobile: 3x3 grid pages */
   @media (max-width: 767px) {
     .cls-grid {
       grid-template-columns: repeat(3, 1fr);
       gap: 16px !important;
     }
 
+    /* Hide logos beyond first 9 initially */
     .cls-logo-item:nth-child(n+10) {
       display: none;
     }
 
+    /* Show next 9 when page-2 is active */
     .cls-grid.show-page-2 .cls-logo-item:nth-child(n+10):nth-child(-n+18) {
       display: flex;
     }
 
+    /* Show last 9 when page-3 is active */
     .cls-grid.show-page-3 .cls-logo-item:nth-child(n+19):nth-child(-n+27) {
       display: flex;
     }
 
+    /* Show all when expanded */
     .cls-grid.expanded .cls-logo-item {
       display: flex !important;
     }
   }
 
+  /* Logo Item with Zoom Effect */
   .cls-logo-item {
     display: flex;
     align-items: center;
@@ -138,6 +146,7 @@
     transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
+  /* Desktop: Grayscale to color on hover */
   @media (min-width: 768px) {
     .cls-logo-item:hover {
       transform: scale(1.15);
@@ -150,6 +159,7 @@
     }
   }
 
+  /* Mobile: Larger logos, minimal padding, full color */
   @media (max-width: 767px) {
     .cls-logo-item {
       padding: 8px !important;
@@ -171,6 +181,7 @@
     }
   }
 
+  /* Show More Button (Mobile Only) */
   .cls-show-more {
     display: none;
     justify-content: center;
