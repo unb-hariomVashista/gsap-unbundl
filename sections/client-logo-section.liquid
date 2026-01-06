@@ -74,14 +74,12 @@
     font-family: 'Mulish', sans-serif;
   }
 
-  /* Logo Grid Container */
   .cls-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
   }
 
-  /* Desktop Grid - All logos visible */
   .cls-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -96,35 +94,29 @@
     }
   }
 
-  /* Mobile: 3x3 grid pages */
   @media (max-width: 767px) {
     .cls-grid {
       grid-template-columns: repeat(3, 1fr);
       gap: 16px !important;
     }
 
-    /* Hide logos beyond first 9 initially */
     .cls-logo-item:nth-child(n+10) {
       display: none;
     }
 
-    /* Show next 9 when page-2 is active */
     .cls-grid.show-page-2 .cls-logo-item:nth-child(n+10):nth-child(-n+18) {
       display: flex;
     }
 
-    /* Show last 9 when page-3 is active */
     .cls-grid.show-page-3 .cls-logo-item:nth-child(n+19):nth-child(-n+27) {
       display: flex;
     }
 
-    /* Show all when expanded */
     .cls-grid.expanded .cls-logo-item {
       display: flex !important;
     }
   }
 
-  /* Logo Item with Zoom Effect */
   .cls-logo-item {
     display: flex;
     align-items: center;
@@ -146,7 +138,6 @@
     transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  /* Desktop: Grayscale to color on hover */
   @media (min-width: 768px) {
     .cls-logo-item:hover {
       transform: scale(1.15);
@@ -159,7 +150,6 @@
     }
   }
 
-  /* Mobile: Larger logos, minimal padding, full color */
   @media (max-width: 767px) {
     .cls-logo-item {
       padding: 8px !important;
@@ -181,7 +171,6 @@
     }
   }
 
-  /* Show More Button (Mobile Only) */
   .cls-show-more {
     display: none;
     justify-content: center;
@@ -273,12 +262,21 @@
   }
 </style>
 
-<section class="clients_section">
-  <div class="clients__bg-one"></div>
-  <div class="clients__bg-two"></div>
-
-  <div class="">
-    <h2 class="clients__heading">{{ section.settings.heading | default: "Trusted Clients" }}</h2>
+<section id="client-logo-section-{{ section.id }}">
+  <!-- Header -->
+  <div class="cls-header">
+    {% if section.settings.eyebrow != blank %}
+      <span class="cls-eyebrow">{{ section.settings.eyebrow }}</span>
+    {% endif %}
+    
+    {% if section.settings.heading != blank %}
+      <h2 class="cls-heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+    
+    {% if section.settings.subheading != blank %}
+      <p class="cls-subheading">{{ section.settings.subheading }}</p>
+    {% endif %}
+  </div>
 
   <!-- Logo Grid -->
   <div class="cls-container">
@@ -323,39 +321,29 @@
   </div>
 </section>
 
-{% schema %}
-  {
-    "name": "Client Logo Section",
-    "tag": "section",
-    "settings": [
-      {
-        "type": "text",
-        "id": "heading",
-        "label": "Heading",
-        "default": "Trusted Clients"
-      }
-    ],
-    "blocks": [
-      {
-        "type": "Logo",
-        "name": "Logo",
-        "settings": [
-          {
-            "type": "image_picker",
-            "id": "logo",
-            "label": "Logo"
-          }, {
-            "type": "text",
-            "id": "logo-alt",
-            "label": "Logo alt"
-          }
-        ]
-      }
-    ],
-    "presets": [
-      {
-        "name": "Client Logo Section",
-        "settings": {}
+<script>
+  (function() {
+    const grid = document.getElementById('logo-grid-{{ section.id }}');
+    const showMoreWrapper = document.getElementById('show-more-{{ section.id }}');
+    const showMoreBtn = document.getElementById('show-more-btn-{{ section.id }}');
+    
+    if (!grid || !showMoreBtn) return;
+
+    let currentPage = 1;
+    const totalPages = 3;
+
+    showMoreBtn.addEventListener('click', function() {
+      currentPage++;
+
+      if (currentPage === 2) {
+        grid.classList.add('show-page-2');
+        showMoreBtn.textContent = 'Show more';
+      } else if (currentPage === 3) {
+        grid.classList.add('show-page-3');
+        showMoreBtn.textContent = 'Show more';
+      } else if (currentPage > 3) {
+        grid.classList.add('expanded');
+        showMoreWrapper.classList.add('hidden');
       }
     });
   })();
