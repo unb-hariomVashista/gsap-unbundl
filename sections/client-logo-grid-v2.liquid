@@ -4,107 +4,120 @@
   assign gradient_angle = section.settings.gradient_angle | default: 135
   assign section_padding_top = section.settings.padding_top | default: 80
   assign section_padding_bottom = section.settings.padding_bottom | default: 80
+
+  assign heading_color = section.settings.heading_color | default: '#ffffff'
+  assign subheading_color = section.settings.subheading_color | default: 'rgba(255,255,255,0.9)'
+  assign eyebrow_color = section.settings.eyebrow_color | default: '#ffffff'
 %}
 
+
 <style>
-  #client-logo-grid-v2-{{ section.id }} {
-    background: linear-gradient(
-      {{ gradient_angle }}deg,
-      {{ gradient_start }},
-      {{ gradient_end }}
-    );
-    padding: {{ section_padding_top }}px 0 {{ section_padding_bottom }}px;
-  }
-
-  .clgv2-container {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 0 24px;
-  }
-
-  .clgv2-header {
-    text-align: center;
-    margin-bottom: 56px;
-    color: #ffffff;
-    font-family: 'Mulish', sans-serif;
-  }
-
-  .clgv2-header h2 {
-    font-size: clamp(26px, 4vw, 44px);
-    font-weight: 700;
-    margin: 0 0 12px;
-  }
-
-  .clgv2-header p {
-    max-width: 720px;
-    margin: 0 auto;
-    font-size: 16px;
-    opacity: 0.9;
-  }
-
-  .clgv2-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 40px;
-    align-items: center;
-  }
-
-  /* Laptop */
-  @media (max-width: 1200px) {
-    .clgv2-grid {
-      grid-template-columns: repeat(4, 1fr);
+    #client-logo-grid-v2-{{ section.id }} {
+      background: linear-gradient(
+        {{ gradient_angle }}deg,
+        {{ gradient_start }},
+        {{ gradient_end }}
+      );
+      padding: {{ section_padding_top }}px 0 {{ section_padding_bottom }}px;
     }
-  }
 
-  /* Tablet */
-  @media (max-width: 900px) {
-    .clgv2-grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+    {% comment %} .clgv2-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+    } {% endcomment %}
+
+    .clgv2-header {
+      text-align: center;
+      margin-bottom: 56px;
+      font-family: 'Mulish', sans-serif;
     }
-  }
 
-  /* Mobile */
-  @media (max-width: 480px) {
-    .clgv2-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+    .clgv2-eyebrow {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      color: {{ eyebrow_color }};
     }
-  }
+    
+    .clgv2-header h2 {
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: {{ heading_color }};
+    }
+    
+    .clgv2-header p {
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 16px;
+      color: {{ subheading_color }};
+    }
 
-  .clgv2-logo {
-    height: 120px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
+    .clgv2-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 40px;
+      align-items: center;
+    }
 
-  .clgv2-logo img {
-    max-height: 48px;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-  }
+    /* Laptop */
+    @media (max-width: 1200px) {
+      .clgv2-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
 
-  .clgv2-logo:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
-  }
+    /* Tablet */
+    @media (max-width: 900px) {
+      .clgv2-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+    }
 
-  @media (max-width: 480px) {
+    /* Mobile */
+    @media (max-width: 480px) {
+      .clgv2-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+
     .clgv2-logo {
-      height: 100px;
-      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      min-height: 100px;
+      transition: transform 0.3s ease;
     }
 
     .clgv2-logo img {
-      max-height: 42px;
+      max-height: 48px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
     }
-  }
+
+    .clgv2-logo:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 480px) {
+      .clgv2-logo {
+        height: 100px;
+        padding: 16px;
+      }
+
+      .clgv2-logo img {
+        max-height: 40px;
+      }
+    }
 </style>
 
 <section id="client-logo-grid-v2-{{ section.id }}">
@@ -112,6 +125,13 @@
 
     {% if section.settings.heading != blank %}
       <div class="clgv2-header">
+
+        {% if section.settings.eyebrow != blank %}
+          <span class="clgv2-eyebrow">
+            {{ section.settings.eyebrow }}
+          </span>
+        {% endif %}
+
         <h2>{{ section.settings.heading }}</h2>
 
         {% if section.settings.subheading != blank %}
@@ -129,8 +149,6 @@
               alt="{{ block.settings.logo_alt | default: 'Client logo' }}"
               loading="lazy"
             >
-          {% else %}
-            <div style="width: 80px; height: 24px; background: #e5e7eb; border-radius: 4px;"></div>
           {% endif %}
         </div>
       {% endfor %}
@@ -143,6 +161,12 @@
 {
   "name": "Client Logo Grid",
   "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "TRUSTED BY"
+    },
     {
       "type": "text",
       "id": "heading",
@@ -180,6 +204,28 @@
       "step": 5,
       "unit": "deg",
       "default": 135
+    },
+    {
+      "type": "header",
+      "content": "Text Colors"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "rgba(255,255,255,0.9)"
     },
     {
       "type": "header",
