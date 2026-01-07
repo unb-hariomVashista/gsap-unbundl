@@ -16,9 +16,19 @@
         "padding_top": 100,
         "padding_bottom": 28
       }
+    },
+    "service_main_banner_8pQEW8": {
+      "type": "service_main_banner",
+      "name": "Service Main Banner",
+      "settings": {
+        "banner_desk": "shopify://shop_images/Banner_new_3ad09d7b-f9ac-400d-8833-9c814db0da74.png",
+        "banner_mob": "shopify://shop_images/Banner_Mob_90757414-57a1-4ff4-b721-322a5edbd290.png",
+        "link": "https://unbundl.com/pages/contact"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "service_main_banner_8pQEW8"
   ]
 }
