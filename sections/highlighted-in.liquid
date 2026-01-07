@@ -1,0 +1,113 @@
+<section class="highlighted-in">
+  <div class="highlighted-in__container">
+    {% if section.settings.heading != blank %}
+      <h2 class="highlighted-in__heading">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    <div class="highlighted-in__logos">
+      {% for block in section.blocks %}
+        {% if block.settings.logo != blank %}
+          <div class="highlighted-in__logo">
+            <img
+              src="{{ block.settings.logo | image_url: width: 300 }}"
+              alt="{{ block.settings.logo.alt | escape }}"
+              loading="lazy"
+            >
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  .highlighted-in {
+    padding: 40px 16px;
+    background: #fff;
+  }
+
+  .highlighted-in__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .highlighted-in__heading {
+    font-size: 24px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 28px;
+  }
+
+  .highlighted-in__logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .highlighted-in__logo img {
+    max-height: 40px;
+    width: auto;
+    opacity: 0.85;
+    transition: opacity 0.3s ease;
+  }
+
+  .highlighted-in__logo img:hover {
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .highlighted-in__logos {
+      gap: 20px;
+    }
+
+    .highlighted-in__logo img {
+      max-height: 32px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Highlighted In",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading text",
+      "default": "Highlighted In"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo image"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Highlighted In",
+      "blocks": [
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" }
+      ]
+    }
+  ]
+}
+{% endschema %}
