@@ -152,7 +152,7 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--gap-y);
-    align-items: start;
+    align-items: stretch;
   }
   @media (min-width: {{ layout_breakpoint }}px){
     #dubai-agency-hero-{{ sid }} .da__grid{
@@ -408,7 +408,7 @@
   }
 
   /* Form (from Lead Capture) */
-  #dubai-agency-hero-{{ sid }} .lc__form{ grid-column: 1 / -1; }
+  #dubai-agency-hero-{{ sid }} .lc__form{ grid-column: 1 / -1; height: 100%; display: flex; }
   @media (min-width: {{ layout_breakpoint }}px){
     #dubai-agency-hero-{{ sid }} .lc__form{
       {% if section.settings.media_position == 'left' %}
@@ -420,10 +420,11 @@
   }
   #dubai-agency-hero-{{ sid }} .lc__card{
     position: relative;
-    background: rgba(12,16,26,0.2);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(12,16,26,0.7);
+    border: 1px solid rgba(255,255,255,0.05);
     border-radius: var(--radius);
     padding: 28px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.38);
     backdrop-filter: blur(16px);
     height: 100%;
     display: flex;
@@ -452,7 +453,11 @@
     border-radius: var(--radius);
     padding: 14px 16px;
     font-size: 16px;
-    outline: none;
+    outline: none !important;
+    box-shadow: none !important;
+    background-clip: padding-box;
+    -webkit-appearance: none;
+    appearance: none;
     transition: background-color .18s ease;
   }
   @media (max-width: 640px){
@@ -495,6 +500,18 @@
   #dubai-agency-hero-{{ sid }} .field input:focus,
   #dubai-agency-hero-{{ sid }} .field textarea:focus{
     background: rgba(9,12,20,0.75);
+  }
+  /* Kill any theme-driven outlines on the contact form */
+  #dubai-agency-hero-{{ sid }} .contact-form input,
+  #dubai-agency-hero-{{ sid }} .contact-form textarea,
+  #dubai-agency-hero-{{ sid }} .contact-form input:focus,
+  #dubai-agency-hero-{{ sid }} .contact-form textarea:focus{
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background-clip: padding-box;
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   #dubai-agency-hero-{{ sid }} .lc__submit{
