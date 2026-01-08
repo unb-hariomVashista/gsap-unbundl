@@ -121,6 +121,9 @@
 </style>
 
 <div class="client-details-container page-width">
+  {% if page %}
+  <p>Page ID: {{ page.id }}</p>
+{% endif %}
   <div class="txt-part">
     <div class="first-part">
       <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
