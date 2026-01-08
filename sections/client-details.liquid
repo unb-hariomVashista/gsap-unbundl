@@ -121,12 +121,13 @@
 </style>
 
 <div class="client-details-container page-width">
-  {% if page %}
-  <p>Page ID: {{ page.id }}</p>
-{% endif %}
   <div class="txt-part">
     <div class="first-part">
-      <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+      {% if page.id == 95057674334 %}
+      <h1 class="mulish-extraBold">{{ section.settings.title }}</h1>
+      {% else %}
+        <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+      {% endif %}
       <div class="mob-content">
         <div class="client_name">
           <p>{{ section.settings.client_title }}</p>
