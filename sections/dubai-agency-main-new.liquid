@@ -94,6 +94,7 @@
   @media (max-width: 768px){
     #dubai-agency-hero-{{ sid }}{
       padding-top: var(--pad-t-m);
+      min-height: 100vh;
     }
   }
 
@@ -107,6 +108,12 @@
     flex-direction: column;
     gap: var(--gap-y);
   }
+  @media (max-width: 991px){
+    #dubai-agency-hero-{{ sid }} .da__inner{
+      min-height: auto;
+      gap: 32px;
+    }
+  }
 
   #dubai-agency-hero-{{ sid }} .da__header{
     display: flex;
@@ -114,12 +121,32 @@
     justify-content: space-between;
     gap: 18px;
   }
+  @media (max-width: 991px){
+    #dubai-agency-hero-{{ sid }} .da__header{
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  }
   #dubai-agency-hero-{{ sid }} .da__logo{ display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
   #dubai-agency-hero-{{ sid }} .da__logo-img{ height: 32px; width: auto; }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__logo-img{ height: 28px; }
+  }
   #dubai-agency-hero-{{ sid }} .da__logo-text{ font-weight: 800; font-size: 18px; letter-spacing: .02em; }
   #dubai-agency-hero-{{ sid }} .da__nav{ display: inline-flex; align-items: center; gap: 18px; }
-  #dubai-agency-hero-{{ sid }} .da__nav-link{ color: var(--muted); text-decoration: none; font-weight: 600; }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__nav{ gap: 12px; }
+    #dubai-agency-hero-{{ sid }} .da__nav-link{ display: none; }
+  }
+  #dubai-agency-hero-{{ sid }} .da__nav-link{ color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
   #dubai-agency-hero-{{ sid }} .da__nav-link:hover{ color: var(--text); }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__nav .ub-cta{
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+  }
 
   #dubai-agency-hero-{{ sid }} .da__grid{
     display: grid;
@@ -152,6 +179,13 @@
         grid-column: 1 / {{ section.settings.grid_split_desktop | default: 7 }};
         padding-left: {{ section.settings.left_inset_desktop | default: 80 }}px;
       {% endif %}
+    }
+  }
+  @media (max-width: 991px){
+    #dubai-agency-hero-{{ sid }} .da__copy{
+      gap: 14px;
+      text-align: left;
+      align-items: flex-start;
     }
   }
   #dubai-agency-hero-{{ sid }} .da__eyebrow{
@@ -190,6 +224,11 @@
     align-items: center;
     justify-content: var(--content-align);
   }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__badges{
+      gap: 10px;
+    }
+  }
   #dubai-agency-hero-{{ sid }} .da__badge{
     display: inline-flex;
     align-items: center;
@@ -202,11 +241,22 @@
     letter-spacing: .02em;
     background: rgba(255,255,255,.04);
   }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__badge{
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+  }
   #dubai-agency-hero-{{ sid }} .da__badge img{
     height: 28px;
     width: auto;
     filter: saturate(1.1);
     opacity: .9;
+  }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__badge img{
+      height: 24px;
+    }
   }
 
   #dubai-agency-hero-{{ sid }} .da__cta-row{
@@ -222,6 +272,11 @@
     width: 100%;
     color: var(--text);
     opacity: .85;
+  }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__ticker{
+      display: none;
+    }
   }
   #dubai-agency-hero-{{ sid }} .da__ticker-track{
     display: flex;
@@ -296,6 +351,11 @@
     text-decoration: none;
     font-weight: 600;
   }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .da__secondary{
+      display: none;
+    }
+  }
   #dubai-agency-hero-{{ sid }} .da__secondary svg{ width: 18px; height: 18px; fill: currentColor; }
   #dubai-agency-hero-{{ sid }} .da__secondary:hover{ color: var(--text); }
 
@@ -339,12 +399,12 @@
     width: 100%;
     justify-content: center;
     min-height: 54px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.3);
   }
   @media (max-width: 640px){
     #dubai-agency-hero-{{ sid }} .da__mobile-cta{
-      display: {% if section.settings.show_mobile_sticky_cta %}block{% else %}none{% endif %};
+      display: none !important;
     }
-    #dubai-agency-hero-{{ sid }}{ padding-bottom: calc(var(--pad-b) + 70px); }
   }
 
   /* Form (from Lead Capture) */
@@ -360,27 +420,48 @@
   }
   #dubai-agency-hero-{{ sid }} .lc__card{
     position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: rgba(12,16,26,0.7);
+    border: 0;
     border-radius: var(--radius);
-    padding: 24px;
+    padding: 28px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.38);
+    backdrop-filter: blur(16px);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
-  #dubai-agency-hero-{{ sid }} .lc__fields{ display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (max-width: 991px){
+    #dubai-agency-hero-{{ sid }} .lc__card{
+      padding: 24px 20px;
+      height: auto;
+    }
+  }
+  #dubai-agency-hero-{{ sid }} .lc__fields{ display: grid; grid-template-columns: 1fr; gap: 16px; flex: 1; }
   @media (min-width: 640px){ #dubai-agency-hero-{{ sid }} .lc__fields{ grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .lc__fields{ gap: 14px; }
+  }
 
   #dubai-agency-hero-{{ sid }} .field{ position: relative; }
   #dubai-agency-hero-{{ sid }} .field input,
   #dubai-agency-hero-{{ sid }} .field textarea{
     width: 100%;
     height: 56px;
-    border: 1px solid var(--border);
-    background: rgba(255,255,255,0.08);
+    border: 0;
+    background: rgba(9,12,20,0.58);
     color: var(--text);
     border-radius: var(--radius);
     padding: 14px 16px;
     font-size: 16px;
     outline: none;
-    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    transition: background-color .18s ease;
+  }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .field input,
+    #dubai-agency-hero-{{ sid }} .field textarea{
+      height: 52px;
+      font-size: 16px;
+    }
   }
   #dubai-agency-hero-{{ sid }} .field input::placeholder,
   #dubai-agency-hero-{{ sid }} .field textarea::placeholder{ color: var(--muted); opacity: .9; }
@@ -390,6 +471,11 @@
     height: auto;
     resize: vertical;
     padding-top: 16px;
+  }
+  @media (max-width: 640px){
+    #dubai-agency-hero-{{ sid }} .field textarea{
+      min-height: 120px;
+    }
   }
   #dubai-agency-hero-{{ sid }} .field .vh{
     position: absolute;
@@ -403,16 +489,13 @@
     border: 0;
   }
   #dubai-agency-hero-{{ sid }} .field:hover input,
-  #dubai-agency-hero-{{ sid }} .field:hover textarea{ background: rgba(255,255,255,0.06); }
+  #dubai-agency-hero-{{ sid }} .field:hover textarea{ background: rgba(9,12,20,0.7); }
   #dubai-agency-hero-{{ sid }} .field [aria-invalid="true"]{
-    border-color: #ff6b6b;
     box-shadow: 0 0 0 2px rgba(255,107,107,.25);
   }
   #dubai-agency-hero-{{ sid }} .field input:focus,
   #dubai-agency-hero-{{ sid }} .field textarea:focus{
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-    background: rgba(255,255,255,0.08);
+    background: rgba(9,12,20,0.75);
   }
 
   #dubai-agency-hero-{{ sid }} .lc__submit{
