@@ -30,6 +30,7 @@
     --overlay-2: {{ section.settings.overlay_strong | default: 'rgba(6,9,20,0.85)' }};
     --radius: {{ section.settings.radius | default: 14 }}px;
     --pad-t: {{ section.settings.padding_top | default: 96 }}px;
+    --pad-t-m: {{ section.settings.padding_top_mobile | default: section.settings.padding_top | default: 96 }}px;
     --pad-b: {{ section.settings.padding_bottom | default: 96 }}px;
     --pad-x: {{ section.settings.container_padding_x | default: 24 }}px;
     --max-w: {{ section.settings.content_max_width | default: 1200 }}px;
@@ -90,6 +91,11 @@
     }
   }
   {% endif %}
+  @media (max-width: 768px){
+    #dubai-agency-hero-{{ sid }}{
+      padding-top: var(--pad-t-m);
+    }
+  }
 
   #dubai-agency-hero-{{ sid }} .da__inner{
     position: relative;
@@ -210,6 +216,40 @@
     align-items: center;
     justify-content: var(--content-align);
   }
+  #dubai-agency-hero-{{ sid }} .da__ticker{
+    margin-top: 18px;
+    overflow: hidden;
+    width: 100%;
+    color: var(--text);
+    opacity: .85;
+  }
+  #dubai-agency-hero-{{ sid }} .da__ticker-track{
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: max-content;
+    animation: daTicker {{ section.settings.ticker_speed | default: 22 }}s linear infinite;
+  }
+  #dubai-agency-hero-{{ sid }} .da__ticker-item{
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: .02em;
+  }
+  #dubai-agency-hero-{{ sid }} .da__ticker-dot{
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 65%, transparent);
+    flex: 0 0 auto;
+  }
+  @keyframes daTicker{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #dubai-agency-hero-{{ sid }} .da__ticker-track{ animation: none; }
+  }
   #dubai-agency-hero-{{ sid }} .ub-cta{
     position: relative;
     display: inline-flex;
@@ -327,7 +367,7 @@
   #dubai-agency-hero-{{ sid }} .field textarea{
     width: 100%;
     height: 56px;
-    border: 1px solid var(--border);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
     background: rgba(255,255,255,0.08);
     color: var(--text);
     border-radius: var(--radius);
@@ -510,6 +550,29 @@
             </a>
           {% endif %}
         </div>
+        {% if section.settings.show_ticker %}
+          {% assign ticker_items = section.settings.ticker_items | default: '' | split: '\n' %}
+          {% if ticker_items.size > 0 %}
+            <div class="da__ticker {{ animate_class }}" style="--delay: .46s;">
+              <div class="da__ticker-track" aria-hidden="true">
+                {% for item in ticker_items %}
+                  {% assign item_text = item | strip %}
+                  {% if item_text != blank %}
+                    <span class="da__ticker-item">{{ item_text }}</span>
+                    <span class="da__ticker-dot" aria-hidden="true"></span>
+                  {% endif %}
+                {% endfor %}
+                {% for item in ticker_items %}
+                  {% assign item_text = item | strip %}
+                  {% if item_text != blank %}
+                    <span class="da__ticker-item">{{ item_text }}</span>
+                    <span class="da__ticker-dot" aria-hidden="true"></span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
       </div>
 
       <div class="lc__form" id="dubai-lead-form-{{ sid }}">
@@ -647,6 +710,9 @@
     { "type": "range", "id": "eyebrow_size_mobile", "label": "Eyebrow size mobile (px)", "min": 9, "max": 18, "step": 1, "default": 11 },
     { "type": "range", "id": "heading_size_desktop", "label": "Heading size desktop (px)", "min": 40, "max": 86, "step": 2, "default": 66 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size mobile (px)", "min": 28, "max": 54, "step": 2, "default": 36 },
+    { "type": "checkbox", "id": "show_ticker", "label": "Show scrolling ticker", "default": true },
+    { "type": "textarea", "id": "ticker_items", "label": "Ticker items (one per line)", "default": "200+ brands launched on Shopify\n100mn USD + Generated with Shopify\nD2C & B2B Shopify Expertise\n50 People Team of Shopify Developers\nAffordable Shopify Solutions with Best In Class Work\nHighly Converting Shopify Stores" },
+    { "type": "range", "id": "ticker_speed", "label": "Ticker speed (seconds)", "min": 12, "max": 60, "step": 2, "default": 22 },
 
     { "type": "header", "content": "Primary CTA" },
     { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Get a Free Dubai Store Strategy" },
@@ -691,6 +757,7 @@
     { "type": "color", "id": "surface", "label": "Form surface", "default": "rgba(255,255,255,0.05)" },
     { "type": "color", "id": "border", "label": "Form border", "default": "rgba(255,255,255,0.2)" },
     { "type": "range", "id": "padding_top", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Padding top mobile (px)", "min": 0, "max": 200, "step": 4, "default": 72 },
     { "type": "range", "id": "padding_bottom", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
     { "type": "range", "id": "content_max_width", "label": "Content max width (px)", "min": 960, "max": 1600, "step": 20, "default": 1200 },
     { "type": "range", "id": "container_padding_x", "label": "Horizontal padding (px)", "min": 16, "max": 64, "step": 4, "default": 24 },
