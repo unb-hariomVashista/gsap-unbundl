@@ -420,9 +420,11 @@
   }
   #dubai-agency-hero-{{ sid }} .lc__card{
     position: relative;
-    background: rgba(12, 16, 26, 0.1);
+    background: rgba(12,16,26,0.7);
     border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
     padding: 28px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.38);
     backdrop-filter: blur(16px);
     height: 100%;
     display: flex;
@@ -446,10 +448,13 @@
     width: 100%;
     height: 56px;
     border: 0;
+    background: rgba(9,12,20,0.58);
     color: var(--text);
     border-radius: var(--radius);
     padding: 14px 16px;
     font-size: 16px;
+    outline: none;
+    transition: background-color .18s ease;
   }
   @media (max-width: 640px){
     #dubai-agency-hero-{{ sid }} .field input,
@@ -481,11 +486,17 @@
     overflow: hidden;
     clip: rect(0,0,0,0);
     white-space: nowrap;
+    border: 0;
   }
   #dubai-agency-hero-{{ sid }} .field:hover input,
-  
+  #dubai-agency-hero-{{ sid }} .field:hover textarea{ background: rgba(9,12,20,0.7); }
+  #dubai-agency-hero-{{ sid }} .field [aria-invalid="true"]{
+    box-shadow: 0 0 0 2px rgba(255,107,107,.25);
+  }
   #dubai-agency-hero-{{ sid }} .field input:focus,
-
+  #dubai-agency-hero-{{ sid }} .field textarea:focus{
+    background: rgba(9,12,20,0.75);
+  }
 
   #dubai-agency-hero-{{ sid }} .lc__submit{
     margin-top: 16px;
