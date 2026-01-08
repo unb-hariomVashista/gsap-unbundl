@@ -420,11 +420,11 @@
   }
   #dubai-agency-hero-{{ sid }} .lc__card{
     position: relative;
-    background: rgba(0, 0, 0, 0.1);
-    border: 0px solid rgba(255,255,255,0.00);
-    border-radius: 0px;
-    padding: 28px;
-    box-shadow: 0 18px 48px rgba(0,0,0,0);
+    background: rgba(12,16,26,0.72);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.32);
     backdrop-filter: blur(16px);
     height: 100%;
     display: flex;
@@ -432,8 +432,19 @@
   }
   @media (max-width: 991px){
     #dubai-agency-hero-{{ sid }} .lc__card{
-      padding: 24px 20px;
+      padding: 20px 18px;
       height: auto;
+    }
+  }
+  @media (max-width: 768px){
+    #dubai-agency-hero-{{ sid }} .lc__form{
+      justify-content: center;
+    }
+    #dubai-agency-hero-{{ sid }} .lc__card{
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      border-radius: 12px;
     }
   }
   #dubai-agency-hero-{{ sid }} .lc__fields{ display: grid; grid-template-columns: 1fr; gap: 16px; flex: 1; }
@@ -448,13 +459,17 @@
     width: 100%;
     height: 56px;
     border: 0;
-    background: rgba(9,12,20,0.28);
+    background: rgba(9,12,20,0.72);
     color: var(--text);
-    border-radius: 0px;
+    border-radius: var(--radius);
     padding: 14px 16px;
     font-size: 16px;
     background-clip: padding-box;
-    transition: background-color .18s ease;
+    transition: background-color .18s ease, box-shadow .18s ease;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none;
+    appearance: none;
   }
   @media (max-width: 640px){
     #dubai-agency-hero-{{ sid }} .field input,
@@ -495,7 +510,9 @@
   }
   #dubai-agency-hero-{{ sid }} .field input:focus,
   #dubai-agency-hero-{{ sid }} .field textarea:focus{
-    background: rgba(9,12,20,0.75);
+    background: rgba(9,12,20,0.78);
+    box-shadow: none !important;
+    outline: none !important;
   }
   /* Kill any theme-driven outlines on the contact form */
   #dubai-agency-hero-{{ sid }} .contact-form input,
@@ -508,6 +525,13 @@
     background-clip: padding-box;
     -webkit-appearance: none;
     appearance: none;
+    background: rgba(9,12,20,0.78) !important;
+  }
+  #dubai-agency-hero-{{ sid }} .contact-form input:-webkit-autofill,
+  #dubai-agency-hero-{{ sid }} .contact-form textarea:-webkit-autofill{
+    -webkit-box-shadow: 0 0 0 1000px rgba(9,12,20,0.78) inset !important;
+    -webkit-text-fill-color: var(--text) !important;
+    border: none !important;
   }
 
   #dubai-agency-hero-{{ sid }} .lc__submit{
