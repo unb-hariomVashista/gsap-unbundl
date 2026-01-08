@@ -89,46 +89,6 @@
         "fineprint": "We reply within one business day."
       }
     },
-    "our_core_service_static_H6MRyU": {
-      "type": "our-core-service-static",
-      "blocks": {
-        "number_blocks_eFXFhE": {
-          "type": "number-blocks",
-          "settings": {
-            "number-part": "11+",
-            "text-part": "years of experience"
-          }
-        },
-        "number_blocks_rhLLXa": {
-          "type": "number-blocks",
-          "settings": {
-            "number-part": "180+",
-            "text-part": "clients"
-          }
-        },
-        "number_blocks_eiKAGp": {
-          "type": "number-blocks",
-          "settings": {
-            "number-part": "10+",
-            "text-part": "categories served"
-          }
-        }
-      },
-      "block_order": [
-        "number_blocks_eFXFhE",
-        "number_blocks_rhLLXa",
-        "number_blocks_eiKAGp"
-      ],
-      "name": "Our core service page static",
-      "settings": {
-        "text1": "OUR CORE",
-        "text2": "We’re a tribe of",
-        "animating-text1": "problem-solvers",
-        "animating-text2": "innovators",
-        "animating-text3": "tech wizards",
-        "text3": "we cut through complexities to deliver effective solutions."
-      }
-    },
     "services_trust_logo_v2_YJ9Lze": {
       "type": "services-trust-logo-v2",
       "blocks": {
@@ -214,7 +174,7 @@
       ],
       "name": "Services Trust Logo V2",
       "settings": {
-        "heading": "Recognised for Excellence in Shopify Development and Ecommerce Innovation",
+        "heading": "",
         "speed": 10
       }
     },
@@ -341,7 +301,7 @@
         "eyebrow": "",
         "heading": "From startups to giants – We deliver.",
         "subheading": "",
-        "gradient_start": "#202c63",
+        "gradient_start": "#000000",
         "gradient_end": "#0b0e1c",
         "gradient_angle": 90,
         "eyebrow_color": "#ffffff",
@@ -349,6 +309,46 @@
         "subheading_color": "#ffffffe6",
         "padding_top": 80,
         "padding_bottom": 80
+      }
+    },
+    "our_core_service_static_H6MRyU": {
+      "type": "our-core-service-static",
+      "blocks": {
+        "number_blocks_eFXFhE": {
+          "type": "number-blocks",
+          "settings": {
+            "number-part": "11+",
+            "text-part": "years of experience"
+          }
+        },
+        "number_blocks_rhLLXa": {
+          "type": "number-blocks",
+          "settings": {
+            "number-part": "180+",
+            "text-part": "clients"
+          }
+        },
+        "number_blocks_eiKAGp": {
+          "type": "number-blocks",
+          "settings": {
+            "number-part": "10+",
+            "text-part": "categories served"
+          }
+        }
+      },
+      "block_order": [
+        "number_blocks_eFXFhE",
+        "number_blocks_rhLLXa",
+        "number_blocks_eiKAGp"
+      ],
+      "name": "Our core service page static",
+      "settings": {
+        "text1": "OUR CORE",
+        "text2": "We’re a tribe of",
+        "animating-text1": "problem-solvers",
+        "animating-text2": "innovators",
+        "animating-text3": "tech wizards",
+        "text3": "we cut through complexities to deliver effective solutions."
       }
     },
     "industries_service_page2_By3dWh": {
@@ -796,9 +796,9 @@
   "order": [
     "main",
     "dubai_agency_main_new_p6bYCR",
-    "our_core_service_static_H6MRyU",
     "services_trust_logo_v2_YJ9Lze",
     "client_logo_grid_v2_Yb8mEf",
+    "our_core_service_static_H6MRyU",
     "industries_service_page2_By3dWh",
     "real_work_impact_section_QBzNhm",
     "our_service_accordion_kzdtdi",
