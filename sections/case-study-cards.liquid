@@ -39,11 +39,46 @@
     }
   }
 
+
   @media (max-width: 580px) {
+  
     .board--grid .cards {
-      grid-template-columns: 1fr;
+      display: block !important;
+      height: 100vh;
+      overflow-y: scroll !important;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+  
+    .board--grid .card {
+      height: 100vh;
+      scroll-snap-align: start;
+      flex: none !important;
+      width: 100% !important;
+    }
+  
+    /* Ensure image fills screen nicely */
+    .board--grid .card-img {
+      height: 100%;
+    }
+  
+    .board--grid .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  
+    /* Keep overlay content readable */
+    .board--grid .card-content {
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.8),
+        rgba(0,0,0,0.3),
+        transparent
+      );
     }
   }
+
 
    .board .readmore-overlay {
      position: absolute;
