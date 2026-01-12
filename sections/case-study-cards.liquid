@@ -275,7 +275,9 @@
           {{ block.settings.content | truncate: 150 }}
         </div>
         <button class="close-overlay" onclick="closeOverlay(this)">×</button>
-        <a href="{{ block.settings.url }}" class="readmore-overlay" >Read more</a>
+        {% if block.settings.url != blank %}
+          <a href="{{ block.settings.url }}" class="readmore-overlay">Read more</a>
+        {% endif %}
       </div>
     </div>
   {% endfor %}
