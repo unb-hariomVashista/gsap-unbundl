@@ -42,14 +42,19 @@
   /* Mobile stacking only for Dubai page */
   @media (max-width: 768px) {
     .board--grid.board--stack {
-      padding: 20px;
+      padding: 60px 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden; /* Prevent section scroll */
     }
 
     .board--grid.board--stack .cards {
       display: block !important;
       position: relative;
-      height: 450px;
+      height: 600px; /* Container height for stacking */
       margin-top: 40px;
+      overflow: hidden; /* Prevent cards container scroll */
+      touch-action: pan-y; /* Allow vertical touch gestures */
     }
 
     .board--grid.board--stack .card {
@@ -403,11 +408,13 @@
 
   // Stacked cards for Dubai page mobile only
   if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
+    const boardSection = document.querySelector('.board--stack');
     const cardsContainer = document.querySelector('.board--stack .cards');
     const cards = Array.from(document.querySelectorAll('.board--stack .card'));
     let currentCardIndex = 0;
     let lastScrollTime = 0;
     let touchStartY = 0;
+    let isScrollingCards = false;
 
     function updateCardStack() {
       cards.forEach((card, index) => {
@@ -428,39 +435,73 @@
       if (currentCardIndex < cards.length - 1) {
         currentCardIndex++;
         updateCardStack();
+        return true;
       }
+      return false;
     }
 
     function prevCard() {
       if (currentCardIndex > 0) {
         currentCardIndex--;
         updateCardStack();
+        return true;
       }
+      return false;
     }
 
     // Initialize first card as active
     updateCardStack();
 
-    // Wheel/scroll event
-    cardsContainer.addEventListener('wheel', (e) => {
+    // Prevent page scroll when interacting with cards
+    function preventScroll(e) {
       e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+
+    // Wheel/scroll event with scroll lock
+    const handleWheel = (e) => {
       const now = Date.now();
-      if (now - lastScrollTime < 600) return; // Throttle
-      
-      if (e.deltaY > 0) {
-        nextCard();
-      } else {
-        prevCard();
+      if (now - lastScrollTime < 600) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
       }
-      lastScrollTime = now;
-    }, { passive: false });
+      
+      let cardChanged = false;
+      if (e.deltaY > 0) {
+        cardChanged = nextCard();
+      } else {
+        cardChanged = prevCard();
+      }
+      
+      if (cardChanged) {
+        lastScrollTime = now;
+      }
+      
+      // Always prevent page scroll
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    };
 
-    // Touch events for swipe
-    cardsContainer.addEventListener('touchstart', (e) => {
+    boardSection.addEventListener('wheel', handleWheel, { passive: false });
+    cardsContainer.addEventListener('wheel', handleWheel, { passive: false });
+
+    // Touch events for swipe with scroll lock
+    const handleTouchStart = (e) => {
       touchStartY = e.touches[0].clientY;
-    }, { passive: true });
+      isScrollingCards = true;
+    };
 
-    cardsContainer.addEventListener('touchend', (e) => {
+    const handleTouchMove = (e) => {
+      if (isScrollingCards) {
+        // Prevent page scroll during card interaction
+        e.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = (e) => {
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY - touchEndY;
 
@@ -471,7 +512,16 @@
           prevCard();
         }
       }
-    }, { passive: true });
+      isScrollingCards = false;
+    };
+
+    boardSection.addEventListener('touchstart', handleTouchStart, { passive: true });
+    boardSection.addEventListener('touchmove', handleTouchMove, { passive: false });
+    boardSection.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    cardsContainer.addEventListener('touchstart', handleTouchStart, { passive: true });
+    cardsContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+    cardsContainer.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     // Optional: tap on stacked cards to bring them forward
     cards.forEach((card, index) => {
