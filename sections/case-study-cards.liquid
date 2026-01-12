@@ -409,6 +409,7 @@
     let currentCardIndex = 0;
     let lastScrollTime = 0;
     let isTransitioning = false;
+    let sectionInView = false;
 
     function updateCardStack() {
       cards.forEach((card, index) => {
@@ -443,8 +444,25 @@
     // Initialize first card as active
     updateCardStack();
 
-    // WHEEL EVENT - Attached to entire section, captures ALL scroll
+    // Intersection Observer to track when section is in viewport
+    const observerOptions = {
+      root: null,
+      threshold: 0.3 // Section considered "in view" when 30% visible
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        sectionInView = entry.isIntersecting;
+      });
+    }, observerOptions);
+
+    sectionObserver.observe(boardSection);
+
+    // WHEEL EVENT - Captures scroll globally when section is in view
     const handleWheel = (e) => {
+      // Only intercept if section is in view
+      if (!sectionInView) return;
+      
       if (isTransitioning) {
         e.preventDefault();
         e.stopPropagation();
@@ -461,17 +479,20 @@
       const scrollingDown = e.deltaY > 0;
       const scrollingUp = e.deltaY < 0;
       
-      // At first card, scrolling UP - allow page scroll to exit section
+      // At first card, scrolling UP - allow exit to previous section
       if (currentCardIndex === 0 && scrollingUp) {
-        return; // Don't preventDefault, allow natural page scroll
+        return; // Allow natural scroll
       }
       
-      // At last card, scrolling DOWN - allow page scroll to exit section
+      // At last card, scrolling DOWN - allow exit to next section
       if (currentCardIndex === cards.length - 1 && scrollingDown) {
-        return; // Don't preventDefault, allow natural page scroll
+        return; // Allow natural scroll
       }
 
-      // Within cards range - capture scroll and switch cards
+      // Within cards - BLOCK all page scrolling and switch cards
+      e.preventDefault();
+      e.stopPropagation();
+      
       let cardChanged = false;
       
       if (scrollingDown) {
@@ -487,29 +508,34 @@
           isTransitioning = false;
         }, 600);
       }
-
-      // Prevent page scroll when switching cards
-      e.preventDefault();
-      e.stopPropagation();
     };
 
-    // Attach to entire board section
-    boardSection.addEventListener('wheel', handleWheel, { passive: false });
+    // Attach to window to capture all scroll events
+    window.addEventListener('wheel', handleWheel, { passive: false });
 
     // TOUCH EVENTS - For mobile swipe
     let touchStartY = 0;
     let touchStartTime = 0;
 
     const handleTouchStart = (e) => {
+      if (!sectionInView) return;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
     };
 
     const handleTouchEnd = (e) => {
-      if (isTransitioning) return;
+      if (!sectionInView) return;
+      
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
+      }
       
       const now = Date.now();
-      if (now - lastScrollTime < 700) return;
+      if (now - lastScrollTime < 700) {
+        e.preventDefault();
+        return;
+      }
 
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY - touchEndY;
@@ -527,7 +553,9 @@
         if (currentCardIndex === 0 && swipingDown) return;
         if (currentCardIndex === cards.length - 1 && swipingUp) return;
 
-        // Switch cards
+        // Prevent page scroll while transitioning cards
+        e.preventDefault();
+        
         let cardChanged = false;
         if (swipingUp) {
           cardChanged = nextCard();
@@ -545,8 +573,8 @@
       }
     };
 
-    boardSection.addEventListener('touchstart', handleTouchStart, { passive: true });
-    boardSection.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: false });
 
     // Optional: Click on stacked cards to bring forward
     cards.forEach((card, index) => {
@@ -559,7 +587,7 @@
             lastScrollTime = Date.now();
             setTimeout(() => {
               isTransitioning = false;
-            }, 500);
+            }, 600);
           }
         }
       });
