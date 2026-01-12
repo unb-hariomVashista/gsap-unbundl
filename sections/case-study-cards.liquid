@@ -10,15 +10,21 @@
    }
     
   .board--grid .cards {
-    display: grid;
+    display: grid !important;
     grid-template-columns: repeat(4, 1fr);
     gap: 32px;
-    overflow: visible; /* remove horizontal scroll */
+    overflow: visible !important;
   }
-
+  
+  /* Kill flex behaviour completely */
   .board--grid .card {
-    flex: unset;
-    width: 100%;
+    flex: none !important;
+    width: 100% !important;
+  }
+  
+  /* Remove slider padding & scroll tricks */
+  .board--grid .no-scrollbar {
+    overflow: visible !important;
   }
 
   @media (max-width: 1200px) {
