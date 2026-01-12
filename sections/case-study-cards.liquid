@@ -39,28 +39,9 @@
     }
   }
 
-  /* Mobile stacking only for Dubai page */
-  @media (max-width: 768px) {
-    .board--grid.board--stack .cards {
-      display: block !important;
-      overflow-y: auto !important;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-      padding: 20px;
-    }
-
-    .board--grid.board--stack .card {
-      width: 100% !important;
-      margin-bottom: 40px;
-      scroll-snap-align: center;
-      opacity: 0.3;
-      transform: scale(0.95);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    .board--grid.board--stack .card.in-view {
-      opacity: 1;
-      transform: scale(1);
+  @media (max-width: 580px) {
+    .board--grid .cards {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -266,6 +247,7 @@
   }
 
   @media (max-width: 768px) {
+
       .board {
         padding: 0;
       }
@@ -307,7 +289,7 @@
 
 </style>
 
-<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid board--stack{% endif %}">
+<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid{% endif %}">
   <h2 class="board-head">{{ section.settings.title }}</h2>
   <div class="cards no-scrollbar">
 
@@ -343,50 +325,21 @@
 </div>
 
 <script>
-  function openOverlay(btn) {
-    // Remove any other open overlays
-    document.querySelectorAll('.card.show-overlay').forEach(card => {
-      card.classList.remove('show-overlay');
-    });
-    // Open overlay on this card only
-    btn.closest('.card').classList.add('show-overlay');
+    function openOverlay(btn) {
+  // Remove any other open overlays
+  document.querySelectorAll('.card.show-overlay').forEach(card => {
+    card.classList.remove('show-overlay');
+  });
+  // Open overlay on this card only
+  btn.closest('.card').classList.add('show-overlay');
   }
 
   function closeOverlay(btn) {
-    btn.closest('.card').classList.remove('show-overlay');
+  btn.closest('.card').classList.remove('show-overlay');
   }
 
-  // Vertical stacking animation for Dubai page mobile only
-  if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
-    const cardsContainer = document.querySelector('.board--stack .cards');
-    const cards = document.querySelectorAll('.board--stack .card');
-    
-    // Intersection Observer for smooth scroll animations
-    const observerOptions = {
-      root: null,
-      threshold: 0.6,
-      rootMargin: '-10% 0px -10% 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-        } else {
-          entry.target.classList.remove('in-view');
-        }
-      });
-    }, observerOptions);
-
-    // Observe all cards
-    cards.forEach(card => observer.observe(card));
-
-    // Initialize first card as in-view
-    if (cards.length > 0) {
-      cards[0].classList.add('in-view');
-    }
-  }
 </script>
+
 
 {% schema %}
   {
