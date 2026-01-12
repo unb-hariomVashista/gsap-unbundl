@@ -39,73 +39,70 @@
     }
   }
 
-  /* Mobile stacking only for Dubai page */
-  @media (max-width: 768px) {
-    .board--grid.board--stack {
-      padding: 60px 20px;
-      min-height: 100vh;
-    }
+  /* ==================================================
+   DUBAI PAGE – MOBILE CARD STACKING ANIMATION
+================================================== */
+@media (max-width: 580px) {
 
-    .board--grid.board--stack .cards {
-      display: block !important;
-      position: relative;
-      height: 600px; /* Container height for stacking */
-      margin-top: 40px;
-    }
-
-    .board--grid.board--stack .card {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 40px) !important;
-      max-width: 400px;
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                  opacity 0.4s ease,
-                  box-shadow 0.4s ease;
-    }
-
-    /* Stacking effect - each card offset slightly */
-    .board--grid.board--stack .card:nth-child(1) {
-      z-index: 10;
-      transform: translateX(-50%) translateY(0px) scale(1);
-    }
-    .board--grid.board--stack .card:nth-child(2) {
-      z-index: 9;
-      transform: translateX(-50%) translateY(15px) scale(0.96);
-      opacity: 0.9;
-    }
-    .board--grid.board--stack .card:nth-child(3) {
-      z-index: 8;
-      transform: translateX(-50%) translateY(30px) scale(0.92);
-      opacity: 0.7;
-    }
-    .board--grid.board--stack .card:nth-child(4) {
-      z-index: 7;
-      transform: translateX(-50%) translateY(45px) scale(0.88);
-      opacity: 0.5;
-    }
-    .board--grid.board--stack .card:nth-child(n+5) {
-      z-index: 6;
-      transform: translateX(-50%) translateY(60px) scale(0.84);
-      opacity: 0.3;
-    }
-
-    /* Active card - when it comes to front */
-    .board--grid.board--stack .card.card-active {
-      z-index: 100;
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    }
-
-    /* Card sliding out */
-    .board--grid.board--stack .card.card-exiting {
-      transform: translateX(-150%) translateY(-100px) scale(0.8);
-      opacity: 0;
-      z-index: 1;
-    }
+  /* Section becomes scroll stage */
+  .board--grid {
+    padding-bottom: 80px;
   }
+
+  /* Cards wrapper */
+  .board--grid .cards {
+    position: relative;
+    display: block !important;
+  }
+
+  /* Each card becomes sticky */
+  .board--grid .card {
+    position: sticky;
+    top: 80px; /* space from top */
+    margin-bottom: 120px;
+    transform-origin: center top;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+
+  /* Layered stack look */
+  .board--grid .card:nth-child(1) {
+    z-index: 5;
+  }
+  .board--grid .card:nth-child(2) {
+    z-index: 4;
+    transform: scale(0.96) translateY(12px);
+  }
+  .board--grid .card:nth-child(3) {
+    z-index: 3;
+    transform: scale(0.92) translateY(24px);
+  }
+  .board--grid .card:nth-child(4) {
+    z-index: 2;
+    transform: scale(0.88) translateY(36px);
+  }
+
+  /* Keep original card size */
+  .board--grid .card-img {
+    height: 390px;
+  }
+
+  .board--grid .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Improve readability */
+  .board--grid .card-content {
+    background: linear-gradient(
+      to top,
+      rgba(0,0,0,0.85),
+      rgba(0,0,0,0.4),
+      transparent
+    );
+  }
+}
+
 
    .board .readmore-overlay {
      position: absolute;
@@ -175,8 +172,6 @@
 
   .board .card-img img {
     height: 100%;
-    width: 100%;
-    object-fit: cover;
   }
 
   .board .card-content {
@@ -311,12 +306,12 @@
   }
 
   @media (max-width: 768px) {
+
       .board {
         padding: 0;
       }
       .board .board-head {
         font-size: 24px;
-        padding: 20px;
       }
   }
 
@@ -353,12 +348,12 @@
 
 </style>
 
-<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid board--stack{% endif %}">
+<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid{% endif %}">
   <h2 class="board-head">{{ section.settings.title }}</h2>
   <div class="cards no-scrollbar">
 
   {% for block in section.blocks %}
-    <div class="card" data-card-index="{{ forloop.index0 }}">
+    <div class="card">
       <div class="card-img">
         <img src="{{ block.settings.image |  image_url }}" alt="">
       </div>
@@ -389,105 +384,21 @@
 </div>
 
 <script>
-  function openOverlay(btn) {
-    // Remove any other open overlays
-    document.querySelectorAll('.card.show-overlay').forEach(card => {
-      card.classList.remove('show-overlay');
-    });
-    // Open overlay on this card only
-    btn.closest('.card').classList.add('show-overlay');
+    function openOverlay(btn) {
+  // Remove any other open overlays
+  document.querySelectorAll('.card.show-overlay').forEach(card => {
+    card.classList.remove('show-overlay');
+  });
+  // Open overlay on this card only
+  btn.closest('.card').classList.add('show-overlay');
   }
 
   function closeOverlay(btn) {
-    btn.closest('.card').classList.remove('show-overlay');
+  btn.closest('.card').classList.remove('show-overlay');
   }
 
-  // Stacked cards for Dubai page mobile only
-  if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
-    const cardsContainer = document.querySelector('.board--stack .cards');
-    const cards = Array.from(document.querySelectorAll('.board--stack .card'));
-    let currentCardIndex = 0;
-    let lastScrollTime = 0;
-    let touchStartY = 0;
-
-    function updateCardStack() {
-      cards.forEach((card, index) => {
-        card.classList.remove('card-active', 'card-exiting');
-        
-        if (index < currentCardIndex) {
-          // Cards that have been swiped away
-          card.classList.add('card-exiting');
-        } else if (index === currentCardIndex) {
-          // Current active card
-          card.classList.add('card-active');
-        }
-        // Cards behind use nth-child CSS automatically
-      });
-    }
-
-    function nextCard() {
-      if (currentCardIndex < cards.length - 1) {
-        currentCardIndex++;
-        updateCardStack();
-      }
-    }
-
-    function prevCard() {
-      if (currentCardIndex > 0) {
-        currentCardIndex--;
-        updateCardStack();
-      }
-    }
-
-    // Initialize first card as active
-    updateCardStack();
-
-    // Wheel/scroll event
-    cardsContainer.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const now = Date.now();
-      if (now - lastScrollTime < 600) return; // Throttle
-      
-      if (e.deltaY > 0) {
-        nextCard();
-      } else {
-        prevCard();
-      }
-      lastScrollTime = now;
-    }, { passive: false });
-
-    // Touch events for swipe
-    cardsContainer.addEventListener('touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    cardsContainer.addEventListener('touchend', (e) => {
-      const touchEndY = e.changedTouches[0].clientY;
-      const diff = touchStartY - touchEndY;
-
-      if (Math.abs(diff) > 50) { // Minimum swipe distance
-        if (diff > 0) {
-          nextCard();
-        } else {
-          prevCard();
-        }
-      }
-    }, { passive: true });
-
-    // Optional: tap on stacked cards to bring them forward
-    cards.forEach((card, index) => {
-      card.addEventListener('click', (e) => {
-        // Only respond if clicking the card itself (not the + button or overlay)
-        if (!e.target.closest('.card-action') && !e.target.closest('.card-overlay')) {
-          if (index > currentCardIndex) {
-            currentCardIndex = index;
-            updateCardStack();
-          }
-        }
-      });
-    });
-  }
 </script>
+
 
 {% schema %}
   {
