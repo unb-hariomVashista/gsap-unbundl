@@ -14,7 +14,7 @@
     transform: translateY(100%);
     transition: transform 0.4s ease;
   }
-  
+
   #dubai-sticky-bar.show {
     transform: translateY(0);
   }
@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const popup = document.getElementById("dubai-lead-popup-dubai-popup");
 
   const aiSection = document.querySelector('[id^="ub-csf-"]');
+  let hasShown = false;
 
   if (aiSection && stickyBar) {
     const observer = new IntersectionObserver(
@@ -96,9 +97,8 @@ document.addEventListener("DOMContentLoaded", function () {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             stickyBar.classList.add("show");
-          } else {
-            stickyBar.classList.remove("show");
-          }
+            hasShown = true;
+          } 
         });
       },
       {
