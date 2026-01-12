@@ -271,11 +271,9 @@
           Lt General (Rtd) Dr. Vimal Arora<br>
           <span class="cco">Chief Clinical Officer</span>
         </div> {% endcomment %}
-        {% if page.handle == 'shopify-plus-agency-dubai' %}
-          {{ block.settings.content }}
-        {% else %}
+        <div class="overlay-info">
           {{ block.settings.content | truncate: 150 }}
-        {% endif %}
+        </div>
         <button class="close-overlay" onclick="closeOverlay(this)">×</button>
         {% if block.settings.url != blank %}
           <a href="{{ block.settings.url }}" class="readmore-overlay">Read more</a>
