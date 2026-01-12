@@ -41,17 +41,9 @@
 
   /* Mobile stacking only for Dubai page */
   @media (max-width: 768px) {
-    /* Lock body scroll when in card section */
-    body.lock-scroll {
-      overflow: hidden;
-      position: fixed;
-      width: 100%;
-    }
-
     .board--grid.board--stack {
       padding: 30px 20px;
       position: relative;
-      min-height: 100vh;
     }
 
     .board--grid.board--stack .cards {
@@ -417,20 +409,6 @@
     let currentCardIndex = 0;
     let lastScrollTime = 0;
     let isTransitioning = false;
-    let isInSection = false;
-    let scrollPosition = 0;
-
-    function lockBodyScroll() {
-      scrollPosition = window.pageYOffset;
-      document.body.style.top = `-${scrollPosition}px`;
-      document.body.classList.add('lock-scroll');
-    }
-
-    function unlockBodyScroll() {
-      document.body.classList.remove('lock-scroll');
-      document.body.style.top = '';
-      window.scrollTo(0, scrollPosition);
-    }
 
     function updateCardStack() {
       cards.forEach((card, index) => {
@@ -465,31 +443,8 @@
     // Initialize first card as active
     updateCardStack();
 
-    // Intersection Observer to detect when section is in view
-    const observerOptions = {
-      root: null,
-      threshold: 0.3,
-      rootMargin: '-100px 0px'
-    };
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          isInSection = true;
-          lockBodyScroll();
-        } else {
-          isInSection = false;
-          unlockBodyScroll();
-        }
-      });
-    }, observerOptions);
-
-    sectionObserver.observe(boardSection);
-
-    // WHEEL EVENT - Complete scroll lock
+    // WHEEL EVENT - Attached to entire section, captures ALL scroll
     const handleWheel = (e) => {
-      if (!isInSection) return;
-
       if (isTransitioning) {
         e.preventDefault();
         e.stopPropagation();
@@ -506,21 +461,17 @@
       const scrollingDown = e.deltaY > 0;
       const scrollingUp = e.deltaY < 0;
       
-      // At first card, scrolling UP - unlock and exit section
+      // At first card, scrolling UP - allow page scroll to exit section
       if (currentCardIndex === 0 && scrollingUp) {
-        unlockBodyScroll();
-        isInSection = false;
-        return;
+        return; // Don't preventDefault, allow natural page scroll
       }
       
-      // At last card, scrolling DOWN - unlock and exit section
+      // At last card, scrolling DOWN - allow page scroll to exit section
       if (currentCardIndex === cards.length - 1 && scrollingDown) {
-        unlockBodyScroll();
-        isInSection = false;
-        return;
+        return; // Don't preventDefault, allow natural page scroll
       }
 
-      // Within cards range - lock scroll and switch cards
+      // Within cards range - capture scroll and switch cards
       let cardChanged = false;
       
       if (scrollingDown) {
@@ -537,32 +488,25 @@
         }, 600);
       }
 
-      // Always prevent scroll when in section
+      // Prevent page scroll when switching cards
       e.preventDefault();
       e.stopPropagation();
     };
 
-    // Attach globally
-    document.addEventListener('wheel', handleWheel, { passive: false });
+    // Attach to entire board section
+    boardSection.addEventListener('wheel', handleWheel, { passive: false });
 
     // TOUCH EVENTS - For mobile swipe
     let touchStartY = 0;
     let touchStartTime = 0;
 
     const handleTouchStart = (e) => {
-      if (!isInSection) return;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
     };
 
-    const handleTouchMove = (e) => {
-      if (isInSection && currentCardIndex > 0 && currentCardIndex < cards.length - 1) {
-        e.preventDefault();
-      }
-    };
-
     const handleTouchEnd = (e) => {
-      if (!isInSection || isTransitioning) return;
+      if (isTransitioning) return;
       
       const now = Date.now();
       if (now - lastScrollTime < 700) return;
@@ -571,6 +515,7 @@
       const diff = touchStartY - touchEndY;
       const swipeTime = now - touchStartTime;
 
+      // Minimum swipe: 60px or fast swipe
       const minDistance = 60;
       const isFastSwipe = Math.abs(diff) > 40 && swipeTime < 250;
 
@@ -578,17 +523,9 @@
         const swipingUp = diff > 0;
         const swipingDown = diff < 0;
 
-        // At boundaries - unlock scroll
-        if (currentCardIndex === 0 && swipingDown) {
-          unlockBodyScroll();
-          isInSection = false;
-          return;
-        }
-        if (currentCardIndex === cards.length - 1 && swipingUp) {
-          unlockBodyScroll();
-          isInSection = false;
-          return;
-        }
+        // At boundaries - allow page scroll
+        if (currentCardIndex === 0 && swipingDown) return;
+        if (currentCardIndex === cards.length - 1 && swipingUp) return;
 
         // Switch cards
         let cardChanged = false;
@@ -608,11 +545,10 @@
       }
     };
 
-    document.addEventListener('touchstart', handleTouchStart, { passive: true });
-    document.addEventListener('touchmove', handleTouchMove, { passive: false });
-    document.addEventListener('touchend', handleTouchEnd, { passive: true });
+    boardSection.addEventListener('touchstart', handleTouchStart, { passive: true });
+    boardSection.addEventListener('touchend', handleTouchEnd, { passive: true });
 
-    // Click on stacked cards
+    // Optional: Click on stacked cards to bring forward
     cards.forEach((card, index) => {
       card.addEventListener('click', (e) => {
         if (!e.target.closest('.card-action') && !e.target.closest('.card-overlay')) {
@@ -627,11 +563,6 @@
           }
         }
       });
-    });
-
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
-      unlockBodyScroll();
     });
   }
 </script>
