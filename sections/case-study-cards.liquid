@@ -8,6 +8,36 @@
      background-color: #000;
      padding-top: 3rem;
    }
+    
+  .board--grid .cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    overflow: visible; /* remove horizontal scroll */
+  }
+
+  .board--grid .card {
+    flex: unset;
+    width: 100%;
+  }
+
+  @media (max-width: 1200px) {
+    .board--grid .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .board--grid .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 580px) {
+    .board--grid .cards {
+      grid-template-columns: 1fr;
+    }
+  }
 
    .board .readmore-overlay {
      position: absolute;
@@ -253,7 +283,7 @@
 
 </style>
 
-<div class="board">
+<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid{% endif %}">
   <h2 class="board-head">{{ section.settings.title }}</h2>
   <div class="cards no-scrollbar">
 
