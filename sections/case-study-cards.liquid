@@ -447,12 +447,22 @@
     // Intersection Observer to track when section is in viewport
     const observerOptions = {
       root: null,
-      threshold: 0.02 // Section considered "in view" when 30% visible
+      threshold: [0, 0.5, 1], // Multiple thresholds for better control
+      rootMargin: '-10% 0px -10% 0px' // Only trigger when section is more centered
     };
 
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        sectionInView = entry.isIntersecting;
+        // Only lock scroll when section is significantly visible (>50%)
+        // AND the section top is near or above viewport top
+        const rect = entry.target.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        
+        // Section is "active" when:
+        // - More than 50% visible OR
+        // - Section top is in upper half of viewport
+        sectionInView = entry.intersectionRatio > 0.5 || 
+                       (rect.top < viewportHeight * 0.4 && rect.bottom > viewportHeight * 0.3);
       });
     }, observerOptions);
 
