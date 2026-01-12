@@ -516,24 +516,49 @@
     // TOUCH EVENTS - For mobile swipe
     let touchStartY = 0;
     let touchStartTime = 0;
+    let isTouching = false;
 
     const handleTouchStart = (e) => {
       if (!sectionInView) return;
+      isTouching = true;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
     };
 
+    const handleTouchMove = (e) => {
+      if (!sectionInView || !isTouching) return;
+      
+      // Calculate current touch position
+      const touchCurrentY = e.touches[0].clientY;
+      const diff = touchStartY - touchCurrentY;
+      const isScrollingUp = diff > 0;
+      const isScrollingDown = diff < 0;
+      
+      // At first card scrolling up - allow page scroll to exit
+      if (currentCardIndex === 0 && isScrollingDown) {
+        return;
+      }
+      
+      // At last card scrolling down - allow page scroll to exit
+      if (currentCardIndex === cards.length - 1 && isScrollingUp) {
+        return;
+      }
+      
+      // Prevent page scroll while within card boundaries
+      e.preventDefault();
+    };
+
     const handleTouchEnd = (e) => {
-      if (!sectionInView) return;
+      if (!sectionInView || !isTouching) return;
+      
+      isTouching = false;
       
       if (isTransitioning) {
-        e.preventDefault();
         return;
       }
       
       const now = Date.now();
       if (now - lastScrollTime < 700) {
-        e.preventDefault();
         return;
       }
 
@@ -552,9 +577,6 @@
         // At boundaries - allow page scroll
         if (currentCardIndex === 0 && swipingDown) return;
         if (currentCardIndex === cards.length - 1 && swipingUp) return;
-
-        // Prevent page scroll while transitioning cards
-        e.preventDefault();
         
         let cardChanged = false;
         if (swipingUp) {
@@ -574,7 +596,8 @@
     };
 
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: false });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     // Optional: Click on stacked cards to bring forward
     cards.forEach((card, index) => {
