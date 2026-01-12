@@ -44,6 +44,7 @@
     .board--grid.board--stack {
       padding: 30px 20px;
       position: relative;
+      min-height: 100vh;
     }
 
     .board--grid.board--stack .cards {
@@ -405,11 +406,9 @@
   // Stacked cards for Dubai page mobile only
   if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
     const boardSection = document.querySelector('.board--stack');
-    const cardsContainer = document.querySelector('.board--stack .cards');
     const cards = Array.from(document.querySelectorAll('.board--stack .card'));
     let currentCardIndex = 0;
     let lastScrollTime = 0;
-    let touchStartY = 0;
     let isTransitioning = false;
 
     function updateCardStack() {
@@ -445,112 +444,100 @@
     // Initialize first card as active
     updateCardStack();
 
-    // Wheel/scroll event - FIXED VERSION
+    // WHEEL EVENT - Attached to entire section, captures ALL scroll
     const handleWheel = (e) => {
-      // If transitioning, ignore all scroll
       if (isTransitioning) {
         e.preventDefault();
+        e.stopPropagation();
         return;
       }
 
       const now = Date.now();
-      
-      // Strict throttle - must wait full duration
-      if (now - lastScrollTime < 800) {
-        e.preventDefault();
-        return;
-      }
-      
-      let shouldPrevent = false;
-      
-      // Scrolling down
-      if (e.deltaY > 30) {
-        if (currentCardIndex < cards.length - 1) {
-          // Can go to next card
-          isTransitioning = true;
-          nextCard();
-          lastScrollTime = now;
-          shouldPrevent = true;
-          
-          setTimeout(() => {
-            isTransitioning = false;
-          }, 600);
-        }
-        // else: at last card, allow page scroll (don't preventDefault)
-      }
-      // Scrolling up
-      else if (e.deltaY < -30) {
-        if (currentCardIndex > 0) {
-          // Can go to previous card
-          isTransitioning = true;
-          prevCard();
-          lastScrollTime = now;
-          shouldPrevent = true;
-          
-          setTimeout(() => {
-            isTransitioning = false;
-          }, 600);
-        }
-        // else: at first card, allow page scroll (don't preventDefault)
-      }
-      
-      // Only prevent default if we actually changed cards
-      if (shouldPrevent) {
+      if (now - lastScrollTime < 700) {
         e.preventDefault();
         e.stopPropagation();
+        return;
       }
+
+      const scrollingDown = e.deltaY > 0;
+      const scrollingUp = e.deltaY < 0;
+      
+      // At first card, scrolling UP - allow page scroll to exit section
+      if (currentCardIndex === 0 && scrollingUp) {
+        return; // Don't preventDefault, allow natural page scroll
+      }
+      
+      // At last card, scrolling DOWN - allow page scroll to exit section
+      if (currentCardIndex === cards.length - 1 && scrollingDown) {
+        return; // Don't preventDefault, allow natural page scroll
+      }
+
+      // Within cards range - capture scroll and switch cards
+      let cardChanged = false;
+      
+      if (scrollingDown) {
+        cardChanged = nextCard();
+      } else if (scrollingUp) {
+        cardChanged = prevCard();
+      }
+
+      if (cardChanged) {
+        isTransitioning = true;
+        lastScrollTime = now;
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 600);
+      }
+
+      // Prevent page scroll when switching cards
+      e.preventDefault();
+      e.stopPropagation();
     };
 
-    cardsContainer.addEventListener('wheel', handleWheel, { passive: false });
+    // Attach to entire board section
+    boardSection.addEventListener('wheel', handleWheel, { passive: false });
 
-    // Touch events - FIXED VERSION
+    // TOUCH EVENTS - For mobile swipe
+    let touchStartY = 0;
     let touchStartTime = 0;
-    let isDragging = false;
 
     const handleTouchStart = (e) => {
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
-      isDragging = false;
-    };
-
-    const handleTouchMove = (e) => {
-      const touchCurrentY = e.touches[0].clientY;
-      const diff = Math.abs(touchStartY - touchCurrentY);
-      
-      // If moved more than 10px, consider it a drag
-      if (diff > 10) {
-        isDragging = true;
-      }
     };
 
     const handleTouchEnd = (e) => {
-      if (!isDragging || isTransitioning) return;
+      if (isTransitioning) return;
       
       const now = Date.now();
-      if (now - lastScrollTime < 800) return;
-      
+      if (now - lastScrollTime < 700) return;
+
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY - touchEndY;
       const swipeTime = now - touchStartTime;
 
-      // Require minimum 80px swipe distance OR fast swipe (velocity)
-      const minDistance = 80;
-      const isFastSwipe = Math.abs(diff) > 50 && swipeTime < 300;
+      // Minimum swipe: 60px or fast swipe
+      const minDistance = 60;
+      const isFastSwipe = Math.abs(diff) > 40 && swipeTime < 250;
 
       if (Math.abs(diff) > minDistance || isFastSwipe) {
+        const swipingUp = diff > 0;
+        const swipingDown = diff < 0;
+
+        // At boundaries - allow page scroll
+        if (currentCardIndex === 0 && swipingDown) return;
+        if (currentCardIndex === cards.length - 1 && swipingUp) return;
+
+        // Switch cards
         let cardChanged = false;
-        
-        if (diff > 0 && currentCardIndex < cards.length - 1) {
-          // Swipe up - next card
-          isTransitioning = true;
+        if (swipingUp) {
           cardChanged = nextCard();
-        } else if (diff < 0 && currentCardIndex > 0) {
-          // Swipe down - previous card
-          isTransitioning = true;
+        } else if (swipingDown) {
           cardChanged = prevCard();
         }
-        
+
         if (cardChanged) {
+          isTransitioning = true;
           lastScrollTime = now;
           setTimeout(() => {
             isTransitioning = false;
@@ -559,11 +546,10 @@
       }
     };
 
-    cardsContainer.addEventListener('touchstart', handleTouchStart, { passive: true });
-    cardsContainer.addEventListener('touchmove', handleTouchMove, { passive: true });
-    cardsContainer.addEventListener('touchend', handleTouchEnd, { passive: true });
+    boardSection.addEventListener('touchstart', handleTouchStart, { passive: true });
+    boardSection.addEventListener('touchend', handleTouchEnd, { passive: true });
 
-    // Optional: tap on stacked cards to bring them forward
+    // Optional: Click on stacked cards to bring forward
     cards.forEach((card, index) => {
       card.addEventListener('click', (e) => {
         if (!e.target.closest('.card-action') && !e.target.closest('.card-overlay')) {
@@ -571,6 +557,7 @@
             isTransitioning = true;
             currentCardIndex = index;
             updateCardStack();
+            lastScrollTime = Date.now();
             setTimeout(() => {
               isTransitioning = false;
             }, 600);
