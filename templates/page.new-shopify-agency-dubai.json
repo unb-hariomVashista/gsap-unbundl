@@ -361,11 +361,11 @@
       "settings": {
         "bg": "#ffffff",
         "text": "#111827",
-        "muted": "#4B5563",
-        "accent": "#2146FF",
+        "muted": "#4b5563",
+        "accent": "#2146ff",
         "use_theme_button_color": true,
         "surface": "#ffffff",
-        "surface_muted": "#E5E7EB",
+        "surface_muted": "#e5e7eb",
         "pad_t": 80,
         "pad_b": 80,
         "radius": 16,
@@ -539,6 +539,54 @@
       "name": "Real Work Impact Section",
       "settings": {
         "heading": "Real work, real impact."
+      }
+    },
+    "case_study_cards_WAggDa": {
+      "type": "case-study-cards",
+      "blocks": {
+        "case_BxWwya": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/Frame_427318775.webp",
+            "title": "Faber Spa",
+            "content": "We customized Faber Spa's Shopify store, focusing on enhanced user experience, streamlined checkout, and a sleek design. This resulted in improved customer engagement, a seamless buying process, and increased sales.",
+            "url": ""
+          }
+        },
+        "case_kBiHNW": {
+          "type": "Case",
+          "settings": {
+            "title": "",
+            "content": "",
+            "url": ""
+          }
+        },
+        "case_g8Bnpx": {
+          "type": "Case",
+          "settings": {
+            "title": "",
+            "content": "",
+            "url": ""
+          }
+        },
+        "case_mxBc4e": {
+          "type": "Case",
+          "settings": {
+            "title": "",
+            "content": "",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "case_BxWwya",
+        "case_kBiHNW",
+        "case_g8Bnpx",
+        "case_mxBc4e"
+      ],
+      "name": "Case study cards",
+      "settings": {
+        "title": ""
       }
     },
     "our_service_accordion_kzdtdi": {
@@ -833,6 +881,7 @@
     "aipoweredproduction_4KfTbm",
     "industries_service_page2_By3dWh",
     "real_work_impact_section_QBzNhm",
+    "case_study_cards_WAggDa",
     "our_service_accordion_kzdtdi",
     "testimonials_M9efz3",
     "new_service_approach_Tcf9Vn",
