@@ -40,40 +40,52 @@
   }
 
 
+  /* =========================================
+     DUBAI PAGE – MOBILE ONE-CARD SCROLL (FINAL)
+  ========================================= */
   @media (max-width: 580px) {
-
+  
+    /* Use normal page scroll */
     .board--grid .cards {
-      display: block !important;
-      overflow-y: auto !important;
+      display: flex !important;
+      flex-direction: column;
+      gap: 24px;
+      overflow: visible !important;
       scroll-snap-type: y mandatory;
-      max-height: 520px; /* same as original card height */
     }
-
+  
+    /* Each card snaps into view */
     .board--grid .card {
-      scroll-snap-align: start;
       flex: none !important;
       width: 100% !important;
+      scroll-snap-align: start;
+      scroll-margin-top: 20px; /* smooth snap offset */
     }
-
-    /* Ensure image fills screen nicely */
+  
+    /* Keep original card height */
     .board--grid .card-img {
-      height: 100%;
+      height: 390px; /* same as desktop */
     }
-
+  
     .board--grid .card-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-
-    /* Keep overlay content readable */
+  
+    /* Improve readability on mobile */
     .board--grid .card-content {
       background: linear-gradient(
         to top,
-        rgba(0,0,0,0.8),
-        rgba(0,0,0,0.3),
+        rgba(0, 0, 0, 0.85),
+        rgba(0, 0, 0, 0.35),
         transparent
       );
+    }
+  
+    /* Prevent half-visible last card issue */
+    .board--grid .card:last-child {
+      margin-bottom: 0;
     }
   }
 
