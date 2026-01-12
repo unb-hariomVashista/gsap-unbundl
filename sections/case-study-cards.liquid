@@ -44,14 +44,16 @@
     .board--grid.board--stack {
       padding: 30px 20px;
       position: relative;
+      perspective: 1200px; /* 3D perspective */
     }
 
     .board--grid.board--stack .cards {
       display: block !important;
       position: relative;
-      height: 450px; 
+      height: 500px; 
       margin-top: 40px;
       overflow: visible;
+      transform-style: preserve-3d;
     }
 
     .board--grid.board--stack .card {
@@ -61,49 +63,91 @@
       transform: translateX(-50%);
       width: calc(100% - 40px) !important;
       max-width: 400px;
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                  opacity 0.4s ease,
-                  box-shadow 0.4s ease;
+      transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), 
+                  opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+                  box-shadow 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+                  filter 0.5s ease;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
     }
 
+    /* Enhanced stacking with 3D depth */
     .board--grid.board--stack .card:nth-child(1) {
       z-index: 10;
-      transform: translateX(-50%) translateY(0px) scale(1);
+      transform: translateX(-50%) translateY(0px) translateZ(0px) scale(1) rotateX(0deg);
+      filter: brightness(1);
     }
     .board--grid.board--stack .card:nth-child(2) {
       z-index: 9;
-      transform: translateX(-50%) translateY(15px) scale(0.96);
-      opacity: 0.9;
+      transform: translateX(-50%) translateY(20px) translateZ(-20px) scale(0.95) rotateX(-1deg);
+      opacity: 0.85;
+      filter: brightness(0.95);
     }
     .board--grid.board--stack .card:nth-child(3) {
       z-index: 8;
-      transform: translateX(-50%) translateY(30px) scale(0.92);
-      opacity: 0.7;
+      transform: translateX(-50%) translateY(40px) translateZ(-40px) scale(0.90) rotateX(-2deg);
+      opacity: 0.65;
+      filter: brightness(0.90);
     }
     .board--grid.board--stack .card:nth-child(4) {
       z-index: 7;
-      transform: translateX(-50%) translateY(45px) scale(0.88);
-      opacity: 0.5;
+      transform: translateX(-50%) translateY(60px) translateZ(-60px) scale(0.85) rotateX(-3deg);
+      opacity: 0.45;
+      filter: brightness(0.85);
     }
     .board--grid.board--stack .card:nth-child(n+5) {
       z-index: 6;
-      transform: translateX(-50%) translateY(60px) scale(0.84);
-      opacity: 0.3;
+      transform: translateX(-50%) translateY(80px) translateZ(-80px) scale(0.80) rotateX(-4deg);
+      opacity: 0.25;
+      filter: brightness(0.80);
     }
 
-    /* Active card - when it comes to front */
+    /* Active card - enhanced with glow */
     .board--grid.board--stack .card.card-active {
       z-index: 100;
-      transform: translateX(-50%) translateY(0) scale(1);
+      transform: translateX(-50%) translateY(0) translateZ(20px) scale(1.02) rotateX(0deg);
       opacity: 1;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4),
+                  0 0 40px rgba(74, 144, 226, 0.15);
+      filter: brightness(1.05);
     }
 
-    /* Card sliding out */
+    /* Card sliding out - smooth exit with rotation */
     .board--grid.board--stack .card.card-exiting {
-      transform: translateX(-150%) translateY(-100px) scale(0.8);
+      transform: translateX(-200%) translateY(-120px) translateZ(-50px) scale(0.7) rotateZ(-15deg) rotateY(20deg);
       opacity: 0;
       z-index: 1;
+      filter: blur(2px) brightness(0.7);
+    }
+
+    /* Progress indicator */
+    .board--grid.board--stack .card-progress {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 1000;
+      padding: 12px 20px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .board--grid.board--stack .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .board--grid.board--stack .progress-dot.active {
+      background: #4a90e2;
+      transform: scale(1.3);
+      box-shadow: 0 0 12px rgba(74, 144, 226, 0.6);
     }
   }
 
@@ -386,6 +430,15 @@
     </div>
   {% endfor %}
   </div>
+  
+  <!-- Progress indicator (mobile only) -->
+  {% if page.handle == 'shopify-plus-agency-dubai' %}
+    <div class="card-progress" style="display: none;">
+      {% for block in section.blocks %}
+        <div class="progress-dot"></div>
+      {% endfor %}
+    </div>
+  {% endif %}
 </div>
 
 <script>
@@ -406,10 +459,18 @@
   if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
     const boardSection = document.querySelector('.board--stack');
     const cards = Array.from(document.querySelectorAll('.board--stack .card'));
+    const progressIndicator = document.querySelector('.card-progress');
+    const progressDots = document.querySelectorAll('.progress-dot');
+    
     let currentCardIndex = 0;
     let lastScrollTime = 0;
     let isTransitioning = false;
     let sectionInView = false;
+
+    // Show progress indicator
+    if (progressIndicator) {
+      progressIndicator.style.display = 'flex';
+    }
 
     function updateCardStack() {
       cards.forEach((card, index) => {
@@ -419,6 +480,15 @@
           card.classList.add('card-exiting');
         } else if (index === currentCardIndex) {
           card.classList.add('card-active');
+        }
+      });
+
+      // Update progress dots
+      progressDots.forEach((dot, index) => {
+        if (index === currentCardIndex) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
         }
       });
     }
@@ -441,26 +511,31 @@
       return false;
     }
 
-    // Initialize first card as active
+    // Initialize
     updateCardStack();
 
-    // Intersection Observer to track when section is in viewport
+    // Intersection Observer
     const observerOptions = {
       root: null,
-      threshold: 1 // Section considered "in view" when 30% visible
+      threshold: 0.5
     };
 
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         sectionInView = entry.isIntersecting;
+        
+        // Fade in/out progress indicator
+        if (progressIndicator) {
+          progressIndicator.style.opacity = entry.isIntersecting ? '1' : '0';
+          progressIndicator.style.transition = 'opacity 0.3s ease';
+        }
       });
     }, observerOptions);
 
     sectionObserver.observe(boardSection);
 
-    // WHEEL EVENT - Captures scroll globally when section is in view
+    // WHEEL EVENT - Smooth with reduced throttle
     const handleWheel = (e) => {
-      // Only intercept if section is in view
       if (!sectionInView) return;
       
       if (isTransitioning) {
@@ -470,7 +545,7 @@
       }
 
       const now = Date.now();
-      if (now - lastScrollTime < 700) {
+      if (now - lastScrollTime < 600) { // Reduced from 700ms for snappier response
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -479,17 +554,14 @@
       const scrollingDown = e.deltaY > 0;
       const scrollingUp = e.deltaY < 0;
       
-      // At first card, scrolling UP - allow exit to previous section
       if (currentCardIndex === 0 && scrollingUp) {
-        return; // Allow natural scroll
+        return;
       }
       
-      // At last card, scrolling DOWN - allow exit to next section
       if (currentCardIndex === cards.length - 1 && scrollingDown) {
-        return; // Allow natural scroll
+        return;
       }
 
-      // Within cards - BLOCK all page scrolling and switch cards
       e.preventDefault();
       e.stopPropagation();
       
@@ -506,14 +578,13 @@
         lastScrollTime = now;
         setTimeout(() => {
           isTransitioning = false;
-        }, 600);
+        }, 800); // Matches CSS transition duration
       }
     };
 
-    // Attach to window to capture all scroll events
     window.addEventListener('wheel', handleWheel, { passive: false });
 
-    // TOUCH EVENTS - For mobile swipe
+    // TOUCH EVENTS - Enhanced smoothness
     let touchStartY = 0;
     let touchStartTime = 0;
     let isTouching = false;
@@ -528,23 +599,19 @@
     const handleTouchMove = (e) => {
       if (!sectionInView || !isTouching) return;
       
-      // Calculate current touch position
       const touchCurrentY = e.touches[0].clientY;
       const diff = touchStartY - touchCurrentY;
       const isScrollingUp = diff > 0;
       const isScrollingDown = diff < 0;
       
-      // At first card scrolling up - allow page scroll to exit
       if (currentCardIndex === 0 && isScrollingDown) {
         return;
       }
       
-      // At last card scrolling down - allow page scroll to exit
       if (currentCardIndex === cards.length - 1 && isScrollingUp) {
         return;
       }
       
-      // Prevent page scroll while within card boundaries
       e.preventDefault();
     };
 
@@ -553,28 +620,22 @@
       
       isTouching = false;
       
-      if (isTransitioning) {
-        return;
-      }
+      if (isTransitioning) return;
       
       const now = Date.now();
-      if (now - lastScrollTime < 700) {
-        return;
-      }
+      if (now - lastScrollTime < 600) return;
 
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY - touchEndY;
       const swipeTime = now - touchStartTime;
 
-      // Minimum swipe: 60px or fast swipe
-      const minDistance = 60;
-      const isFastSwipe = Math.abs(diff) > 40 && swipeTime < 250;
+      const minDistance = 50; // Reduced for easier swipes
+      const isFastSwipe = Math.abs(diff) > 30 && swipeTime < 300;
 
       if (Math.abs(diff) > minDistance || isFastSwipe) {
         const swipingUp = diff > 0;
         const swipingDown = diff < 0;
 
-        // At boundaries - allow page scroll
         if (currentCardIndex === 0 && swipingDown) return;
         if (currentCardIndex === cards.length - 1 && swipingUp) return;
         
@@ -590,7 +651,7 @@
           lastScrollTime = now;
           setTimeout(() => {
             isTransitioning = false;
-          }, 600);
+          }, 800);
         }
       }
     };
@@ -599,7 +660,7 @@
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
-    // Optional: Click on stacked cards to bring forward
+    // Click on stacked cards
     cards.forEach((card, index) => {
       card.addEventListener('click', (e) => {
         if (!e.target.closest('.card-action') && !e.target.closest('.card-overlay')) {
@@ -610,7 +671,7 @@
             lastScrollTime = Date.now();
             setTimeout(() => {
               isTransitioning = false;
-            }, 600);
+            }, 800);
           }
         }
       });
