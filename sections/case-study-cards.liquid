@@ -246,46 +246,7 @@
     }
   }
 
-  /* Mobile stacking only for Dubai page */
   @media (max-width: 768px) {
-    .board--grid.board--stack {
-      position: relative;
-      height: 100vh;
-      overflow: hidden;
-    }
-    
-    .board--grid.board--stack .cards {
-      display: block !important;
-      height: 100%;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-    }
-    
-    .board--grid.board--stack .card {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100% !important;
-      scroll-snap-align: start;
-      opacity: 0;
-      transform: translateY(100px);
-      transition: opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                  transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    }
-    
-    .board--grid.board--stack .card.active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    
-    .board--grid.board--stack .card.exiting {
-      opacity: 0;
-      transform: translateY(-100px);
-    }
-  }
-
-  {% comment %} @media (max-width: 768px) {
 
       .board {
         padding: 0;
@@ -314,7 +275,7 @@
        .board .overlay-info {
          font-size: 14px;
        }
-   } {% endcomment %}
+   }
 
   .no-scrollbar {
     overflow: auto; /* or scroll, depending on your need */
