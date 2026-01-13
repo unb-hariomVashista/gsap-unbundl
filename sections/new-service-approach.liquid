@@ -177,18 +177,15 @@
   @media screen and (min-width: 769px) {
     .hiring-section__cards--desktop-slider {
       flex-wrap: nowrap;
-      overflow-x: auto;
-      justify-content: flex-start;
-      scroll-snap-type: x mandatory;
-      padding-left: 40px;
-      padding-right: 40px;
+      overflow-x: scroll;
+      justify-content: unset;
+      padding: 0 40px;
     }
-
+  
     .hiring-section__cards--desktop-slider .hiring-section__card {
-      flex: 0 0 33%;
-      scroll-snap-align: start;
-      margin-left: 0;
-      margin-right: 0;
+      min-width: 0;
+      max-width: 100%;
+      flex: 0 0 40%;
     }
   }
 </style>
