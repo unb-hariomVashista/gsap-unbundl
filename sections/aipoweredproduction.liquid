@@ -41,6 +41,7 @@
     --surface: {{ surface }};
     --surface-muted: {{ surface_muted }};
     --radius-xl: {{ section.settings.radius | default: 16 }}px;
+    --media-radius: {{ section.settings.media_radius | default: section.settings.radius | default: 16 }}px;
     --pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --pad-b: {{ section.settings.pad_b | default: 80 }}px;
 
@@ -102,12 +103,14 @@
     transition: transform .2s ease, color .2s ease, border-color .2s ease, background-color .2s ease;
   }
   #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
+  #ub-csf-{{ sid }} .ub-cta .cta-arrow{ margin-left: 8px; opacity: .7; transition: transform .2s ease, opacity .2s ease; }
   #ub-csf-{{ sid }} .ub-cta::after{
     content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
     background: var(--accent); transform: scaleX(0);
     transform-origin: left center; transition: transform .28s ease;
   }
   #ub-csf-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
+  #ub-csf-{{ sid }} .ub-cta:hover .cta-arrow{ transform: translateX(4px); opacity: 1; }
   #ub-csf-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
   .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
   .ub-cta--primary::after{ display: none; }
@@ -123,8 +126,31 @@
   #ub-csf-{{ sid }} details.ub-card[open]{ border-color: var(--accent); }
   #ub-csf-{{ sid }} .ub-card__summary{ list-style:none; display:grid; grid-template-columns: var(--icon-bubble) 1fr auto; gap:18px; align-items:center; padding: 16px 20px; cursor:pointer; }
   #ub-csf-{{ sid }} .ub-card__summary::-webkit-details-marker{ display:none; }
-  #ub-csf-{{ sid }} .ub-card__icon{ width: var(--icon-bubble); height: var(--icon-bubble); border-radius:16px; display:grid; place-items:center; background: var(--surface-muted); }
-  #ub-csf-{{ sid }} .ub-card__icon img{ width: var(--icon-inner); height: var(--icon-inner); object-fit:contain; }
+  #ub-csf-{{ sid }} .ub-card__icon{
+    width: var(--icon-bubble);
+    height: var(--icon-bubble);
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+  #ub-csf-{{ sid }} .ub-card__icon img{
+    width: 100%;
+    height: 100%;
+    max-width: var(--icon-inner);
+    max-height: var(--icon-inner);
+    object-fit: contain;
+    display: block;
+  }
+  #ub-csf-{{ sid }} .ub-card__icon svg{
+    width: 100%;
+    height: 100%;
+    max-width: var(--icon-inner);
+    max-height: var(--icon-inner);
+    display: block;
+    color: var(--accent);
+  }
   #ub-csf-{{ sid }} .ub-card__title{ margin:0; font-weight:800; font-size:18px; color: var(--text); }
   #ub-csf-{{ sid }} .ub-card__chev{ width:16px; height:16px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform: rotate(-45deg); opacity:.7; transition: transform .18s ease, opacity .18s ease; }
   #ub-csf-{{ sid }} details.ub-card[open] .ub-card__chev{ transform: rotate(45deg); opacity:1; }
@@ -143,7 +169,7 @@
   }
   #ub-csf-{{ sid }} .ub-frame{
     position: relative; width: 100%; height: 100%;
-    border-radius: var(--radius-xl); overflow: clip;
+    border-radius: var(--media-radius); overflow: clip;
     box-shadow: 0 12px 32px rgba(0,0,0,.12);
   }
   #ub-csf-{{ sid }} .ub-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -170,11 +196,11 @@
           {% for block in section.blocks %}
             <details class="ub-card" {{ block.shopify_attributes }}>
               <summary class="ub-card__summary">
-                <div class="ub-card__icon">
+                  <div class="ub-card__icon">
                   {% if block.settings.icon != blank %}
-                    {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
+                    {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '', class: 'ub-card__icon-img' }}
                   {% else %}
-                    <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                    <svg class="ub-card__icon-svg" width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
                   {% endif %}
                 </div>
                 <h3 class="ub-card__title">{{ block.settings.title }}</h3>
@@ -190,7 +216,7 @@
 
       {% if section.settings.show_cta %}
         <div style="margin-top: 20px;">
-          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></a>
+          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span><span class="cta-arrow" aria-hidden="true">&rarr;</span></a>
         </div>
       {% endif %}
     </div>
@@ -230,6 +256,7 @@
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "radius", "label": "Corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 16 },
+    { "type": "range", "id": "media_radius", "label": "Media corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 16 },
 
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "SOLUTIONS FOR MODERN TEAMS" },
     { "type": "text", "id": "headline_lead", "label": "Headline – lead", "default": "Your shortcut to" },
