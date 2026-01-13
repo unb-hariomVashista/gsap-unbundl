@@ -115,16 +115,30 @@
     <div class="scroller scroller2" data-speed="slow">
       <ul class="scroller__inner scroller__inner2">
         {% for block in section.blocks offset: 5 %}
-          <li>
-            <img
-              src="{{ block.settings.logo | image_url }}"
-              alt="{{ block.settings.name | default: 'Integration Logo' }}"
-              loading="lazy"
-              width="100%"
-              height="auto"
-            >
-          </li>
-        {% endfor %}
+  {% assign block_index = forloop.index0 | plus: 5 %}
+  {% assign override_logo = page.metafields.custom.integration_6_logo %}
+
+  <li>
+    {% if block_index == 5 and override_logo != blank %}
+      <img
+        src="{{ override_logo | image_url }}"
+        alt="Integration Logo"
+        loading="lazy"
+        width="100%"
+        height="auto"
+      >
+    {% else %}
+      <img
+        src="{{ block.settings.logo | image_url }}"
+        alt="Integration Logo"
+        loading="lazy"
+        width="100%"
+        height="auto"
+      >
+    {% endif %}
+  </li>
+{% endfor %}
+
       </ul>
     </div>
   </div>
