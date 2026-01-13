@@ -175,13 +175,16 @@
 
   /* Desktop slider mode */
   @media screen and (min-width: 769px) {
+    .hiring-section--desktop-slider {
+      padding: 40px 0;
+    }
     .hiring-section__cards--desktop-slider {
       flex-wrap: nowrap;
       overflow-x: scroll;
       justify-content: unset;
-      padding: 0 40px;
+      padding: 0 60px;
     }
-  
+
     .hiring-section__cards--desktop-slider .hiring-section__card {
       min-width: 0;
       max-width: 100%;
@@ -190,7 +193,7 @@
   }
 </style>
 
-<div class="hiring-section">
+<div class="hiring-section {% if section.settings.desktop_layout == 'slider' %} hiring-section--desktop-slider {% endif %}">
   <div class="hiring-section__head-block">
     <h2 class="hiring-section__head">{{ section.settings.heading | default: 'Unbundl’s Hiring, Simplified' }}</h2>
     {% if section.settings.subheading != blank %}
