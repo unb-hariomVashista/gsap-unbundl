@@ -299,6 +299,7 @@
         "feature_6Xe3Jw": {
           "type": "feature",
           "settings": {
+            "show_icon": false,
             "icon": "shopify://shop_images/Frame_2147224369_1be0adf0-cdc6-47bf-b6f8-5a67eab346f4.png",
             "title": "Ongoing Growth & Support",
             "desc": "We don’t just launch and leave. Get ongoing support, analytics, and growth marketing (Google Premier Partner at your service) to fuel continuous sales."
@@ -307,6 +308,7 @@
         "feature_YKDXtc": {
           "type": "feature",
           "settings": {
+            "show_icon": false,
             "icon": "shopify://shop_images/Frame_2147224364.png",
             "title": "Custom Shopify Store Development",
             "desc": "Beautiful, mobile-first design + robust development. We build from scratch or migrate you to Shopify 2.0 seamlessly."
@@ -315,6 +317,7 @@
         "feature_e4Ltqk": {
           "type": "feature",
           "settings": {
+            "show_icon": false,
             "icon": "shopify://shop_images/Frame_2147224373_6a2b399f-7658-4306-a1b2-27ed5c9e36e4.png",
             "title": "UI/UX & Conversion Optimization",
             "desc": "Stores that aren’t just pretty, but primed to convert browsers into buyers. UX tweaks and A/B testing for continuous improvement."
@@ -323,6 +326,7 @@
         "feature_Mdj9kP": {
           "type": "feature",
           "settings": {
+            "show_icon": false,
             "icon": "shopify://shop_images/Frame_2147224369.png",
             "title": "Custom Theme & App Integrations",
             "desc": "We tailor Shopify to your needs – from bespoke themes to integrating apps (loyalty, payment, ERP) that give your store an edge."
@@ -331,6 +335,7 @@
         "feature_kjzk7Y": {
           "type": "feature",
           "settings": {
+            "show_icon": false,
             "icon": "shopify://shop_images/Frame_2147224374_80ba1b2d-ce17-491f-89ac-f8417306d902.png",
             "title": "Store Speed & SEO Boost",
             "desc": "Blazing-fast load times and SEO optimization so your store ranks higher and shoppers stay longer (goodbye, bounce rates!)"
@@ -351,23 +356,41 @@
         "muted": "#4b5563",
         "accent": "#2146ff",
         "use_theme_button_color": true,
-        "surface": "#ececfa",
+        "surface": "#ffffff",
         "surface_muted": "#0b0e1c",
         "pad_t": 80,
         "pad_b": 80,
         "radius": 16,
         "media_radius": 16,
+        "content_max_width": 1200,
+        "container_padding_x": 24,
+        "row_gap": 48,
+        "column_gap": 64,
+        "section_min_height": 0,
+        "grid_split_desktop": 7,
+        "media_position": "right",
+        "stack_on_mobile": true,
+        "text_align": "left",
+        "content_align": "start",
+        "hide_on_mobile": false,
+        "disable_animations": false,
         "eyebrow": "SOLUTIONS FOR MODERN TEAMS",
         "headline_lead": "Our Shopify Solutions",
         "headline_accent": "– Built for Conversion & Scale",
         "accent_italic": true,
         "body_html": "<p>Whether you’re launching a brand-new store or revamping an existing one, we’ve got you covered end-to-end. Here’s how we turn your e-commerce vision into a conversion machine:</p>",
-        "show_cta": true,
+        "show_cta": false,
         "cta_text": "Book an AI Excellence Audit ➜",
         "cta_link": "/",
         "cta_style": "primary",
         "media_image": "shopify://shop_images/Slide_4_3_-_1_03adbc90-eafd-4010-b519-d351ecbceec2.png",
-        "icon_size": "md"
+        "icon_size": "md",
+        "card_title_size": 18,
+        "card_desc_size": 15,
+        "card_title_weight": 800,
+        "card_border": "#e5e7eb",
+        "card_border_hover": "#0000001f",
+        "card_border_open": "#2146ff"
       }
     },
     "industries_service_page2_By3dWh": {
