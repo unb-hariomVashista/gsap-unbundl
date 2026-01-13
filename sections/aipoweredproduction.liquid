@@ -1,372 +1,207 @@
 {% comment %}
-  Section: AI Powered Production
-  - Modern split layout with clean typography
-  - Matches Unbundl homepage aesthetic
-  - Sharp edges, proper spacing, smooth interactions
+  Section: Ai powered production (Creative Split + Features • Clean)
+  - Left: eyebrow, headline (accent span), body, CTA, 2–4 features
+  - Right: image only (full-bleed on mobile)
+  - CTA matches aiheader.liquid (outline → fill hover)
+  - Icon best-practices: consistent bubble, modern sizes, clean spacing
 {% endcomment %}
 {%- assign sid = section.id -%}
 
 {%- liquid
-  assign bg_color      = section.settings.bg | default: '#F9FAFF'
-  assign text_color    = section.settings.text | default: '#07081D'
-  assign muted_color   = section.settings.muted | default: '#6e6e73'
+  assign bg_color      = section.settings.bg | default: '#F2EBDD'
+  assign text_color    = section.settings.text | default: '#111827'
+  assign muted_color   = section.settings.muted | default: '#4B5563'
   assign accent        = section.settings.accent | default: '#2146FF'
   assign surface       = section.settings.surface | default: '#FFFFFF'
-  assign surface_muted = section.settings.surface_muted | default: '#f5f5f7'
+  assign surface_muted = section.settings.surface_muted | default: '#E5E7EB'
 -%}
 
 {%- case section.settings.icon_size -%}
   {%- when 'sm' -%}
-    {%- assign _icon_bubble = 48 -%}
-    {%- assign _icon_inner  = 24 -%}
-  {%- when 'lg' -%}
-    {%- assign _icon_bubble = 64 -%}
-    {%- assign _icon_inner  = 32 -%}
-  {%- when 'xl' -%}
-    {%- assign _icon_bubble = 72 -%}
-    {%- assign _icon_inner  = 36 -%}
-  {%- else -%}
     {%- assign _icon_bubble = 56 -%}
     {%- assign _icon_inner  = 28 -%}
+  {%- when 'lg' -%}
+    {%- assign _icon_bubble = 72 -%}
+    {%- assign _icon_inner  = 36 -%}
+  {%- when 'xl' -%}
+    {%- assign _icon_bubble = 84 -%}
+    {%- assign _icon_inner  = 42 -%}
+  {%- else -%}
+    {%- assign _icon_bubble = 64 -%}
+    {%- assign _icon_inner  = 32 -%}
 {%- endcase -%}
 
 <style>
-  #ub-ai-{{ sid }} {
-    /* Design Tokens */
+  #ub-csf-{{ sid }}{
+    /* tokens */
     --bg: {{ bg_color }};
     --text: {{ text_color }};
     --muted: {{ muted_color }};
     --accent: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ accent }}{% endif %};
     --surface: {{ surface }};
     --surface-muted: {{ surface_muted }};
-    --pad-t: {{ section.settings.pad_t | default: 96 }}px;
-    --pad-b: {{ section.settings.pad_b | default: 96 }}px;
+    --radius-xl: {{ section.settings.radius | default: 16 }}px;
+    --pad-t: {{ section.settings.pad_t | default: 80 }}px;
+    --pad-b: {{ section.settings.pad_b | default: 80 }}px;
+
+    /* icon sizing */
     --icon-bubble: {{ _icon_bubble }}px;
     --icon-inner: {{ _icon_inner }}px;
-    --media-radius: {{ section.settings.media_radius | default: 0 }}px;
-    --btn-bg: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg | default: accent }}{% endif %};
-    --btn-text: {{ section.settings.btn_text | default: '#FFFFFF' }};
-    --btn-bg-hover: {% if section.settings.use_theme_button_color %}rgb(var(--color-button)){% else %}{{ section.settings.btn_bg_hover | default: '#1a38cc' }}{% endif %};
-    --btn-text-hover: {{ section.settings.btn_text_hover | default: '#FFFFFF' }};
-    --btn-radius: {{ section.settings.btn_radius | default: 0 }}px;
 
     background: var(--bg);
     color: var(--text);
-    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: var(--pad-t) 0 var(--pad-b);
+    {% comment %} font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; {% endcomment %}
   }
 
-  /* Container */
-  #ub-ai-{{ sid }} .ub-container {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 24px;
+  /* grid */
+  #ub-csf-{{ sid }} .ub__grid{ display:grid; grid-template-columns: 1fr; }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__grid{ grid-template-columns: repeat(12,1fr); align-items: stretch; }
   }
 
-  @media (min-width: 992px) {
-    #ub-ai-{{ sid }} .ub-container {
-      padding: 0 80px;
+  /* copy col */
+  #ub-csf-{{ sid }} .ub__copy{
+    grid-column: 1 / -1;
+    padding: var(--pad-t) 24px var(--pad-b);
+    max-width: 1200px; margin: 0 auto;
+  }
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__copy{
+      grid-column: 1 / 7;
+      padding-left: 120px; /* fixed left inset */
+      padding-right: 24px;
     }
   }
 
-  /* Grid Layout */
-  #ub-ai-{{ sid }} .ub-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 48px;
-    align-items: center;
+  /* headings & body */
+  #ub-csf-{{ sid }} .ub__eyebrow{
+    margin: 0 0 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); font-weight: 700; font-size: 14px;
+    border-top: 1px solid var(--surface-muted); padding-top: 12px;
+  }
+  #ub-csf-{{ sid }} .ub__headline{
+    margin: 0 0 16px; font-weight: 800; line-height: 1.1;
+    font-size: clamp(32px, 4vw, 40px); color: var(--text);
+  }
+  #ub-csf-{{ sid }} .ub__headline .accent{
+    color: var(--accent); {% if section.settings.accent_italic %}font-style: italic;{% endif %}
+  }
+  #ub-csf-{{ sid }} .ub__body{
+    margin: 0 0 28px; color: var(--muted);
+    font-size: clamp(16px, 2.1vw, 18px); line-height: 1.6; max-width: 60ch;
   }
 
-  @media (min-width: 992px) {
-    #ub-ai-{{ sid }} .ub-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 80px;
-    }
+  /* CTA (aiheader.liquid clone) */
+  #ub-csf-{{ sid }} .ub-cta{
+    position: relative; display: inline-block; overflow: hidden;
+    text-decoration: none; border-radius: 50px;
+    font: 700 16px/1 'Mulish', sans-serif;
+    padding: 14px 28px; letter-spacing: .02em;
+    border: 2px solid currentColor;
+    color: var(--text); background: transparent;
+    transition: transform .2s ease, color .2s ease, border-color .2s ease, background-color .2s ease;
   }
-
-  /* Content Column */
-  #ub-ai-{{ sid }} .ub-content {
-    order: 1;
+  #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
+  #ub-csf-{{ sid }} .ub-cta::after{
+    content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+    background: var(--accent); transform: scaleX(0);
+    transform-origin: left center; transition: transform .28s ease;
   }
+  #ub-csf-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
+  #ub-csf-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
+  .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
+  .ub-cta--primary::after{ display: none; }
 
-  @media (min-width: 992px) {
-    #ub-ai-{{ sid }} .ub-content {
-      order: 0;
-    }
+  /* features */
+  #ub-csf-{{ sid }} .ub__features{ display:grid; gap:18px; margin-top: 26px; }
+  @media(min-width:700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2,1fr); } }
+  /* details-based accordion card */
+  #ub-csf-{{ sid }} details.ub-card{
+    background: var(--surface); border:1px solid var(--surface-muted); border-radius: var(--radius-xl); padding: 0; overflow:hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
+  #ub-csf-{{ sid }} details.ub-card:hover{ transform: translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.08); border-color: var(--accent); }
+  #ub-csf-{{ sid }} details.ub-card[open]{ border-color: var(--accent); }
+  #ub-csf-{{ sid }} .ub-card__summary{ list-style:none; display:grid; grid-template-columns: var(--icon-bubble) 1fr auto; gap:18px; align-items:center; padding: 16px 20px; cursor:pointer; }
+  #ub-csf-{{ sid }} .ub-card__summary::-webkit-details-marker{ display:none; }
+  #ub-csf-{{ sid }} .ub-card__icon{ width: var(--icon-bubble); height: var(--icon-bubble); border-radius:16px; display:grid; place-items:center; background: var(--surface-muted); }
+  #ub-csf-{{ sid }} .ub-card__icon img{ width: var(--icon-inner); height: var(--icon-inner); object-fit:contain; }
+  #ub-csf-{{ sid }} .ub-card__title{ margin:0; font-weight:800; font-size:18px; color: var(--text); }
+  #ub-csf-{{ sid }} .ub-card__chev{ width:16px; height:16px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform: rotate(-45deg); opacity:.7; transition: transform .18s ease, opacity .18s ease; }
+  #ub-csf-{{ sid }} details.ub-card[open] .ub-card__chev{ transform: rotate(45deg); opacity:1; }
+  #ub-csf-{{ sid }} .ub-card__content{ padding: 0 20px 18px 20px; display:none; }
+  #ub-csf-{{ sid }} details.ub-card[open] .ub-card__content{ display:block; }
+  #ub-csf-{{ sid }} .ub-card__desc{ margin:0; color: var(--muted); font-size:15px; line-height:1.5; }
 
-  /* Typography - Matching homepage sections */
-  #ub-ai-{{ sid }} .ub-eyebrow {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 16px 0;
-    font-family: 'Mulish', sans-serif;
+  /* media col */
+  #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
+  #ub-csf-{{ sid }} .ub__media .bleed{
+    position: relative; width: 100vw; height: 100%; min-height: 360px; margin-left: calc(50% - 50vw);
   }
-
-  #ub-ai-{{ sid }} .ub-headline {
-    font-size: clamp(32px, 5vw, 52px);
-    font-weight: 700;
-    line-height: 1.1;
-    margin: 0 0 20px 0;
-    color: var(--text);
-    letter-spacing: -0.02em;
+  @media(min-width: 992px){
+    #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; }
+    #ub-csf-{{ sid }} .ub__media .bleed{ width: 100%; margin: 0; min-height: 540px; }
   }
-
-  #ub-ai-{{ sid }} .ub-headline .accent {
-    color: var(--accent);
-    {% if section.settings.accent_italic %}font-style: italic;{% endif %}
+  #ub-csf-{{ sid }} .ub-frame{
+    position: relative; width: 100%; height: 100%;
+    border-radius: var(--radius-xl); overflow: clip;
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
   }
-
-  #ub-ai-{{ sid }} .ub-body {
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--muted);
-    margin: 0 0 32px 0;
-    max-width: 60ch;
-  }
-
-  /* CTA Button - Sharp Unbundl style */
-  #ub-ai-{{ sid }} .ub-cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 16px 32px;
-    background: var(--btn-bg);
-    color: var(--btn-text);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 16px;
-    border-radius: var(--btn-radius);
-    border: 2px solid var(--btn-bg);
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: none;
-  }
-
-  #ub-ai-{{ sid }} .ub-cta:hover {
-    background: var(--btn-bg-hover);
-    color: var(--btn-text-hover);
-    border-color: var(--btn-bg-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(33, 70, 255, 0.3);
-  }
-
-  #ub-ai-{{ sid }} .ub-cta:active {
-    transform: translateY(0);
-  }
-
-  /* Ghost style */
-  #ub-ai-{{ sid }} .ub-cta--ghost {
-    background: transparent;
-    color: var(--text);
-    border: 2px solid var(--text);
-  }
-
-  #ub-ai-{{ sid }} .ub-cta--ghost:hover {
-    background: var(--accent);
-    color: #FFFFFF;
-    border-color: var(--accent);
-  }
-
-  /* Features Grid */
-  #ub-ai-{{ sid }} .ub-features {
-    display: grid;
-    gap: 16px;
-    margin-top: 40px;
-  }
-
-  @media (min-width: 640px) {
-    #ub-ai-{{ sid }} .ub-features {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  /* Feature Card - Clean, modern style */
-  #ub-ai-{{ sid }} .ub-feature {
-    background: var(--surface);
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 0; /* Sharp edges */
-    padding: 24px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
-  }
-
-  #ub-ai-{{ sid }} .ub-feature:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    box-shadow: 
-      0 0 0 1px rgba(0, 0, 0, 0.04),
-      0 8px 16px -4px rgba(0, 0, 0, 0.08);
-  }
-
-  /* Feature Header */
-  #ub-ai-{{ sid }} .ub-feature-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-
-  #ub-ai-{{ sid }} .ub-feature-icon {
-    width: var(--icon-bubble);
-    height: var(--icon-bubble);
-    border-radius: 0; /* Sharp edges */
-    background: var(--surface-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  #ub-ai-{{ sid }} .ub-feature-icon img {
-    width: var(--icon-inner);
-    height: var(--icon-inner);
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-  #ub-ai-{{ sid }} .ub-feature-icon svg {
-    width: var(--icon-inner);
-    height: var(--icon-inner);
-    max-width: 100%;
-    max-height: 100%;
-    display: block;
-  }
-
-  #ub-ai-{{ sid }} .ub-feature-title {
-    margin: 0;
-    font-weight: 700;
-    font-size: 18px;
-    color: var(--text);
-    line-height: 1.3;
-  }
-
-  #ub-ai-{{ sid }} .ub-feature-desc {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  /* Media Column */
-  #ub-ai-{{ sid }} .ub-media {
-    position: relative;
-    order: 0;
-  }
-
-  @media (min-width: 992px) {
-    #ub-ai-{{ sid }} .ub-media {
-      order: 1;
-    }
-  }
-
-  #ub-ai-{{ sid }} .ub-media-frame {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4/3;
-    border-radius: var(--media-radius);
-    overflow: hidden;
-    background: var(--surface-muted);
-    box-shadow: 
-      0 0 0 1px rgba(0, 0, 0, 0.04),
-      0 20px 40px -12px rgba(0, 0, 0, 0.15);
-  }
-
-  #ub-ai-{{ sid }} .ub-media-frame img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Mobile Adjustments */
-  @media (max-width: 991px) {
-    #ub-ai-{{ sid }} {
-      padding: 56px 0;
-    }
-
-    #ub-ai-{{ sid }} .ub-headline {
-      font-size: 32px;
-    }
-
-    #ub-ai-{{ sid }} .ub-body {
-      font-size: 16px;
-    }
-
-    #ub-ai-{{ sid }} .ub-features {
-      grid-template-columns: 1fr;
-    }
-  }
+  #ub-csf-{{ sid }} .ub-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 </style>
 
-<section id="ub-ai-{{ sid }}">
-  <div class="ub-container">
-    <div class="ub-grid">
-      
-      <!-- Content Column -->
-      <div class="ub-content">
-        {% if section.settings.eyebrow != blank %}
-          <span class="ub-eyebrow">{{ section.settings.eyebrow }}</span>
-        {% endif %}
+<section id="ub-csf-{{ sid }}">
+  <div class="ub__grid">
+    <!-- copy -->
+    <div class="ub__copy">
+      {% if section.settings.eyebrow != blank %}
+        <p class="ub__eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      {% assign h1 = section.settings.headline_lead | default: '' %}
+      {% assign h2 = section.settings.headline_accent | default: '' %}
+      {% if h1 != '' or h2 != '' %}
+        <h2 class="ub__headline">{{ h1 }}{% if h2 != '' %} <span class="accent">{{ h2 }}</span>{% endif %}</h2>
+      {% endif %}
+      {% if section.settings.body_html != blank %}
+        <div class="ub__body">{{ section.settings.body_html }}</div>
+      {% endif %}
 
-        {% assign h1 = section.settings.headline_lead | default: '' %}
-        {% assign h2 = section.settings.headline_accent | default: '' %}
-        {% if h1 != '' or h2 != '' %}
-          <h2 class="ub-headline">
-            {{ h1 }}{% if h2 != '' %} <span class="accent">{{ h2 }}</span>{% endif %}
-          </h2>
-        {% endif %}
-
-        {% if section.settings.body_html != blank %}
-          <div class="ub-body">{{ section.settings.body_html }}</div>
-        {% endif %}
-
-        {% if section.settings.show_cta %}
-          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" 
-             class="ub-cta {% if section.settings.cta_style == 'ghost' %}ub-cta--ghost{% endif %}">
-            {{ section.settings.cta_text }}
-          </a>
-        {% endif %}
-
-        {% if section.blocks.size > 0 %}
-          <div class="ub-features">
-            {% for block in section.blocks %}
-              <div class="ub-feature" {{ block.shopify_attributes }}>
-                <div class="ub-feature-header">
-                  <div class="ub-feature-icon">
-                    {% if block.settings.icon != blank %}
-                      {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
-                    {% else %}
-                      <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="M12 6v6l4 2"/>
-                      </svg>
-                    {% endif %}
-                  </div>
-                  <h3 class="ub-feature-title">{{ block.settings.title }}</h3>
+      {% if section.blocks.size > 0 %}
+        <div class="ub__features">
+          {% for block in section.blocks %}
+            <details class="ub-card" {{ block.shopify_attributes }}>
+              <summary class="ub-card__summary">
+                <div class="ub-card__icon">
+                  {% if block.settings.icon != blank %}
+                    {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
+                  {% else %}
+                    <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                  {% endif %}
                 </div>
-                {% if block.settings.desc != blank %}
-                  <p class="ub-feature-desc">{{ block.settings.desc }}</p>
-                {% endif %}
+                <h3 class="ub-card__title">{{ block.settings.title }}</h3>
+                <i class="ub-card__chev" aria-hidden="true"></i>
+              </summary>
+              <div class="ub-card__content">
+                <p class="ub-card__desc">{{ block.settings.desc }}</p>
               </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      </div>
+            </details>
+          {% endfor %}
+        </div>
+      {% endif %}
 
-      <!-- Media Column -->
-      <div class="ub-media">
-        <div class="ub-media-frame">
+      {% if section.settings.show_cta %}
+        <div style="margin-top: 20px;">
+          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- media -->
+    <div class="ub__media">
+      <div class="bleed">
+        <div class="ub-frame">
           {% if section.settings.media_image != blank %}
             {{ section.settings.media_image
-              | image_url: width: 1400
+              | image_url: width: 2200
               | image_tag:
                   loading: 'lazy',
                   sizes: '(min-width: 992px) 50vw, 100vw',
@@ -376,103 +211,42 @@
           {% endif %}
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
 {% schema %}
 {
-  "name": "AI Powered Production",
+  "name": "Ai powered production",
   "settings": [
-    {
-      "type": "header",
-      "content": "CTA"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button_color",
-      "label": "Use theme button color",
-      "default": true
-    },
-    {
-      "type": "color",
-      "id": "btn_bg",
-      "label": "Button background",
-      "default": "#2146FF"
-    },
-    {
-      "type": "color",
-      "id": "btn_text",
-      "label": "Button text",
-      "default": "#FFFFFF"
-    },
-    {
-      "type": "color",
-      "id": "btn_bg_hover",
-      "label": "Button background hover",
-      "default": "#1a38cc"
-    },
-    {
-      "type": "color",
-      "id": "btn_text_hover",
-      "label": "Button text hover",
-      "default": "#FFFFFF"
-    },
-    {
-      "type": "range",
-      "id": "btn_radius",
-      "label": "Button radius (px)",
-      "min": 0,
-      "max": 24,
-      "step": 1,
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "range",
-      "id": "media_radius",
-      "label": "Media radius (px)",
-      "min": 0,
-      "max": 32,
-      "step": 1,
-      "default": 0
-    },
-    { "type": "header", "content": "Colors" },
-    { "type": "color", "id": "bg", "label": "Background", "default": "#F9FAFF" },
-    { "type": "color", "id": "text", "label": "Primary text", "default": "#07081D" },
-    { "type": "color", "id": "muted", "label": "Muted text", "default": "#6e6e73" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#F2EBDD" },
+    { "type": "color", "id": "text", "label": "Primary text", "default": "#111827" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#4B5563" },
     { "type": "color", "id": "accent", "label": "Accent", "default": "#2146FF" },
+    { "type": "checkbox", "id": "use_theme_button_color", "label": "Use theme button color for accent", "default": true },
     { "type": "color", "id": "surface", "label": "Card surface", "default": "#FFFFFF" },
-    { "type": "color", "id": "surface_muted", "label": "Card background", "default": "#f5f5f7" },
+    { "type": "color", "id": "surface_muted", "label": "Card border/bubble", "default": "#E5E7EB" },
 
-    { "type": "header", "content": "Spacing" },
-    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
-    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 96 },
+    { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
+    { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
+    { "type": "range", "id": "radius", "label": "Corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 16 },
 
-    { "type": "header", "content": "Content" },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "AI EXCELLENCE" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "SOLUTIONS FOR MODERN TEAMS" },
     { "type": "text", "id": "headline_lead", "label": "Headline – lead", "default": "Your shortcut to" },
-    { "type": "text", "id": "headline_accent", "label": "Headline – accent", "default": "AI's creative advantage" },
+    { "type": "text", "id": "headline_accent", "label": "Headline – accent", "default": "AI’s creative advantage" },
     { "type": "checkbox", "id": "accent_italic", "label": "Italic accent word", "default": true },
-    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>You're under pressure to do more: faster, cheaper, and with fewer resources, while figuring out how to use AI safely and effectively. That's where we come in.</p>" },
+    { "type": "richtext", "id": "body_html", "label": "Body", "default": "<p>You're under pressure to do more: faster, cheaper, and with fewer resources, while figuring out how to use AI safely and effectively. That’s where we come in.</p>" },
 
-    { "type": "header", "content": "CTA Button" },
     { "type": "checkbox", "id": "show_cta", "label": "Show CTA", "default": true },
-    { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Book an AI Excellence Audit" },
-    { "type": "url", "id": "cta_link", "label": "CTA link" },
+    { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Book an AI Excellence Audit ➜" },
+    { "type": "url", "id": "cta_link", "label": "CTA link", "default": "/" },
     { "type": "select", "id": "cta_style", "label": "CTA style", "default": "primary", "options": [
       { "value": "primary", "label": "Primary (filled)" },
       { "value": "ghost", "label": "Ghost (outline)" }
     ]},
 
-    { "type": "header", "content": "Media" },
     { "type": "image_picker", "id": "media_image", "label": "Right image" },
 
-    { "type": "header", "content": "Features" },
     { "type": "select", "id": "icon_size", "label": "Icon size", "default": "md", "options": [
       { "value": "sm", "label": "Small" },
       { "value": "md", "label": "Medium" },
@@ -493,13 +267,8 @@
   ],
   "presets": [
     {
-      "name": "AI Powered Production",
-      "blocks": [
-        { "type": "feature" },
-        { "type": "feature" },
-        { "type": "feature" },
-        { "type": "feature" }
-      ]
+      "name": "Ai powered production",
+      "blocks": [ { "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" } ]
     }
   ]
 }
