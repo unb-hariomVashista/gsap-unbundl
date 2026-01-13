@@ -172,6 +172,21 @@
   .hide-scrollbar::-webkit-scrollbar {
     display: none;  /* Chrome, Safari, Opera */
   }
+
+  /* Desktop slider mode */
+  @media screen and (min-width: 769px) {
+    .hiring-section__cards--desktop-slider {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+      scroll-snap-type: x mandatory;
+    }
+
+    .hiring-section__cards--desktop-slider .hiring-section__card {
+      flex: 0 0 33%;
+      scroll-snap-align: start;
+    }
+  }
 </style>
 
 <div class="hiring-section">
@@ -183,7 +198,7 @@
       </div>
     {% endif %}
   </div>
-  <div class="hiring-section__cards hide-scrollbar">
+  <div class="hiring-section__cards hide-scrollbar {% if section.settings.desktop_layout == 'slider' %} hiring-section__cards--desktop-slider {% endif %}">
     {% for card in section.blocks %}
       <div class="hiring-section__card">
         <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
@@ -254,6 +269,22 @@
           "type": "url",
           "id": "button_link",
           "label": "Button Link"
+        },
+        {
+          "type": "select",
+          "id": "desktop_layout",
+          "label": "Desktop Layout",
+          "options": [
+            {
+              "value": "grid",
+              "label": "Grid (Default)"
+            },
+            {
+              "value": "slider",
+              "label": "Slider"
+            }
+          ],
+          "default": "grid"
         }
       ]
     }
