@@ -1,6 +1,680 @@
+{% doc %}
+  @prompt
+    can you build a section where we can showcase reel size videos tht we have done, i would be uploading 5-10 videos, so i would want to showcase videos in a section with. nice ciooy heading like other sections. Use following design guidelines "---
+    name: unbundl-ui-designer
+    description: Design and implement Unbundl Shopify Liquid sections with premium UI/UX, interactive polish, and standardized auto layout controls.
+    ---
+    
+    # Unbundl UI Designer
+    
+    Use this skill when creating or updating Shopify Liquid sections for Unbundl, or when asked for UI/UX guidance for the site.
+    
+    ## Quick start workflow
+    1. Open the target section file(s) and identify the content blocks, current tokens, and layout constraints.
+    2. Choose a single visual concept (Apple/Nike/Uber/Airbnb level clarity, punch, and focus). Keep the section purpose singular.
+    3. Apply the Unbundl section shell (see Auto layout controls below) and build the structure with scoped CSS variables.
+    4. Add one primary interaction and one secondary micro interaction. Always include reduced-motion fallbacks.
+    5. Validate accessibility (semantic headings, button/anchor roles, focus states) and mobile layout.
+    
+    ## Non-negotiables
+    - Use section-scoped CSS variables and a section-scoped root selector (ex: `#section-{{ section.id }}`).
+    - Provide auto layout controls in the schema for every new section (see below).
+    - Keep typography intentional: prefer the brand font already used in the theme (ex: Mulish). Do not add new fonts without request.
+    - Use one primary CTA per section. Secondary CTA only if it clearly supports the same goal.
+    - Ensure motion is purposeful and subtle. Include `prefers-reduced-motion` guards.
+    - Maintain contrast and legibility with overlays when using image/video backgrounds.
+    
+    ## Auto layout controls (required in every new section)
+    Include these settings in the schema and wire them to CSS variables:
+    - Container: `content_max_width`, `container_padding_x`.
+    - Spacing: `padding_top`, `padding_bottom`, `row_gap`, `column
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  #ai-video-showcase-{{ ai_gen_id }} {
+    --content-max-width: {{ block.settings.content_max_width }}px;
+    --container-padding-x: {{ block.settings.container_padding_x }}px;
+    --padding-top: {{ block.settings.padding_top }}px;
+    --padding-bottom: {{ block.settings.padding_bottom }}px;
+    --row-gap: {{ block.settings.row_gap }}px;
+    --column-gap: {{ block.settings.column_gap }}px;
+    --video-border-radius: {{ block.settings.video_border_radius }}px;
+    --heading-color: {{ block.settings.heading_color }};
+    --subheading-color: {{ block.settings.subheading_color }};
+    --bg-color: {{ block.settings.background_color }};
+    
+    display: block;
+    background-color: var(--bg-color);
+    padding: var(--padding-top) var(--container-padding-x) var(--padding-bottom);
+    width: 100%;
+  }
+
+  .ai-video-showcase__container-{{ ai_gen_id }} {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .ai-video-showcase__header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.text_alignment }};
+    margin-bottom: var(--row-gap);
+  }
+
+  .ai-video-showcase__heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    font-weight: 700;
+    color: var(--heading-color);
+    margin: 0 0 12px 0;
+    line-height: 1.2;
+  }
+
+  .ai-video-showcase__subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size }}px;
+    color: var(--subheading-color);
+    margin: 0;
+    line-height: 1.5;
+    opacity: 0.9;
+  }
+
+  .ai-video-showcase__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+    gap: var(--column-gap);
+    width: 100%;
+  }
+
+  .ai-video-showcase__item-{{ ai_gen_id }} {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    border-radius: var(--video-border-radius);
+    overflow: hidden;
+    background-color: #000;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-video-showcase__item-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-video-showcase__item-{{ ai_gen_id }}:hover {
+      transform: none;
+    }
+  }
+
+  .ai-video-showcase__video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-video-showcase__play-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .ai-video-showcase__item-{{ ai_gen_id }}:hover .ai-video-showcase__play-overlay-{{ ai_gen_id }} {
+    opacity: 1;
+  }
+
+  .ai-video-showcase__play-icon-{{ ai_gen_id }} {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-video-showcase__item-{{ ai_gen_id }}:hover .ai-video-showcase__play-icon-{{ ai_gen_id }} {
+    transform: scale(1.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-video-showcase__item-{{ ai_gen_id }}:hover .ai-video-showcase__play-icon-{{ ai_gen_id }} {
+      transform: none;
+    }
+  }
+
+  .ai-video-showcase__play-icon-{{ ai_gen_id }} svg {
+    width: 28px;
+    height: 28px;
+    fill: #000;
+    margin-left: 4px;
+  }
+
+  .ai-video-showcase__modal-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .ai-video-showcase__modal-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-video-showcase__modal-content-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 9 / 16;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .ai-video-showcase__modal-video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ai-video-showcase__close-btn-{{ ai_gen_id }} {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: background 0.3s ease;
+  }
+
+  .ai-video-showcase__close-btn-{{ ai_gen_id }}:hover {
+    background: rgba(255, 255, 255, 1);
+  }
+
+  .ai-video-showcase__close-btn-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+    stroke: #000;
+  }
+
+  .ai-video-showcase__empty-state-{{ ai_gen_id }} {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+    font-size: 16px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-video-showcase__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_tablet }}, 1fr);
+    }
+
+    .ai-video-showcase__heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.8);
+    }
+
+    .ai-video-showcase__subheading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subheading_size }}px * 0.9);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-video-showcase__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+    }
+
+    .ai-video-showcase__heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.7);
+    }
+
+    .ai-video-showcase__subheading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subheading_size }}px * 0.85);
+    }
+
+    .ai-video-showcase__modal-content-{{ ai_gen_id }} {
+      max-width: 100%;
+    }
+  }
+{% endstyle %}
+
+<ai-video-showcase-{{ ai_gen_id }}
+  id="ai-video-showcase-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-video-showcase__container-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank or block.settings.subheading != blank %}
+      <div class="ai-video-showcase__header-{{ ai_gen_id }}">
+        {% if block.settings.heading != blank %}
+          <h2 class="ai-video-showcase__heading-{{ ai_gen_id }}">
+            {{ block.settings.heading }}
+          </h2>
+        {% endif %}
+        {% if block.settings.subheading != blank %}
+          <p class="ai-video-showcase__subheading-{{ ai_gen_id }}">
+            {{ block.settings.subheading }}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-video-showcase__grid-{{ ai_gen_id }}">
+      {% assign has_videos = false %}
+      {% for i in (1..10) %}
+        {% liquid
+          assign video_key = 'video_' | append: i
+          assign video = block.settings[video_key]
+        %}
+        
+        {% if video != blank %}
+          {% assign has_videos = true %}
+          <div class="ai-video-showcase__item-{{ ai_gen_id }}" data-video-index="{{ i }}">
+            <video
+              class="ai-video-showcase__video-{{ ai_gen_id }}"
+              src="{{ video.sources[1].url }}"
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+            <div class="ai-video-showcase__play-overlay-{{ ai_gen_id }}">
+              <div class="ai-video-showcase__play-icon-{{ ai_gen_id }}">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      {% unless has_videos %}
+        <div class="ai-video-showcase__empty-state-{{ ai_gen_id }}">
+          Add your first video to get started
+        </div>
+      {% endunless %}
+    </div>
+  </div>
+
+  <div class="ai-video-showcase__modal-{{ ai_gen_id }}" role="dialog" aria-modal="true" aria-label="Video player">
+    <div class="ai-video-showcase__modal-content-{{ ai_gen_id }}">
+      <button
+        class="ai-video-showcase__close-btn-{{ ai_gen_id }}"
+        aria-label="Close video"
+      >
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18M6 6l12 12" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <video
+        class="ai-video-showcase__modal-video-{{ ai_gen_id }}"
+        controls
+        playsinline
+      ></video>
+    </div>
+  </div>
+</ai-video-showcase-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AiVideoShowcase{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.videoItems = this.querySelectorAll('.ai-video-showcase__item-{{ ai_gen_id }}');
+        this.modal = this.querySelector('.ai-video-showcase__modal-{{ ai_gen_id }}');
+        this.modalVideo = this.querySelector('.ai-video-showcase__modal-video-{{ ai_gen_id }}');
+        this.closeBtn = this.querySelector('.ai-video-showcase__close-btn-{{ ai_gen_id }}');
+      }
+
+      connectedCallback() {
+        this.setupVideoHover();
+        this.setupModal();
+      }
+
+      setupVideoHover() {
+        this.videoItems.forEach((item) => {
+          const video = item.querySelector('.ai-video-showcase__video-{{ ai_gen_id }}');
+          
+          item.addEventListener('mouseenter', () => {
+            if (video && !this.prefersReducedMotion()) {
+              video.play().catch(() => {});
+            }
+          });
+
+          item.addEventListener('mouseleave', () => {
+            if (video) {
+              video.pause();
+              video.currentTime = 0;
+            }
+          });
+
+          item.addEventListener('click', () => {
+            this.openModal(video.src);
+          });
+
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.openModal(video.src);
+            }
+          });
+        });
+      }
+
+      setupModal() {
+        this.closeBtn.addEventListener('click', () => {
+          this.closeModal();
+        });
+
+        this.modal.addEventListener('click', (e) => {
+          if (e.target === this.modal) {
+            this.closeModal();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.modal.classList.contains('active')) {
+            this.closeModal();
+          }
+        });
+      }
+
+      openModal(videoSrc) {
+        this.modalVideo.src = videoSrc;
+        this.modal.classList.add('active');
+        this.modalVideo.play().catch(() => {});
+        document.body.style.overflow = 'hidden';
+      }
+
+      closeModal() {
+        this.modal.classList.remove('active');
+        this.modalVideo.pause();
+        this.modalVideo.src = '';
+        document.body.style.overflow = '';
+      }
+
+      prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    }
+
+    customElements.define('ai-video-showcase-{{ ai_gen_id }}', AiVideoShowcase{{ ai_gen_id }});
+  })();
+</script>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Video showcase",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our Work in Action"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore our latest video projects and creative reels"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Videos"
+    },
+    {
+      "type": "video",
+      "id": "video_1",
+      "label": "Video 1"
+    },
+    {
+      "type": "video",
+      "id": "video_2",
+      "label": "Video 2"
+    },
+    {
+      "type": "video",
+      "id": "video_3",
+      "label": "Video 3"
+    },
+    {
+      "type": "video",
+      "id": "video_4",
+      "label": "Video 4"
+    },
+    {
+      "type": "video",
+      "id": "video_5",
+      "label": "Video 5"
+    },
+    {
+      "type": "video",
+      "id": "video_6",
+      "label": "Video 6"
+    },
+    {
+      "type": "video",
+      "id": "video_7",
+      "label": "Video 7"
+    },
+    {
+      "type": "video",
+      "id": "video_8",
+      "label": "Video 8"
+    },
+    {
+      "type": "video",
+      "id": "video_9",
+      "label": "Video 9"
+    },
+    {
+      "type": "video",
+      "id": "video_10",
+      "label": "Video 10"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Columns on tablet",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 1000,
+      "max": 1600,
+      "step": 100,
+      "unit": "px",
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "container_padding_x",
+      "label": "Container horizontal padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Row gap",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "video_border_radius",
+      "label": "Video border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#121212"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video showcase"
+    }
+  ]
+}
 {% endschema %}
