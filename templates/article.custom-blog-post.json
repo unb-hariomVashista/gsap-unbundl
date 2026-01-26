@@ -9,13 +9,12 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "main-article",
-      "disabled": true,
+    "custom_blog": {
+      "type": "custom-blog-main",
       "settings": {}
     }
   },
   "order": [
-    "main"
+    "custom_blog"
   ]
 }
