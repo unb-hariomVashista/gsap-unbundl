@@ -229,34 +229,37 @@
 
 /* Popup */
 .review-popup {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 16px;
-  width: 680px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(12px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  z-index: 50;
+  transition: opacity 0.3s ease;
+  z-index: 999;
 }
 
 @media (hover: hover) {
   .review-info-wrapper:hover .review-popup {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    {% comment %} transform: translateY(0); {% endcomment %}
   }
 }
 
 .review-popup__inner {
+  background: #ffffff;
+  border-radius: 8px;
+  max-width: 900px;
+  width: calc(100% - 40px);
+  padding: 32px;
   display: flex;
   gap: 32px;
-  padding: 32px;
+  position: relative;
 }
+
 
 .review-popup__image {
   width: 240px;
