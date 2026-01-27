@@ -40,7 +40,7 @@
         </div>
         <div class="review-info">
           <span class="review-label">Reviewed by</span>
-          <strong>{{ section.settings.reviewer_name }}</strong>
+          <span class="reviewer-name">{{ section.settings.reviewer_name }}</span>
         </div>
       </div>
 
@@ -151,11 +151,17 @@
   object-fit: cover;
 }
 
-.review-label {
+.review-info {
   font-size: 20px;
   color: #1A1A1A;
-  font-weight: 300;
   display: block;
+}
+.review-label {
+  font-weight: 300;
+}
+
+.reviewer-name {
+  font-weight: 700;
 }
 
 /* Featured Image */
