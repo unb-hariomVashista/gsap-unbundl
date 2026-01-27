@@ -325,6 +325,9 @@ document.addEventListener("DOMContentLoaded", function () {
   headings.forEach((heading) => {
     if (!heading.textContent.toLowerCase().includes("case study")) return;
 
+    // ✅ CAPTURE FIRST CONTENT NODE BEFORE MOVING H4
+    let next = heading.nextElementSibling;
+
     const wrapper = document.createElement("div");
     wrapper.className = "case-study-box";
 
@@ -334,12 +337,10 @@ document.addEventListener("DOMContentLoaded", function () {
     // Move heading into wrapper
     wrapper.appendChild(heading);
 
-    // ✅ START FROM HEADING'S NEXT ELEMENT
-    let next = heading.nextElementSibling;
-
+    // Move all related nodes into wrapper
     while (
       next &&
-      !["H2", "H4"].includes(next.tagName)
+      !["H2", "H3", "H4"].includes(next.tagName)
     ) {
       const current = next;
       next = next.nextElementSibling;
@@ -348,6 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+
 
 {% schema %}
 {
