@@ -113,10 +113,12 @@
   object-fit: cover;
 }
 
+.card-image img,
 .image-placeholder {
   width: 100%;
   height: 100%;
-  background: #d1d5db;
+  object-fit: cover;
+  display: block;
 }
 
 /* Content */
@@ -150,11 +152,21 @@
   .similar-blog-card {
     min-width: auto;
   }
+
+  .card-image {
+    width: 100%;
+    height: 240px;
+  }
 }
 
 @media (max-width: 480px) {
   .similar-blogs__list {
     grid-template-columns: 1fr;
+  }
+
+  .card-image {
+    width: 100%;
+    height: 200px;
   }
 }
 </style>
