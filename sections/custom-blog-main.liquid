@@ -35,6 +35,15 @@
             <div class="review-info-wrapper">
             
               <!-- Trigger -->
+              <div class="review-avatar">
+                {% if section.settings.reviewer_image %}
+                  <img
+                    src="{{ section.settings.reviewer_image | image_url: width: 64 }}"
+                    alt="{{ section.settings.reviewer_name | escape }}"
+                  >
+                {% endif %}
+              </div>
+
               <div class="review-info">
                 <span class="review-label">Reviewed by</span>
                 <span class="reviewer-name">
