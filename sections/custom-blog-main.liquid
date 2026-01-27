@@ -425,26 +425,6 @@
 </style>
 
 <!-- ================= TOC SCRIPT ================= -->
-{% comment %} <script>
-document.addEventListener("DOMContentLoaded", function () {
-  const toc = document.getElementById("toc");
-  const headings = document.querySelectorAll(".blog-body h2");
-
-  if (!toc || headings.length === 0) return;
-
-  headings.forEach((heading, index) => {
-    const id = "heading-" + index;
-    heading.id = id;
-
-    const link = document.createElement("a");
-    link.href = "#" + id;
-    link.textContent = heading.textContent;
-
-    toc.appendChild(link);
-  });
-});
-</script> {% endcomment %}
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const desktopToc = document.getElementById("toc");
