@@ -5,77 +5,78 @@
 
 <section class="custom-blog">
   <div class="custom-blog__container">
+    <div class="page-width">
 
-    <!-- ================= LEFT : MAIN CONTENT ================= -->
-    <article class="custom-blog__content">
+      <!-- ================= LEFT : MAIN CONTENT ================= -->
+      <article class="custom-blog__content">
 
-      <!-- Blog Title -->
-      <h2 class="blog-title mulish-bold">
-        {{ article.title }}
-      </h2>
+        <!-- Blog Title -->
+        <h2 class="blog-title mulish-bold">
+          {{ article.title }}
+        </h2>
 
-      <!-- Meta Info -->
-      <div class="blog-meta">
-        <div class="blog-meta-left">
-          <span class="meta-label">Last updated on</span>
-          <span class="meta-date">
-            {{ article.updated_at | date: "%B %d, %Y" }}
-          </span>
-        </div>      
+        <!-- Meta Info -->
+        <div class="blog-meta">
+          <div class="blog-meta-left">
+            <span class="meta-label">Last updated on</span>
+            <span class="meta-date">
+              {{ article.updated_at | date: "%B %d, %Y" }}
+            </span>
+          </div>      
 
-        <div class="blog-meta-right">
-          {{ article.content | strip_html | size | divided_by: 200 | plus: 1 }} min read
+          <div class="blog-meta-right">
+            {{ article.content | strip_html | size | divided_by: 200 | plus: 1 }} min read
+          </div>
         </div>
-      </div>
 
-      <!-- Reviewed By -->
-      <div class="blog-reviewed">
-        <div class="review-avatar">
-          {% if section.settings.reviewer_image %}
+        <!-- Reviewed By -->
+        <div class="blog-reviewed">
+          <div class="review-avatar">
+            {% if section.settings.reviewer_image %}
+              <img
+                src="{{ section.settings.reviewer_image | image_url: width: 64 }}"
+                alt="{{ section.settings.reviewer_name | escape }}"
+              >
+            {% endif %}
+          </div>
+          <div class="review-info">
+            <span class="review-label">Reviewed by</span>
+            <span class="reviewer-name">{{ section.settings.reviewer_name }}</span>
+          </div>
+        </div>
+
+        <!-- Featured Image -->
+        {% if article.image %}
+          <div class="blog-featured">
             <img
-              src="{{ section.settings.reviewer_image | image_url: width: 64 }}"
-              alt="{{ section.settings.reviewer_name | escape }}"
+              src="{{ article.image | image_url: width: 720 }}"
+              alt="{{ article.title | escape }}"
+              loading="lazy"
             >
-          {% endif %}
+          </div>
+        {% endif %}
+
+        <!-- ================= MOBILE TOC ================= -->
+        <div class="mobile-toc">
+          <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
+          <nav id="mobile-toc"></nav>
         </div>
-        <div class="review-info">
-          <span class="review-label">Reviewed by</span>
-          <span class="reviewer-name">{{ section.settings.reviewer_name }}</span>
+
+        <!-- Blog Content -->
+        <div class="blog-body">
+          {{ article.content }}
         </div>
-      </div>
 
-      <!-- Featured Image -->
-      {% if article.image %}
-        <div class="blog-featured">
-          <img
-            src="{{ article.image | image_url: width: 720 }}"
-            alt="{{ article.title | escape }}"
-            loading="lazy"
-          >
+      </article>
+
+      <!-- ================= RIGHT : TOC ================= -->
+      <aside class="custom-blog__toc">
+        <div class="toc-box">
+          <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
+          <nav id="toc"></nav>
         </div>
-      {% endif %}
-
-      <!-- ================= MOBILE TOC ================= -->
-      <div class="mobile-toc">
-        <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
-        <nav id="mobile-toc"></nav>
-      </div>
-
-      <!-- Blog Content -->
-      <div class="blog-body">
-        {{ article.content }}
-      </div>
-
-    </article>
-
-    <!-- ================= RIGHT : TOC ================= -->
-    <aside class="custom-blog__toc">
-      <div class="toc-box">
-        <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
-        <nav id="toc"></nav>
-      </div>
-    </aside>
-
+      </aside>
+    </div>
   </div>
 </section>
 
