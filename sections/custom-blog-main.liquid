@@ -16,13 +16,16 @@
 
       <!-- Meta Info -->
       <div class="blog-meta">
-        <span>
-          Last updated on {{ article.updated_at | date: "%B %d, %Y" }}
-        </span>
-        <span class="dot">•</span>
-        <span>
+        <div class="blog-meta-left">
+          <span class="meta-label">Last updated on</span>
+          <span class="meta-date">
+            {{ article.updated_at | date: "%B %d, %Y" }}
+          </span>
+        </div>      
+
+        <div class="blog-meta-right">
           {{ article.content | strip_html | size | divided_by: 200 | plus: 1 }} min read
-        </span>
+        </div>
       </div>
 
       <!-- Reviewed By -->
@@ -98,9 +101,38 @@
   margin-bottom: 24px;
 }
 
-.blog-meta .dot {
-  font-size: 18px;
+.blog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 32px;
 }
+
+/* Left side */
+.blog-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-label {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.meta-date {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* Right side */
+.blog-meta-right {
+  font-size: 14px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
 
 /* Reviewed */
 .blog-reviewed {
