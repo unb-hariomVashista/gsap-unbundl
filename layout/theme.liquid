@@ -410,18 +410,38 @@
 
     {% if request.page_type == 'article' %}
       <script>
-      document.addEventListener("scroll", function () {
-        const bar = document.querySelector(".scroll-progress__fill");
-        if (!bar) return;
+      (function () {
+        const progressBar = document.getElementById("scroll-progress");
+        const fill = document.querySelector(".scroll-progress__fill");
       
-        const scrollTop = window.scrollY;
-        const docHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
+        if (!progressBar || !fill) return;
       
-        const progress = (scrollTop / docHeight) * 100;
-        bar.style.width = progress + "%";
-      });
+        let lastScroll = 0;
+        const headerOffset = 78; // header height
+      
+        window.addEventListener("scroll", function () {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+        
+          /* Progress calculation */
+          const progress = (scrollTop / docHeight) * 100;
+          fill.style.width = progress + "%";
+        
+          /* Header-aware positioning */
+          if (scrollTop > lastScroll && scrollTop > headerOffset) {
+            // scrolling DOWN → header hidden
+            progressBar.style.top = "0px";
+          } else {
+            // scrolling UP → header visible
+            progressBar.style.top = headerOffset + "px";
+          }
+        
+          lastScroll = scrollTop <= 0 ? 0 : scrollTop;
+        });
+      })();
       </script>
-    {% endif %}
+      {% endif %}
+
   </body>
 </html>
