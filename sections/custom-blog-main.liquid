@@ -62,6 +62,12 @@
 
     </article>
 
+    <!-- ================= MOBILE TOC ================= -->
+    <div class="mobile-toc">
+      <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
+      <nav id="mobile-toc"></nav>
+    </div>
+
     <!-- ================= RIGHT : TOC ================= -->
     <aside class="custom-blog__toc">
       <div class="toc-box">
@@ -293,6 +299,17 @@
   font-weight: 700;
 }
 
+/* ================= MOBILE TOC ================= */
+
+.mobile-toc {
+  display: none;
+}
+
+/* Desktop TOC (unchanged) */
+.custom-blog__toc {
+  display: block;
+}
+
 @media (max-width: 1285px) {
   .custom-blog__container {
     padding: 160px 40px 40px; 
@@ -363,6 +380,36 @@
   .case-study-box {
     padding: 16px;
     margin: 16px 0;
+  }
+
+  .mobile-toc {
+    display: block;
+    margin: 40px 0;
+    padding: 20px;
+    background: #F7F7F7;
+    border-radius: 4px;
+  }
+
+  .custom-blog__toc {
+    display: none;
+  }
+
+  #mobile-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #mobile-toc a {
+    font-size: 18px;
+    color: #1A1A1A;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  #mobile-toc a:hover {
+    color: #2146FF;
+    font-weight: 700;
   }
 }
 
