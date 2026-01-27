@@ -208,36 +208,34 @@
   margin-bottom: 20px;
 }
 
-/* ================= CASE STUDY BLOCK ================= */
-
-.blog-body h4 {
+/* ================= CASE STUDY WRAPPER ================= */
+.case-study-box {
   background: #F1F3FB;
-  padding: 32px 32px 0;
-  border-radius: 12px 12px 0 0;
-  margin-top: 40px;
+  border-radius: 12px;
+  padding: 32px;
+  margin: 40px 0;
 }
 
-.blog-body h4 + ul,
-.blog-body h4 + p {
-  background: #F1F3FB;
-  padding: 0 32px 32px;
-  margin-top: 0;
-  border-radius: 0 0 12px 12px;
-}
-
-.blog-body h4 + ul + li,
-.blog-body h4 + ul + p {
-  background: #F1F3FB;
-}
-
-.blog-body h4 + ul li {
-  margin-bottom: 12px;
-}
-
-.blog-body h4 {
+/* Case Study heading */
+.case-study-box h4 {
+  margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.4;
+}
+
+/* Content spacing */
+.case-study-box ul {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.case-study-box li {
+  margin-bottom: 12px;
+}
+
+.case-study-box p {
+  margin-top: 12px;
 }
 
 
@@ -316,6 +314,41 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const blogBody = document.querySelector(".blog-body");
+  if (!blogBody) return;
+
+  const headings = Array.from(blogBody.querySelectorAll("h4"));
+
+  headings.forEach((heading) => {
+    if (!heading.textContent.toLowerCase().includes("case study")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "case-study-box";
+
+    // Insert wrapper before heading
+    heading.parentNode.insertBefore(wrapper, heading);
+
+    // Move heading into wrapper
+    wrapper.appendChild(heading);
+
+    // ✅ START FROM HEADING'S NEXT ELEMENT
+    let next = heading.nextElementSibling;
+
+    while (
+      next &&
+      !["H2", "H4"].includes(next.tagName)
+    ) {
+      const current = next;
+      next = next.nextElementSibling;
+      wrapper.appendChild(current);
+    }
+  });
+});
+</script>
+
 {% schema %}
 {
   "name": "Custom Blog Main",
@@ -334,41 +367,4 @@ document.addEventListener("DOMContentLoaded", function () {
   ]
 }
 {% endschema %}
-
-<!-- ================= CASE STUDY CONTAINER SCRIPT ================= -->
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const blogBody = document.querySelector(".blog-body");
-  if (!blogBody) return;
-
-  const headings = Array.from(blogBody.querySelectorAll("h4"));
-
-  headings.forEach((heading) => {
-    if (!heading.textContent.toLowerCase().includes("case study")) return;
-
-    // Create wrapper
-    const wrapper = document.createElement("div");
-    wrapper.classList.add("case-study-box");
-
-    // Insert wrapper before heading
-    heading.parentNode.insertBefore(wrapper, heading);
-
-    // Move heading into wrapper
-    wrapper.appendChild(heading);
-
-    // Move all following siblings until next h4 or h2
-    let next = wrapper.nextSibling;
-    while (
-      next &&
-      next.nodeType === 1 &&
-      !["H2", "H4"].includes(next.tagName)
-    ) {
-      const current = next;
-      next = next.nextSibling;
-      wrapper.appendChild(current);
-    }
-  });
-});
-</script>
 
