@@ -11,10 +11,44 @@
   "sections": {
     "custom_blog": {
       "type": "custom-blog-main",
-      "settings": {}
+      "settings": {
+        "reviewer_name": "Mr. Ravi Kumar"
+      }
+    },
+    "more_case_studies_ypGznf": {
+      "type": "more-case-studies",
+      "blocks": {
+        "card_8TF7UG": {
+          "type": "card",
+          "settings": {
+            "link": "",
+            "service_title1": "Why Unbundl Is the Best Shopify Website Development and Digital Marketing Agency",
+            "service_title2": "",
+            "service_title3": ""
+          }
+        },
+        "card_V3zpb9": {
+          "type": "card",
+          "settings": {
+            "link": "",
+            "service_title1": "",
+            "service_title2": "",
+            "service_title3": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_8TF7UG",
+        "card_V3zpb9"
+      ],
+      "name": "More Case Studies",
+      "settings": {
+        "title": "More Case Studies"
+      }
     }
   },
   "order": [
-    "custom_blog"
+    "custom_blog",
+    "more_case_studies_ypGznf"
   ]
 }
