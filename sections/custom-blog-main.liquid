@@ -315,6 +315,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 
+<!-- ================= CASE STUDY WRAPPER SCRIPT ================= -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const blogBody = document.querySelector(".blog-body");
@@ -325,19 +326,15 @@ document.addEventListener("DOMContentLoaded", function () {
   headings.forEach((heading) => {
     if (!heading.textContent.toLowerCase().includes("case study")) return;
 
-    // ✅ CAPTURE FIRST CONTENT NODE BEFORE MOVING H4
     let next = heading.nextElementSibling;
 
     const wrapper = document.createElement("div");
     wrapper.className = "case-study-box";
 
-    // Insert wrapper before heading
     heading.parentNode.insertBefore(wrapper, heading);
 
-    // Move heading into wrapper
     wrapper.appendChild(heading);
 
-    // Move all related nodes into wrapper
     while (
       next &&
       !["H2", "H3", "H4"].includes(next.tagName)
