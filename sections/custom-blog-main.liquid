@@ -218,6 +218,114 @@
   text-decoration: underline;
 }
 
+.review-info-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.review-info {
+  cursor: pointer;
+}
+
+/* Popup */
+.review-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 16px;
+  width: 680px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 50;
+}
+
+@media (hover: hover) {
+  .review-info-wrapper:hover .review-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+.review-popup__inner {
+  display: flex;
+  gap: 32px;
+  padding: 32px;
+}
+
+.review-popup__image {
+  width: 240px;
+  height: 240px;
+  background: #d9d9d9;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.review-popup__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-popup__name {
+  font-family: Mulish;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 125%;
+  color: #1A1A1A;
+  margin: 0 0 8px;
+}
+
+.review-popup__position,
+.review-popup__desc {
+  font-family: Mulish;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 140%;
+  color: #1A1A1A;
+}
+
+.review-popup__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #000;
+}
+
+/* Mobile full screen */
+@media (max-width: 768px) {
+  .review-popup {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    transform: none;
+  }
+
+  .review-popup__inner {
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .review-popup__image {
+    width: 100%;
+    height: 280px;
+  }
+}
+
+
 /* Featured Image */
 .blog-featured {
   margin-bottom: 80px;
