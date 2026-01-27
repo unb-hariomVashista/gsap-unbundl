@@ -30,20 +30,59 @@
         </div>
 
         <!-- Reviewed By -->
-        <div class="blog-reviewed">
-          <div class="review-avatar">
-            {% if section.settings.reviewer_image %}
-              <img
-                src="{{ section.settings.reviewer_image | image_url: width: 64 }}"
-                alt="{{ section.settings.reviewer_name | escape }}"
-              >
-            {% endif %}
+        {% if section.settings.reviewer_name != blank %}
+          <div class="blog-reviewed">
+            <div class="review-info-wrapper">
+            
+              <!-- Trigger -->
+              <div class="review-info">
+                <span class="review-label">Reviewed by</span>
+                <span class="reviewer-name">
+                  {{ section.settings.reviewer_name }}
+                </span>
+              </div>
+            
+              <!-- Popup -->
+              <div class="review-popup">
+                <button class="review-popup__close" aria-label="Close">&times;</button>
+              
+                <div class="review-popup__inner">
+                
+                  <div class="review-popup__image">
+                    {% if section.settings.reviewer_image %}
+                      <img
+                        src="{{ section.settings.reviewer_image | image_url: width: 400 }}"
+                        alt="{{ section.settings.reviewer_name | escape }}"
+                      >
+                    {% else %}
+                      <div class="image-placeholder"></div>
+                    {% endif %}
+                  </div>
+                
+                  <div class="review-popup__content">
+                    <h3 class="review-popup__name">
+                      {{ section.settings.reviewer_name }}
+                    </h3>
+                  
+                    {% if section.settings.reviewer_position != blank %}
+                      <p class="review-popup__position">
+                        {{ section.settings.reviewer_position }}
+                      </p>
+                    {% endif %}
+                  
+                    {% if section.settings.reviewer_description != blank %}
+                      <p class="review-popup__desc">
+                        {{ section.settings.reviewer_description }}
+                      </p>
+                    {% endif %}
+                  </div>
+                
+                </div>
+              </div>
+            
+            </div>
           </div>
-          <div class="review-info">
-            <span class="review-label">Reviewed by</span>
-            <span class="reviewer-name">{{ section.settings.reviewer_name }}</span>
-          </div>
-        </div>
+        {% endif %}
 
         <!-- Featured Image -->
         {% if article.image %}
