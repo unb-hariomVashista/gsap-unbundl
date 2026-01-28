@@ -31,10 +31,10 @@
 
         <!-- Reviewed By -->
         {% if section.settings.reviewer_name != blank %}
-          <div class="review-hover-scope">
-          
-            <!-- Trigger -->
-            <div class="blog-reviewed">
+          <div class="blog-reviewed">
+            <div class="review-info-wrapper">
+            
+              <!-- Trigger -->
               <div class="review-avatar">
                 {% if section.settings.reviewer_image %}
                   <img
@@ -43,49 +43,52 @@
                   >
                 {% endif %}
               </div>
-            
+
               <div class="review-info">
                 <span class="review-label">Reviewed by</span>
-                <span class="reviewer-name">{{ section.settings.reviewer_name }}</span>
+                <span class="reviewer-name">
+                  {{ section.settings.reviewer_name }}
+                </span>
               </div>
-            </div>
-          
-            <!-- Popup -->
-            <div class="review-popup">
-              <div class="review-popup__inner">
+            
+              <!-- Popup -->
+              <div class="review-popup">
+                <button class="review-popup__close" aria-label="Close">&times;</button>
               
-                <!-- Decorative close icon -->
-                <span class="review-popup__close">×</span>
-              
-                <div class="review-popup__image">
-                  {% if section.settings.reviewer_image %}
-                    <img
-                      src="{{ section.settings.reviewer_image | image_url: width: 400 }}"
-                      alt="{{ section.settings.reviewer_name | escape }}"
-                    >
-                  {% else %}
-                    <div class="image-placeholder"></div>
-                  {% endif %}
-                </div>
-              
-                <div class="review-popup__content">
-                  <h3 class="review-popup__name">
-                    {{ section.settings.reviewer_name }}
-                  </h3>
+                <div class="review-popup__inner">
                 
-                  {% if section.settings.reviewer_position != blank %}
-                    <p class="review-popup__position">
-                      {{ section.settings.reviewer_position }}
-                    </p>
-                  {% endif %}
+                  <div class="review-popup__image">
+                    {% if section.settings.reviewer_image %}
+                      <img
+                        src="{{ section.settings.reviewer_image | image_url: width: 400 }}"
+                        alt="{{ section.settings.reviewer_name | escape }}"
+                      >
+                    {% else %}
+                      <div class="image-placeholder"></div>
+                    {% endif %}
+                  </div>
                 
-                  {% if section.settings.reviewer_description != blank %}
-                    <p class="review-popup__desc">
-                      {{ section.settings.reviewer_description }}
-                    </p>
-                  {% endif %}
+                  <div class="review-popup__content">
+                    <h3 class="review-popup__name">
+                      {{ section.settings.reviewer_name }}
+                    </h3>
+                  
+                    {% if section.settings.reviewer_position != blank %}
+                      <p class="review-popup__position">
+                        {{ section.settings.reviewer_position }}
+                      </p>
+                    {% endif %}
+                  
+                    {% if section.settings.reviewer_description != blank %}
+                      <p class="review-popup__desc">
+                        {{ section.settings.reviewer_description }}
+                      </p>
+                    {% endif %}
+                  </div>
+                
                 </div>
               </div>
+            
             </div>
           </div>
         {% endif %}
@@ -184,13 +187,12 @@
 }
 
 
-/* ================= TRIGGER ================= */
-
+/* Reviewed */
 .blog-reviewed {
   display: flex;
   align-items: center;
   gap: 16px;
-  cursor: pointer;
+  margin-bottom: 20px;
 }
 
 .review-avatar {
@@ -199,6 +201,7 @@
   border-radius: 50%;
   overflow: hidden;
   background: #e5e7eb;
+  flex-shrink: 0;
 }
 
 .review-avatar img {
@@ -207,51 +210,55 @@
   object-fit: cover;
 }
 
-.review-label {
-  font-size: 18px;
-  font-weight: 400;
+.review-info {
   color: #1A1A1A;
+}
+.review-label {
+  font-size: 20px;
+  font-weight: 300;
+  display: block;
+  line-height: 1.4;
 }
 
 .reviewer-name {
   font-size: 20px;
   font-weight: 700;
-  color: #1A1A1A;
+  line-height: 1.4;
   text-decoration: underline;
 }
 
-/* ================= HOVER SCOPE ================= */
-
-.review-hover-scope {
-  position: relative;
-  display: inline-block;
+.review-info-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
-/* ================= POPUP OVERLAY ================= */
+.review-info {
+  cursor: pointer;
+}
 
+/* Popup */
 .review-popup {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-
+  background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.3s ease;
   z-index: 999;
 }
 
-/* KEY: hover on FULL scope */
 @media (hover: hover) {
-  .review-hover-scope:hover .review-popup {
+  .review-info-wrapper:hover .review-popup {
     opacity: 1;
     visibility: visible;
+    {% comment %} transform: translateY(0); {% endcomment %}
   }
 }
-
-/* ================= POPUP CARD ================= */
 
 .review-popup__inner {
   background: #ffffff;
@@ -263,22 +270,11 @@
   position: relative;
 }
 
-/* Decorative close */
-.review-popup__close {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 32px;
-  color: #000;
-  pointer-events: none; /* visual only */
-}
-
-/* ================= CONTENT ================= */
 
 .review-popup__image {
   width: 300px;
   height: 300px;
-  background: #d9d9d9;
+  background: #00000033;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -289,36 +285,63 @@
   object-fit: cover;
 }
 
-.review-popup__name {
-  font-family: Mulish;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 125%;
-  color: #1A1A1A;
-  margin: 0 0 8px;
+.review-popup__image .image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #00000033;
 }
 
-.review-popup__position {
-  font-size: 18px;
+.review-popup__name {
+  font-family: var(--mulish-bold);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 125%;
+  color: #1A1A1A;
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+.review-popup__position,
+.review-popup__desc {
   font-weight: 400;
+  font-size: 18px;
   line-height: 140%;
   color: #1A1A1A;
-  margin: 0 0 24px;
+  gap: 24px;
+  margin: 0;
 }
 
 .review-popup__desc {
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 140%;
-  color: #1A1A1A;
+  padding-top: 28px;
 }
 
-/* ================= MOBILE ================= */
+.review-popup__close {
+  position: absolute;
+  top: 200px;
+  right: 280px;
+  background: none;
+  z-index: 2;
+  border: none;
+  font-size: 22px;
+  color: #000;
+  cursor: pointer;
+}
 
+/* Mobile full screen */
 @media (max-width: 768px) {
+  .review-popup {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    transform: none;
+  }
+
   .review-popup__inner {
     flex-direction: column;
     padding: 24px;
+    overflow-y: auto;
   }
 
   .review-popup__image {
