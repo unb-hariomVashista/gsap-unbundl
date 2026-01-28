@@ -252,13 +252,12 @@
   z-index: 999;
 }
 
-@media (hover: hover) {
+{% comment %} @media (hover: hover) {
   .review-info-wrapper:hover .review-popup {
     opacity: 1;
     visibility: visible;
-    {% comment %} transform: translateY(0); {% endcomment %}
   }
-}
+} {% endcomment %}
 
 .review-popup__inner {
   background: #ffffff;
