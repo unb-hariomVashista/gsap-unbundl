@@ -521,20 +521,40 @@ body.modal-open {
   flex-direction: column;
   gap: 20px;
 }
-
 #toc a {
+  position: relative;
   font-size: 20px;
   color: #1A1A1A;
   line-height: 1.4;
   padding: 0 16px;
   font-weight: 400;
   text-decoration: none;
+  transition: 
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+#toc a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  background: #2146FF;
+  transform: translateY(-50%);
+  transition: height 0.25s ease;
 }
 
 #toc a:hover {
   color: #2146FF;
-  font-weight: 700;
+  transform: translateX(4px);
 }
+
+#toc a:hover::before {
+  height: 100%;
+}
+
 
 /* ================= MOBILE TOC ================= */
 
