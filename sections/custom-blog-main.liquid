@@ -373,8 +373,18 @@
     width: 100%;
     height: 280px;
   }
-}
 
+  .review-hover-scope:hover .review-popup {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .review-popup.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
 
 /* Featured Image */
 .blog-featured {
@@ -674,6 +684,30 @@ document.addEventListener("DOMContentLoaded", function () {
       next = next.nextElementSibling;
       wrapper.appendChild(current);
     }
+  });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.innerWidth > 768) return; // desktop untouched
+
+  const trigger = document.querySelector(".review-info-wrapper");
+  const popup = document.querySelector(".review-popup");
+  const closeBtn = document.querySelector(".review-popup__close");
+
+  if (!trigger || !popup || !closeBtn) return;
+
+  // Open on tap
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    popup.classList.add("is-open");
+  });
+
+  // Close on close button
+  closeBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    popup.classList.remove("is-open");
   });
 });
 </script>
