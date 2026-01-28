@@ -239,19 +239,6 @@
 }
 
 /* Popup */
-{% comment %} .review-popup {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease;
-  z-index: 999;
-} {% endcomment %}
-
 .review-popup {
   position: fixed;
   inset: 0;
@@ -261,24 +248,16 @@
   background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 999;
 }
 
-.review-popup.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-
-{% comment %} @media (hover: hover) {
+@media (hover: hover) {
   .review-info-wrapper:hover .review-popup {
     opacity: 1;
     visibility: visible;
   }
-} {% endcomment %}
+}
 
 .review-popup__inner {
   background: #ffffff;
@@ -615,42 +594,6 @@
 }
 
 </style>
-
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const wrapper = document.querySelector(".review-info-wrapper");
-  const popup = document.querySelector(".review-popup");
-  const closeBtn = document.querySelector(".review-popup__close");
-
-  if (!wrapper || !popup) return;
-
-  // Open popup on click
-  wrapper.addEventListener("click", function (e) {
-    e.stopPropagation();
-    popup.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-  });
-
-  // Close on close button
-  closeBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    popup.classList.remove("is-open");
-    document.body.style.overflow = "";
-  });
-
-  // Close on backdrop click
-  popup.addEventListener("click", function () {
-    popup.classList.remove("is-open");
-    document.body.style.overflow = "";
-  });
-
-  // Prevent closing when clicking inside modal
-  popup.querySelector(".review-popup__inner")
-    .addEventListener("click", e => e.stopPropagation());
-});
-</script>
-
 
 <!-- ================= TOC SCRIPT ================= -->
 <script>
