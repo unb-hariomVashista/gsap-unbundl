@@ -32,7 +32,7 @@
         </div>
 
         <!-- Reviewed By -->
-        {% if section.settings.reviewer_name != blank %}
+        {% if author %}
           <div class="blog-reviewed">
             <div class="review-hover-scope">
               <div class="review-info-wrapper">
@@ -80,15 +80,15 @@
                         {{ author.name }}
                       </h3>
                     
-                      {% if section.settings.reviewer_position != blank %}
+                      {% if author.designation %}
                         <p class="review-popup__position">
                           {{ author.designation }}
                         </p>
                       {% endif %}
                     
-                      {% if section.settings.reviewer_description != blank %}
+                      {% if author.bio %}
                         <p class="review-popup__desc">
-                          {{ author.bio }}
+                          {{ author.bio | metafield_tag }}
                         </p>
                       {% endif %}
                     </div>
@@ -705,48 +705,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-
-{% comment %} <script>
-document.addEventListener("DOMContentLoaded", function () {
-  const trigger = document.querySelector(".review-info-wrapper");
-  const popup = document.querySelector(".review-popup");
-  const closeBtn = document.querySelector(".review-popup__close");
-  const inner = document.querySelector(".review-popup__inner");
-
-  if (!trigger || !popup || !closeBtn || !inner) return;
-
-  function openModal() {
-    popup.classList.add("is-open");
-    document.body.classList.add("modal-open"); 
-  }
-
-  function closeModal() {
-    popup.classList.remove("is-open");
-    document.body.classList.remove("modal-open");
-  }
-
-  trigger.addEventListener("click", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    openModal();
-  });
-
-  closeBtn.addEventListener("click", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    closeModal();
-  });
-
-  popup.addEventListener("click", function () {
-    closeModal();
-  });
-
-  inner.addEventListener("click", function (e) {
-    e.stopPropagation();
-  });
-});
-</script> {% endcomment %}
-
 
 
 <!-- ================= TOC SCRIPT ================= -->
