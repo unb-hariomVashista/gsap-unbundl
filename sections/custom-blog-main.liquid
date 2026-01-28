@@ -696,20 +696,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!trigger || !popup || !closeBtn || !inner) return;
 
+  function openModal() {
+    popup.classList.add("is-open");
+    document.body.classList.add("modal-open"); 
+  }
+
+  function closeModal() {
+    popup.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+  }
+
   trigger.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
-    popup.classList.add("is-open");
+    openModal();
   });
 
   closeBtn.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
-    popup.classList.remove("is-open");
+    closeModal();
   });
 
   popup.addEventListener("click", function () {
-    popup.classList.remove("is-open");
+    closeModal();
   });
 
   inner.addEventListener("click", function (e) {
@@ -717,6 +727,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+
 
 
 <!-- ================= TOC SCRIPT ================= -->
