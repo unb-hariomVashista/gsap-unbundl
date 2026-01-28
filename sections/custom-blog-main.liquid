@@ -349,6 +349,12 @@
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
+.review-popup.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 /* Mobile full screen */
 @media (max-width: 768px) {
   .review-popup {
@@ -634,11 +640,12 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const trigger = document.querySelector(".review-info");
+  const trigger = document.querySelector(".review-info-wrapper");
   const popup = document.querySelector(".review-popup");
   const closeBtn = document.querySelector(".review-popup__close");
+  const inner = document.querySelector(".review-popup__inner");
 
-  if (!trigger || !popup || !closeBtn) return;
+  if (!trigger || !popup || !closeBtn || !inner) return;
 
   trigger.addEventListener("click", function (e) {
     e.preventDefault();
@@ -652,13 +659,41 @@ document.addEventListener("DOMContentLoaded", function () {
     popup.classList.remove("is-open");
   });
 
-  // Close when clicking outside popup content
   popup.addEventListener("click", function () {
     popup.classList.remove("is-open");
   });
 
-  // Prevent close when clicking inside popup
-  popup.querySelector(".review-popup__inner").addEventListener("click", function (e) {
+  inner.addEventListener("click", function (e) {
+    e.stopPropagation();
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const trigger = document.querySelector(".review-info-wrapper");
+  const popup = document.querySelector(".review-popup");
+  const closeBtn = document.querySelector(".review-popup__close");
+  const inner = document.querySelector(".review-popup__inner");
+
+  if (!trigger || !popup || !closeBtn || !inner) return;
+
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.add("is-open");
+  });
+
+  closeBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.remove("is-open");
+  });
+
+  popup.addEventListener("click", function () {
+    popup.classList.remove("is-open");
+  });
+
+  inner.addEventListener("click", function (e) {
     e.stopPropagation();
   });
 });
