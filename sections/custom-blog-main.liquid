@@ -371,6 +371,7 @@
   .review-popup__inner {
     {% comment %} pointer-events: auto; {% endcomment %}
     flex-direction: column;
+    max-height: calc(100dvh - 32px); 
     margin-top: 0;
     padding: 20px;
     gap: 16px;
@@ -669,20 +670,19 @@ document.addEventListener("DOMContentLoaded", function () {
     e.preventDefault();
     e.stopPropagation();
     popup.classList.add("is-open");
+    document.body.classList.add("modal-open"); // 🔥
   });
-
+  
   closeBtn.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
     popup.classList.remove("is-open");
+    document.body.classList.remove("modal-open"); // 🔥
   });
-
+  
   popup.addEventListener("click", function () {
     popup.classList.remove("is-open");
-  });
-
-  inner.addEventListener("click", function (e) {
-    e.stopPropagation();
+    document.body.classList.remove("modal-open"); // 🔥
   });
 });
 </script>
