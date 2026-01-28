@@ -635,6 +635,39 @@
 
 </style>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const trigger = document.querySelector(".review-info");
+  const popup = document.querySelector(".review-popup");
+  const closeBtn = document.querySelector(".review-popup__close");
+
+  if (!trigger || !popup || !closeBtn) return;
+
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.add("is-open");
+  });
+
+  closeBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.remove("is-open");
+  });
+
+  // Close when clicking outside popup content
+  popup.addEventListener("click", function () {
+    popup.classList.remove("is-open");
+  });
+
+  // Prevent close when clicking inside popup
+  popup.querySelector(".review-popup__inner").addEventListener("click", function (e) {
+    e.stopPropagation();
+  });
+});
+</script>
+
+
 <!-- ================= TOC SCRIPT ================= -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -691,37 +724,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  if (window.innerWidth > 768) return;
-
-  const trigger = document.querySelector(".review-info");
-  const popup = document.querySelector(".review-popup");
-  const closeBtn = document.querySelector(".review-popup__close");
-
-  if (!trigger || !popup || !closeBtn) return;
-
-  trigger.addEventListener("click", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    popup.classList.add("is-open");
-  });
-
-  closeBtn.addEventListener("click", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    popup.classList.remove("is-open");
-  });
-
-  // prevent accidental close when tapping inside popup
-  popup.addEventListener("click", function (e) {
-    e.stopPropagation();
-  });
-});
-</script>
-
 
 
 {% schema %}
