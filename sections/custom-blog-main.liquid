@@ -69,10 +69,7 @@
                   
                     <div class="review-popup__image">
                       {% if section.settings.reviewer_image %}
-                        <img
-                          src="{{ section.settings.reviewer_image | image_url: width: 400 }}"
-                          alt="{{ section.settings.reviewer_name | escape }}"
-                        >
+                        <img src="{{ author.photo | image_url: width: 96 }}" alt="{{ author.name }}">
                       {% else %}
                         <div class="image-placeholder"></div>
                       {% endif %}
