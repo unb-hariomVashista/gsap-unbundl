@@ -376,8 +376,8 @@
   }
 
   .review-hover-scope:hover .review-popup {
-    opacity: 0;
-    visibility: hidden;
+    opacity: 0 !important;
+    visibility: hidden !important;
   }
   
 
@@ -693,24 +693,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  if (window.innerWidth > 768) return; // desktop untouched
+  if (window.innerWidth > 768) return;
 
-  const trigger = document.querySelector(".review-info-wrapper");
+  const trigger = document.querySelector(".reviewer-name");
   const popup = document.querySelector(".review-popup");
   const closeBtn = document.querySelector(".review-popup__close");
 
   if (!trigger || !popup || !closeBtn) return;
 
-  // OPEN on tap
   trigger.addEventListener("click", function (e) {
     e.preventDefault();
+    e.stopPropagation();
     popup.classList.add("is-open");
   });
 
-  // CLOSE only on close button
   closeBtn.addEventListener("click", function (e) {
     e.preventDefault();
+    e.stopPropagation();
     popup.classList.remove("is-open");
+  });
+
+  // prevent accidental close when tapping inside popup
+  popup.addEventListener("click", function (e) {
+    e.stopPropagation();
   });
 });
 </script>
