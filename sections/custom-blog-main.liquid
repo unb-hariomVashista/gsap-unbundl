@@ -359,6 +359,7 @@
     width: 100%;
     height: 100%;
     border-radius: 0;
+    pointer-events: auto;
     transform: none;
   }
 
@@ -378,6 +379,7 @@
     opacity: 0;
     visibility: hidden;
   }
+  
 
   .review-popup.is-open {
     opacity: 1;
@@ -688,6 +690,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   if (window.innerWidth > 768) return; // desktop untouched
@@ -698,19 +701,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!trigger || !popup || !closeBtn) return;
 
-  // Open on tap
+  // OPEN on tap
   trigger.addEventListener("click", function (e) {
     e.preventDefault();
     popup.classList.add("is-open");
   });
 
-  // Close on close button
+  // CLOSE only on close button
   closeBtn.addEventListener("click", function (e) {
     e.preventDefault();
     popup.classList.remove("is-open");
   });
 });
 </script>
+
 
 
 {% schema %}
