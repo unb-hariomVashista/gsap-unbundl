@@ -279,7 +279,7 @@
 .review-popup__inner {
   background: #ffffff;
   max-width: 1000px;
-  pointer-events: none;
+  {% comment %} pointer-events: none; {% endcomment %}
   width: calc(100% - 40px);
   padding: 40px;
   display: flex;
@@ -365,7 +365,7 @@
   }
 
   .review-popup__inner {
-    pointer-events: auto;
+    {% comment %} pointer-events: auto; {% endcomment %}
     flex-direction: column;
     margin-top: 0;
     padding: 24px;
