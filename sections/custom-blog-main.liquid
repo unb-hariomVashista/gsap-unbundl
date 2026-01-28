@@ -2,6 +2,8 @@
   document.currentScript.closest('.shopify-section').dataset.headerTheme = 'light';
 </script>
 
+{% assign author = article.metafields.custom.author.value %}
+
 <section class="custom-blog">
   <div class="page-width">
     <div class="custom-blog__container">
@@ -38,17 +40,14 @@
                 <!-- Trigger -->
                 <div class="review-avatar">
                   {% if section.settings.reviewer_image %}
-                    <img
-                      src="{{ section.settings.reviewer_image | image_url: width: 64 }}"
-                      alt="{{ section.settings.reviewer_name | escape }}"
-                    >
+                    <img src="{{ author.photo | image_url: width: 96 }}" alt="{{ author.name }}">
                   {% endif %}
                 </div>
 
                 <div class="review-info">
                   <span class="review-label">Reviewed by</span>
                   <span class="reviewer-name">
-                    {{ section.settings.reviewer_name }}
+                    {{ author.name }}
                   </span>
                 </div>
               
@@ -81,18 +80,18 @@
                   
                     <div class="review-popup__content">
                       <h3 class="review-popup__name">
-                        {{ section.settings.reviewer_name }}
+                        {{ author.name }}
                       </h3>
                     
                       {% if section.settings.reviewer_position != blank %}
                         <p class="review-popup__position">
-                          {{ section.settings.reviewer_position }}
+                          {{ author.designation }}
                         </p>
                       {% endif %}
                     
                       {% if section.settings.reviewer_description != blank %}
                         <p class="review-popup__desc">
-                          {{ section.settings.reviewer_description }}
+                          {{ author.bio }}
                         </p>
                       {% endif %}
                     </div>
