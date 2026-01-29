@@ -151,6 +151,24 @@
     }
   } {% endcomment %}
 
+  @media (max-width: 768px) {
+    .board--grid .cards {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      gap: 16px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .board--grid .card {
+      flex: 0 0 85% !important;
+      max-width: 85%;
+      scroll-snap-align: center;
+    }
+  }
+
    .board .readmore-overlay {
      position: absolute;
      bottom: 20px;
