@@ -456,7 +456,7 @@
   }
 
   // Stacked cards for Dubai page mobile only
-  if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
+  {% comment %} if (window.innerWidth <= 768 && document.querySelector('.board--stack')) {
     const boardSection = document.querySelector('.board--stack');
     const cards = Array.from(document.querySelectorAll('.board--stack .card'));
     const progressIndicator = document.querySelector('.card-progress');
@@ -676,7 +676,7 @@
         }
       });
     });
-  }
+  } {% endcomment %}
 </script>
 
 {% schema %}
