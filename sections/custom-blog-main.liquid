@@ -39,7 +39,7 @@
               
                 <!-- Trigger -->
                 <div class="review-avatar">
-                  {% if section.settings.reviewer_image %}
+                  {% if author.photo %}
                     <img src="{{ author.photo | image_url: width: 96 }}" alt="{{ author.name }}">
                   {% endif %}
                 </div>
@@ -68,7 +68,7 @@
                     </button>
                   
                     <div class="review-popup__image">
-                      {% if section.settings.reviewer_image %}
+                      {% if author.photo %}
                         <img src="{{ author.photo | image_url: width: 96 }}" alt="{{ author.name }}">
                       {% else %}
                         <div class="image-placeholder"></div>
