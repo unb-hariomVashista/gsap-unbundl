@@ -69,7 +69,11 @@
                   
                     <div class="review-popup__image">
                       {% if author.photo %}
-                        <img src="{{ author.photo | image_url: width: 96 }}" alt="{{ author.name }}">
+                        <img
+                          src="{{ author.photo | image_url: width: 600 }}"
+                          alt="{{ author.name }}"
+                          loading="eager"
+                        >
                       {% else %}
                         <div class="image-placeholder"></div>
                       {% endif %}
