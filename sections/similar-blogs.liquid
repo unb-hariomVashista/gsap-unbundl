@@ -40,7 +40,7 @@
                     </span>
                     <span class="dot">|</span>
                     <span>
-                      {{ related_article.content | strip_html | size | divided_by: 200 | plus: 1 }} min read
+                      {{ article.content | strip_html | size | plus: 999 | divided_by: 1000 }} min read
                     </span>
                   </div>
                 </div>
