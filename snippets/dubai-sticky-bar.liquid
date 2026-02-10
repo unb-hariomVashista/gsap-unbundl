@@ -98,7 +98,9 @@ document.addEventListener("DOMContentLoaded", function () {
           if (entry.isIntersecting) {
             stickyBar.classList.add("show");
             hasShown = true;
-          } 
+          } else if (entry.intersectionRatio === 0) {
+            stickyBar.classList.remove("show");
+          }
         });
       },
       {
