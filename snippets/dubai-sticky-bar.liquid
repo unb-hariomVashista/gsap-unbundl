@@ -95,8 +95,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach(entry => {
+          console.log(entry)
           if (entry.isIntersecting) {
-            console.log(entry)
             stickyBar.classList.add("show");
             hasShown = true;
           } else if (entry.intersectionRatio === 0) {
