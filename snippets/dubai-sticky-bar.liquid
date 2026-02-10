@@ -96,9 +96,11 @@ document.addEventListener("DOMContentLoaded", function () {
       (entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
+            console.log(entry)
             stickyBar.classList.add("show");
             hasShown = true;
           } else if (entry.intersectionRatio === 0) {
+            
             stickyBar.classList.remove("show");
           }
         });
