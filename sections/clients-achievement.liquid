@@ -37,6 +37,14 @@
     margin-top: 0;
     margin-bottom: 7rem;
   }
+
+  .clients-subtitle {
+    text-align: center;
+    font-size: 18px;
+    color: #666;
+    margin-top: -40px;
+    margin-bottom: 40px;
+  }
   .clients-achievement .countdown-container h3 {
     color: #16161A;
     position: relative;
@@ -152,6 +160,11 @@
 <div class="clients-achievement-container">
   <div class="clients-achievement page-width">
     <h2 class="mulish-regular">{{ section.settings.title }}</h2>
+
+    {% if section.settings.subtitle != blank %}
+      <p class="clients-subtitle">{{ section.settings.subtitle }}</p>
+    {% endif %}
+
     <div class="countdown-container">
       <div class="countdown" id="counter-container">
         <div class="counter" id="part1">
@@ -257,6 +270,11 @@
       "id": "title",
       "label": "Title",
       "default": "We take pride in helping our clients achieve real-world results."
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
     },
      {
       "type": "text",
