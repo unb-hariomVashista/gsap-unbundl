@@ -257,9 +257,14 @@
     }
   }
 
-  .vertical-inner:has(.highlight:only-child) {
-    animation: none !important;
-  } 
+  .vertical-inner .highlight:only-child {
+  animation: none;
+}
+
+.vertical-inner:has(.highlight:only-child) {
+  animation: none;
+}
+ 
 
 </style>
 
