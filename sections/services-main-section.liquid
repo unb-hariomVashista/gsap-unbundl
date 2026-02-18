@@ -282,7 +282,7 @@
     <div class="head">
       <p class="left_heading">{{ section.settings.left_heading }}</p>
       <div class="vertical-scroll">
-        <div class="vertical-inner multiple">
+        <div class="vertical-inner {% if section.settings.highlight_2 != blank %}multiple{% endif %} ">
           <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
           <span class="highlight {{ section.settings.highlight_2_color }}">{{ section.settings.highlight_2 }}</span>
           <span class="highlight {{ section.settings.highlight_3_color }}">{{ section.settings.highlight_3 }}</span>
