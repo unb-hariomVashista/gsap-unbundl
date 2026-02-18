@@ -124,12 +124,67 @@
         "padding_top": 60,
         "padding_bottom": 60
       }
+    },
+    "new_service_approach_7ETkbp": {
+      "type": "new-service-approach",
+      "blocks": {
+        "card_8pMc8k": {
+          "type": "card",
+          "settings": {
+            "title": "Application Stage",
+            "description": "<p>The process commences with the submission of applications, followed by an initial screening and a telephonic interview to evaluate eligibility and communication skills.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        },
+        "card_w3WtkV": {
+          "type": "card",
+          "settings": {
+            "title": "Role-Related Assessment",
+            "description": "<p>Shortlisted candidates undertake an assessment designed to measure their technical expertise, functional knowledge, and alignment with the role’s requirements.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        },
+        "card_aLKj8X": {
+          "type": "card",
+          "settings": {
+            "title": "Interview Stage",
+            "description": "<p>This stage involves two rounds of interviews, complemented by an aptitude test, aimed at assessing analytical ability, problem-solving skills, and overall suitability for the position.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        },
+        "card_En9LFK": {
+          "type": "card",
+          "settings": {
+            "title": "Offer Initiation",
+            "description": "<p>Candidates who complete all preceding stages progress to the final phase, where a formal offer of employment is extended along with details of terms and conditions.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_8pMc8k",
+        "card_w3WtkV",
+        "card_aLKj8X",
+        "card_En9LFK"
+      ],
+      "name": "New service approach",
+      "settings": {
+        "heading": "Our Approach to Amazon Ads Management",
+        "subheading": "",
+        "margin_top": 80,
+        "desktop_layout": "grid"
+      }
     }
   },
   "order": [
     "main",
     "services_main_section_BY4akw",
     "number_speak_section_dev_DUrBah",
-    "our_service_accordion_n3jCiD"
+    "our_service_accordion_n3jCiD",
+    "new_service_approach_7ETkbp"
   ]
 }
