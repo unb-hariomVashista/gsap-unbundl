@@ -27,7 +27,7 @@
   .clients-achievement .count-value.animate {
     animation: moveUp 0.3s ease;
   }
-  .clients-achievement h2.mulish-regular {
+  .clients-achievement h2.mulish-extraBold {
     font-size: 4rem;
     line-height: 4.8rem;
     color: #16161A;
@@ -47,6 +47,7 @@
     line-height: 32px;
     font-weight: 400;
     letter-spacing: 0.02em;
+    opacity: 0.9;
   }
   .clients-achievement .countdown-container h3 {
     color: #16161A;
@@ -117,7 +118,7 @@
     }
   }
   @media (max-width: 749px) {
-  .clients-achievement h2.mulish-regular {
+  .clients-achievement h2.mulish-extraBold {
     font-size: 2.8rem;
     line-height: 3.4rem;
     text-align: center;
@@ -162,7 +163,7 @@
 </style>
 <div class="clients-achievement-container">
   <div class="clients-achievement page-width">
-    <h2 class="mulish-regular">{{ section.settings.title }}</h2>
+    <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
 
     {% if section.settings.subtitle != blank %}
       <p class="clients-subtitle">{{ section.settings.subtitle }}</p>
