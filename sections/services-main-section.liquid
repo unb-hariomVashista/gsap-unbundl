@@ -68,9 +68,18 @@
     max-height: 50px;
   }
 
-  .hero-content .head .vertical-scroll .vertical-inner {
+  {% comment %} .hero-content .head .vertical-scroll .vertical-inner {
     display: flex;
     flex-direction: column;
+    animation: scrollVertically 10s linear infinite;
+  } {% endcomment %}
+
+  .vertical-inner {
+    display: flex;
+    flex-direction: column;
+  } 
+
+  .vertical-inner.multiple {
     animation: scrollVertically 10s linear infinite;
   }
 
@@ -257,6 +266,9 @@
     }
   }
 
+  .vertical-inner:has(.highlight:only-child) {
+    animation: none !important;
+  }
 </style>
 
 <section class="hero-section">
@@ -270,7 +282,7 @@
     <div class="head">
       <p class="left_heading">{{ section.settings.left_heading }}</p>
       <div class="vertical-scroll">
-        <div class="vertical-inner">
+        <div class="vertical-inner multiple">
           <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
           <span class="highlight {{ section.settings.highlight_2_color }}">{{ section.settings.highlight_2 }}</span>
           <span class="highlight {{ section.settings.highlight_3_color }}">{{ section.settings.highlight_3 }}</span>
