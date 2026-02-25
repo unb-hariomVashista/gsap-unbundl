@@ -144,6 +144,15 @@
       "brands-listing": {
         "type": "brands-listing",
         "blocks": {
+          "card_c3aAhk": {
+            "type": "card",
+            "settings": {
+              "link": "https://www.draayushiclinic.com/",
+              "img": "shopify://shop_images/draayusclinic.webp",
+              "title": "Dr. Aayushi Clinic",
+              "img-alt-text": ""
+            }
+          },
           "card_pQPN9K": {
             "type": "card",
             "settings": {
@@ -1075,6 +1084,7 @@
           }
         },
         "block_order": [
+          "card_c3aAhk",
           "card_pQPN9K",
           "card_aTLQcL",
           "card_3t3ntY",
