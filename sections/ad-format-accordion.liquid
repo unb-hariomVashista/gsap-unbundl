@@ -191,27 +191,36 @@
 
 
 <script>
-document.querySelectorAll('.accordion-header').forEach(button => {
-  button.addEventListener('click', () => {
-    const item = button.parentElement;
-    item.classList.toggle('active');
+document.addEventListener('DOMContentLoaded', function () {
+  const accordions = document.querySelectorAll('.ad-format-accordion-item');
+
+  accordions.forEach((item) => {
+    const title = item.querySelector('.ad-format-accordion-title');
+
+    title.addEventListener('click', function () {
+      const isActive = item.classList.contains('active');
+
+      accordions.forEach((acc) => {
+        acc.classList.remove('active');
+      });
+
+      if (!isActive) {
+        item.classList.add('active');
+      }
+    });
   });
 });
 </script>
 
+
 {% schema %}
 {
-  "name": "Ad Format Accordion",
+  "name": "Ad Format Section",
   "settings": [
     {
       "type": "text",
-      "id": "title",
+      "id": "main_title",
       "label": "Main Title"
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Blur Text (Description)"
     },
     {
       "type": "image_picker",
@@ -221,38 +230,40 @@ document.querySelectorAll('.accordion-header').forEach(button => {
   ],
   "blocks": [
     {
-      "type": "group_title",
-      "name": "Blue Group Title",
+      "type": "ad_group",
+      "name": "Ad Group Block",
       "settings": [
         {
           "type": "text",
-          "id": "group_title",
-          "label": "Blue Title",
-          "default": "In-App Brand Solutions"
-        }
-      ]
-    },
-    {
-      "type": "accordion_item",
-      "name": "Accordion Item",
-      "settings": [
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title",
-          "default": "Accordion Title"
+          "id": "blue_title",
+          "label": "Blue Title"
         },
         {
-          "type": "richtext",
-          "id": "content",
-          "label": "Content"
+          "type": "text",
+          "id": "accordion_title",
+          "label": "Accordion Title"
+        },
+        {
+          "type": "textarea",
+          "id": "accordion_desc",
+          "label": "Accordion Description"
+        },
+        {
+          "type": "text",
+          "id": "read_more_text",
+          "label": "Read More Text"
+        },
+        {
+          "type": "url",
+          "id": "read_more_link",
+          "label": "Read More Link"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Ad Format Accordion"
+      "name": "Ad Format Section"
     }
   ]
 }
