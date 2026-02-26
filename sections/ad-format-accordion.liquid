@@ -3,26 +3,15 @@
   padding: 80px 0;
 }
 
-.ad-format-header {
+.ad-format-main-title {
+  font-size: 40px;
+  line-height: 40px;
   margin-bottom: 60px;
-}
-
-.ad-format-title {
-  font-size: 36px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.ad-format-description {
-  margin-top: 12px;
-  color: #666;
-  max-width: 700px;
 }
 
 .ad-format-wrapper {
   display: flex;
   gap: 40px;
-  align-items: flex-start;
 }
 
 .ad-format-left {
@@ -35,65 +24,96 @@
 
 .ad-format-right img {
   width: 100%;
+  display: block;
   border-radius: 12px;
-  display: block;
 }
 
-/* Subtitle Blue */
-.ad-format-subtitle {
-  color: #2a5cff;
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-
-/* Accordion */
-.accordion-item {
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.accordion-header {
-  width: 100%;
-  background: none;
-  border: none;
-  padding: 18px 0;
-  font-size: 18px;
-  display: flex;
-  justify-content: space-between;
-  cursor: pointer;
-}
-
-.accordion-content {
-  display: none;
-  padding-bottom: 16px;
-  color: #555;
-}
-
-.accordion-item.active .accordion-content {
-  display: block;
-}
-
-.accordion-item.active .accordion-icon {
-  transform: rotate(45deg);
-}
-
-/* Placeholder */
-.image-placeholder {
+.ad-format-placeholder {
   background: #f4f4f4;
   height: 400px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #888;
-  border-radius: 12px;
 }
 
-/* Responsive */
-@media screen and (max-width: 768px) {
+/* BLUE TITLE */
+.ad-format-blue-title {
+  font-size: 16px;
+  color: #1732B5;
+  margin: 0 0 20px 0;
+}
+
+/* GROUP SPACING */
+.ad-format-group {
+  margin-bottom: 40px;
+}
+
+/* ACCORDION ITEM */
+.ad-format-accordion-item {
+  border-bottom: 1px solid #ccc;
+}
+
+/* HEADER */
+.ad-format-accordion-title {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  cursor: pointer;
+  padding: 28px 0;
+}
+
+.ad-format-toggle::before {
+  content: '+';
+  font-size: 32px;
+  line-height: 1;
+}
+
+.ad-format-accordion-item.active .ad-format-toggle::before {
+  content: '-';
+}
+
+/* ACCORDION TITLE */
+.ad-format-accordion-title h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* CONTENT */
+.ad-format-accordion-content {
+  display: none;
+}
+
+.ad-format-accordion-item.active .ad-format-accordion-content {
+  display: block;
+  padding-top: 12px;
+}
+
+/* DESCRIPTION */
+.ad-format-desc {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 300;
+  margin: 0 0 12px 0;
+}
+
+/* READ MORE */
+.ad-format-readmore {
+  color: #1732B5;
+  font-size: 16px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
   .ad-format-wrapper {
     flex-direction: column;
   }
 
-  .ad-format-header {
+  .ad-format-main-title {
+    font-size: 32px;
     margin-bottom: 40px;
   }
 }
@@ -102,69 +122,73 @@
 <section class="ad-format-section">
   <div class="page-width">
 
-    <!-- Top Heading -->
-    <div class="ad-format-header">
-      {% if section.settings.title != blank %}
-        <h2 class="ad-format-title">
-          {{ section.settings.title }}
-        </h2>
-      {% endif %}
+    {% if section.settings.main_title != blank %}
+      <h2 class="ad-format-main-title mulish-extraBold">
+        {{ section.settings.main_title }}
+      </h2>
+    {% endif %}
 
-      {% if section.settings.description != blank %}
-        <div class="ad-format-description">
-          {{ section.settings.description }}
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- Main Layout -->
     <div class="ad-format-wrapper">
 
-      <!-- Left Side -->
+      <!-- LEFT SIDE -->
       <div class="ad-format-left">
 
-        {% if section.settings.subtitle != blank %}
-          <h4 class="ad-format-subtitle">
-            {{ section.settings.subtitle }}
-          </h4>
-        {% endif %}
+        {% for block in section.blocks %}
+          <div class="ad-format-group" {{ block.shopify_attributes }}>
 
-        <div class="ad-accordion">
-          {% for block in section.blocks %}
-            <div class="accordion-item" {{ block.shopify_attributes }}>
-              <button class="accordion-header">
-                <span>{{ block.settings.heading }}</span>
-                <span class="accordion-icon">+</span>
-              </button>
+            {% if block.settings.blue_title != blank %}
+              <h4 class="ad-format-blue-title">
+                {{ block.settings.blue_title }}
+              </h4>
+            {% endif %}
 
-              <div class="accordion-content">
-                {{ block.settings.content }}
+            <div class="ad-format-accordion acc-item-{{ section.id }}">
+
+              <div class="ad-format-accordion-item">
+                <div class="ad-format-accordion-title">
+                  <span class="ad-format-toggle"></span>
+
+                  <h3 class="mulish-semibold">
+                    {{ block.settings.accordion_title }}
+                  </h3>
+                </div>
+
+                <div class="ad-format-accordion-content">
+                  <p class="ad-format-desc">
+                    {{ block.settings.accordion_desc }}
+                  </p>
+
+                  {% if block.settings.read_more_text != blank %}
+                    <a href="{{ block.settings.read_more_link }}"
+                       class="ad-format-readmore">
+                      {{ block.settings.read_more_text }}
+                    </a>
+                  {% endif %}
+                </div>
+
               </div>
+
             </div>
-          {% endfor %}
-        </div>
+          </div>
+        {% endfor %}
 
       </div>
 
-      <!-- Right Side -->
+      <!-- RIGHT SIDE IMAGE -->
       <div class="ad-format-right">
         {% if section.settings.image != blank %}
-          <img 
-            src="{{ section.settings.image | image_url: width: 800 }}" 
-            alt="Section Image"
-            loading="lazy"
-          >
+          <img src="{{ section.settings.image | image_url: width: 900 }}" alt="">
         {% else %}
-          <div class="image-placeholder">
-            Add Image
+          <div class="ad-format-placeholder">
+            Image Placeholder
           </div>
         {% endif %}
       </div>
 
     </div>
-
   </div>
 </section>
+
 
 <script>
 document.querySelectorAll('.accordion-header').forEach(button => {
