@@ -162,30 +162,55 @@
     "ad_format_accordion_gEGDp3": {
       "type": "ad-format-accordion",
       "blocks": {
-        "ad_group_U3cVLf": {
-          "type": "ad_group",
+        "group_title_n9Mcth": {
+          "type": "group_title",
           "settings": {
-            "blue_title": "In-App Brand Solutions",
+            "group_title": "In-App Brand Solutions"
+          }
+        },
+        "accordion_item_CaRpQP": {
+          "type": "accordion_item",
+          "settings": {
             "accordion_title": "Gamification Ads",
             "accordion_desc": "Interactive ad formats that drive engagement and conversions within Zepto by encouraging users to participate, not just view.",
-            "read_more_text": "",
+            "read_more_text": "Read more",
             "read_more_link": ""
           }
         },
-        "ad_group_cMeEdN": {
-          "type": "ad_group",
+        "accordion_item_Ak8piX": {
+          "type": "accordion_item",
           "settings": {
-            "blue_title": "",
-            "accordion_title": "",
+            "accordion_title": "Gamification Ads",
             "accordion_desc": "",
-            "read_more_text": "",
+            "read_more_text": "Read more",
+            "read_more_link": ""
+          }
+        },
+        "accordion_item_XXzBGq": {
+          "type": "accordion_item",
+          "settings": {
+            "accordion_title": "Gamification Ads",
+            "accordion_desc": "",
+            "read_more_text": "Read more",
+            "read_more_link": ""
+          }
+        },
+        "accordion_item_zkTkqA": {
+          "type": "accordion_item",
+          "settings": {
+            "accordion_title": "Gamification Ads",
+            "accordion_desc": "",
+            "read_more_text": "Read more",
             "read_more_link": ""
           }
         }
       },
       "block_order": [
-        "ad_group_U3cVLf",
-        "ad_group_cMeEdN"
+        "group_title_n9Mcth",
+        "accordion_item_CaRpQP",
+        "accordion_item_Ak8piX",
+        "accordion_item_XXzBGq",
+        "accordion_item_zkTkqA"
       ],
       "name": "Ad Format Accordion",
       "settings": {
