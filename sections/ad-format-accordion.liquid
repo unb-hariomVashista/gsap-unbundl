@@ -40,7 +40,7 @@
 .ad-format-blue-title {
   font-size: 16px;
   color: #1732B5;
-  margin: 0 0 20px 0;
+  margin: 40px 0 20px 0;
 }
 
 /* GROUP SPACING */
@@ -134,44 +134,42 @@
       <div class="ad-format-left">
 
         {% for block in section.blocks %}
-          <div class="ad-format-group" {{ block.shopify_attributes }}>
-
-            {% if block.settings.blue_title != blank %}
+      
+          {% if block.type == 'group_title' %}
+            <div class="ad-format-group">
               <h4 class="ad-format-blue-title">
-                {{ block.settings.blue_title }}
+                {{ block.settings.group_title }}
               </h4>
-            {% endif %}
-
-            <div class="ad-format-accordion acc-item-{{ section.id }}">
-
-              <div class="ad-format-accordion-item">
-                <div class="ad-format-accordion-title">
-                  <span class="ad-format-toggle"></span>
-
-                  <h3 class="mulish-semibold">
-                    {{ block.settings.accordion_title }}
-                  </h3>
-                </div>
-
-                <div class="ad-format-accordion-content">
-                  <p class="ad-format-desc">
-                    {{ block.settings.accordion_desc }}
-                  </p>
-
-                  {% if block.settings.read_more_text != blank %}
-                    <a href="{{ block.settings.read_more_link }}"
-                       class="ad-format-readmore">
-                      {{ block.settings.read_more_text }}
-                    </a>
-                  {% endif %}
-                </div>
-
-              </div>
-
             </div>
-          </div>
+          {% endif %}
+      
+          {% if block.type == 'accordion_item' %}
+            <div class="ad-format-accordion-item acc-item-{{ section.id }}" {{ block.shopify_attributes }}>
+              
+              <div class="ad-format-accordion-title">
+                <span class="ad-format-toggle"></span>
+                <h3 class="mulish-semibold">
+                  {{ block.settings.accordion_title }}
+                </h3>
+              </div>
+      
+              <div class="ad-format-accordion-content">
+                <p class="ad-format-desc">
+                  {{ block.settings.accordion_desc }}
+                </p>
+      
+                {% if block.settings.read_more_text != blank %}
+                  <a href="{{ block.settings.read_more_link }}" class="ad-format-readmore">
+                    {{ block.settings.read_more_text }}
+                  </a>
+                {% endif %}
+              </div>
+      
+            </div>
+          {% endif %}
+      
         {% endfor %}
-
+      
       </div>
 
       <!-- RIGHT SIDE IMAGE -->
