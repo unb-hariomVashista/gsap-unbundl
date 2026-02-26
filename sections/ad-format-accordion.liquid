@@ -158,26 +158,32 @@
           {% elsif block.type == 'accordion_item' %}
       
             <div class="ad-format-accordion-item acc-item-{{ section.id }}" {{ block.shopify_attributes }}>
-              
-              <div class="ad-format-accordion-title">
-                <span class="ad-format-toggle"></span>
-                <h3 class="mulish-semibold">
-                  {{ block.settings.accordion_title }}
-                </h3>
-              </div>
+              <div class="ad-format-accordion-row">
+                <div class="ad-format-icon">
+                  <span class="ad-format-toggle"></span>
+                </div>
             
-              <div class="ad-format-accordion-content">
-                <p class="ad-format-desc">
-                  {{ block.settings.accordion_desc }}
-                </p>
+                <div class="ad-format-content">
+                
+                  <div class="ad-format-accordion-title">
+                    <h3 class="mulish-semibold">
+                      {{ block.settings.accordion_title }}
+                    </h3>
+                  </div>
               
-                {% if block.settings.read_more_text != blank %}
-                  <a href="{{ block.settings.read_more_link }}" class="ad-format-readmore">
-                    {{ block.settings.read_more_text }}
-                  </a>
-                {% endif %}
+                  <div class="ad-format-accordion-content">
+                    <p class="ad-format-desc">
+                      {{ block.settings.accordion_desc }}
+                    </p>
+                
+                    {% if block.settings.read_more_text != blank %}
+                      <a href="{{ block.settings.read_more_link }}" class="ad-format-readmore">
+                        {{ block.settings.read_more_text }}
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
               </div>
-      
             </div>
       
           {% endif %}
