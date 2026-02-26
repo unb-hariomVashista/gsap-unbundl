@@ -195,7 +195,10 @@
             {% assign group_open = true %}
       
           {% elsif block.type == 'accordion_item' %}
-      
+
+            {% assign first_group_found = false %}
+            {% assign first_accordion_rendered = false %}
+                    
             <div class="ad-format-accordion-item acc-item-{{ section.id }}" {{ block.shopify_attributes }}>
               <div class="ad-format-accordion-row">
                 <div class="ad-format-icon">
@@ -224,6 +227,18 @@
                 </div>
               </div>
             </div>
+        
+            {% if forloop.index == 2 %}
+              <div class="ad-format-mobile-image">
+                {% if section.settings.image != blank %}
+                  <img src="{{ section.settings.image | image_url: width: 900 }}" alt="">
+                {% else %}
+                  <div class="ad-format-placeholder">
+                    Image Placeholder
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
       
           {% endif %}
       
