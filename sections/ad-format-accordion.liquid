@@ -125,6 +125,32 @@
   line-height: 1.25;
 }
 
+/* DESKTOP IMAGE */
+.ad-format-desktop-image {
+  flex: 1;
+}
+
+@media (min-width: 769px) {
+  .ad-format-mobile-image {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .ad-format-wrapper {
+    flex-direction: column;
+  }
+
+  .ad-format-mobile-image {
+    margin: 20px 0 30px;
+  }
+
+  .ad-format-mobile-image img {
+    width: 100%;
+    display: block;
+  }
+}
 /* RESPONSIVE */
 @media (max-width: 768px) {
 
@@ -198,7 +224,7 @@
 
             {% assign first_group_found = false %}
             {% assign first_accordion_rendered = false %}
-                    
+
             <div class="ad-format-accordion-item acc-item-{{ section.id }}" {{ block.shopify_attributes }}>
               <div class="ad-format-accordion-row">
                 <div class="ad-format-icon">
@@ -250,8 +276,7 @@
       
       </div>
 
-      <!-- RIGHT SIDE IMAGE -->
-      <div class="ad-format-right">
+      <div class="ad-format-desktop-image">
         {% if section.settings.image != blank %}
           <img src="{{ section.settings.image | image_url: width: 900 }}" alt="">
         {% else %}
