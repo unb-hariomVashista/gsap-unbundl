@@ -67,8 +67,28 @@
   line-height: 1;
 }
 
-.ad-format-accordion-item.active .ad-format-toggle::before {
-  content: '-';
+/* WHOLE ROW */
+.ad-format-accordion-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px; /* THIS now controls spacing */
+  cursor: pointer;
+}
+
+/* ICON WRAPPER */
+.ad-format-icon {
+  padding-top: 4px; /* small alignment tweak */
+}
+
+.ad-format-toggle::before {
+  content: '+';
+  font-size: 32px;
+  line-height: 1;
+}
+
+
+.ad-format-content {
+  flex: 1;
 }
 
 .ad-format-accordion-title h3 {
@@ -80,12 +100,32 @@
 
 .ad-format-accordion-content {
   display: none;
+  padding-top: 12px;
 }
 
 .ad-format-accordion-item.active .ad-format-accordion-content {
   display: block;
-  padding-top: 12px;
 }
+
+.ad-format-accordion-item.active .ad-format-toggle::before {
+  content: '-';
+}
+
+{% comment %} .ad-format-accordion-title h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0;
+} {% endcomment %}
+
+{% comment %} .ad-format-accordion-content {
+  display: none;
+} {% endcomment %}
+
+{% comment %} .ad-format-accordion-item.active .ad-format-accordion-content {
+  display: block;
+  padding-top: 12px;
+} {% endcomment %}
 
 /* DESCRIPTION */
 .ad-format-desc {
