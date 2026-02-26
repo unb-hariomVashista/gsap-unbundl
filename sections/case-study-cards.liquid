@@ -324,10 +324,10 @@
           <span class="cco">Chief Clinical Officer</span>
         </div> {% endcomment %}
         <div class="overlay-info">
-          {% if page.handle == 'shopify-plus-agency-dubai' %}
+          {% if section.settings.show_full_description %}
             {{ block.settings.content }}
           {% else %}
-            {{ block.settings.content | truncate: 150 }}
+            {{ block.settings.content | strip_html | truncatewords: 30 }}
           {% endif %}
         </div>
         <button class="close-overlay" onclick="closeOverlay(this)">×</button>
