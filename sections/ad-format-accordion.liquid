@@ -294,29 +294,31 @@ document.addEventListener('DOMContentLoaded', function () {
   const accordions = document.querySelectorAll('.ad-format-accordion-item');
   const images = document.querySelectorAll('.accordion-image');
 
-  function activateAccordion(index) {
-
-    accordions.forEach(acc => acc.classList.remove('active'));
-    images.forEach(img => img.classList.remove('active'));
-
-    const activeAcc = document.querySelector('.ad-format-accordion-item[data-index="' + index + '"]');
-    const activeImg = document.querySelector('.accordion-image[data-index="' + index + '"]');
-
-    if (activeAcc) activeAcc.classList.add('active');
-    if (activeImg) activeImg.classList.add('active');
-  }
-
   accordions.forEach((item) => {
-    item.addEventListener('click', function () {
-      const index = item.getAttribute('data-index');
-      activateAccordion(index);
-    });
-  });
 
-  // Open first by default
-  if (accordions.length > 0) {
-    activateAccordion(accordions[0].getAttribute('data-index'));
-  }
+    item.addEventListener('click', function () {
+
+      const isActive = item.classList.contains('active');
+      const index = item.getAttribute('data-index');
+
+      // Close all
+      accordions.forEach(acc => acc.classList.remove('active'));
+      images.forEach(img => img.classList.remove('active'));
+
+      // If it was NOT active → open it
+      if (!isActive) {
+        item.classList.add('active');
+
+        const activeImg = document.querySelector(
+          '.accordion-image[data-index="' + index + '"]'
+        );
+
+        if (activeImg) activeImg.classList.add('active');
+      }
+
+    });
+
+  });
 
 });
 </script>
