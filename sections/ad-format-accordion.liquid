@@ -7,7 +7,7 @@
   font-size: 40px;
   line-height: 40px;
   margin-bottom: 60px;
-  margin-top: 0px;
+  margin-top: 0;
 }
 
 .ad-format-wrapper {
@@ -19,70 +19,42 @@
   flex: 1;
 }
 
-.ad-format-placeholder {
-  background: #f4f4f4;
-  height: 400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.ad-format-group {
+  margin-bottom: 40px;
 }
 
 .ad-format-blue-title {
   font-size: 20px;
   color: #2146FF;
-  margin: 0;
-}
-
-.ad-format-group {
-  margin-bottom: 40px;
+  margin: 0 0 20px 0;
 }
 
 .ad-format-accordion-item {
   border-bottom: 1px solid #ccc;
+  padding: 24px 0;
 }
 
-.ad-format-accordion-item {
-  padding: 28px 0;
-}
-
-.ad-format-accordion-title {
+.ad-format-accordion-row {
   display: flex;
-  align-items: center;
-  gap: 32px;
+  gap: 24px;
   cursor: pointer;
 }
 
 .ad-format-toggle::before {
   content: '+';
-  font-size: 32px;
-  line-height: 1;
+  font-size: 28px;
 }
 
-.ad-format-accordion-row {
-  display: flex;
-  gap: 32px;
-  cursor: pointer;
-  align-items: center;
-}
-
-.ad-format-icon {
-  align-self: flex-start;
+.ad-format-accordion-item.active .ad-format-toggle::before {
+  content: '-';
 }
 
 .ad-format-content {
   flex: 1;
 }
 
-.ad-format-accordion-title {
-  display: flex;
-  align-items: center;
-  min-height: 32px;
-}
-
 .ad-format-accordion-title h3 {
   font-size: 24px;
-  line-height: 1.25;
-  font-weight: 600;
   margin: 0;
 }
 
@@ -95,46 +67,48 @@
   display: block;
 }
 
-.ad-format-accordion-item.active .ad-format-toggle::before {
-  content: '-';
-}
-
 .ad-format-desc {
-  font-size: 20px;
-  color: #242424;
-  line-height: 1.4;
-  font-weight: 300;
-  margin: 0 0 12px 0;
+  font-size: 18px;
+  margin-bottom: 12px;
 }
 
 .ad-format-readmore {
   color: #2146FF;
-  font-size: 20px;
-  text-decoration: none;
-  display: inline-block;
   font-weight: 600;
-  line-height: 1.25;
+  text-decoration: none;
 }
 
-/* DESKTOP IMAGE */
 .ad-format-desktop-image {
   flex: 1;
+  position: relative;
 }
 
-@media (min-width: 769px) {
-  .ad-format-mobile-image {
-    display: none;
-  }
+.ad-format-desktop-image img {
+  width: 100%;
+  display: block;
 }
 
+.accordion-image {
+  display: none;
+}
+
+.accordion-image.active {
+  display: block;
+}
+
+/* MOBILE */
 @media (max-width: 768px) {
 
   .ad-format-wrapper {
     flex-direction: column;
   }
 
+  .ad-format-desktop-image {
+    display: none;
+  }
+
   .ad-format-mobile-image {
-    margin: 20px 0 0;
+    margin-top: 15px;
   }
 
   .ad-format-mobile-image img {
@@ -142,43 +116,13 @@
     display: block;
   }
 
-  .ad-format-desktop-image {
-    display: none;
-  }
-}
-/* RESPONSIVE */
-@media (max-width: 768px) {
-
-  .ad-format-section {
-    padding: 30px 0;
-  }
-  .ad-format-wrapper {
-    flex-direction: column;
-  }
-
   .ad-format-main-title {
     font-size: 32px;
     margin-bottom: 40px;
   }
 
-  .ad-format-blue-title {
-    font-size: 16px;
-  }
-
   .ad-format-accordion-title h3 {
     font-size: 20px;
-  }
-
-  .ad-format-accordion-item {
-    padding: 20px 0;
-  }
-
-  .ad-format-desc {
-    font-size: 16px;
-  }
-
-  .ad-format-readmore {
-    font-size: 18px;
   }
 
 }
@@ -188,7 +132,7 @@
   <div class="page-width">
 
     {% if section.settings.main_title != blank %}
-      <h2 class="ad-format-main-title mulish-extraBold">
+      <h2 class="ad-format-main-title">
         {{ section.settings.main_title }}
       </h2>
     {% endif %}
@@ -198,116 +142,109 @@
       <!-- LEFT SIDE -->
       <div class="ad-format-left">
 
-        {% assign group_open = false %}
-      
         {% for block in section.blocks %}
-      
+          
           {% if block.type == 'group_title' %}
-      
-            {% if group_open %}
-              </div> <!-- close previous group -->
-            {% endif %}
-      
             <div class="ad-format-group">
-              <h4 class="ad-format-blue-title mulish-bold">
+              <h4 class="ad-format-blue-title">
                 {{ block.settings.group_title }}
               </h4>
-      
-            {% assign group_open = true %}
-      
-          {% elsif block.type == 'accordion_item' %}
+            </div>
+          {% endif %}
 
-            {% assign first_group_found = false %}
-            {% assign first_accordion_rendered = false %}
+          {% if block.type == 'accordion_item' %}
+            <div 
+              class="ad-format-accordion-item" 
+              data-index="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >
 
-            <div class="ad-format-accordion-item acc-item-{{ section.id }}" {{ block.shopify_attributes }}>
               <div class="ad-format-accordion-row">
-                <div class="ad-format-icon">
+                <div>
                   <span class="ad-format-toggle"></span>
                 </div>
-            
+
                 <div class="ad-format-content">
-                
                   <div class="ad-format-accordion-title">
-                    <h3 class="mulish-semibold">
-                      {{ block.settings.accordion_title }}
-                    </h3>
+                    <h3>{{ block.settings.accordion_title }}</h3>
                   </div>
-              
+
                   <div class="ad-format-accordion-content">
                     <p class="ad-format-desc">
                       {{ block.settings.accordion_desc }}
                     </p>
-                
+
                     {% if block.settings.read_more_text != blank %}
                       <a href="{{ block.settings.read_more_link }}" class="ad-format-readmore">
                         {{ block.settings.read_more_text }}
                       </a>
                     {% endif %}
+
+                    <!-- MOBILE IMAGE -->
+                    {% if block.settings.accordion_image != blank %}
+                      <div class="ad-format-mobile-image">
+                        <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
+                      </div>
+                    {% endif %}
+
                   </div>
                 </div>
               </div>
 
-              {% if forloop.index == 2 %}
-                <div class="ad-format-mobile-image">
-                  {% if section.settings.image != blank %}
-                    <img src="{{ section.settings.image | image_url: width: 900 }}" alt="">
-                  {% else %}
-                    <div class="ad-format-placeholder">
-                      Image Placeholder
-                    </div>
-                  {% endif %}
-                </div>
-              {% endif %}
             </div>
-      
           {% endif %}
-      
+
         {% endfor %}
-      
-        {% if group_open %}
-          </div>
-        {% endif %}
-      
+
       </div>
 
+      <!-- RIGHT SIDE DESKTOP IMAGES -->
       <div class="ad-format-desktop-image">
-        {% if section.settings.image != blank %}
-          <img src="{{ section.settings.image | image_url: width: 900 }}" alt="">
-        {% else %}
-          <div class="ad-format-placeholder">
-            Image Placeholder
-          </div>
-        {% endif %}
+        {% for block in section.blocks %}
+          {% if block.type == 'accordion_item' and block.settings.accordion_image != blank %}
+            <div class="accordion-image" data-index="{{ forloop.index0 }}">
+              <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
+            </div>
+          {% endif %}
+        {% endfor %}
       </div>
 
     </div>
   </div>
 </section>
 
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
   const accordions = document.querySelectorAll('.ad-format-accordion-item');
+  const images = document.querySelectorAll('.accordion-image');
+
+  function activateAccordion(index) {
+
+    accordions.forEach(acc => acc.classList.remove('active'));
+    images.forEach(img => img.classList.remove('active'));
+
+    const activeAcc = document.querySelector('.ad-format-accordion-item[data-index="' + index + '"]');
+    const activeImg = document.querySelector('.accordion-image[data-index="' + index + '"]');
+
+    if (activeAcc) activeAcc.classList.add('active');
+    if (activeImg) activeImg.classList.add('active');
+  }
 
   accordions.forEach((item) => {
-    const title = item.querySelector('.ad-format-accordion-title');
-
-    title.addEventListener('click', function () {
-      const isActive = item.classList.contains('active');
-
-      accordions.forEach((acc) => {
-        acc.classList.remove('active');
-      });
-
-      if (!isActive) {
-        item.classList.add('active');
-      }
+    item.addEventListener('click', function () {
+      const index = item.getAttribute('data-index');
+      activateAccordion(index);
     });
   });
+
+  // Open first accordion by default
+  if (accordions.length > 0) {
+    activateAccordion(accordions[0].getAttribute('data-index'));
+  }
+
 });
 </script>
-
 
 {% schema %}
 {
@@ -317,11 +254,6 @@ document.addEventListener('DOMContentLoaded', function () {
       "type": "text",
       "id": "main_title",
       "label": "Main Title"
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Right Side Image"
     }
   ],
   "blocks": [
@@ -332,8 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {
           "type": "text",
           "id": "group_title",
-          "label": "Blue Title",
-          "default": "In-App Brand Solutions"
+          "label": "Group Title"
         }
       ]
     },
@@ -344,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {
           "type": "text",
           "id": "accordion_title",
-          "label": "Accordion Title",
+          "label": "Accordion Title"
         },
         {
           "type": "textarea",
@@ -354,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {
           "type": "text",
           "id": "read_more_text",
-          "label": "Read More Text",
+          "label": "Read More Text"
         },
         {
           "type": "url",
