@@ -232,15 +232,14 @@
                         {{ block.settings.read_more_text }}
                       </a>
                     {% endif %}
-
-                    <!-- MOBILE IMAGE OUTSIDE TEXT -->
-                    {% if block.settings.accordion_image != blank %}
-                      <div class="ad-format-mobile-image">
-                        <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
-                      </div>
-                    {% endif %}
-
                   </div>
+                  
+                  <!-- MOBILE IMAGE OUTSIDE TEXT -->
+                  {% if block.settings.accordion_image != blank %}
+                    <div class="ad-format-mobile-image">
+                      <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
+                    </div>
+                  {% endif %}
 
                 </div>
               </div>
