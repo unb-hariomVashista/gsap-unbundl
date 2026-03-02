@@ -200,23 +200,31 @@
       <!-- LEFT SIDE -->
       <div class="ad-format-left">
 
+        {% assign group_open = false %}
+            
         {% for block in section.blocks %}
-
+        
           {% if block.type == 'group_title' %}
+          
+            {% if group_open %}
+              </div> <!-- close previous group -->
+            {% endif %}
+          
             <div class="ad-format-group">
               <h4 class="ad-format-blue-title mulish-bold">
                 {{ block.settings.group_title }}
               </h4>
-            </div>
-          {% endif %}
-
-          {% if block.type == 'accordion_item' %}
+            
+            {% assign group_open = true %}
+            
+          {% elsif block.type == 'accordion_item' %}
+          
             <div 
               class="ad-format-accordion-item"
               data-index="{{ forloop.index0 }}"
               {{ block.shopify_attributes }}
             >
-            
+             
               <div class="ad-format-accordion-row">
                 <div class="ad-format-icon">
                   <span class="ad-format-toggle"></span>
@@ -245,7 +253,7 @@
                 </div>
               </div>
             
-              <!-- MOBILE IMAGE COMPLETELY OUTSIDE ROW -->
+              <!-- MOBILE IMAGE -->
               {% if block.settings.accordion_image != blank %}
                 <div class="ad-format-mobile-image">
                   <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
@@ -253,10 +261,15 @@
               {% endif %}
             
             </div>
+          
           {% endif %}
-
+        
         {% endfor %}
-
+      
+        {% if group_open %}
+          </div> <!-- close last group -->
+        {% endif %}
+    
       </div>
 
       <!-- RIGHT SIDE DESKTOP IMAGES -->
