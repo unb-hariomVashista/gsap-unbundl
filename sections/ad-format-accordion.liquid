@@ -226,21 +226,21 @@
                     <p class="ad-format-desc">
                       {{ block.settings.accordion_desc }}
                     </p>
-
+                  
                     {% if block.settings.read_more_text != blank %}
                       <a href="{{ block.settings.read_more_link }}" class="ad-format-readmore">
                         {{ block.settings.read_more_text }}
                       </a>
                     {% endif %}
-
-                    <!-- MOBILE IMAGE -->
-                    {% if block.settings.accordion_image != blank %}
-                      <div class="ad-format-mobile-image">
-                        <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
-                      </div>
-                    {% endif %}
-
                   </div>
+                  
+                  <!-- MOBILE IMAGE OUTSIDE TEXT -->
+                  {% if block.settings.accordion_image != blank %}
+                    <div class="ad-format-mobile-image">
+                      <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
+                    </div>
+                  {% endif %}
+
                 </div>
               </div>
 
