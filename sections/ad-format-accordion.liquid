@@ -208,20 +208,20 @@
               data-index="{{ forloop.index0 }}"
               {{ block.shopify_attributes }}
             >
-
+            
               <div class="ad-format-accordion-row">
                 <div class="ad-format-icon">
                   <span class="ad-format-toggle"></span>
                 </div>
-
+              
                 <div class="ad-format-content">
-
+                
                   <div class="ad-format-accordion-title">
                     <h3 class="mulish-semibold">
                       {{ block.settings.accordion_title }}
                     </h3>
                   </div>
-
+                
                   <div class="ad-format-accordion-content">
                     <p class="ad-format-desc">
                       {{ block.settings.accordion_desc }}
@@ -233,17 +233,17 @@
                       </a>
                     {% endif %}
                   </div>
-                  
-                  <!-- MOBILE IMAGE OUTSIDE TEXT -->
-                  {% if block.settings.accordion_image != blank %}
-                    <div class="ad-format-mobile-image">
-                      <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
-                    </div>
-                  {% endif %}
-
+                
                 </div>
               </div>
-
+            
+              <!-- MOBILE IMAGE COMPLETELY OUTSIDE ROW -->
+              {% if block.settings.accordion_image != blank %}
+                <div class="ad-format-mobile-image">
+                  <img src="{{ block.settings.accordion_image | image_url: width: 900 }}" alt="">
+                </div>
+              {% endif %}
+            
             </div>
           {% endif %}
 
