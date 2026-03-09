@@ -25,55 +25,74 @@
   .new-form_wrap .text-area {
     min-height: unset;
   }
-  .new-form_wrap .field--select {
+  .new-form_wrap .custom-select {
     position: relative;
+    width: 100%;
+    cursor: pointer;
   }
-  .new-form_wrap .field--select select {
+  .new-form_wrap .custom-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
     background-color: transparent;
     border: none;
     border-bottom: 1px solid #AAAAAA;
-    padding: 1.5rem 2rem 0.5rem 0;
+    padding: 1.5rem 1.5rem 0.5rem;
     font-family: var(--font-body-family);
     font-style: var(--font-body-style);
     font-weight: var(--font-body-weight);
     font-size: 1.6rem;
     letter-spacing: 0.1rem;
     color: rgba(var(--color-foreground), 0.75);
-    cursor: pointer;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    outline: none;
-    border-radius: 0;
     line-height: 1.5;
+    cursor: pointer;
   }
-  .new-form_wrap .field--select select:focus {
-    border-bottom: 1px solid #AAAAAA;
-    box-shadow: unset;
-  }
-  .new-form_wrap .field--select select.has-value {
+  .new-form_wrap .custom-select__trigger.has-value {
     color: rgb(var(--color-foreground));
   }
-  .new-form_wrap .field--select select option {
-    color: rgb(var(--color-foreground));
-    background-color: rgb(var(--color-background));
-    font-family: var(--font-body-family);
-    font-size: 1.4rem;
-    padding: 0.8rem;
-  }
-  .new-form_wrap .field--select::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+  .new-form_wrap .custom-select__arrow {
     width: 0;
     height: 0;
     border-left: 5px solid transparent;
     border-right: 5px solid transparent;
     border-top: 6px solid rgba(var(--color-foreground), 0.75);
-    pointer-events: none;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .new-form_wrap .custom-select.open .custom-select__arrow {
+    transform: rotate(180deg);
+  }
+  .new-form_wrap .custom-select__options {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: rgb(var(--color-background));
+    border: 1px solid #AAAAAA;
+    z-index: 10;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .new-form_wrap .custom-select.open .custom-select__options {
+    display: block;
+  }
+  .new-form_wrap .custom-select__option {
+    padding: 1rem 1.5rem;
+    font-family: var(--font-body-family);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
+    font-size: 1.6rem;
+    letter-spacing: 0.1rem;
+    color: rgb(var(--color-foreground));
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .new-form_wrap .custom-select__option:hover,
+  .new-form_wrap .custom-select__option.selected {
+    background-color: #2146ff;
+    color: #ffffff;
   }
   .new-form_wrap button.button {
     border-radius: 4px;
@@ -205,21 +224,52 @@
           placeholder="{{ 'templates.contact.form.phone' | t }}">
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
       </div>
-      <div class="field field--select">
-        <select
-          id="ContactForm-service"
-          name="contact[service]"
-          onchange="this.classList.toggle('has-value', this.value !== '')">
-          <option value="" disabled selected>Select Services</option>
-          <option value="Web Development">Web Development</option>
-          <option value="Shopify Migration">Shopify Migration</option>
-          <option value="Social Media">Social Media</option>
-          <option value="SEO">SEO</option>
-          <option value="UI/UX">UI/UX</option>
-          <option value="Performance Marketing">Performance Marketing</option>
-          <option value="Custom App Development">Custom App Development</option>
-        </select>
+      <div class="custom-select" id="serviceSelect">
+        <input type="hidden" name="contact[service]" id="ContactForm-service" value="">
+        <div class="custom-select__trigger" id="serviceSelectTrigger">
+          <span id="serviceSelectLabel">Select Services</span>
+          <span class="custom-select__arrow"></span>
+        </div>
+        <div class="custom-select__options" id="serviceSelectOptions">
+          <div class="custom-select__option" data-value="Web Development">Web Development</div>
+          <div class="custom-select__option" data-value="Shopify Migration">Shopify Migration</div>
+          <div class="custom-select__option" data-value="Social Media">Social Media</div>
+          <div class="custom-select__option" data-value="SEO">SEO</div>
+          <div class="custom-select__option" data-value="UI/UX">UI/UX</div>
+          <div class="custom-select__option" data-value="Performance Marketing">Performance Marketing</div>
+          <div class="custom-select__option" data-value="Custom App Development">Custom App Development</div>
+        </div>
       </div>
+      <script>
+        (function() {
+          const select = document.getElementById('serviceSelect');
+          const trigger = document.getElementById('serviceSelectTrigger');
+          const label = document.getElementById('serviceSelectLabel');
+          const hiddenInput = document.getElementById('ContactForm-service');
+          const options = select.querySelectorAll('.custom-select__option');
+
+          trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            select.classList.toggle('open');
+          });
+
+          options.forEach(function(option) {
+            option.addEventListener('click', function(e) {
+              e.stopPropagation();
+              options.forEach(function(o) { o.classList.remove('selected'); });
+              option.classList.add('selected');
+              label.textContent = option.getAttribute('data-value');
+              hiddenInput.value = option.getAttribute('data-value');
+              trigger.classList.add('has-value');
+              select.classList.remove('open');
+            });
+          });
+
+          document.addEventListener('click', function() {
+            select.classList.remove('open');
+          });
+        })();
+      </script>
       <div class="field">
         <textarea
           rows="10"
