@@ -27,6 +27,29 @@
   .new-form_wrap .text-area {
     min-height: unset;
   }
+  .new-form_wrap .field--service {
+    position: relative;
+    width: 100%;
+  }
+  .new-form_wrap .field--service .field__label {
+    position: absolute;
+    left: 1.5rem;
+    top: calc(1rem + var(--inputs-border-width));
+    font-size: 1.6rem;
+    color: rgba(var(--color-foreground), 0.75);
+    letter-spacing: 0.1rem;
+    line-height: 1.5;
+    pointer-events: none;
+    transition: top var(--duration-short) ease, font-size var(--duration-short) ease;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .new-form_wrap .field--service.is-active .field__label,
+  .new-form_wrap .field--service.has-value .field__label {
+    font-size: 1rem;
+    top: calc(var(--inputs-border-width) + 0.5rem);
+    letter-spacing: 0.04rem;
+  }
   .new-form_wrap .custom-select {
     position: relative;
     width: 100%;
@@ -40,7 +63,7 @@
     background-color: transparent;
     border: none;
     border-bottom: 1px solid #AAAAAA;
-    padding: 1.5rem;
+    padding: 2.2rem 1.5rem 0.8rem;
     font-family: var(--font-body-family);
     font-style: var(--font-body-style);
     font-weight: var(--font-body-weight);
@@ -227,24 +250,28 @@
           placeholder="{{ 'templates.contact.form.phone' | t }}">
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
       </div>
-      <div class="custom-select" id="serviceSelect">
-        <input type="hidden" name="contact[service]" id="ContactForm-service" value="">
-        <div class="custom-select__trigger" id="serviceSelectTrigger">
-          <span id="serviceSelectLabel">Select Services</span>
-          <span class="custom-select__arrow"></span>
+      <div class="field field--service" id="serviceFieldWrap">
+        <div class="custom-select" id="serviceSelect">
+          <input type="hidden" name="contact[service]" id="ContactForm-service" value="">
+          <div class="custom-select__trigger" id="serviceSelectTrigger">
+            <span id="serviceSelectLabel"></span>
+            <span class="custom-select__arrow"></span>
+          </div>
+          <div class="custom-select__options" id="serviceSelectOptions">
+            <div class="custom-select__option" data-value="Web Development">Web Development</div>
+            <div class="custom-select__option" data-value="Shopify Migration">Shopify Migration</div>
+            <div class="custom-select__option" data-value="Social Media">Social Media</div>
+            <div class="custom-select__option" data-value="SEO">SEO</div>
+            <div class="custom-select__option" data-value="UI/UX">UI/UX</div>
+            <div class="custom-select__option" data-value="Performance Marketing">Performance Marketing</div>
+            <div class="custom-select__option" data-value="Custom App Development">Custom App Development</div>
+          </div>
         </div>
-        <div class="custom-select__options" id="serviceSelectOptions">
-          <div class="custom-select__option" data-value="Web Development">Web Development</div>
-          <div class="custom-select__option" data-value="Shopify Migration">Shopify Migration</div>
-          <div class="custom-select__option" data-value="Social Media">Social Media</div>
-          <div class="custom-select__option" data-value="SEO">SEO</div>
-          <div class="custom-select__option" data-value="UI/UX">UI/UX</div>
-          <div class="custom-select__option" data-value="Performance Marketing">Performance Marketing</div>
-          <div class="custom-select__option" data-value="Custom App Development">Custom App Development</div>
-        </div>
+        <label class="field__label">Select Services</label>
       </div>
       <script>
         (function() {
+          const fieldWrap = document.getElementById('serviceFieldWrap');
           const select = document.getElementById('serviceSelect');
           const trigger = document.getElementById('serviceSelectTrigger');
           const label = document.getElementById('serviceSelectLabel');
@@ -253,7 +280,12 @@
 
           trigger.addEventListener('click', function(e) {
             e.stopPropagation();
-            select.classList.toggle('open');
+            const isOpen = select.classList.toggle('open');
+            if (isOpen) {
+              fieldWrap.classList.add('is-active');
+            } else if (!hiddenInput.value) {
+              fieldWrap.classList.remove('is-active');
+            }
           });
 
           options.forEach(function(option) {
@@ -264,12 +296,17 @@
               label.textContent = option.getAttribute('data-value');
               hiddenInput.value = option.getAttribute('data-value');
               trigger.classList.add('has-value');
+              fieldWrap.classList.add('has-value');
+              fieldWrap.classList.remove('is-active');
               select.classList.remove('open');
             });
           });
 
           document.addEventListener('click', function() {
             select.classList.remove('open');
+            if (!hiddenInput.value) {
+              fieldWrap.classList.remove('is-active');
+            }
           });
         })();
       </script>
