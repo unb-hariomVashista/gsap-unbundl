@@ -25,6 +25,44 @@
   .new-form_wrap .text-area {
     min-height: unset;
   }
+  .new-form_wrap .field--select {
+    position: relative;
+  }
+  .new-form_wrap .field--select select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #AAAAAA;
+    padding: 1.5rem 0 0.5rem;
+    font-size: 1.6rem;
+    font-family: inherit;
+    color: #AAAAAA;
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    outline: none;
+    border-radius: 0;
+  }
+  .new-form_wrap .field--select select:focus {
+    border-bottom: 1px solid #AAAAAA;
+  }
+  .new-form_wrap .field--select select.has-value {
+    color: inherit;
+  }
+  .new-form_wrap .field--select::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #AAAAAA;
+    pointer-events: none;
+  }
   .new-form_wrap button.button {
     border-radius: 4px;
     width: fit-content;
@@ -154,6 +192,21 @@
           value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
           placeholder="{{ 'templates.contact.form.phone' | t }}">
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
+      </div>
+      <div class="field field--select">
+        <select
+          id="ContactForm-service"
+          name="contact[service]"
+          onchange="this.classList.toggle('has-value', this.value !== '')">
+          <option value="" disabled selected>Select Services</option>
+          <option value="Web Development">Web Development</option>
+          <option value="Shopify Migration">Shopify Migration</option>
+          <option value="Social Media">Social Media</option>
+          <option value="SEO">SEO</option>
+          <option value="UI/UX">UI/UX</option>
+          <option value="Performance Marketing">Performance Marketing</option>
+          <option value="Custom App Development">Custom App Development</option>
+        </select>
       </div>
       <div class="field">
         <textarea
