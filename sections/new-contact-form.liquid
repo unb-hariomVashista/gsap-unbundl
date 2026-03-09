@@ -286,27 +286,13 @@
           const label = document.getElementById('serviceSelectLabel');
           const hiddenInput = document.getElementById('ContactForm-service');
           const options = select.querySelectorAll('.custom-select__option');
-          const selectedServices = [];
-
-          function updateDisplay() {
-            const value = selectedServices.join(', ');
-            label.textContent = value;
-            hiddenInput.value = value;
-            if (selectedServices.length > 0) {
-              trigger.classList.add('has-value');
-              fieldWrap.classList.add('has-value');
-            } else {
-              trigger.classList.remove('has-value');
-              fieldWrap.classList.remove('has-value');
-            }
-          }
 
           trigger.addEventListener('click', function(e) {
             e.stopPropagation();
             const isOpen = select.classList.toggle('open');
             if (isOpen) {
               fieldWrap.classList.add('is-active');
-            } else if (selectedServices.length === 0) {
+            } else if (!hiddenInput.value) {
               fieldWrap.classList.remove('is-active');
             }
           });
@@ -314,22 +300,20 @@
           options.forEach(function(option) {
             option.addEventListener('click', function(e) {
               e.stopPropagation();
-              const value = option.getAttribute('data-value');
-              const index = selectedServices.indexOf(value);
-              if (index > -1) {
-                selectedServices.splice(index, 1);
-                option.classList.remove('selected');
-              } else {
-                selectedServices.push(value);
-                option.classList.add('selected');
-              }
-              updateDisplay();
+              options.forEach(function(o) { o.classList.remove('selected'); });
+              option.classList.add('selected');
+              label.textContent = option.getAttribute('data-value');
+              hiddenInput.value = option.getAttribute('data-value');
+              trigger.classList.add('has-value');
+              fieldWrap.classList.add('has-value');
+              fieldWrap.classList.remove('is-active');
+              select.classList.remove('open');
             });
           });
 
           document.addEventListener('click', function() {
             select.classList.remove('open');
-            if (selectedServices.length === 0) {
+            if (!hiddenInput.value) {
               fieldWrap.classList.remove('is-active');
             }
           });
