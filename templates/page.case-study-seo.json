@@ -387,64 +387,6 @@
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_2.value }}"
       }
     },
-    "case_study_texts_VP96LY": {
-      "type": "case-study-texts",
-      "blocks": {
-        "card_39LTUd": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_1.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}"
-          }
-        },
-        "card_aLDALP": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_2.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_2 | metafield_tag }}"
-          }
-        },
-        "card_WntKLp": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_3.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_3 | metafield_tag }}"
-          }
-        },
-        "card_AYCwny": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_4.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_4 | metafield_tag }}"
-          }
-        },
-        "card_Mqtizr": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_5.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_5 | metafield_tag }}"
-          }
-        },
-        "card_LyQqaK": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.result_title_6.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_6 | metafield_tag }}"
-          }
-        }
-      },
-      "block_order": [
-        "card_39LTUd",
-        "card_aLDALP",
-        "card_WntKLp",
-        "card_AYCwny",
-        "card_Mqtizr",
-        "card_LyQqaK"
-      ],
-      "settings": {
-        "title": ""
-      }
-    },
     "cs_client_stats_D7kLCJ": {
       "type": "cs-client-stats",
       "settings": {
@@ -527,7 +469,6 @@
     "case_study_texts_bKbD6M",
     "graph1_iqgNWq",
     "graph2_9aEJFR",
-    "case_study_texts_VP96LY",
     "cs_client_stats_D7kLCJ",
     "more_case_studies_F8Wt9X",
     "service_form_Ni6UYY"
