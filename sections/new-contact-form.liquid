@@ -30,25 +30,37 @@
   }
   .new-form_wrap .field--select select {
     width: 100%;
-    background: transparent;
+    background-color: transparent;
     border: none;
     border-bottom: 1px solid #AAAAAA;
-    padding: 1.5rem 0 0.5rem;
+    padding: 1.5rem 2rem 0.5rem 0;
+    font-family: var(--font-body-family);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
     font-size: 1.6rem;
-    font-family: inherit;
-    color: #AAAAAA;
+    letter-spacing: 0.1rem;
+    color: rgba(var(--color-foreground), 0.75);
     cursor: pointer;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
     outline: none;
     border-radius: 0;
+    line-height: 1.5;
   }
   .new-form_wrap .field--select select:focus {
     border-bottom: 1px solid #AAAAAA;
+    box-shadow: unset;
   }
   .new-form_wrap .field--select select.has-value {
-    color: inherit;
+    color: rgb(var(--color-foreground));
+  }
+  .new-form_wrap .field--select select option {
+    color: rgb(var(--color-foreground));
+    background-color: rgb(var(--color-background));
+    font-family: var(--font-body-family);
+    font-size: 1.4rem;
+    padding: 0.8rem;
   }
   .new-form_wrap .field--select::after {
     content: '';
@@ -60,7 +72,7 @@
     height: 0;
     border-left: 5px solid transparent;
     border-right: 5px solid transparent;
-    border-top: 6px solid #AAAAAA;
+    border-top: 6px solid rgba(var(--color-foreground), 0.75);
     pointer-events: none;
   }
   .new-form_wrap button.button {
