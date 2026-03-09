@@ -61,7 +61,7 @@
   }
   .new-form_wrap .custom-select__trigger {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     width: 100%;
     background-color: transparent;
@@ -73,10 +73,19 @@
     font-weight: var(--font-body-weight);
     font-size: 1.6rem;
     letter-spacing: 0.1rem;
-    height: 4.5rem;
+    min-height: 4.5rem;
     color: rgba(var(--color-foreground), 0.75);
     line-height: 1.5;
     cursor: pointer;
+  }
+  .new-form_wrap .custom-select__trigger span#serviceSelectLabel {
+    flex: 1;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+  .new-form_wrap .custom-select__arrow {
+    margin-top: 0.6rem;
   }
   .new-form_wrap .custom-select__trigger.has-value {
     color: rgb(var(--color-foreground));
@@ -286,13 +295,27 @@
           const label = document.getElementById('serviceSelectLabel');
           const hiddenInput = document.getElementById('ContactForm-service');
           const options = select.querySelectorAll('.custom-select__option');
+          const selectedServices = [];
+
+          function updateDisplay() {
+            const value = selectedServices.join(', ');
+            label.textContent = value;
+            hiddenInput.value = value;
+            if (selectedServices.length > 0) {
+              trigger.classList.add('has-value');
+              fieldWrap.classList.add('has-value');
+            } else {
+              trigger.classList.remove('has-value');
+              fieldWrap.classList.remove('has-value');
+            }
+          }
 
           trigger.addEventListener('click', function(e) {
             e.stopPropagation();
             const isOpen = select.classList.toggle('open');
             if (isOpen) {
               fieldWrap.classList.add('is-active');
-            } else if (!hiddenInput.value) {
+            } else if (selectedServices.length === 0) {
               fieldWrap.classList.remove('is-active');
             }
           });
@@ -300,20 +323,26 @@
           options.forEach(function(option) {
             option.addEventListener('click', function(e) {
               e.stopPropagation();
-              options.forEach(function(o) { o.classList.remove('selected'); });
-              option.classList.add('selected');
-              label.textContent = option.getAttribute('data-value');
-              hiddenInput.value = option.getAttribute('data-value');
-              trigger.classList.add('has-value');
-              fieldWrap.classList.add('has-value');
-              fieldWrap.classList.remove('is-active');
+              const value = option.getAttribute('data-value');
+              const index = selectedServices.indexOf(value);
+              if (index > -1) {
+                selectedServices.splice(index, 1);
+                option.classList.remove('selected');
+              } else {
+                selectedServices.push(value);
+                option.classList.add('selected');
+              }
+              updateDisplay();
               select.classList.remove('open');
+              if (selectedServices.length === 0) {
+                fieldWrap.classList.remove('is-active');
+              }
             });
           });
 
           document.addEventListener('click', function() {
             select.classList.remove('open');
-            if (!hiddenInput.value) {
+            if (selectedServices.length === 0) {
               fieldWrap.classList.remove('is-active');
             }
           });
