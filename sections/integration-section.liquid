@@ -97,13 +97,13 @@
 {% assign current_url = request.path %}
 
 {% unless current_url contains '/pages/faber-spa' %}
-  <div
+    <div
     class="integrations-section page-width"
     style="
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-      padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
-      padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      --padding-top: {{ section.settings.padding_top }}px;
+      --padding-bottom: {{ section.settings.padding_bottom }}px;
+      --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
     "
   >
     <h2 class="mulish-extraBold">{{ section.settings.section_title }}</h2>
