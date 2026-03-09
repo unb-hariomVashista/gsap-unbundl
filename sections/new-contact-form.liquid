@@ -156,6 +156,23 @@
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
       </div>
       <div class="field">
+        <label class="field__label" for="ContactForm-service">Select Services</label>
+        <select
+          id="ContactForm-service"
+          class="field__input"
+          name="contact[Service]"
+        >
+          <option value="">Select Services</option>
+          <option value="Web Development">Web Development</option>
+          <option value="Shopify Migration">Shopify Migration</option>
+          <option value="Social Media">Social Media</option>
+          <option value="SEO">SEO</option>
+          <option value="UI/UX">UI/UX</option>
+          <option value="Performance Marketing">Performance Marketing</option>
+          <option value="Custom App Development">Custom App Development</option>
+        </select>
+      </div>
+      <div class="field">
         <textarea
           rows="10"
           id="ContactForm-body"
