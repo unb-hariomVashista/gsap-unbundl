@@ -348,8 +348,8 @@
         "card_my3B3w": {
           "type": "card",
           "settings": {
-            "title": "",
-            "subtitle": ""
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_4.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_4 | metafield_tag }}"
           }
         },
         "card_xgPXik": {
