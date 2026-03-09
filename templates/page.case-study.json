@@ -355,7 +355,7 @@
           "type": "card",
           "settings": {
             "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_1.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}"
+            "subtitle": "<p>{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}</p>"
           }
         },
         "card_fxRcPQ": {
@@ -403,7 +403,7 @@
         "card_gpwzcC"
       ],
       "settings": {
-        "title": "Results"
+        "title": "Results: A Landmark Digital Transformation"
       }
     },
     "cs_client_stats_TYmj3P": {
