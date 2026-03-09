@@ -31,6 +31,10 @@
     position: relative;
     width: 100%;
   }
+  .new-form_wrap .field--service:after,
+  .new-form_wrap .field--service:before {
+    content: none;
+  }
   .new-form_wrap .field--service .field__label {
     position: absolute;
     left: 1.5rem;
@@ -100,6 +104,11 @@
     z-index: 10;
     max-height: 250px;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .new-form_wrap .custom-select__options::-webkit-scrollbar {
+    display: none;
   }
   .new-form_wrap .custom-select.open .custom-select__options {
     display: block;
