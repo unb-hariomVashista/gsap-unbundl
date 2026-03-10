@@ -1,5 +1,5 @@
 <div class="service_main_banner">
-  <a class="service_main_bannerwrapper" href="{{ section.settings.link }}">
+  <div class="service_main_bannerwrapper">
     {% assign mob_image = section.settings.banner_mob %}
     {% assign desk_image = section.settings.banner_desk %}
     {% if mob_image != blank %}
@@ -53,7 +53,7 @@
         loading="lazy"
       >
     </div>
-  </a>
+  </div>
 </div>
 
 {% schema %}
