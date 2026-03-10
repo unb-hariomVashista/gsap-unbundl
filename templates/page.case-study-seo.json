@@ -251,6 +251,7 @@
         "integration_bN7qNp",
         "integration_gmWLny"
       ],
+      "disabled": true,
       "settings": {
         "section_title": "Integrations",
         "padding_top": 80,
@@ -378,6 +379,7 @@
     },
     "graph1_iqgNWq": {
       "type": "graph1",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_2.value }}",
@@ -386,6 +388,7 @@
     },
     "graph2_9aEJFR": {
       "type": "graph2",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_2.value }}"
@@ -393,6 +396,7 @@
     },
     "cs_client_stats_D7kLCJ": {
       "type": "cs-client-stats",
+      "disabled": true,
       "settings": {
         "stat1_value": "{{ page.metafields.custom.case_study_meta2.value.counter_title_1.value }}",
         "stat1_label": "{{ page.metafields.custom.case_study_meta2.value.counter_subtitle_1.value }}",
