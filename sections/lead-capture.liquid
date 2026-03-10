@@ -264,94 +264,6 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Custom Select – Service field */
-#lead-capture-{{ sid }} .lc__field--service {
-  position: relative;
-  width: 100%;
-  grid-column: 1 / -1;
-}
-#lead-capture-{{ sid }} .lc__custom-select {
-  position: relative;
-  width: 100%;
-  cursor: pointer;
-}
-#lead-capture-{{ sid }} .lc__custom-select__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 56px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--muted);
-  opacity: .9;
-  cursor: pointer;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-  font-family: inherit;
-}
-#lead-capture-{{ sid }} .lc__custom-select__trigger:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-#lead-capture-{{ sid }} .lc__custom-select__trigger.has-value {
-  color: var(--text);
-}
-#lead-capture-{{ sid }} .lc__custom-select__trigger span.lc__select-label {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#lead-capture-{{ sid }} .lc__custom-select__arrow {
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 6px solid var(--muted);
-  flex-shrink: 0;
-  margin-left: 10px;
-  transition: transform 0.2s ease;
-}
-#lead-capture-{{ sid }} .lc__custom-select.open .lc__custom-select__arrow {
-  transform: rotate(180deg);
-}
-#lead-capture-{{ sid }} .lc__custom-select__options {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: #1a1e2e;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  z-index: 10;
-  max-height: 250px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-#lead-capture-{{ sid }} .lc__custom-select__options::-webkit-scrollbar {
-  display: none;
-}
-#lead-capture-{{ sid }} .lc__custom-select.open .lc__custom-select__options {
-  display: block;
-}
-#lead-capture-{{ sid }} .lc__custom-select__option {
-  padding: 12px 16px;
-  font-size: 16px;
-  color: var(--text);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  font-family: inherit;
-}
-#lead-capture-{{ sid }} .lc__custom-select__option:hover,
-#lead-capture-{{ sid }} .lc__custom-select__option.selected {
-  background-color: #2146ff;
-  color: #ffffff;
-}
 
 #lead-capture-{{ sid }}
 .lc__submit {
@@ -572,24 +484,6 @@
                   placeholder="Phone">
               </div>
             {% endif %}
-            <div class="field lc__field--service">
-              <div class="lc__custom-select" id="lcServiceSelect-{{ sid }}">
-                <input type="hidden" name="contact[service]" id="lcContactService-{{ sid }}" value="">
-                <div class="lc__custom-select__trigger" id="lcServiceTrigger-{{ sid }}">
-                  <span class="lc__select-label" id="lcServiceLabel-{{ sid }}">Select Services</span>
-                  <span class="lc__custom-select__arrow"></span>
-                </div>
-                <div class="lc__custom-select__options" id="lcServiceOptions-{{ sid }}">
-                  <div class="lc__custom-select__option" data-value="Web Development">Web Development</div>
-                  <div class="lc__custom-select__option" data-value="Shopify Migration">Shopify Migration</div>
-                  <div class="lc__custom-select__option" data-value="Social Media">Social Media</div>
-                  <div class="lc__custom-select__option" data-value="SEO">SEO</div>
-                  <div class="lc__custom-select__option" data-value="UI/UX">UI/UX</div>
-                  <div class="lc__custom-select__option" data-value="Performance Marketing">Performance Marketing</div>
-                  <div class="lc__custom-select__option" data-value="Custom App Development">Custom App Development</div>
-                </div>
-              </div>
-            </div>
             <div class="field" style="grid-column:1/-1;">
               <label class="vh" for="ContactMessage-{{ sid }}">Your Message</label>
               <textarea
@@ -621,56 +515,6 @@
           </div>
         {% endform %}
       </div>
-      <script>
-        (function() {
-          const sid = '{{ sid }}';
-          const select = document.getElementById('lcServiceSelect-' + sid);
-          const trigger = document.getElementById('lcServiceTrigger-' + sid);
-          const labelEl = document.getElementById('lcServiceLabel-' + sid);
-          const hiddenInput = document.getElementById('lcContactService-' + sid);
-          const options = select.querySelectorAll('.lc__custom-select__option');
-          const selectedServices = [];
-          const placeholderText = 'Select Services';
-
-          function updateDisplay() {
-            if (selectedServices.length > 0) {
-              labelEl.textContent = selectedServices.join(', ');
-              hiddenInput.value = selectedServices.join(', ');
-              trigger.classList.add('has-value');
-            } else {
-              labelEl.textContent = placeholderText;
-              hiddenInput.value = '';
-              trigger.classList.remove('has-value');
-            }
-          }
-
-          trigger.addEventListener('click', function(e) {
-            e.stopPropagation();
-            select.classList.toggle('open');
-          });
-
-          options.forEach(function(option) {
-            option.addEventListener('click', function(e) {
-              e.stopPropagation();
-              const value = option.getAttribute('data-value');
-              const index = selectedServices.indexOf(value);
-              if (index > -1) {
-                selectedServices.splice(index, 1);
-                option.classList.remove('selected');
-              } else {
-                selectedServices.push(value);
-                option.classList.add('selected');
-              }
-              updateDisplay();
-              select.classList.remove('open');
-            });
-          });
-
-          document.addEventListener('click', function() {
-            select.classList.remove('open');
-          });
-        })();
-      </script>
     </div>
   </div>
 </section>
