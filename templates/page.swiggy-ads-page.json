@@ -161,6 +161,34 @@
     },
     "ad_format_accordion_QcCCJx": {
       "type": "ad-format-accordion",
+      "blocks": {
+        "group_title_3WtRmQ": {
+          "type": "group_title",
+          "settings": {
+            "group_title": "In-app solution"
+          }
+        },
+        "accordion_item_4yVrUC": {
+          "type": "accordion_item",
+          "settings": {
+            "accordion_title": "",
+            "accordion_desc": "",
+            "read_more_text": "",
+            "read_more_link": ""
+          }
+        },
+        "group_title_RycJGA": {
+          "type": "group_title",
+          "settings": {
+            "group_title": "Off app solution"
+          }
+        }
+      },
+      "block_order": [
+        "group_title_3WtRmQ",
+        "accordion_item_4yVrUC",
+        "group_title_RycJGA"
+      ],
       "name": "Ad Format Section",
       "settings": {
         "main_title": "Swiggy Instamart Ad Format"
