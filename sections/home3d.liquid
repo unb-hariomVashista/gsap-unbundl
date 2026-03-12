@@ -12,16 +12,16 @@
   assign neon_2 = section.settings.neon_color_2 | default: '#15162c'
   assign neon_3 = section.settings.neon_color_3 | default: '#020617'
   assign text_color = section.settings.text_color | default: '#ffffff'
-  
+
   assign pt = section.settings.padding_top | default: 60
   assign pb = section.settings.padding_bottom | default: 60
   assign max_w = section.settings.content_max_width | default: 1400
   assign gap = section.settings.content_gap | default: 40
-  
+
   assign h_d = section.settings.heading_size_desktop | default: 80
   assign h_m = section.settings.heading_size_mobile | default: 40
   assign p_s = section.settings.subcopy_size | default: 18
-  
+
   assign c_w_desktop = section.settings.card_width_desktop | default: 220
   assign c_w_mobile = section.settings.card_width_mobile | default: 120
   assign c_h_desktop = section.settings.card_height | default: 320
@@ -32,7 +32,9 @@
   assign c_gap = section.settings.card_spacing_px | default: 20
 %}
 
-<section id="starlings-{{ section.id }}" class="starlings-section"
+<section
+  id="starlings-{{ section.id }}"
+  class="starlings-section"
   style="
     --neon-1: {{ neon_1 }};
     --neon-2: {{ neon_2 }};
@@ -53,40 +55,61 @@
     --c-padding: {{ c_padding }}px;
     --c-gap: {{ c_gap }}px;
     --bird-density: {{ section.settings.bird_density | default: 1.0 }};
-  ">
-  
+  "
+>
   <div class="starlings-sky">
     <canvas id="canvas-{{ section.id }}"></canvas>
     <div class="sky-overlay"></div>
   </div>
 
   <div class="starlings-content-wrapper">
-    <div class="starlings-hero-text" style="
-      text-align: {{ section.settings.text_alignment }};
-      align-items: {{ section.settings.text_alignment | replace: 'left', 'flex-start' | replace: 'right', 'flex-end' | replace: 'center', 'center' }};
-    ">
+    <div
+      class="starlings-hero-text"
+      style="
+        text-align: {{ section.settings.text_alignment }};
+        align-items: {{ section.settings.text_alignment | replace: 'left', 'flex-start' | replace: 'right', 'flex-end' | replace: 'center', 'center' }};
+      "
+    >
       {% if section.settings.pretitle != blank %}
-        <span class="hero-pretitle" style="color: {{ section.settings.pretitle_color }}">{{ section.settings.pretitle }}</span>
+        <span class="hero-pretitle" style="color: {{ section.settings.pretitle_color }}">
+          {{- section.settings.pretitle -}}
+        </span>
       {% endif %}
-      
+
       <h1 class="hero-heading" style="color: {{ section.settings.heading_color }}">
         {{ section.settings.heading | default: "A Starling's Flight" }}
       </h1>
-      
-      {% if section.settings.subcopy != blank %}
-        <div class="hero-subcopy" style="color: {{ section.settings.subcopy_color }}">
-          {{ section.settings.subcopy | default: "A starling's flight, known as a murmuration, is a spectacular aerial ballet..." }}
-        </div>
-      {% endif %}
-nown as a murmuration, is a spectacular aerial ballet..." }}
+
+      <div class="hero-subcopy" style="color: {{ section.settings.subcopy_color }}">
+        {{
+          section.settings.subcopy
+          | default: "A starling's flight, known as a murmuration, is a spectacular aerial ballet..."
+        }}
       </div>
-gs.cta_link | default: '#' }}" class="hero-cta" style="
-          background: {{ section.settings.cta_bg_color }};
-          color: {{ section.settings.cta_text_color }};
-          border-radius: {{ section.settings.cta_radius }}px;
-        ">
+
+      {% if section.settings.cta_label != blank %}
+        <a
+          href="{{ section.settings.cta_link | default: '#' }}"
+          class="hero-cta"
+          style="
+            background: {{ section.settings.cta_bg_color }};
+            color: {{ section.settings.cta_text_color }};
+            border-radius: {{ section.settings.cta_radius }}px;
+          "
+        >
           {{ section.settings.cta_label }}
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
         </a>
       {% endif %}
     </div>
@@ -141,9 +164,15 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
 
 <style>
   @keyframes neonFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
   }
 
   .starlings-section {
@@ -178,7 +207,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
   .sky-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 100%);
+    background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
     pointer-events: none;
   }
 
@@ -247,13 +276,13 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
     text-decoration: none;
     font-weight: 600;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     width: fit-content;
   }
 
   .hero-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
     filter: brightness(1.1);
   }
 
@@ -292,7 +321,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
     /* gap: var(--c-gap);  <-- Removed, using margin on cards instead for better support */
     /* will-change: transform; REMOVED to prevent caching issues */
     transform-style: preserve-3d;
-    transform: translate3d(0,0,0);
+    transform: translate3d(0, 0, 0);
   }
 
   .marquee-card {
@@ -332,7 +361,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
     left: 0;
     width: 100%;
     padding: var(--c-padding);
-    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
     transform: translateY(100%);
     transition: transform 0.3s ease;
   }
@@ -361,9 +390,8 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
   }
 </style>
 
-
 <script>
-  (function() {
+  (function () {
     const sectionEl = document.getElementById('starlings-{{ section.id }}');
     if (!sectionEl) return;
 
@@ -399,7 +427,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
         mouseForce: 0.7,
         color: '{{ section.settings.bird_color | default: "#ffffff" }}',
         radius: isMobile ? 1.2 : 1.9,
-        glow: isMobile ? 3 : 7
+        glow: isMobile ? 3 : 7,
       };
 
       const mouse = { x: -9999, y: -9999 };
@@ -463,12 +491,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
 
       function setMouseFromEvent(e) {
         const rect = canvas.getBoundingClientRect();
-        if (
-          e.clientX < rect.left ||
-          e.clientX > rect.right ||
-          e.clientY < rect.top ||
-          e.clientY > rect.bottom
-        ) {
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
           resetMouse();
           return;
         }
@@ -494,9 +517,12 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
         const gridSize = config.perception;
         const gx = Math.floor(b.x / gridSize);
         const gy = Math.floor(b.y / gridSize);
-        let alignX = 0, alignY = 0;
-        let cohX = 0, cohY = 0;
-        let sepX = 0, sepY = 0;
+        let alignX = 0,
+          alignY = 0;
+        let cohX = 0,
+          cohY = 0;
+        let sepX = 0,
+          sepY = 0;
         let neighbors = 0;
 
         for (let ix = -1; ix <= 1; ix++) {
@@ -534,8 +560,8 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
           alignX = (alignX / alignMag) * config.maxSpeed - b.vx;
           alignY = (alignY / alignMag) * config.maxSpeed - b.vy;
 
-          cohX = (cohX / neighbors) - b.x;
-          cohY = (cohY / neighbors) - b.y;
+          cohX = cohX / neighbors - b.x;
+          cohY = cohY / neighbors - b.y;
           const cohMag = Math.hypot(cohX, cohY) || 1;
           const cohSteerX = (cohX / cohMag) * config.maxSpeed - b.vx;
           const cohSteerY = (cohY / cohMag) * config.maxSpeed - b.vy;
@@ -654,7 +680,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
       window.addEventListener('resize', () => resize(true));
       window.addEventListener('pointermove', handlePointer, { passive: true });
       window.addEventListener('pointerdown', handlePointer, { passive: true });
-      ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(evt => {
+      ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((evt) => {
         window.addEventListener(evt, resetMouse);
       });
       document.addEventListener('pointerleave', resetMouse);
@@ -678,7 +704,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
         // Direction: top row left, bottom row right
         this.direction = element.dataset.direction === 'right' ? -1 : 1;
 
-        // Base speed (px per frame-ish). 
+        // Base speed (px per frame-ish).
         // Use the raw value from settings, scaled down for better control
         const rawSpeed = parseFloat(element.dataset.speed) || 30;
         this.baseSpeed = rawSpeed * 0.03; // Reduced from 0.05 to 0.03 for slower, more controllable speed
@@ -687,7 +713,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
         const content = this.track.innerHTML;
         this.track.innerHTML = content + content + content + content;
 
-        this.progress = 0;          // how far we've moved (px)
+        this.progress = 0; // how far we've moved (px)
         this.velocity = this.baseSpeed * this.direction;
         this.isDragging = false;
         this.isInteracting = false;
@@ -749,11 +775,11 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
       }
 
       getClientX(e) {
-        return (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+        return e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
       }
 
       getClientY(e) {
-        return (e.touches && e.touches.length) ? e.touches[0].clientY : e.clientY;
+        return e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
       }
 
       onDown(e) {
@@ -761,15 +787,15 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
         this.startX = this.getClientX(e);
         this.startY = this.getClientY(e);
         this.lastX = this.startX;
-        this.velocity = 0; 
-        
+        this.velocity = 0;
+
         if (e.type === 'mousedown') {
-            this.isDragging = true;
-            e.preventDefault();
+          this.isDragging = true;
+          e.preventDefault();
         } else {
-            this.isDragging = false; // Wait for move to confirm direction
+          this.isDragging = false; // Wait for move to confirm direction
         }
-        
+
         this.container.style.cursor = 'grabbing';
       }
 
@@ -781,31 +807,31 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
 
         // Touch Direction Logic
         if (!this.isDragging && e.type === 'touchmove') {
-            const dx = Math.abs(x - this.startX);
-            const dy = Math.abs(y - this.startY);
-            
-            if (dx > 10 && dx > dy) {
-                this.isDragging = true; // Horizontal -> Start Drag
-            } else if (dy > 10) {
-                this.isInteracting = false; // Vertical -> Cancel Drag, let scroll
-                return;
-            } else {
-                return; // Too small
-            }
+          const dx = Math.abs(x - this.startX);
+          const dy = Math.abs(y - this.startY);
+
+          if (dx > 10 && dx > dy) {
+            this.isDragging = true; // Horizontal -> Start Drag
+          } else if (dy > 10) {
+            this.isInteracting = false; // Vertical -> Cancel Drag, let scroll
+            return;
+          } else {
+            return; // Too small
+          }
         }
 
         if (this.isDragging) {
-            if (e.cancelable) e.preventDefault(); // Block scroll
+          if (e.cancelable) e.preventDefault(); // Block scroll
 
-            const delta = x - this.lastX;
-            this.lastX = x;
+          const delta = x - this.lastX;
+          this.lastX = x;
 
-            // INVERTED: Drag left = move left, Drag right = move right
-            const dragFactor = 1.0;
-            this.progress -= delta * dragFactor; // Changed from += to -=
-            this.velocity = -delta * dragFactor; // Changed from delta to -delta
+          // INVERTED: Drag left = move left, Drag right = move right
+          const dragFactor = 1.0;
+          this.progress -= delta * dragFactor; // Changed from += to -=
+          this.velocity = -delta * dragFactor; // Changed from delta to -delta
         } else {
-            this.lastX = x; // Sync lastX to avoid jumps when drag starts
+          this.lastX = x; // Sync lastX to avoid jumps when drag starts
         }
       }
 
@@ -841,13 +867,13 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
 
     // Initialize
     const initMarquees = () => {
-      sectionEl.querySelectorAll('.marquee-row').forEach(el => {
+      sectionEl.querySelectorAll('.marquee-row').forEach((el) => {
         // Check for existing instance and kill it to prevent duplicates/memory leaks
         if (el._marqueeInstance) {
-            el._marqueeInstance.kill();
-            el._marqueeInstance = null;
+          el._marqueeInstance.kill();
+          el._marqueeInstance = null;
         }
-        
+
         // Create new instance and store it
         el._marqueeInstance = new GSAPMarquee(el);
         el.dataset.init = 'true';
@@ -859,18 +885,17 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
     } else {
       initMarquees();
     }
-    
+
     // Shopify Theme Editor Support
     // We listen for the event, but since the script might re-run, we also rely on the immediate call above.
     // This listener handles cases where only settings change but DOM is preserved (rare but possible).
     document.addEventListener('shopify:section:load', (e) => {
-        if (e.target.id === 'starlings-{{ section.id }}') {
-            initMarquees();
-        }
+      if (e.target.id === 'starlings-{{ section.id }}') {
+        initMarquees();
+      }
     });
   })();
 </script>
-
 
 {% schema %}
 {
@@ -1205,12 +1230,7 @@ gs.cta_link | default: '#' }}" class="hero-cta" style="
   "presets": [
     {
       "name": "Starlings Gestalt",
-      "blocks": [
-        { "type": "card" },
-        { "type": "card" },
-        { "type": "card" },
-        { "type": "card" }
-      ]
+      "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }, { "type": "card" }]
     }
   ]
 }
