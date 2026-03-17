@@ -1,0 +1,211 @@
+{% style %}
+  .creative_production_container {
+    text-align: center;
+    background: #f8f9fa;
+    margin-top: 8rem;
+    padding: 5rem 7.5rem;
+  }
+  .creative_production_details {
+    padding: 0 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .creative_production_caption {
+    font-size: 12px;
+    color: #2146ff;
+    font-weight: 600;
+  }
+  .creative_production_title {
+    margin: 0;
+    font-weight: bold;
+    font-size: 48px;
+  }
+  .creative_production_subtitle {
+    font-size: 20px;
+    color: #555555;
+    max-width: 700px;
+  }
+
+  .creative_production_container .cards_container {
+    margin: 4rem auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+
+    width: max-content;
+  }
+
+  .creative_production_container .card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: left;
+    max-width: 360px;
+    height: 100%;
+  }
+
+  /* Image */
+  .creative_production_container .card img {
+    width: 100%;
+    max-width: 360px;
+    height: 450px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+
+  /* Text */
+  .creative_production_container .card_caption {
+    font-size: 12px;
+    color: #2146ff;
+    font-weight: 600;
+  }
+
+  .creative_production_container .card_title {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0.5rem 0;
+  }
+
+  .creative_production_container .card_subtitle {
+    font-size: 14px;
+    color: #555;
+  }
+  .creative_production_work_btn {
+    border: 1px solid #2146ff4d;
+    border-radius: 30px;
+    width: max-content;
+    padding: 0.875rem 1.625rem;
+    color: black;
+    font-weight: 600;
+    cursor: pointer;
+    background: white;
+  }
+  @media screen and (max-width: 768px) {
+    .creative_production_container {
+      padding: 5rem 1.5rem;
+    }
+    .creative_production_details {
+      padding: 0 0.5rem;
+    }
+    .creative_production_title {
+      font-size: 28px;
+    }
+    .creative_production_subtitle {
+      font-size: 16px;
+    }
+    .creative_production_container .cards_container {
+      grid-template-columns: 1fr; /* 👈 1 per row */
+    }
+  }
+{% endstyle %}
+
+<div class="creative_production_container">
+  <div class="creative_production_details">
+    <p class="creative_production_caption">{{ section.settings.creative_production_caption }}</p>
+    <h1 class="creative_production_title">{{ section.settings.creative_production_title }}</h1>
+    <p class="creative_production_subtitle">{{ section.settings.creative_production_subtitle }}</p>
+
+    {% if section.settings.creative_production_cta != blank %}
+      <button class="creative_production_work_btn">{{ section.settings.creative_production_cta }}</button>
+    {% endif %}
+  </div>
+
+  <div class="cards_container">
+    {% for block in section.blocks %}
+      <div class="card" {{ block.shopify_attributes }}>
+        {% if block.settings.ai_powered_production_card_image %}
+          <img
+            src="{{ block.settings.ai_powered_production_card_image | image_url: width: 400 }}"
+            alt="{{ block.settings.ai_powered_production_card_title }}"
+          >
+        {% endif %}
+
+        {% if block.settings.ai_powered_production_card_caption != blank %}
+          <p class="card_caption">
+            {{ block.settings.ai_powered_production_card_caption }}
+          </p>
+        {% endif %}
+
+        {% if block.settings.ai_powered_production_card_title != blank %}
+          <h3 class="card_title">
+            {{ block.settings.ai_powered_production_card_title }}
+          </h3>
+        {% endif %}
+
+        {% if block.settings.ai_powered_production_card_description != blank %}
+          <div class="card_subtitle">
+            {{ block.settings.ai_powered_production_card_description }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "AI Powered Production",
+  "presets": [
+    {
+      "name": "AI Powered Creative Production"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "creative_production_caption",
+      "label": "Section Caption"
+    },
+    {
+      "type": "text",
+      "id": "creative_production_title",
+      "label": "Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "creative_production_subtitle",
+      "label": "Section Subtitle"
+    },
+    {
+      "type": "text",
+      "id": "creative_production_cta",
+      "label": "CTA Text"
+    },
+    {
+      "type": "url",
+      "id": "creative_production_cta_url",
+      "label": "CTA Url"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "ai_powered_production_card_image",
+          "label": "Card Image"
+        },
+        {
+          "type": "text",
+          "id": "ai_powered_production_card_caption",
+          "label": "Card Caption"
+        },
+        {
+          "type": "text",
+          "id": "ai_powered_production_card_title",
+          "label": "Card Title"
+        },
+        {
+          "type": "richtext",
+          "id": "ai_powered_production_card_description",
+          "label": "Card Description"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

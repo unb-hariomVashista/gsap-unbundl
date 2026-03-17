@@ -1,0 +1,102 @@
+{% style %}
+  .hero_section {
+    position: relative;
+    width: 100%;
+  }
+
+  .hero_content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    margin-left: 4rem;
+    margin-bottom: 7rem;
+    max-width: 600px;
+  }
+
+  .hero_image{
+    transform: scaleX(-1);
+  }
+
+  .hero_content h1 {
+    font-weight: 700;
+    font-size: 40px;
+    color: white;
+  }
+
+  .hero_content p {
+    font-weight: 400;
+    font-size: 20px;
+    color: white;
+  }
+
+  @media screen and (max-width: 768px) {
+    .hero_content{
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .hero_content h1 {
+      font-size: 28px;
+    }
+
+    .hero_content p {
+      font-size: 16px;
+    }
+  }
+{% endstyle %}
+
+<div class="hero_section">
+  <picture>
+    <source
+      srcset="{{ section.settings.mobile_image | image_url: width: 550, height: 600 }}"
+      media="(max-width: 768px)"
+    >
+    <source srcset="{{ section.settings.desktop_image | image_url: width: 1440, height: 600 }}">
+
+    <img
+      src="{{ section.settings.desktop_image | image_url: width: 1440, height: 600 }}"
+      alt="Hero Banner"
+      class="hero_image"
+      style="width: 100%; height: auto;"
+      width="1440"
+      height="600"
+    >
+  </picture>
+  <div class="hero_content">
+    <h1>{{ section.settings.banner_title }}</h1>
+    <p>{{ section.settings.banner_subtitle }}</p>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "presets": [
+    {
+      "name": "Hero Banner"
+    }
+  ],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Image"
+    },
+    {
+      "type": "text",
+      "id": "banner_title",
+      "label": "Banner Title"
+    },
+    {
+      "type": "text",
+      "id": "banner_subtitle",
+      "label": "Banner Subtitle"
+    }
+  ]
+}
+{% endschema %}

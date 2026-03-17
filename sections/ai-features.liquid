@@ -1,0 +1,129 @@
+{% style %}
+  .features_container {
+    text-align: center;
+    padding: 4.6rem 7.5rem;
+    background: black;
+    color: white;
+  }
+
+  .features_container h1{
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    margin: 0;
+  }
+  .features_container p{
+    margin: 0;
+  }
+  .cards_container {
+    margin-top: 3rem;
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background: #1a1a1a;
+    border: 1px solid #323232;
+    padding: 1.5rem;
+    border-radius: 12px;
+    max-width: 370px;
+    border-radius: 40px;
+    text-align: left;
+  }
+
+  .card_title {
+    font-size: 18px;
+    color: white;
+    font-weight: bold;
+  }
+
+  .card_description {
+    font-size: 14px;
+    color: #D4D4D6;
+  }
+
+  @media (max-width: 768px) {
+  .cards_container {
+    display: flex;              /* switch from grid → flex */
+    overflow-x: auto;           /* enable horizontal scroll */
+    gap: 1rem;
+    padding-left: 1rem;
+
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .card {
+    flex: 0 0 80%;              /* 👈 each card takes ~80% width */
+    min-width: 250px;
+    scroll-snap-align: start;
+  }
+}
+{% endstyle %}
+
+<div class="features_container">
+  <h1>{{ section.settings.features_title }}</h1>
+  <p>{{ section.settings.features_subtitle }}</p>
+
+  <div class="cards_container">
+    {% for block in section.blocks %}
+      <div class="card" {{ block.shopify_attributes }}>
+        {% if block.settings.title != blank %}
+          <h3 class="card_title">
+            {{ block.settings.title }}
+          </h3>
+        {% endif %}
+
+        {% if block.settings.description != blank %}
+          <p class="card_description">
+            {{ block.settings.description }}
+          </p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "AI Features Section",
+  "presets": [
+    {
+      "name": "AI Features Section"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "features_title",
+      "label": "Section Title"
+    },
+    {
+      "type": "text",
+      "id": "features_subtitle",
+      "label": "Section Subtitle"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Feature Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Card Description"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5
+}
+{% endschema %}

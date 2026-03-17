@@ -1,0 +1,137 @@
+{% style %}
+  .ai_creative_work_container {
+    margin: 5rem 7.5rem;
+    text-align: center;
+  }
+
+  .ai_creative_work_title {
+    font-weight: bold;
+    font-size: 48px;
+    margin-bottom: 0;
+  }
+
+  .ai_creative_work_subtitle {
+    font-size: 20px;
+    color: #555555;
+    margin-top: 0;
+  }
+
+  .tabs_container {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin: 2.5rem 0;
+  }
+  .tab {
+    border: 1px solid #2146ff4d;
+    border-radius: 30px;
+    width: max-content;
+    padding: 0.875rem 1.625rem;
+    color: black;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .tab:hover {
+    background: black;
+    color: white;
+  }
+
+  .tab_active {
+    background: black;
+    color: white;
+  }
+
+  .tab_panel {
+    display: none;
+  }
+
+  .tab_panel.active {
+    display: flex;
+    gap: 2rem;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai_creative_work_container {
+      margin: 0 1rem;
+    }
+    .ai_creative_work_title {
+      font-size: 28px;
+    }
+
+    .ai_creative_work_subtitle {
+      font-size: 16px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai_creative_work_container">
+  <h1 class="ai_creative_work_title">{{ section.settings.section_title }}</h1>
+  <p class="ai_creative_work_subtitle">{{ section.settings.section_subtitle }}</p>
+
+  <div class="tabs_container">
+    {% for item in section.settings.tabs %}
+      <div class="tab {% if forloop.first %}tab_active{% endif %}" data-tab="{{ forloop.index }}">
+        {{ item.title }}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="images_container">
+    {% for item in section.settings.tabs %}
+      <div class="tab_panel {% if forloop.first %}active{% endif %}" data-tab="{{ forloop.index }}">
+        {% for image in item.images.value %}
+          <img src="{{ image | image_url: width: 250, height: 350 }}">
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.tab_panel');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.tab;
+
+      tabs.forEach((tab) => tab.classList.remove('tab_active'));
+      tab.classList.add('tab_active');
+
+      panels.forEach((panel) => panel.classList.remove('active'));
+      document.querySelector(`.tab_panel[data-tab="${id}"]`).classList.add('active');
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "AI Creative Work",
+  "presets": [
+    {
+      "name": "AI Creative Work"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title"
+    },
+    {
+      "type": "text",
+      "id": "section_subtitle",
+      "label": "Section Subtitle"
+    },
+    {
+      "type": "metaobject_list",
+      "id": "tabs",
+      "label": "Image Tabs",
+      "metaobject_type": "gallery_tabs"
+    }
+  ]
+}
+{% endschema %}

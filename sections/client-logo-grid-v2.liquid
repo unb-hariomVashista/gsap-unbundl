@@ -10,155 +10,162 @@
   assign eyebrow_color = section.settings.eyebrow_color | default: '#ffffff'
 %}
 
-
 <style>
-    #client-logo-grid-v2-{{ section.id }} {
-      background: linear-gradient(
-        {{ gradient_angle }}deg,
-        {{ gradient_start }},
-        {{ gradient_end }}
-      );
-      padding: {{ section_padding_top }}px 0 {{ section_padding_bottom }}px;
-    }
+  #client-logo-grid-v2-{{ section.id }} {
+    background: linear-gradient(
+      {{ gradient_angle }}deg,
+      {{ gradient_start }},
+      {{ gradient_end }}
+    );
+    padding: {{ section_padding_top }}px 0 {{ section_padding_bottom }}px;
+  }
 
-    .clgv2-container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 60px;
-    }
+  .clgv2-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
 
-    .clgv2-header {
-      text-align: center;
-      margin-bottom: 56px;
-      font-family: 'Mulish', sans-serif;
-    }
+  .clgv2-header {
+    text-align: center;
+    margin-bottom: 56px;
+    font-family: 'Mulish', sans-serif;
+  }
 
-    .clgv2-eyebrow {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-      color: {{ eyebrow_color }};
-    }
-    
-    .clgv2-header h2 {
-      font-size: clamp(26px, 4vw, 44px);
-      font-weight: 700;
-      margin: 0 0 12px;
-      color: {{ heading_color }};
-    }
-    
-    .clgv2-header p {
-      max-width: 720px;
-      margin: 0 auto;
-      font-size: 16px;
-      color: {{ subheading_color }};
-    }
+  .clgv2-eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    color: {{ eyebrow_color }};
+  }
 
+  .clgv2-header h2 {
+    font-size: clamp(26px, 4vw, 44px);
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: {{ heading_color }};
+  }
+
+  .clgv2-header p {
+    max-width: 720px;
+    margin: 0 auto;
+    font-size: 16px;
+    color: {{ subheading_color }};
+  }
+
+  .clgv2-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.logos_per_row_desktop }}, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
+
+  /* Laptop */
+  @media (max-width: 1200px) {
     .clgv2-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 40px;
-      align-items: center;
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Tablet */
+  @media (max-width: 900px) {
+    .clgv2-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .clgv2-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+  }
+
+  .clgv2-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    min-height: 100px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
+
+  .clgv2-logo img {
+    max-width: 100%;
+    max-height: 80px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.7;
+    filter: grayscale(100%);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (min-width: 768px) {
+    .clgv2-logo:hover {
+      transform: scale(1.15);
+      z-index: 10;
     }
 
-    /* Laptop */
-    @media (max-width: 1200px) {
-      .clgv2-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
+    .clgv2-logo:hover img {
+      opacity: 1;
+      filter: grayscale(0%);
     }
-
-    /* Tablet */
-    @media (max-width: 900px) {
-      .clgv2-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 28px;
-      }
-    }
-
-    /* Mobile */
-    @media (max-width: 480px) {
-      .clgv2-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-      }
+  }
+@media (max-width: 768px) {
+  {% if section.settings.enable_mobile_scroll %}
+    .clgv2-grid {
+      display: flex;
+      overflow-x: auto;
+      gap: 20px;
+      padding: 0 16px;
     }
 
     .clgv2-logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      min-height: 100px;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-      will-change: transform;
+      flex: 0 0 120px;
+      min-width: 120px;
+    }
+
+    /* Hide scrollbar */
+    .clgv2-grid {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .clgv2-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+  {% else %}
+    .clgv2-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+  {% endif %}
+}
+
+  @media (max-width: 480px) {
+    .clgv2-logo {
+      height: 100px;
+      padding: 16px;
     }
 
     .clgv2-logo img {
-      max-width: 100%;
-      max-height: 80px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      opacity: 0.7;
-      filter: grayscale(100%);
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 40px;
     }
-
-    @media (min-width: 768px) {
-      .clgv2-logo:hover {
-        transform: scale(1.15);
-        z-index: 10;
-      }
-
-      .clgv2-logo:hover img {
-        opacity: 1;
-        filter: grayscale(0%);
-      }
-    }
-
-    @media (max-width: 767px) {
-      .clgv2-logo {
-        padding: 8px;
-        min-height: 120px;
-      }
-    
-      .clgv2-logo img {
-        max-height: 140px;
-        max-width: 100%;
-        min-width: 60px;
-        width: auto;
-        height: auto;
-        opacity: 1;
-        filter: grayscale(0%);
-      }
-    
-      .clgv2-logo:active {
-        transform: scale(0.95);
-      }
-    }
-
-    @media (max-width: 480px) {
-      .clgv2-logo {
-        height: 100px;
-        padding: 16px;
-      }
-
-      .clgv2-logo img {
-        max-height: 40px;
-      }
-    }
+  }
 </style>
 
 <section id="client-logo-grid-v2-{{ section.id }}">
   <div class="clgv2-container">
-
     {% if section.settings.heading != blank %}
       <div class="clgv2-header">
-
         {% if section.settings.eyebrow != blank %}
           <span class="clgv2-eyebrow">
             {{ section.settings.eyebrow }}
@@ -186,7 +193,6 @@
         </div>
       {% endfor %}
     </div>
-
   </div>
 </section>
 
@@ -283,6 +289,21 @@
       "step": 8,
       "unit": "px",
       "default": 80
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mobile_scroll",
+      "label": "Enable horizontal scroll on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "logos_per_row_desktop",
+      "label": "Logos per row (desktop)",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 5
     }
   ],
   "blocks": [

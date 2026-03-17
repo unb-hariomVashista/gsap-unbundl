@@ -186,7 +186,11 @@
   <div class="hiring-section__cards hide-scrollbar">
     {% for card in section.blocks %}
       <div class="hiring-section__card">
-        <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
+        {% if section.settings.show_numbers %}
+          <div class="hiring-section__card-number">
+            {{ forloop.index | prepend: '0' }}
+          </div>
+        {% endif %}
         <div class="hiring-section__card-title">{{ card.settings.title }}</div>
         <div class="hiring-section__card-desc">{{ card.settings.description }}</div>
         {% if card.settings.button_text != blank %}
@@ -226,6 +230,12 @@
       "max": 120,
       "step": 5,
       "default": 80
+    },
+    {
+      "type": "checkbox",
+      "id": "show_numbers",
+      "label": "Show step numbers",
+      "default": true
     }
   ],
   "blocks": [

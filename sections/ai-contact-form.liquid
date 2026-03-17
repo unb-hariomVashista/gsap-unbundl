@@ -1,0 +1,87 @@
+{% style %}
+  .ai_contact_form_container {
+    background: #0b0e1c;
+    display: flex;
+    padding: 6rem 7.5rem;
+    gap: 4rem;
+  }
+  .ai_contact_form_caption {
+    color: #2146ff;
+    font-size: 14px;
+  }
+  .ai_contact_form_title {
+    font-size: 62px;
+    font-weight: bold;
+    margin: 0;
+    color: white;
+  }
+  .ai_contact_form_subtitle {
+    font-size: 18px;
+    color: white;
+  }
+  .ai_contact_form input,
+  .ai_contact_form textarea{
+    background: #1e212d;
+    color: #a9b0bd;
+    border: none;
+  }
+  .ai_contact_form_btn{
+    background: #2146FF;
+    color: white;
+    padding: 1.125rem;
+    outline: none;
+    border: none;       
+  }
+{% endstyle %}
+
+<div class="ai_contact_form_container">
+  <div class="contact_form_details">
+    <p class="ai_contact_form_caption">{{ section.settings.ai_contact_form_caption }}</p>
+    <h1 class="ai_contact_form_title">{{ section.settings.ai_contact_form_title }}</h1>
+    <p class="ai_contact_form_subtitle">{{ section.settings.ai_contact_form_subtitle }}</p>
+  </div>
+
+  <div>
+    <form class="ai_contact_form">
+      <div>
+        <input type="text" placeholder="Your Name">
+        <input type="email" placeholder="Email">
+      </div>
+      <div>
+        <input type="text" placeholder="Company">
+        <input type="number" placeholder="Phone">
+      </div>
+      <textarea placeholder="Your Message"></textarea>
+      <div><button class="ai_contact_form_btn">Request a callback</button></div>
+      <p>We reply within one business day</p>
+    </form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "AI Contact Form",
+  "presets": [
+    {
+      "name": "AI Contact Form"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "ai_contact_form_caption",
+      "label": "AI Contact Form Caption"
+    },
+    {
+      "type": "text",
+      "id": "ai_contact_form_title",
+      "label": "AI Contact Form Title"
+    },
+    {
+      "type": "text",
+      "id": "ai_contact_form_subtitle",
+      "label": "AI Contact Form Subtitle"
+    }
+  ]
+}
+{% endschema %}
