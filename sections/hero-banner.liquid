@@ -1,7 +1,9 @@
 {% style %}
-  .hero_section {
-    position: relative;
+  .hero_image {
     width: 100%;
+    height: 100%;
+    object-fit: cover; /* 👈 KEY */
+    transform: scaleX(-1);
   }
 
   .hero_content {
@@ -13,8 +15,10 @@
     max-width: 600px;
   }
 
-  .hero_image{
-    transform: scaleX(-1);
+  .hero_section {
+    position: relative;
+    width: 100%;
+    height: 600px; /* desktop height */
   }
 
   .hero_content h1 {
@@ -30,9 +34,18 @@
   }
 
   @media screen and (max-width: 768px) {
-    .hero_content{
-        text-align: center;
-        margin: 0 auto;
+    .hero_section {
+      height: 400px; /* 👈 control height here instead */
+    }
+    .hero_content {
+      margin: 0;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .hero_image {
+      transform: none;
+      object-position: left center;
     }
 
     .hero_content h1 {
@@ -46,22 +59,15 @@
 {% endstyle %}
 
 <div class="hero_section">
-  <picture>
-    <source
-      srcset="{{ section.settings.mobile_image | image_url: width: 550, height: 600 }}"
-      media="(max-width: 768px)"
-    >
-    <source srcset="{{ section.settings.desktop_image | image_url: width: 1440, height: 600 }}">
-
-    <img
-      src="{{ section.settings.desktop_image | image_url: width: 1440, height: 600 }}"
-      alt="Hero Banner"
-      class="hero_image"
-      style="width: 100%; height: auto;"
-      width="1440"
-      height="600"
-    >
-  </picture>
+  <img
+    src="{{ section.settings.desktop_image | image_url: width: 1440 }}"
+    srcset="
+      {{ section.settings.mobile_image | image_url: width: 550 }} 550w,
+      {{ section.settings.desktop_image | image_url: width: 1440 }} 1440w
+    "
+    sizes="(max-width: 768px) 100vw, 1440px"
+    class="hero_image"
+  >
   <div class="hero_content">
     <h1>{{ section.settings.banner_title }}</h1>
     <p>{{ section.settings.banner_subtitle }}</p>

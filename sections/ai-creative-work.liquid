@@ -46,12 +46,25 @@
     display: none;
   }
 
+  .tab_panel video {
+    width: 250px;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
   .tab_panel.active {
     display: flex;
     gap: 2rem;
-    justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .tab_panel.centered {
+    justify-content: center;
+  }
+
+  .tab_panel.scrollable {
+    justify-content: flex-start;
   }
 
   @media screen and (max-width: 768px) {
@@ -82,8 +95,13 @@
   <div class="images_container">
     {% for item in section.settings.tabs %}
       <div class="tab_panel {% if forloop.first %}active{% endif %}" data-tab="{{ forloop.index }}">
-        {% for image in item.images.value %}
-          <img src="{{ image | image_url: width: 250, height: 350 }}">
+        {% for file in item.images.value %}
+          {% if file.media_type == 'image' %}
+            <img src="{{ file | image_url: width: 250, height: 350 }}">
+
+          {% elsif file.media_type == 'video' %}
+            {{ file | video_tag: controls: false, autoplay: true, loop: true, muted: true }}
+          {% endif %}
         {% endfor %}
       </div>
     {% endfor %}
@@ -94,19 +112,48 @@
   const tabs = document.querySelectorAll('.tab');
   const panels = document.querySelectorAll('.tab_panel');
 
+  function updateAlignment(panel) {
+    // if content width > container width → scrollable
+    if (panel.scrollWidth > panel.clientWidth) {
+      panel.classList.add('scrollable');
+      panel.classList.remove('centered');
+    } else {
+      panel.classList.add('centered');
+      panel.classList.remove('scrollable');
+    }
+  }
+
+  // tab switching
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const id = tab.dataset.tab;
 
-      tabs.forEach((tab) => tab.classList.remove('tab_active'));
+      tabs.forEach((t) => t.classList.remove('tab_active'));
       tab.classList.add('tab_active');
 
-      panels.forEach((panel) => panel.classList.remove('active'));
-      document.querySelector(`.tab_panel[data-tab="${id}"]`).classList.add('active');
+      panels.forEach((panel) => {
+        panel.classList.remove('active');
+      });
+
+      const activePanel = document.querySelector(`.tab_panel[data-tab="${id}"]`);
+      activePanel.classList.add('active');
+
+      updateAlignment(activePanel);
     });
   });
-</script>
 
+  // run on load for first tab
+  window.addEventListener('load', () => {
+    const activePanel = document.querySelector('.tab_panel.active');
+    if (activePanel) updateAlignment(activePanel);
+  });
+
+  // run on resize (important)
+  window.addEventListener('resize', () => {
+    const activePanel = document.querySelector('.tab_panel.active');
+    if (activePanel) updateAlignment(activePanel);
+  });
+</script>
 {% schema %}
 {
   "name": "AI Creative Work",

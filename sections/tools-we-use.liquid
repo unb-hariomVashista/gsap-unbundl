@@ -7,14 +7,16 @@
     font-size: 40px;
   }
   .tools_container {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 8rem;
-    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4rem;
   }
 
   .tool_item {
+    flex: 0 0 calc(100% / 6); 
     display: flex;
+    justify-content: center;
     align-items: center;
   }
 
