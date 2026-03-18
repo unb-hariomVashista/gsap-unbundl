@@ -252,6 +252,26 @@
           font-size: 1.6rem;
         }
       }
+
+      /* ================= BLOG SCROLL PROGRESS BAR ================= */
+      #scroll-progress {
+        position: sticky;
+        top: 76px;
+        z-index: 999;
+        width: 100%;
+        height: 8px;
+        background: #EDF0FF;
+        transition: top 0.3s ease;
+      }
+
+      .scroll-progress__fill {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: #2146FF;
+        transition: width 0.15s linear;
+      }
+
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
@@ -311,6 +331,14 @@
     {%- endif -%}
 
     {% sections 'header-group' %}
+
+    {% if request.page_type == 'article' %}
+      <!-- ================= BLOG SCROLL PROGRESS BAR ================= -->
+      <div id="scroll-progress">
+        <span class="scroll-progress__fill"></span>
+      </div>
+    {% endif %}
+
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}
@@ -379,6 +407,41 @@
     {%- endif -%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    {% if request.page_type == 'article' %}
+      <script>
+      (function () {
+        const progressBar = document.getElementById("scroll-progress");
+        const fill = document.querySelector(".scroll-progress__fill");
+      
+        if (!progressBar || !fill) return;
+      
+        let lastScroll = 0;
+        const headerOffset = 76; // header height
+      
+        window.addEventListener("scroll", function () {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+        
+          /* Progress calculation */
+          const progress = (scrollTop / docHeight) * 100;
+          fill.style.width = progress + "%";
+        
+          /* Header-aware positioning */
+          if (scrollTop > lastScroll && scrollTop > headerOffset) {
+            // scrolling DOWN → header hidden
+            progressBar.style.top = "0px";
+          } else {
+            // scrolling UP → header visible
+            progressBar.style.top = headerOffset + "px";
+          }
+        
+          lastScroll = scrollTop <= 0 ? 0 : scrollTop;
+        });
+      })();
+      </script>
+      {% endif %}
 
   </body>
 </html>

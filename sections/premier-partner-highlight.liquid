@@ -1,0 +1,210 @@
+<section class="partner-highlight">
+  <div class="partner-highlight__container">
+
+    <!-- Heading -->
+    <h2 class="partner-highlight__heading">
+      {{ section.settings.heading_line_1 }}<br>
+      <span>{{ section.settings.heading_line_2 }}</span>
+    </h2>
+
+    <!-- Description -->
+    <p class="partner-highlight__description">
+      {{ section.settings.description }}
+    </p>
+
+    <!-- Content Row -->
+    <div class="partner-highlight__content">
+
+      <!-- Left Badge -->
+      {% if section.settings.badge_image != blank %}
+        <div class="partner-highlight__badge">
+          <img
+            src="{{ section.settings.badge_image | image_url: width: 400 }}"
+            alt="Partner Badge"
+            loading="lazy"
+          >
+        </div>
+      {% endif %}
+
+      <!-- Right Features -->
+      <div class="partner-highlight__features">
+        {% for block in section.blocks %}
+          <div class="partner-highlight__feature">
+            {% if block.settings.icon != blank %}
+              <img
+                src="{{ block.settings.icon | image_url: width: 80 }}"
+                alt="{{ block.settings.text }}"
+                loading="lazy"
+              >
+            {% endif %}
+            <span>{{ block.settings.text }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .partner-highlight {
+    background: #ffffff;
+    padding: 80px 20px;
+  }
+
+  .partner-highlight__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .partner-highlight__heading {
+    font-size: 42px;
+    font-weight: 500;
+    color: #111;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .partner-highlight__heading span {
+    font-weight: 700;
+    color: #2563eb;
+  }
+
+  .partner-highlight__description {
+    max-width: 900px;
+    margin: 0 auto 60px;
+    font-size: 16px;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  .partner-highlight__content {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 60px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .partner-highlight__badge img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .partner-highlight__features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 40px;
+    text-align: left;
+  }
+
+  .partner-highlight__feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #222;
+  }
+
+  .partner-highlight__feature img {
+    width: 28px;
+    height: auto;
+  }
+
+  @media (max-width: 900px) {
+    .partner-highlight__content {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .partner-highlight__features {
+      grid-template-columns: repeat(2, 1fr);
+      text-align: center;
+    }
+
+    .partner-highlight__feature {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .partner-highlight {
+      padding: 40px 20px;
+    }
+    .partner-highlight__features {
+      grid-template-columns: 1fr;
+    }
+
+    .partner-highlight__heading {
+      font-size: 30px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Premier Partner Highlight",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading line 1",
+      "default": "There Aren't Many Premier Google Partners."
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "Heading line 2 (highlighted)",
+      "default": "We're One Of Them."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Only a handful of pay-per-click management companies have earned Premier Partner Status. The badge is awarded to agencies who have shown outstanding results for their clients over an extended period of time."
+    },
+    {
+      "type": "image_picker",
+      "id": "badge_image",
+      "label": "Left badge image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Feature icon"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Feature text",
+          "default": "Google Search"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Premier Partner Highlight",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

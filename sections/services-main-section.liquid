@@ -2,7 +2,7 @@
   .hero-section {
     /* position: relative; */
     width: 100%;
-    min-height: 100vh;
+    min-height: 100vh !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -53,6 +53,7 @@
     flex-wrap: wrap;
     /* justify-content: center; */
     margin-bottom: 2rem;
+    text-align: left;
   }
 
   .bg-mob {
@@ -68,9 +69,18 @@
     max-height: 50px;
   }
 
-  .hero-content .head .vertical-scroll .vertical-inner {
+  {% comment %} .hero-content .head .vertical-scroll .vertical-inner {
     display: flex;
     flex-direction: column;
+    animation: scrollVertically 10s linear infinite;
+  } {% endcomment %}
+
+  .vertical-inner {
+    display: flex;
+    flex-direction: column;
+  } 
+
+  .vertical-inner.multiple {
     animation: scrollVertically 10s linear infinite;
   }
 
@@ -113,6 +123,7 @@
 
   .highlight.yellow {
     color: #ffe500;
+    line-height: 130%;
   }
 
   .highlight.red {
@@ -196,7 +207,7 @@
     }
     .bg-mob {
       display: block;
-      height: 85%;
+      height: 75%;
     }
   }
 
@@ -204,7 +215,7 @@
   @media (max-width: 600px) {
 
     .hero-section {
-      min-height: 77vh;
+      min-height: 75vh !important;
       display: flex;
       align-items: end;
       background-color: #081332;
@@ -255,8 +266,15 @@
       /* text-align: center; */
       line-height: 125%;
     }
+
+    .highlight.yellow {
+      line-height: 100%;
+    }
   }
 
+  .vertical-inner:has(.highlight:only-child) {
+    animation: none !important;
+  }
 </style>
 
 <section class="hero-section">
@@ -270,7 +288,7 @@
     <div class="head">
       <p class="left_heading">{{ section.settings.left_heading }}</p>
       <div class="vertical-scroll">
-        <div class="vertical-inner">
+        <div class="vertical-inner {% if section.settings.highlight_2 != blank %}multiple{% endif %} ">
           <span class="highlight {{ section.settings.highlight_1_color }}">{{ section.settings.highlight_1 }}</span>
           <span class="highlight {{ section.settings.highlight_2_color }}">{{ section.settings.highlight_2 }}</span>
           <span class="highlight {{ section.settings.highlight_3_color }}">{{ section.settings.highlight_3 }}</span>

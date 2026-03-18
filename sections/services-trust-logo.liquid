@@ -16,7 +16,7 @@
     , sans-serif;
     color: #333;
     overflow: hidden;
-    margin: 80px 0;
+    margin: 40px 0;
   }
 
   /* Heading with review logos */
@@ -26,7 +26,6 @@
     align-items: center;
     gap: 1.5rem;
     text-align: center;
-    margin-bottom: 4rem;
   }
 
   .review-header h2 {
@@ -39,6 +38,7 @@
     display: flex;
     gap: 2rem;
     align-items: center;
+    margin-bottom: 4rem;
   }
 
   .review-badge {
@@ -115,7 +115,7 @@
     }
     .trusted-section {
       padding: 0 2rem;
-      margin: 40px 0;
+      margin: 20px 0;
     }
     .review-logos {
       gap: 1rem;
@@ -136,17 +136,27 @@
   <!-- Heading with review badges -->
   <div class="review-header">
     <h2>{{ section.settings.heading }}</h2>
-    <div class="review-logos">
-      <div class="review-badge">
-        <img src="{{ section.settings.clutch_logo | image_url  }}" alt="">
+    {% if section.settings.clutch_logo or section.settings.google_logo or section.settings.designrush_logo %}
+      <div class="review-logos">
+        {% if section.settings.clutch_logo %}
+          <div class="review-badge">
+            <img src="{{ section.settings.clutch_logo | image_url }}" alt="">
+          </div>
+        {% endif %}
+
+        {% if section.settings.google_logo %}
+          <div class="review-badge">
+            <img src="{{ section.settings.google_logo | image_url }}" alt="">
+          </div>
+        {% endif %}
+
+        {% if section.settings.designrush_logo %}
+          <div class="review-badge designrush">
+            <img src="{{ section.settings.designrush_logo | image_url }}" alt="">
+          </div>
+        {% endif %}
       </div>
-      <div class="review-badge">
-        <img src="{{ section.settings.google_logo | image_url }}" alt="">
-      </div>
-      <div class="review-badge designrush">
-        <img src="{{ section.settings.designrush_logo | image_url  }}" alt="">
-      </div>
-    </div>
+    {% endif %}
   </div>
 
   <!-- Infinite logo scroller -->

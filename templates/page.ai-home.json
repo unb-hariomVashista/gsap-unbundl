@@ -837,6 +837,7 @@
         "feature_WBMbzU": {
           "type": "feature",
           "settings": {
+            "show_icon": true,
             "icon": "shopify://shop_images/Frame_7682.svg",
             "title": "Time is ROI",
             "desc": "We’ve saved clients millions by cutting production cycles in half—without compromising creativity."
@@ -845,6 +846,7 @@
         "feature_QGqjt8": {
           "type": "feature",
           "settings": {
+            "show_icon": true,
             "icon": "shopify://shop_images/Group_3.svg",
             "title": "Future-Proof by Design",
             "desc": "We don’t just use AI tools—we build custom workflows, plugins, and models to keep you always ahead."
@@ -853,6 +855,7 @@
         "feature_jhUqYA": {
           "type": "feature",
           "settings": {
+            "show_icon": true,
             "icon": "shopify://shop_images/Union.svg",
             "title": "Human + AI Integrated",
             "desc": "Our strategists, designers, and growth leads work hand-in-hand with AI workflows for speed, alignment, and precision."
@@ -861,6 +864,7 @@
         "feature_UbDdmH": {
           "type": "feature",
           "settings": {
+            "show_icon": true,
             "icon": "shopify://shop_images/Generative_Core.svg",
             "title": "Generative Core",
             "desc": "End-to-end creation across text, image, video, and voice—your brand system, produced at scale."
@@ -885,6 +889,19 @@
         "pad_t": 80,
         "pad_b": 80,
         "radius": 16,
+        "media_radius": 0,
+        "content_max_width": 1200,
+        "container_padding_x": 24,
+        "row_gap": 48,
+        "column_gap": 64,
+        "section_min_height": 0,
+        "grid_split_desktop": 7,
+        "media_position": "right",
+        "stack_on_mobile": true,
+        "text_align": "left",
+        "content_align": "start",
+        "hide_on_mobile": false,
+        "disable_animations": false,
         "eyebrow": "Let's Talk Ai",
         "headline_lead": "AI isn’t the future. It’s our operating system.",
         "headline_accent": "",
@@ -895,7 +912,13 @@
         "cta_link": "shopify://pages/contact",
         "cta_style": "primary",
         "media_image": "shopify://shop_images/New_Project.jpg",
-        "icon_size": "md"
+        "icon_size": "md",
+        "card_title_size": 18,
+        "card_desc_size": 15,
+        "card_title_weight": 800,
+        "card_border": "#e5e7eb",
+        "card_border_hover": "#0000001f",
+        "card_border_open": "#2146ff"
       }
     },
     "aiprocess_U3CKYx": {
@@ -995,18 +1018,18 @@
             "answer_html": "<p>We teach our systems your brand identity as much as we can (logo rules, color system, voice patterns, references, “never-ever” list) becomes the source of truth. We fine-tune prompts and guardrails around it, build reusable style packs, and run QA checklists on typography, color contrast, layout rhythm, and tone before anything ships.</p>"
           }
         },
-        "faq_etLxMj": {
-          "type": "faq",
-          "settings": {
-            "question": "What do you need from us to start?",
-            "answer_html": "<p>A simple understanding of your business needs and the assets you have.</p>"
-          }
-        },
         "faq_BBJfCK": {
           "type": "faq",
           "settings": {
             "question": "How do you measure success (beyond “it looks good”)?",
             "answer_html": "<p>Hard metrics by default: TTC (time-to-creative), cost/asset, asset acceptance rate, percent on-brand, and the first downstream signal available (CTR, thumb-stop, view-through). For lifecycle work we track ROAS/CPA deltas once there’s meaningful spend.</p>"
+          }
+        },
+        "faq_etLxMj": {
+          "type": "faq",
+          "settings": {
+            "question": "What do you need from us to start?",
+            "answer_html": "<p>A simple understanding of your business needs and the assets you have.</p>"
           }
         },
         "faq_QGabXa": {
@@ -1049,8 +1072,8 @@
         "faq_ym3MB8",
         "faq_rpxTdd",
         "faq_L947jw",
-        "faq_etLxMj",
         "faq_BBJfCK",
+        "faq_etLxMj",
         "faq_QGabXa",
         "faq_Dg9WeG",
         "faq_UPYGHY",

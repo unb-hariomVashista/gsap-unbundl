@@ -82,7 +82,7 @@
           "type": "card",
           "settings": {
             "title": "{{ page.metafields.custom.case_study_meta1.value.challanges_title_1.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta1.value.solutions_subtitle_1 | metafield_tag }}"
+            "subtitle": "{{ page.metafields.custom.case_study_meta1.value.challanges_subtitle_1 | metafield_tag }}"
           }
         },
         "card_DTRYpz": {
@@ -170,12 +170,6 @@
     "integration_section_iAR88R": {
       "type": "integration-section",
       "blocks": {
-        "integration_bN7qNp": {
-          "type": "integration",
-          "settings": {
-            "logo": "shopify://shop_images/Frame_427319477.png"
-          }
-        },
         "integration_BwDCna": {
           "type": "integration",
           "settings": {
@@ -188,28 +182,10 @@
             "logo": "shopify://shop_images/Frame_427319478.png"
           }
         },
-        "integration_gmWLny": {
+        "integration_tdTexU": {
           "type": "integration",
           "settings": {
-            "logo": "shopify://shop_images/Frame_427319479.png"
-          }
-        },
-        "integration_mLWBXP": {
-          "type": "integration",
-          "settings": {
-            "logo": "shopify://shop_images/Frame_427318922.png"
-          }
-        },
-        "integration_krf9pB": {
-          "type": "integration",
-          "settings": {
-            "logo": "shopify://shop_images/Frame_427319471.png"
-          }
-        },
-        "integration_aArJd3": {
-          "type": "integration",
-          "settings": {
-            "logo": "shopify://shop_images/Frame_427319480.png"
+            "logo": "shopify://shop_images/Frame_427319481_a6f81e07-46da-44bd-8b28-79b6a6a00a4b.png"
           }
         },
         "integration_ndcxL7": {
@@ -231,32 +207,113 @@
             "logo": "shopify://shop_images/Frame_427319474.png"
           }
         },
-        "integration_tdTexU": {
+        "integration_mLWBXP": {
           "type": "integration",
           "settings": {
-            "logo": "shopify://shop_images/Frame_427319475.png"
+            "logo": "{{ page.metafields.custom.integration_6_logo.value }}"
+          }
+        },
+        "integration_krf9pB": {
+          "type": "integration",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319471.png"
+          }
+        },
+        "integration_aArJd3": {
+          "type": "integration",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319480.png"
+          }
+        },
+        "integration_bN7qNp": {
+          "type": "integration",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319477.png"
+          }
+        },
+        "integration_gmWLny": {
+          "type": "integration",
+          "settings": {
+            "logo": "shopify://shop_images/Frame_427319480_a0332ebf-0ae1-4275-a64e-d453e6e133cf.png"
           }
         }
       },
       "block_order": [
-        "integration_bN7qNp",
         "integration_BwDCna",
         "integration_RzkTHb",
-        "integration_gmWLny",
-        "integration_mLWBXP",
-        "integration_krf9pB",
-        "integration_aArJd3",
+        "integration_tdTexU",
         "integration_ndcxL7",
         "integration_xMC6BT",
         "integration_Nt97Dz",
-        "integration_tdTexU"
+        "integration_mLWBXP",
+        "integration_krf9pB",
+        "integration_aArJd3",
+        "integration_bN7qNp",
+        "integration_gmWLny"
       ],
+      "disabled": true,
+      "settings": {
+        "section_title": "Integrations",
+        "padding_top": 80,
+        "padding_bottom": 0,
+        "padding_top_mobile": 60,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "case_study_texts_RRzMWG": {
+      "type": "case-study-texts",
+      "blocks": {
+        "card_RfDamn": {
+          "type": "card",
+          "settings": {
+            "title": "",
+            "subtitle": ""
+          }
+        },
+        "card_xCdh6d": {
+          "type": "card",
+          "settings": {
+            "title": "",
+            "subtitle": ""
+          }
+        },
+        "card_dhqWf3": {
+          "type": "card",
+          "settings": {
+            "title": "",
+            "subtitle": ""
+          }
+        },
+        "card_rq6aEH": {
+          "type": "card",
+          "settings": {
+            "title": "",
+            "subtitle": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_RfDamn",
+        "card_xCdh6d",
+        "card_dhqWf3",
+        "card_rq6aEH"
+      ],
+      "name": "Case Study Texts",
+      "settings": {
+        "title": "Challenges"
+      }
+    },
+    "integration_section_duplicate_78pzdU": {
+      "type": "integration-section-duplicate",
+      "disabled": true,
+      "name": "Integrations Section Duplicate",
       "settings": {
         "section_title": "Integrations"
       }
     },
     "graph_with_text_dffphz": {
       "type": "graph-with-text",
+      "disabled": true,
       "settings": {
         "title": "Results",
         "img": "{{ page.metafields.custom.case_study_meta2.value.graph_img1.value }}",
@@ -269,8 +326,60 @@
         "text4": "{{ page.metafields.custom.case_study_meta2.value.graph_content4 | metafield_tag }}"
       }
     },
+    "case_study_texts_bKbD6M": {
+      "type": "case-study-texts",
+      "blocks": {
+        "card_xXcx4d": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_1.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}"
+          }
+        },
+        "card_rtg6Ri": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_2.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_2 | metafield_tag }}"
+          }
+        },
+        "card_dfB6Mg": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_3.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_3 | metafield_tag }}"
+          }
+        },
+        "card_my3B3w": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_4.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_4 | metafield_tag }}"
+          }
+        },
+        "card_xgPXik": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_5.value }}",
+            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_5 | metafield_tag }}"
+          }
+        }
+      },
+      "block_order": [
+        "card_xXcx4d",
+        "card_rtg6Ri",
+        "card_dfB6Mg",
+        "card_my3B3w",
+        "card_xgPXik"
+      ],
+      "name": "Case Study Texts",
+      "settings": {
+        "title": "Performance Outcomes"
+      }
+    },
     "graph1_iqgNWq": {
       "type": "graph1",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_2.value }}",
@@ -279,71 +388,15 @@
     },
     "graph2_9aEJFR": {
       "type": "graph2",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_2.value }}"
       }
     },
-    "case_study_texts_VP96LY": {
-      "type": "case-study-texts",
-      "blocks": {
-        "card_39LTUd": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_1.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}"
-          }
-        },
-        "card_aLDALP": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_2.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_2 | metafield_tag }}"
-          }
-        },
-        "card_WntKLp": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_3.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_3 | metafield_tag }}"
-          }
-        },
-        "card_AYCwny": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_4.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_4 | metafield_tag }}"
-          }
-        },
-        "card_Mqtizr": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_5.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_5 | metafield_tag }}"
-          }
-        },
-        "card_LyQqaK": {
-          "type": "card",
-          "settings": {
-            "title": "{{ page.metafields.custom.case_study_meta2.value.result_title_6.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_6 | metafield_tag }}"
-          }
-        }
-      },
-      "block_order": [
-        "card_39LTUd",
-        "card_aLDALP",
-        "card_WntKLp",
-        "card_AYCwny",
-        "card_Mqtizr",
-        "card_LyQqaK"
-      ],
-      "settings": {
-        "title": ""
-      }
-    },
     "cs_client_stats_D7kLCJ": {
       "type": "cs-client-stats",
+      "disabled": true,
       "settings": {
         "stat1_value": "{{ page.metafields.custom.case_study_meta2.value.counter_title_1.value }}",
         "stat1_label": "{{ page.metafields.custom.case_study_meta2.value.counter_subtitle_1.value }}",
@@ -418,10 +471,12 @@
     "case_study_texts_fEELN4",
     "case_study_texts_rmEq7F",
     "integration_section_iAR88R",
+    "case_study_texts_RRzMWG",
+    "integration_section_duplicate_78pzdU",
     "graph_with_text_dffphz",
+    "case_study_texts_bKbD6M",
     "graph1_iqgNWq",
     "graph2_9aEJFR",
-    "case_study_texts_VP96LY",
     "cs_client_stats_D7kLCJ",
     "more_case_studies_F8Wt9X",
     "service_form_Ni6UYY"

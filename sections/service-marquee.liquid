@@ -61,6 +61,40 @@
   }
   }
   }
+  {% if template.name == 'index' %}
+   .scroller__inner {
+    gap: 80px;
+   }
+   .scroller img {
+    width: auto;
+    height: 44px;
+    object-fit: contain;
+   }
+   .scroller {
+    max-width: 100%;
+    margin-block: 60px;
+   }
+    @keyframes scroll {
+    to {
+    transform: translate(calc(-50% - 40px));
+    }
+    }
+   @media (max-width: 768px) {
+    .scroller__inner {
+    gap: 24px;
+   }
+   .scroller img {
+    height: 32px;
+   }
+   .scroller {
+    margin-block: 28px;
+   }
+   @keyframes scroll {
+    to {
+    transform: translate(calc(-50% - 12px));
+    }
+   }
+  {% endif %}
 </style>
 <div class="scroller custom-announcement-bar" data-speed="slow">
   <ul class="tag-list scroller__inner">

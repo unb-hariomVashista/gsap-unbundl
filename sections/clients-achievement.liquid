@@ -27,18 +27,30 @@
   .clients-achievement .count-value.animate {
     animation: moveUp 0.3s ease;
   }
-  .clients-achievement h2.mulish-regular {
+  .clients-achievement h2.mulish-extraBold {
     font-size: 4rem;
     line-height: 4.8rem;
     color: #16161A;
-    font-weight: 400;
+    font-weight: 800;
     text-align: center;
     padding-inline: 20rem;
     margin-top: 0;
     margin-bottom: 7rem;
   }
-  .clients-achievement .countdown-container h3 {
+
+  .clients-subtitle {
+    text-align: center;
+    font-size: 24px;
     color: #16161A;
+    margin-bottom: 40px;
+    margin-top: -40px;
+    line-height: 32px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    opacity: 0.9;
+  }
+  .clients-achievement .countdown-container h3 {
+    color: #16161A;$
     position: relative;
     font-size: 64px;
     line-height: 76px;
@@ -53,9 +65,9 @@
   .clients-achievement span.sign {
     margin-left: 1rem;
   }
-  .clients-achievement.page-width {
+  {% comment %} .clients-achievement.page-width {
     padding: 0;
-  }
+  } {% endcomment %}
   .clients-achievement .counter p {
     font-size: 20px;
     line-height: 24px;
@@ -106,7 +118,7 @@
     }
   }
   @media (max-width: 749px) {
-  .clients-achievement h2.mulish-regular {
+  .clients-achievement h2.mulish-extraBold {
     font-size: 2.8rem;
     line-height: 3.4rem;
     text-align: center;
@@ -120,10 +132,10 @@
     padding-bottom: 0;
     
   }
-  .clients-achievement.page-width {
+  {% comment %} .clients-achievement.page-width {
     padding: 4rem 0;
     padding-bottom: 2rem;
-  }
+  } {% endcomment %}
   .clients-achievement .counter {
       flex: 0 0 calc(100%);
   }
@@ -147,11 +159,22 @@
     font-size: 18px;
     line-height: 21px;
   }
+
+  .clients-subtitle {
+    font-size: 16px;
+    line-height: 20px;
+    margin-top: 0;
+  }
   }
 </style>
 <div class="clients-achievement-container">
   <div class="clients-achievement page-width">
-    <h2 class="mulish-regular">{{ section.settings.title }}</h2>
+    <h2 class="mulish-extraBold">{{ section.settings.title }}</h2>
+
+    {% if section.settings.subtitle != blank %}
+      <p class="clients-subtitle">{{ section.settings.subtitle }}</p>
+    {% endif %}
+
     <div class="countdown-container">
       <div class="countdown" id="counter-container">
         <div class="counter" id="part1">
@@ -171,13 +194,11 @@
                 <span class="count-value mulish-black">{{ section.settings.num1 }}</span>
               </div>
             </div>
-            <span class="sign">%</span>
           </h3>
           <p class="heading6">{{ section.settings.title1 }}</p>
         </div>
         <div class="counter" id="part2">
           <h3 class="heading1 mulish-black">
-            <span>$</span>
             <div class="counter-contain">
               <div class="counter-child">
                 <span>0</span>
@@ -214,7 +235,7 @@
                 <span class="count-value mulish-black">{{ section.settings.num3 }}</span>
               </div>
             </div>
-            <span class="sign">%+</span>
+            <span class="sign">%</span>
           </h3>
           <p class="heading6">{{ section.settings.title3 }}</p>
         </div>
@@ -257,6 +278,11 @@
       "id": "title",
       "label": "Title",
       "default": "We take pride in helping our clients achieve real-world results."
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
     },
      {
       "type": "text",

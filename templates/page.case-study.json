@@ -105,13 +105,29 @@
             "title": "{{ page.metafields.custom.case_study_meta1.value.challanges_title_4.value }}",
             "subtitle": "<p>{{ page.metafields.custom.case_study_meta1.value.challanges_subtitle_4.value }}</p>"
           }
+        },
+        "card_hk8dJk": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta1.value.challanges_title5.value }}",
+            "subtitle": "<p>{{ page.metafields.custom.case_study_meta1.value.challanges_subtitle5.value }}</p>"
+          }
+        },
+        "card_yJbPa7": {
+          "type": "card",
+          "settings": {
+            "title": "{{ page.metafields.custom.case_study_meta1.value.challanges_title6.value }}",
+            "subtitle": "<p>{{ page.metafields.custom.case_study_meta1.value.challanges_subtitle6.value }}</p>"
+          }
         }
       },
       "block_order": [
         "card_FLWrgL",
         "card_hJfgkr",
         "card_xGKrRk",
-        "card_dQj38W"
+        "card_dQj38W",
+        "card_hk8dJk",
+        "card_yJbPa7"
       ],
       "settings": {
         "title": "Challenges"
@@ -287,17 +303,22 @@
       ],
       "disabled": true,
       "settings": {
-        "section_title": "Integrations"
+        "section_title": "Integrations",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 60,
+        "padding_bottom_mobile": 60
       }
     },
     "graph_with_text_DJJBfp": {
       "type": "graph-with-text",
+      "disabled": true,
       "settings": {
         "title": "Results",
         "img": "{{ page.metafields.custom.case_study_meta2.value.graph_img1.value }}",
-        "text": "<p>{{ page.metafields.custom.case_study_meta2.value.grpah_content1 | metafield_tag }}</p>",
+        "text": "{{ page.metafields.custom.case_study_meta2.value.grpah_content1 | metafield_tag }}",
         "img2": "{{ page.metafields.custom.case_study_meta2.value.grpah_img2.value }}",
-        "text2": "<p>{{ page.metafields.custom.case_study_meta2.value.grpah_content2 | metafield_tag }}</p>",
+        "text2": "{{ page.metafields.custom.case_study_meta2.value.grpah_content2 | metafield_tag }}",
         "img3": "{{ page.metafields.custom.case_study_meta2.value.graph_img3.value }}",
         "text3": "{{ page.metafields.custom.case_study_meta2.value.grpah_content3 | metafield_tag }}",
         "img4": "{{ page.metafields.custom.case_study_meta2.value.graph_img4.value }}",
@@ -306,6 +327,7 @@
     },
     "graph1_8hrJgg": {
       "type": "graph1",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_1_val_2.value }}",
@@ -314,6 +336,7 @@
     },
     "graph2_T8c8YM": {
       "type": "graph2",
+      "disabled": true,
       "settings": {
         "impression": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_1.value }}",
         "click": "{{ page.metafields.custom.case_study_meta2.value.graph_2_val_2.value }}"
@@ -335,7 +358,7 @@
           "type": "card",
           "settings": {
             "title": "{{ page.metafields.custom.case_study_meta2.value.results_title_1.value }}",
-            "subtitle": "{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}"
+            "subtitle": "<p>{{ page.metafields.custom.case_study_meta2.value.results_subtitle_1 | metafield_tag }}</p>"
           }
         },
         "card_fxRcPQ": {
@@ -383,11 +406,12 @@
         "card_gpwzcC"
       ],
       "settings": {
-        "title": "Results"
+        "title": "Results: A Landmark Digital Transformation"
       }
     },
     "cs_client_stats_TYmj3P": {
       "type": "cs-client-stats",
+      "disabled": true,
       "settings": {
         "stat1_value": "{{ page.metafields.custom.case_study_meta2.value.counter_title_1.value }}",
         "stat1_label": "{{ page.metafields.custom.case_study_meta2.value.counter_subtitle_1.value }}",

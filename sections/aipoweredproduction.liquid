@@ -6,6 +6,11 @@
   - Icon best-practices: consistent bubble, modern sizes, clean spacing
 {% endcomment %}
 {%- assign sid = section.id -%}
+{%- if section.settings.stack_on_mobile == false -%}
+  {%- assign layout_breakpoint = 768 -%}
+{%- else -%}
+  {%- assign layout_breakpoint = 992 -%}
+{%- endif -%}
 
 {%- liquid
   assign bg_color      = section.settings.bg | default: '#F2EBDD'
@@ -41,8 +46,22 @@
     --surface: {{ surface }};
     --surface-muted: {{ surface_muted }};
     --radius-xl: {{ section.settings.radius | default: 16 }}px;
+    --media-radius: {{ section.settings.media_radius | default: section.settings.radius | default: 16 }}px;
     --pad-t: {{ section.settings.pad_t | default: 80 }}px;
     --pad-b: {{ section.settings.pad_b | default: 80 }}px;
+    --pad-x: {{ section.settings.container_padding_x | default: 24 }}px;
+    --max-w: {{ section.settings.content_max_width | default: 1200 }}px;
+    --gap-y: {{ section.settings.row_gap | default: 48 }}px;
+    --gap-x: {{ section.settings.column_gap | default: 64 }}px;
+    --min-h: {{ section.settings.section_min_height | default: 0 }}vh;
+    --text-align: {{ section.settings.text_align | default: 'left' }};
+    --content-align: {% if section.settings.content_align == 'center' %}center{% elsif section.settings.content_align == 'end' %}flex-end{% else %}flex-start{% endif %};
+    --card-title-size: {{ section.settings.card_title_size | default: 18 }}px;
+    --card-desc-size: {{ section.settings.card_desc_size | default: 15 }}px;
+    --card-title-weight: {{ section.settings.card_title_weight | default: 800 }};
+    --card-border: {{ section.settings.card_border | default: 'var(--surface-muted)' }};
+    --card-border-hover: {{ section.settings.card_border_hover | default: 'rgba(0,0,0,0.12)' }};
+    --card-border-open: {{ section.settings.card_border_open | default: accent }};
 
     /* icon sizing */
     --icon-bubble: {{ _icon_bubble }}px;
@@ -50,26 +69,44 @@
 
     background: var(--bg);
     color: var(--text);
-    font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    {% comment %} font-family: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; {% endcomment %}
   }
 
   /* grid */
-  #ub-csf-{{ sid }} .ub__grid{ display:grid; grid-template-columns: 1fr; }
-  @media(min-width: 992px){
-    #ub-csf-{{ sid }} .ub__grid{ grid-template-columns: repeat(12,1fr); align-items: stretch; }
+  #ub-csf-{{ sid }} .ub__grid{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--gap-y);
+    min-height: var(--min-h);
+  }
+  @media(min-width: {{ layout_breakpoint }}px){
+    #ub-csf-{{ sid }} .ub__grid{
+      grid-template-columns: repeat(12,1fr);
+      align-items: stretch;
+      column-gap: var(--gap-x);
+      row-gap: var(--gap-y);
+    }
   }
 
   /* copy col */
   #ub-csf-{{ sid }} .ub__copy{
     grid-column: 1 / -1;
-    padding: var(--pad-t) 24px var(--pad-b);
-    max-width: 1200px; margin: 0 auto;
+    padding: var(--pad-t) var(--pad-x) var(--pad-b);
+    max-width: var(--max-w);
+    margin: 0 auto;
+    text-align: var(--text-align);
   }
-  @media(min-width: 992px){
+  @media(min-width: {{ layout_breakpoint }}px){
     #ub-csf-{{ sid }} .ub__copy{
-      grid-column: 1 / 7;
-      padding-left: 120px; /* fixed left inset */
-      padding-right: 24px;
+      {% if section.settings.media_position == 'left' %}
+        grid-column: {{ section.settings.grid_split_desktop | default: 7 }} / -1;
+        padding-left: var(--pad-x);
+        padding-right: 0;
+      {% else %}
+        grid-column: 1 / {{ section.settings.grid_split_desktop | default: 7 }};
+        padding-left: var(--pad-x);
+        padding-right: 0;
+      {% endif %}
     }
   }
 
@@ -81,7 +118,7 @@
   }
   #ub-csf-{{ sid }} .ub__headline{
     margin: 0 0 16px; font-weight: 800; line-height: 1.1;
-    font-size: clamp(36px,5.5vw,62px); color: var(--text);
+    font-size: clamp(32px, 4vw, 40px); color: var(--text);
   }
   #ub-csf-{{ sid }} .ub__headline .accent{
     color: var(--accent); {% if section.settings.accent_italic %}font-style: italic;{% endif %}
@@ -102,12 +139,14 @@
     transition: transform .2s ease, color .2s ease, border-color .2s ease, background-color .2s ease;
   }
   #ub-csf-{{ sid }} .ub-cta>span{ position: relative; z-index: 1; }
+  #ub-csf-{{ sid }} .ub-cta .cta-arrow{ margin-left: 8px; opacity: .7; transition: transform .2s ease, opacity .2s ease; }
   #ub-csf-{{ sid }} .ub-cta::after{
     content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
     background: var(--accent); transform: scaleX(0);
     transform-origin: left center; transition: transform .28s ease;
   }
   #ub-csf-{{ sid }} .ub-cta:hover{ color:#fff; border-color: var(--accent); transform: translateY(-2px); }
+  #ub-csf-{{ sid }} .ub-cta:hover .cta-arrow{ transform: translateX(4px); opacity: 1; }
   #ub-csf-{{ sid }} .ub-cta:hover::after{ transform: scaleX(1); }
   .ub-cta--primary{ background: var(--accent); color:#fff; border-color: var(--accent); }
   .ub-cta--primary::after{ display: none; }
@@ -117,34 +156,101 @@
   @media(min-width:700px){ #ub-csf-{{ sid }} .ub__features{ grid-template-columns: repeat(2,1fr); } }
   /* details-based accordion card */
   #ub-csf-{{ sid }} details.ub-card{
-    background: var(--surface); border:1px solid var(--surface-muted); border-radius: var(--radius-xl); padding: 0; overflow:hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-xl);
+    padding: 0;
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  #ub-csf-{{ sid }} details.ub-card:hover{ transform: translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.08); border-color: var(--accent); }
-  #ub-csf-{{ sid }} details.ub-card[open]{ border-color: var(--accent); }
+  #ub-csf-{{ sid }} details.ub-card:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(0,0,0,.08);
+    border-color: var(--card-border-hover);
+  }
+  #ub-csf-{{ sid }} details.ub-card[open]{ border-color: var(--card-border-open); }
   #ub-csf-{{ sid }} .ub-card__summary{ list-style:none; display:grid; grid-template-columns: var(--icon-bubble) 1fr auto; gap:18px; align-items:center; padding: 16px 20px; cursor:pointer; }
   #ub-csf-{{ sid }} .ub-card__summary::-webkit-details-marker{ display:none; }
-  #ub-csf-{{ sid }} .ub-card__icon{ width: var(--icon-bubble); height: var(--icon-bubble); border-radius:16px; display:grid; place-items:center; background: var(--surface-muted); }
-  #ub-csf-{{ sid }} .ub-card__icon img{ width: var(--icon-inner); height: var(--icon-inner); object-fit:contain; }
-  #ub-csf-{{ sid }} .ub-card__title{ margin:0; font-weight:800; font-size:18px; color: var(--text); }
+  #ub-csf-{{ sid }} .ub-card__icon{
+    width: var(--icon-bubble);
+    height: var(--icon-bubble);
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+  #ub-csf-{{ sid }} .ub-card__icon img{
+    width: 100%;
+    height: 100%;
+    max-width: var(--icon-inner);
+    max-height: var(--icon-inner);
+    object-fit: contain;
+    display: block;
+  }
+  #ub-csf-{{ sid }} .ub-card__icon svg{
+    width: 100%;
+    height: 100%;
+    max-width: var(--icon-inner);
+    max-height: var(--icon-inner);
+    display: block;
+    color: var(--accent);
+  }
+  #ub-csf-{{ sid }} .ub-card__title{
+    margin: 0;
+    font-weight: var(--card-title-weight);
+    font-size: var(--card-title-size);
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
   #ub-csf-{{ sid }} .ub-card__chev{ width:16px; height:16px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform: rotate(-45deg); opacity:.7; transition: transform .18s ease, opacity .18s ease; }
   #ub-csf-{{ sid }} details.ub-card[open] .ub-card__chev{ transform: rotate(45deg); opacity:1; }
   #ub-csf-{{ sid }} .ub-card__content{ padding: 0 20px 18px 20px; display:none; }
   #ub-csf-{{ sid }} details.ub-card[open] .ub-card__content{ display:block; }
-  #ub-csf-{{ sid }} .ub-card__desc{ margin:0; color: var(--muted); font-size:15px; line-height:1.5; }
+  #ub-csf-{{ sid }} .ub-card__desc{
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--card-desc-size);
+    line-height: 1.5;
+  }
+  #ub-csf-{{ sid }} .ub-card--no-icon .ub-card__summary{
+    grid-template-columns: 1fr auto;
+  }
+  #ub-csf-{{ sid }} .ub-card--no-icon .ub-card__icon{
+    display: none;
+  }
+
+  {% if section.settings.hide_on_mobile %}
+  @media(max-width: 768px){
+    #ub-csf-{{ sid }}{ display: none; }
+  }
+  {% endif %}
 
   /* media col */
   #ub-csf-{{ sid }} .ub__media{ grid-column: 1 / -1; }
   #ub-csf-{{ sid }} .ub__media .bleed{
     position: relative; width: 100vw; height: 100%; min-height: 360px; margin-left: calc(50% - 50vw);
   }
-  @media(min-width: 992px){
-    #ub-csf-{{ sid }} .ub__media{ grid-column: 7 / -1; }
+  @media(min-width: {{ layout_breakpoint }}px){
+    #ub-csf-{{ sid }} .ub__media{
+      {% if section.settings.media_position == 'left' %}
+        grid-column: 1 / {{ section.settings.grid_split_desktop | default: 7 }};
+      {% else %}
+        grid-column: {{ section.settings.grid_split_desktop | default: 7 }} / -1;
+      {% endif %}
+    }
     #ub-csf-{{ sid }} .ub__media .bleed{ width: 100%; margin: 0; min-height: 540px; }
+  }
+  @media(min-width: {{ layout_breakpoint }}px){
+    #ub-csf-{{ sid }} .ub-frame{ border-radius: var(--media-radius); }
   }
   #ub-csf-{{ sid }} .ub-frame{
     position: relative; width: 100%; height: 100%;
-    border-radius: var(--radius-xl); overflow: clip;
+    border-radius: 0; overflow: clip;
     box-shadow: 0 12px 32px rgba(0,0,0,.12);
+  }
+  @media(min-width: {{ layout_breakpoint }}px){
+    #ub-csf-{{ sid }} .ub-frame{ border-radius: var(--media-radius); }
   }
   #ub-csf-{{ sid }} .ub-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 </style>
@@ -168,15 +274,18 @@
       {% if section.blocks.size > 0 %}
         <div class="ub__features">
           {% for block in section.blocks %}
-            <details class="ub-card" {{ block.shopify_attributes }}>
+            {% assign show_icon = block.settings.show_icon %}
+            <details class="ub-card{% unless show_icon %} ub-card--no-icon{% endunless %}" {{ block.shopify_attributes }}>
               <summary class="ub-card__summary">
-                <div class="ub-card__icon">
-                  {% if block.settings.icon != blank %}
-                    {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '' }}
-                  {% else %}
-                    <svg width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
-                  {% endif %}
-                </div>
+                {% if show_icon %}
+                  <div class="ub-card__icon">
+                    {% if block.settings.icon != blank %}
+                      {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', width: _icon_inner, height: _icon_inner, alt: '', class: 'ub-card__icon-img' }}
+                    {% else %}
+                      <svg class="ub-card__icon-svg" width="{{ _icon_inner }}" height="{{ _icon_inner }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                    {% endif %}
+                  </div>
+                {% endif %}
                 <h3 class="ub-card__title">{{ block.settings.title }}</h3>
                 <i class="ub-card__chev" aria-hidden="true"></i>
               </summary>
@@ -190,7 +299,7 @@
 
       {% if section.settings.show_cta %}
         <div style="margin-top: 20px;">
-          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span></a>
+          <a href="{{ section.settings.cta_link | default: routes.contact_url }}" class="ub-cta {% if section.settings.cta_style == 'primary' %}ub-cta--primary{% endif %}"><span>{{ section.settings.cta_text }}</span><span class="cta-arrow" aria-hidden="true">&rarr;</span></a>
         </div>
       {% endif %}
     </div>
@@ -230,6 +339,32 @@
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 240, "step": 4, "default": 80 },
     { "type": "range", "id": "radius", "label": "Corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 16 },
+    { "type": "range", "id": "media_radius", "label": "Media corner radius (px)", "min": 0, "max": 36, "step": 2, "default": 0 },
+
+    { "type": "header", "content": "Layout controls" },
+    { "type": "range", "id": "content_max_width", "label": "Content max width (px)", "min": 960, "max": 1600, "step": 20, "default": 1200 },
+    { "type": "range", "id": "container_padding_x", "label": "Horizontal padding (px)", "min": 12, "max": 80, "step": 4, "default": 24 },
+    { "type": "range", "id": "row_gap", "label": "Row gap (px)", "min": 16, "max": 120, "step": 4, "default": 48 },
+    { "type": "range", "id": "column_gap", "label": "Column gap (px)", "min": 16, "max": 120, "step": 4, "default": 64 },
+    { "type": "range", "id": "section_min_height", "label": "Minimum height (vh)", "min": 0, "max": 100, "step": 2, "default": 0 },
+    { "type": "range", "id": "grid_split_desktop", "label": "Desktop split (out of 12)", "min": 5, "max": 8, "step": 1, "default": 7 },
+    { "type": "select", "id": "media_position", "label": "Media position", "default": "right", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "right", "label": "Right" }
+    ]},
+    { "type": "checkbox", "id": "stack_on_mobile", "label": "Stack on mobile", "default": true },
+    { "type": "select", "id": "text_align", "label": "Text align", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ]},
+    { "type": "select", "id": "content_align", "label": "Content align", "default": "start", "options": [
+      { "value": "start", "label": "Start" },
+      { "value": "center", "label": "Center" },
+      { "value": "end", "label": "End" }
+    ]},
+    { "type": "checkbox", "id": "hide_on_mobile", "label": "Hide on mobile", "default": false },
+    { "type": "checkbox", "id": "disable_animations", "label": "Disable animations", "default": false },
 
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "SOLUTIONS FOR MODERN TEAMS" },
     { "type": "text", "id": "headline_lead", "label": "Headline – lead", "default": "Your shortcut to" },
@@ -252,13 +387,21 @@
       { "value": "md", "label": "Medium" },
       { "value": "lg", "label": "Large" },
       { "value": "xl", "label": "X-Large" }
-    ]}
+    ]},
+    { "type": "header", "content": "Card typography + borders" },
+    { "type": "range", "id": "card_title_size", "label": "Card title size (px)", "min": 14, "max": 24, "step": 1, "default": 18 },
+    { "type": "range", "id": "card_desc_size", "label": "Card description size (px)", "min": 12, "max": 20, "step": 1, "default": 15 },
+    { "type": "range", "id": "card_title_weight", "label": "Card title weight", "min": 500, "max": 900, "step": 50, "default": 800 },
+    { "type": "color", "id": "card_border", "label": "Card border", "default": "#E5E7EB" },
+    { "type": "color", "id": "card_border_hover", "label": "Card border hover", "default": "rgba(0,0,0,0.12)" },
+    { "type": "color", "id": "card_border_open", "label": "Card border open", "default": "#2146FF" }
   ],
   "blocks": [
     {
       "type": "feature",
       "name": "Feature",
       "settings": [
+        { "type": "checkbox", "id": "show_icon", "label": "Show icon", "default": true },
         { "type": "image_picker", "id": "icon", "label": "Icon (PNG/SVG)" },
         { "type": "text", "id": "title", "label": "Title", "default": "Saving time and money" },
         { "type": "textarea", "id": "desc", "label": "Description", "default": "We know the ins and outs of working with AI across 3,000+ projects, saving clients millions." }

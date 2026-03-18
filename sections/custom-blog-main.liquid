@@ -1,0 +1,780 @@
+<script>
+  document.currentScript.closest('.shopify-section').dataset.headerTheme = 'light';
+</script>
+
+{% assign author = article.metafields.custom.author.value %}
+
+<section class="custom-blog">
+  <div class="page-width">
+    <div class="custom-blog__container">
+    
+
+      <!-- ================= LEFT : MAIN CONTENT ================= -->
+      <article class="custom-blog__content">
+
+        <!-- Blog Title -->
+        <h2 class="blog-title mulish-bold">
+          {{ article.title }}
+        </h2>
+
+        <!-- Meta Info -->
+        <div class="blog-meta">
+          <div class="blog-meta-left">
+            <span class="meta-label">Last updated on</span>
+            <span class="meta-date">
+              {{ article.updated_at | date: "%B %d, %Y" }}
+            </span>
+          </div>      
+
+          <div class="blog-meta-right">
+            {{ article.content | strip_html | size | divided_by: 200 | plus: 1 }} min read
+          </div>
+        </div>
+
+        <!-- Reviewed By -->
+        {% if author %}
+          <div class="blog-reviewed">
+            <div class="review-hover-scope">
+              <div class="review-info-wrapper">
+              
+                <!-- Trigger -->
+                <div class="review-avatar">
+                  {% if author.photo %}
+                    <img src="{{ author.photo | image_url: width: 128 }}" alt="{{ author.name }}" loading="lazy">
+
+                  {% endif %}
+                </div>
+
+                <div class="review-info">
+                  <span class="review-label">Reviewed by</span>
+                  <span class="reviewer-name">
+                    {{ author.name }}
+                  </span>
+                </div>
+              
+                <!-- Popup -->
+                <div class="review-popup">                
+                  <div class="review-popup__inner">
+                    <button class="review-popup__close" aria-label="Close">
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="1.5" />
+                        <line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    </button>
+                  
+                    <div class="review-popup__image">
+                      {% if author.photo %}
+                        <img
+                          src="{{ author.photo | image_url: width: 600 }}"
+                          alt="{{ author.name }}"
+                          loading="eager"
+                        >
+                      {% else %}
+                        <div class="image-placeholder"></div>
+                      {% endif %}
+                    </div>
+                  
+                    <div class="review-popup__content">
+                      <h3 class="review-popup__name">
+                        {{ author.name }}
+                      </h3>
+                    
+                      {% if author.designation %}
+                        <p class="review-popup__position">
+                          {{ author.designation }}
+                        </p>
+                      {% endif %}
+                    
+                      {% if author.bio %}
+                        <p class="review-popup__desc">
+                          {{ author.bio | metafield_tag }}
+                        </p>
+                      {% endif %}
+                    </div>
+                  
+                  </div>
+                </div>
+              
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Featured Image -->
+        {% if article.image %}
+          <div class="blog-featured">
+            <img
+              src="{{ article.image | image_url: width: 720 }}"
+              alt="{{ article.title | escape }}"
+              loading="lazy"
+            >
+          </div>
+        {% endif %}
+
+        <!-- ================= MOBILE TOC ================= -->
+        <div class="mobile-toc">
+          <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
+          <nav id="mobile-toc"></nav>
+        </div>
+
+        <!-- Blog Content -->
+        <div class="blog-body">
+          {{ article.content }}
+        </div>
+
+      </article>
+
+      <!-- ================= RIGHT : TOC ================= -->
+      <aside class="custom-blog__toc">
+        <div class="toc-box">
+          <h3 class="toc-title mulish-extraBold">Table of Contents</h3>
+          <nav id="toc"></nav>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STYLES ================= -->
+<style>
+
+body.modal-open {
+  overflow: hidden;
+  height: 100vh;
+  touch-action: none;
+}
+
+.custom-blog__container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 160px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 80px;
+}
+
+.custom-blog__content{
+  max-width: 720px;
+}
+
+/* Title */
+.blog-title {
+  font-size: 40px;
+  line-height: 1.25;
+  margin: 0 0 40px 0;
+}
+
+/* Meta */
+.blog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  color: #1A1A1A;
+}
+
+/* Left side */
+.blog-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-label {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 140%;
+}
+
+.meta-date {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 140%;
+}
+
+/* Right side */
+.blog-meta-right {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 140%;
+}
+
+
+/* Reviewed */
+.blog-reviewed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.review-hover-scope {
+  position: relative;
+}
+
+.review-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e5e7eb;
+  flex-shrink: 0;
+}
+
+.review-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-info {
+  color: #1A1A1A;
+}
+.review-label {
+  font-size: 20px;
+  font-weight: 300;
+  display: block;
+  line-height: 1.4;
+}
+
+.reviewer-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: underline;
+}
+
+.review-info-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.review-info {
+  cursor: pointer;
+}
+
+/* Popup */
+.review-popup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none; 
+  transition: opacity 0.3s ease;
+  z-index: 999;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .review-hover-scope:hover .review-popup {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+
+{% comment %} @media (hover: hover) {
+  .review-hover-scope:hover .review-popup {
+    opacity: 1;
+    visibility: visible;
+  }
+} {% endcomment %}
+
+.review-popup__inner {
+  background: #ffffff;
+  max-width: 1000px;
+  {% comment %} pointer-events: none; {% endcomment %}
+  width: calc(100% - 40px);
+  padding: 40px;
+  display: flex;
+  gap: 40px;
+  position: relative;
+}
+
+
+.review-popup__image {
+  width: 300px;
+  height: 300px;
+  background: #00000033;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.review-popup__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-popup__image .image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #00000033;
+}
+
+.review-popup__name {
+  font-family: var(--mulish-bold);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 125%;
+  color: #1A1A1A;
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+.review-popup__position,
+.review-popup__desc {
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 140%;
+  color: #1A1A1A;
+  gap: 24px;
+  margin: 0;
+}
+
+.review-popup__desc {
+  padding-top: 28px;
+}
+
+.review-popup__close {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 48px;
+  height: 48px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px;
+  cursor: pointer;
+  color: #0F0F0F;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.review-popup.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Mobile full screen */
+@media (max-width: 768px) {
+  .review-popup {
+    height: 100dvh;
+    position: fixed;
+    align-items: flex-start; 
+    padding-top: 16px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .review-popup__inner {
+    {% comment %} pointer-events: auto; {% endcomment %}
+    flex-direction: column;
+    max-height: calc(100dvh - 32px); 
+    margin-top: 0;
+    padding: 20px;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .review-popup__image {
+    width: 100%;
+    height: 280px;
+  }
+
+  .review-popup__name {
+    font-size: 20px;
+  }
+  .review-popup__position, .review-popup__desc {
+    font-size: 16px;
+  }
+
+  .review-popup__desc {
+    padding-top: 9px;
+  }
+
+  .review-popup__close {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Featured Image */
+.blog-featured {
+  margin-bottom: 80px;
+}
+
+.blog-featured img {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Content */
+.blog-body {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: #333333;
+}
+
+.blog-body h2 {
+  font-family: var(--mulish-bold);
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+  margin-top: 60px;
+  margin-bottom: 40px;
+}
+
+.blog-body h3 {
+  font-family: var(--mulish-bold);
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+/* ================= CASE STUDY WRAPPER ================= */
+.case-study-box {
+  background: #F1F3FB;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.case-study-box h4 {
+  margin: 0 0 20px 0;
+  font-size: 20px;
+  color: #0A0A0A;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.case-study-box ul {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.case-study-box li {
+  margin-bottom: 12px;
+}
+
+.case-study-box p {
+  margin-top: 12px;
+}
+
+.case-study-box em {
+  font-style: normal; 
+}
+
+/* ================= RICH CONTENT MEDIA FIX ================= */
+
+/* Images */
+.blog-body img {
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+
+/* TOC */
+.custom-blog__toc {
+  position: relative;
+}
+
+.toc-box {
+  position: sticky;
+  padding: 24px 20px;
+  background: #F7F7F7;
+  border-radius: 4px;
+  top: 160px; 
+}
+
+.toc-title {
+  font-size: 24px;
+  color: #0A0A0A;
+  line-height: 1.24;
+  margin: 0 0 32px 0;
+}
+
+#toc {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+#toc a {
+  position: relative;
+  font-size: 20px;
+  color: #1A1A1A;
+  line-height: 1.4;
+  padding: 0 16px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: 
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+#toc a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  background: #2146FF;
+  transform: translateY(-50%);
+  transition: height 0.25s ease;
+}
+
+#toc a:hover {
+  color: #2146FF;
+  transform: translateX(4px);
+}
+
+#toc a:hover::before {
+  height: 100%;
+}
+
+
+/* ================= MOBILE TOC ================= */
+
+.mobile-toc {
+  display: none;
+}
+
+.custom-blog__toc {
+  display: block;
+}
+
+@media (max-width: 1285px) {
+  .custom-blog__container {
+    padding: 160px 0 0; 
+  }
+}
+
+@media (max-width: 989px) {
+  .custom-blog__container {
+    grid-template-columns: 1fr;
+    padding: 100px 5px 0; 
+  }
+
+  .custom-blog__content {
+    max-width: 100%;
+  }
+
+  .blog-title {
+    font-size: 24px;
+    margin: 0 0 24px;
+  }
+
+  .blog-body {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .blog-body h2 {
+    font-size: 24px;
+    margin-top: 40px;
+    margin-bottom: 24px;
+  }
+
+  .blog-body h3 {
+    font-size: 18px;
+    margin-top: 32px;
+    margin-bottom: 16px;
+  }
+
+  .blog-body h4 {
+    font-size: 16px;
+  }
+
+  .meta-label {
+    font-size: 18px;
+  }
+
+  .meta-date {
+    font-size: 16px;
+  }
+
+  .blog-meta {
+    margin-bottom: 24px;
+  }
+
+  .blog-meta-right {
+    font-size: 16px;
+  }
+
+  .review-label {
+    font-size: 18px;
+  }
+
+  .reviewer-name {
+    font-size: 16px;
+  }
+
+  .case-study-box {
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .blog-featured {
+    margin-bottom: 0;
+  }
+  .toc-title {
+    font-size: 20px;
+    margin: 0 0 16px 0;
+  }
+
+  .mobile-toc {
+    display: block;
+    margin: 40px 0;
+    padding: 20px;
+    background: #F7F7F7;
+    border-radius: 4px;
+  }
+
+  .custom-blog__toc {
+    display: none;
+  }
+
+  #mobile-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #mobile-toc a {
+    font-size: 16px;
+    color: #1A1A1A;
+    line-height: 1.4;
+    text-decoration: none;
+    font-weight: 400;
+  }
+
+  #mobile-toc a:hover {
+    color: #2146FF;
+    font-weight: 700;
+  }
+}
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const trigger = document.querySelector(".review-info-wrapper");
+  const popup = document.querySelector(".review-popup");
+  const closeBtn = document.querySelector(".review-popup__close");
+  const inner = document.querySelector(".review-popup__inner");
+
+  if (!trigger || !popup || !closeBtn || !inner) return;
+
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.add("is-open");
+    document.body.classList.add("modal-open"); 
+  });
+
+  closeBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    popup.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+  });
+
+  popup.addEventListener("click", function () {
+    popup.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+  });
+});
+</script>
+
+
+<!-- ================= TOC SCRIPT ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const desktopToc = document.getElementById("toc");
+  const mobileToc = document.getElementById("mobile-toc");
+
+  const headings = document.querySelectorAll(".blog-body h2");
+  if (!headings.length) return;
+
+  headings.forEach((heading, index) => {
+    const id = "heading-" + index;
+    heading.id = id;
+
+    const link = document.createElement("a");
+    link.href = "#" + id;
+    link.textContent = heading.textContent;
+
+    if (desktopToc) desktopToc.appendChild(link.cloneNode(true));
+    if (mobileToc) mobileToc.appendChild(link);
+  });
+});
+</script>
+
+
+
+<!-- ================= CASE STUDY WRAPPER SCRIPT ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const blogBody = document.querySelector(".blog-body");
+  if (!blogBody) return;
+
+  const headings = Array.from(blogBody.querySelectorAll("h4"));
+
+  headings.forEach((heading) => {
+    if (!heading.textContent.toLowerCase().includes("case study")) return;
+
+    let next = heading.nextElementSibling;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "case-study-box";
+
+    heading.parentNode.insertBefore(wrapper, heading);
+
+    wrapper.appendChild(heading);
+
+    while (
+      next &&
+      !["H2", "H3", "H4"].includes(next.tagName)
+    ) {
+      const current = next;
+      next = next.nextElementSibling;
+      wrapper.appendChild(current);
+    }
+  });
+});
+</script>
+
+
+{% schema %}
+{
+  "name": "Custom Blog Main",
+  "settings": []
+}
+{% endschema %}
+
+

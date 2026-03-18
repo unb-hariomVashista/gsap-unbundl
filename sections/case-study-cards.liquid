@@ -8,6 +8,54 @@
      background-color: #000;
      padding-top: 3rem;
    }
+    
+  .board--grid .cards {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    overflow: visible !important;
+  }
+  
+  /* Kill flex behaviour completely */
+  .board--grid .card {
+    flex: none !important;
+    width: 100% !important;
+  }
+  
+  /* Remove slider padding & scroll tricks */
+  .board--grid .no-scrollbar {
+    overflow: visible !important;
+  }
+
+  @media (max-width: 1200px) {
+    .board--grid .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .board--grid .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .board--grid .cards {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      gap: 16px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .board--grid .card {
+      flex: 0 0 85% !important;
+      max-width: 85%;
+      scroll-snap-align: center;
+    }
+  }
 
    .board .readmore-overlay {
      position: absolute;
@@ -77,6 +125,8 @@
 
   .board .card-img img {
     height: 100%;
+    width: 100%;
+    object-fit: cover;
   }
 
   .board .card-content {
@@ -202,7 +252,8 @@
     .board .cards {
       /* flex-direction: column; */
       /* align-items: center; */
-      padding: 0 20px;
+      padding: 30px 20px;
+      margin-top: 0;
     }
     .board .card {
       /* flex: 0 0 calc(50% - 16px); */
@@ -211,12 +262,13 @@
   }
 
   @media (max-width: 768px) {
-
       .board {
         padding: 0;
       }
       .board .board-head {
-        font-size: 24px;
+        font-size: 32px;
+        padding: 30px 20px 20px;
+        margin: 0;
       }
   }
 
@@ -253,12 +305,12 @@
 
 </style>
 
-<div class="board">
+<div class="board {% if page.handle == 'shopify-plus-agency-dubai' %}board--grid board--stack{% endif %}">
   <h2 class="board-head">{{ section.settings.title }}</h2>
   <div class="cards no-scrollbar">
 
   {% for block in section.blocks %}
-    <div class="card">
+    <div class="card" data-card-index="{{ forloop.index0 }}">
       <div class="card-img">
         <img src="{{ block.settings.image |  image_url }}" alt="">
       </div>
@@ -272,42 +324,61 @@
           <span class="cco">Chief Clinical Officer</span>
         </div> {% endcomment %}
         <div class="overlay-info">
-          {{ block.settings.content | truncate: 150 }}
+          {% if section.settings.show_full_description %}
+            {{ block.settings.content }}
+          {% else %}
+            {{ block.settings.content | strip_html | truncatewords: 30 }}
+          {% endif %}
         </div>
         <button class="close-overlay" onclick="closeOverlay(this)">×</button>
-        <a href="{{ block.settings.url }}" class="readmore-overlay" >Read more</a>
+        {% if block.settings.url != blank %}
+          <a href="{{ block.settings.url }}" class="readmore-overlay">Read more</a>
+        {% endif %}
       </div>
     </div>
   {% endfor %}
   </div>
+  
+  <!-- Progress indicator (mobile only) -->
+  {% if page.handle == 'shopify-plus-agency-dubai' %}
+    <div class="card-progress" style="display: none;">
+      {% for block in section.blocks %}
+        <div class="progress-dot"></div>
+      {% endfor %}
+    </div>
+  {% endif %}
 </div>
 
 <script>
-    function openOverlay(btn) {
-  // Remove any other open overlays
-  document.querySelectorAll('.card.show-overlay').forEach(card => {
-    card.classList.remove('show-overlay');
-  });
-  // Open overlay on this card only
-  btn.closest('.card').classList.add('show-overlay');
+  function openOverlay(btn) {
+    // Remove any other open overlays
+    document.querySelectorAll('.card.show-overlay').forEach(card => {
+      card.classList.remove('show-overlay');
+    });
+    // Open overlay on this card only
+    btn.closest('.card').classList.add('show-overlay');
   }
 
   function closeOverlay(btn) {
-  btn.closest('.card').classList.remove('show-overlay');
+    btn.closest('.card').classList.remove('show-overlay');
   }
-
 </script>
-
 
 {% schema %}
   {
     "name": "Case study cards",
     "settings": [
-        {
-            "type": "text",
-            "id": "title",
-            "label": "Title"
-        }
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_full_description",
+        "label": "Show full description (disable truncate + hide read more)",
+        "default": false
+      }  
     ],
     "blocks": [
         {
