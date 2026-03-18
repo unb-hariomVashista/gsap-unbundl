@@ -1,0 +1,123 @@
+{% style %}
+    .ai-image-cards-section {
+      padding: 60px 40px;
+      background: {{ section.settings.bg_color }};
+    }
+
+    .ai-image-cards-container {
+      display: flex;
+      gap: 24px;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .ai-image-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      flex: 0 0 250px;
+    }
+
+    .ai-image-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ai-image-card__text {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+      color: #fff;
+      font-size: 1.6rem;
+    }
+
+    @media (max-width: 990px) {
+      .ai-image-card {
+        flex: 0 0 calc(50% - 12px);
+      }
+    }
+
+   @media (max-width: 768px) {
+    .ai-image-cards-section {
+      padding: 40px 0;
+    }
+
+    .ai-image-cards-container {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: unset;
+      padding: 0 16px;
+    }
+
+    .ai-image-card {
+      flex: 0 0 250px;
+      max-width: none;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-image-cards-section">
+  <div class="ai-image-cards-container">
+    {% for block in section.blocks %}
+      <div class="ai-image-card">
+        {% if block.settings.image != blank %}
+          <img
+            src="{{ block.settings.image | image_url: width: 800 }}"
+            alt="{{ block.settings.text | escape }}"
+          >
+        {% endif %}
+
+        {% if block.settings.text != blank %}
+          <div class="ai-image-card__text">
+            {{ block.settings.text }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image Cards Section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Image Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image Cards Section",
+      "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }]
+    }
+  ]
+}
+{% endschema %}

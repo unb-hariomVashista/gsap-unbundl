@@ -205,7 +205,11 @@
   <div class="hiring-section__cards hide-scrollbar {% if section.settings.desktop_layout == 'slider' %} hiring-section__cards--desktop-slider {% endif %}">
     {% for card in section.blocks %}
       <div class="hiring-section__card">
-        <div class="hiring-section__card-number">{{ forloop.index | prepend: '0' }}</div>
+        {% if section.settings.show_numbers %}
+          <div class="hiring-section__card-number">
+            {{ forloop.index | prepend: '0' }}
+          </div>
+        {% endif %}
         <div class="hiring-section__card-title">{{ card.settings.title }}</div>
         <div class="hiring-section__card-desc">{{ card.settings.description }}</div>
         {% if card.settings.button_text != blank %}
@@ -247,6 +251,10 @@
       "default": 80
     },
     {
+      "type": "checkbox",
+      "id": "show_numbers",
+      "label": "Show step numbers",
+      "default": true
       "type": "select",
       "id": "desktop_layout",
       "label": "Desktop Layout",

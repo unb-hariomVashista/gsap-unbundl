@@ -11,6 +11,7 @@
   "sections": {
     "hero3d_CUVKM4": {
       "type": "Hero3d",
+      "disabled": true,
       "name": "Unbundl Celestial Flow",
       "settings": {
         "headline": "AI Excellence Redefined",
@@ -32,6 +33,17 @@
         "canvas_bloom_blur": 4,
         "canvas_bloom_alpha_x100": 40,
         "canvas_density": 3
+      }
+    },
+    "hero_banner_8cLwbj": {
+      "type": "hero-banner",
+      "custom_css": [],
+      "name": "Hero Banner",
+      "settings": {
+        "desktop_image": "shopify://shop_images/ai_page_banner_mobile.png",
+        "mobile_image": "shopify://shop_images/ai_page_banner_28810bf2-93ec-469d-90ea-4babb41a453f.png",
+        "banner_title": "AI-Powered Design & Creatives, Built to Scale",
+        "banner_subtitle": "We create high-quality AI creatives, brand design assets, and social media creatives that help modern brands move faster."
       }
     },
     "client_logo_marquee_TkcCFk": {
@@ -84,92 +96,33 @@
         "blur_strength": 24
       }
     },
-    "scroller": {
-      "type": "scrolling-statics",
-      "blocks": {
-        "image_iyRgtF": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Ai_Consulting.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_AUYQtr": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/packaging.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_6BLL6N": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/ad_creatives.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_rAeywH": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/web.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_7yXaVr": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/video.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_P4bHAB": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/marketing_strategy.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_an8Wm3": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/PPT.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_J34pdg": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/brand_identity.jpg",
-            "alt": "Scrolling image"
-          }
-        },
-        "image_TiNtzF": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/motion_c816079c-5114-478e-bb14-e491be9aafd2.jpg",
-            "alt": "Scrolling image"
-          }
-        }
-      },
-      "block_order": [
-        "image_iyRgtF",
-        "image_AUYQtr",
-        "image_6BLL6N",
-        "image_rAeywH",
-        "image_7yXaVr",
-        "image_P4bHAB",
-        "image_an8Wm3",
-        "image_J34pdg",
-        "image_TiNtzF"
+    "ai_speciality_xzWLVJ": {
+      "type": "ai-speciality",
+      "custom_css": [
+        "section {background: white; margin: 7.5rem 5rem;}",
+        "h2,p {color: black;}",
+        "img {border-radius: 0;}",
+        "@media screen and (max-width: 768px) {section {margin: 2.5rem 1.25rem; }}"
       ],
+      "name": "Content with Image",
       "settings": {
-        "bg_color": "#07081d",
-        "pad_top": 80,
-        "pad_bottom": 80,
-        "gap": 24,
-        "img_height": 320,
-        "radius": 4,
-        "speed": 30
+        "caption": "THE FUTURE OF CREATIVE PRODUCTION",
+        "title": "Unlock faster, smarter creative production with AI",
+        "subtitle": "Creative demand is growing across ads, social media, websites, and product launches. AI design helps brands keep up by producing high-quality AI creatives faster while maintaining strong visual consistency.\nAs a modern AI design agency, we combine creative expertise with intelligent workflows to deliver scalable design solutions for marketing teams, startups, and growing brands.",
+        "image": "shopify://shop_images/image_4ca58a5f-b603-4d57-8f7a-18bde7240423.png"
+      }
+    },
+    "ai_creative_work_7dfeg3": {
+      "type": "ai-creative-work",
+      "name": "AI Creative Work",
+      "settings": {
+        "section_title": "AI Creative Work for Our Clients",
+        "section_subtitle": "A glimpse of AI-powered visuals we’ve created for brands. From product shoots to packaging, videos, and ad creatives.",
+        "tabs": [
+          "ai-packaging-design",
+          "ai-video-production",
+          "ai-ad-creatives"
+        ]
       }
     },
     "ai_features_spotlight_yN4pwd": {
@@ -179,9 +132,10 @@
           "type": "service_card",
           "settings": {
             "card_link": "/",
-            "media_type": "video",
+            "media_type": "image",
             "media_ratio": "auto",
             "object_pos": "50% 50%",
+            "image": "shopify://shop_images/ai_powered_creative_production_7.png",
             "image_alt": "Service showcase",
             "image_fit": "cover",
             "video_url": "https://cdn.shopify.com/videos/c/o/v/bcf61354960b4c89905e341a48c83579.mp4",
@@ -292,10 +246,10 @@
           "type": "service_card",
           "settings": {
             "card_link": "/",
-            "media_type": "video",
+            "media_type": "image",
             "media_ratio": "auto",
             "object_pos": "50% 50%",
-            "image": "shopify://shop_images/oe8xj5xeovlynboxv48e.webp",
+            "image": "shopify://shop_images/ai_powered_creative_production_3.png",
             "image_alt": "Service showcase",
             "image_fit": "cover",
             "video_url": "https://cdn.shopify.com/videos/c/o/v/04ae8e9b876f4e498d00959fd1d028eb.mp4",
@@ -502,6 +456,381 @@
         "clamp_desc": 3
       }
     },
+    "our_service_accordion_Dd7kHU": {
+      "type": "our-service-accordion",
+      "blocks": {
+        "accordion_item_U3cGPF": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Expert AI Services & Guidance",
+            "content": "<p>AI is transforming how creative teams work. Our AI design agency helps brands use AI tools strategically to improve productivity, expand creative possibilities, and produce stronger marketing visuals.</p>"
+          }
+        },
+        "accordion_item_i3FLFt": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Efficiency & Cost Savings",
+            "content": "<p>AI-powered workflows reduce production time and help teams generate ideas, visuals, and creative assets faster, saving both time and design costs.</p>"
+          }
+        },
+        "accordion_item_PTnPrT": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Scalable Creative Production",
+            "content": "<p>Expand your creative output without increasing internal resources. AI makes it easier to produce diverse AI creatives, campaigns, and visual styles.</p>"
+          }
+        },
+        "accordion_item_4hJVNn": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Unique Brand Visuals",
+            "content": "<p>Move beyond generic stock imagery. Create original brand visuals, illustrations, and marketing creatives that help your brand stand out<strong>.</strong></p>"
+          }
+        },
+        "accordion_item_4KxF3R": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Endless Creative Possibilities",
+            "content": "<p>AI opens new avenues for exploring concepts, styles, and storytelling, giving brands greater flexibility when building marketing campaigns and visual content. </p>"
+          }
+        }
+      },
+      "block_order": [
+        "accordion_item_U3cGPF",
+        "accordion_item_i3FLFt",
+        "accordion_item_PTnPrT",
+        "accordion_item_4hJVNn",
+        "accordion_item_4KxF3R"
+      ],
+      "name": "Our Service Accordion",
+      "settings": {
+        "blue-title": "WHERE WE ADD VALUE",
+        "title": "AI Design Services for Modern Brands",
+        "subtitle": "<p>At Unbundl, we focus on AI design services that help brands produce high-quality visuals faster and more efficiently. Our team combines creative expertise with AI-powered workflows to support branding, social media creatives, marketing assets, and content creation at scale.<br/>From generating AI creatives for paid campaigns to building consistent brand visuals across platforms, our approach helps businesses keep up with the growing demand for creative production without expanding internal teams.<br/>As a creative agency using AI, we focus on practical outcomes, faster design cycles, scalable creative production, and visuals built for modern marketing channels.<br/><br/></p>",
+        "button_text": "",
+        "button_link": "",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "hiring_section_pPtJmf": {
+      "type": "hiring-section",
+      "blocks": {
+        "card_8djykX": {
+          "type": "card",
+          "settings": {
+            "title": "Faster Creative Production",
+            "description": "<p>AI-powered workflows reduce production time and help brands move from idea to execution quickly. Launch campaigns, social media creatives, and marketing assets without traditional design bottlenecks.</p>"
+          }
+        },
+        "card_GV6Eaa": {
+          "type": "card",
+          "settings": {
+            "title": "Scalable Creative Output",
+            "description": "<p>Produce more creative assets without expanding internal teams. Our AI design services make it easier to generate multiple variations for ads, campaigns, and digital content.</p>"
+          }
+        },
+        "card_rPcqTK": {
+          "type": "card",
+          "settings": {
+            "title": "Consistent Brand Design",
+            "description": "<p>Maintain visual consistency across all marketing channels. From branding assets to product visuals and campaign creatives, every design follows a clear brand direction.<br/><br/></p>"
+          }
+        },
+        "card_aEVVyG": {
+          "type": "card",
+          "settings": {
+            "title": "Optimised for Modern Marketing",
+            "description": "<p>Our AI creatives are designed for real-world use like ads, social media, ecommerce, and digital campaigns, helping brands stay relevant in fast-moving marketing environments.</p>"
+          }
+        },
+        "card_TBCKcL": {
+          "type": "card",
+          "settings": {
+            "title": "Flexible Creative Support",
+            "description": "<p>Work with a creative agency powered by AI that adapts to your needs. Whether you need campaign visuals, content creation, or brand assets, we provide scalable creative support.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_8djykX",
+        "card_GV6Eaa",
+        "card_rPcqTK",
+        "card_aEVVyG",
+        "card_TBCKcL"
+      ],
+      "name": "Why Choose unbundl",
+      "settings": {
+        "heading": "Why Choose AI Design with Unbundl?",
+        "subheading": "Unbundl helps brands unlock faster, smarter creative production with AI. "
+      }
+    },
+    "scroller": {
+      "type": "scrolling-statics",
+      "blocks": {
+        "image_iyRgtF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Ai_Consulting.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_AUYQtr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/packaging.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_6BLL6N": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/ad_creatives.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_rAeywH": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/web.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_7yXaVr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/video.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_P4bHAB": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/marketing_strategy.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_an8Wm3": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/PPT.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_J34pdg": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/brand_identity.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_TiNtzF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/motion_c816079c-5114-478e-bb14-e491be9aafd2.jpg",
+            "alt": "Scrolling image"
+          }
+        }
+      },
+      "block_order": [
+        "image_iyRgtF",
+        "image_AUYQtr",
+        "image_6BLL6N",
+        "image_rAeywH",
+        "image_7yXaVr",
+        "image_P4bHAB",
+        "image_an8Wm3",
+        "image_J34pdg",
+        "image_TiNtzF"
+      ],
+      "settings": {
+        "bg_color": "#07081d",
+        "pad_top": 80,
+        "pad_bottom": 80,
+        "gap": 24,
+        "img_height": 320,
+        "radius": 4,
+        "speed": 30
+      }
+    },
+    "case_study_cards_eqQPiT": {
+      "type": "case-study-cards",
+      "blocks": {
+        "case_nn7kAC": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/saralhome.png",
+            "title": "Saral Home",
+            "content": "",
+            "url": ""
+          }
+        },
+        "case_Ajf9b8": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/cura_care.png",
+            "title": "Cura Care",
+            "content": "",
+            "url": ""
+          }
+        },
+        "case_PABFPb": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/dcyphr_562c833e-cd5a-421d-9f96-11ec74601005.png",
+            "title": "DCYPHR",
+            "content": "",
+            "url": ""
+          }
+        },
+        "case_KaLTYN": {
+          "type": "Case",
+          "settings": {
+            "image": "shopify://shop_images/artbeat.png",
+            "title": "Artbeat",
+            "content": "",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "case_nn7kAC",
+        "case_Ajf9b8",
+        "case_PABFPb",
+        "case_KaLTYN"
+      ],
+      "custom_css": [
+        ".board {max-width: 100%;}",
+        ".board .card-img img {width: 100%; height: 100%; object-fit: cover; /* 👈 KEY */ display: block;}"
+      ],
+      "name": "Case study cards",
+      "settings": {
+        "title": "Case Studies"
+      }
+    },
+    "tools_we_use_bbQTTD": {
+      "type": "tools-we-use",
+      "blocks": {
+        "tool_axWYPK": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/ps.png"
+          }
+        },
+        "tool_xfgG4Y": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/ae.png"
+          }
+        },
+        "tool_tLmhBy": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/gpt.png"
+          }
+        },
+        "tool_X4nrik": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/gemin.png"
+          }
+        },
+        "tool_nbgYBQ": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/cloud.png"
+          }
+        },
+        "tool_peTneG": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/runway.png"
+          }
+        },
+        "tool_GCCrwK": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/midjourney.png"
+          }
+        },
+        "tool_Tq4KRm": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/canva.png"
+          }
+        },
+        "tool_qgmHda": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/eleven_labd.png"
+          }
+        },
+        "tool_GWqtrR": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/minima.png"
+          }
+        },
+        "tool_3G3N4x": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/heygen.png"
+          }
+        },
+        "tool_wie4hV": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/figma.png"
+          }
+        },
+        "tool_jCGBD3": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/affinity.png"
+          }
+        },
+        "tool_k64kmD": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/illustrator.png"
+          }
+        },
+        "tool_6KJDJm": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/grok.png"
+          }
+        },
+        "tool_rxkkPh": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/veo3.png"
+          }
+        }
+      },
+      "block_order": [
+        "tool_axWYPK",
+        "tool_xfgG4Y",
+        "tool_tLmhBy",
+        "tool_X4nrik",
+        "tool_nbgYBQ",
+        "tool_peTneG",
+        "tool_GCCrwK",
+        "tool_Tq4KRm",
+        "tool_qgmHda",
+        "tool_GWqtrR",
+        "tool_3G3N4x",
+        "tool_wie4hV",
+        "tool_jCGBD3",
+        "tool_k64kmD",
+        "tool_6KJDJm",
+        "tool_rxkkPh"
+      ],
+      "name": "Tools we use",
+      "settings": {
+        "tools_we_use_title": "Tools We Use & Trust"
+      }
+    },
     "aipoweredproduction_4jfrnN": {
       "type": "aipoweredproduction",
       "blocks": {
@@ -665,82 +994,6 @@
         "btn_hover_text": "#ffffff"
       }
     },
-    "17684566852d84c209": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_690353e_YJjrfC": {
-          "type": "ai_gen_block_690353e",
-          "settings": {
-            "heading": "Our Work in Action",
-            "subheading": "",
-            "text_alignment": "center",
-            "video_1": "shopify://files/videos/Ai videos  (1).mp4",
-            "video_2": "shopify://files/videos/Ai videos  (2).mp4",
-            "video_3": "shopify://files/videos/Ai videos _e6ed7850-1b0a-4130-a125-e92ab55eff9b.mp4",
-            "video_4": "shopify://files/videos/Ai videos  (3).mp4",
-            "columns_desktop": 4,
-            "columns_tablet": 3,
-            "columns_mobile": "2",
-            "content_max_width": 1300,
-            "container_padding_x": 20,
-            "padding_top": 60,
-            "padding_bottom": 60,
-            "row_gap": 40,
-            "column_gap": 20,
-            "heading_size": 48,
-            "subheading_size": 18,
-            "video_border_radius": 12,
-            "background_color": "#ffffff",
-            "heading_color": "#121212",
-            "subheading_color": "#121212"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_690353e_YJjrfC"
-      ],
-      "settings": {}
-    },
-    "lead_capture_cM4jqn": {
-      "type": "lead-capture",
-      "name": "Lead Capture",
-      "settings": {
-        "bg": "#0b0e1c",
-        "text": "#ffffff",
-        "muted": "#b8c0cc",
-        "accent": "#2146ff",
-        "use_theme_button_color": false,
-        "surface": "#00000005",
-        "border": "#00000005",
-        "pad_t": 96,
-        "pad_b": 96,
-        "radius": 14,
-        "left_inset_desktop": 120,
-        "grid_split_desktop": 6,
-        "eyebrow": "GET IN TOUCH",
-        "heading": "Let’s build something legendary",
-        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
-        "cta_text": "Request a callback",
-        "submit_text": "Request a callback",
-        "btn_bg": "#2146ff",
-        "btn_text": "#ffffff",
-        "btn_bg_hover": "#1b37c9",
-        "btn_text_hover": "#ffffff",
-        "cta_style": "primary",
-        "include_last_name": false,
-        "include_phone": true,
-        "include_company": true,
-        "how_heard_toggle": false,
-        "how_heard_label": "How did you hear about us?",
-        "subject_placeholder": "I Have a Project",
-        "btn_radius": 4,
-        "show_consent": true,
-        "consent_required": false,
-        "consent_label": "I agree to be contacted at the details provided.",
-        "fineprint": "We reply within one business day."
-      }
-    },
     "aifa_qs_GF47YC": {
       "type": "AIFAQs",
       "blocks": {
@@ -837,18 +1090,63 @@
         "pad_t": 96,
         "pad_b": 96
       }
+    },
+    "lead_capture_cM4jqn": {
+      "type": "lead-capture",
+      "name": "Lead Capture",
+      "settings": {
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "accent": "#2146ff",
+        "use_theme_button_color": false,
+        "surface": "#00000005",
+        "border": "#00000005",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_bg_hover": "#1b37c9",
+        "btn_text_hover": "#ffffff",
+        "cta_style": "primary",
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "btn_radius": 4,
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day."
+      }
     }
   },
   "order": [
     "hero3d_CUVKM4",
+    "hero_banner_8cLwbj",
     "client_logo_marquee_TkcCFk",
-    "scroller",
+    "ai_speciality_xzWLVJ",
+    "ai_creative_work_7dfeg3",
     "ai_features_spotlight_yN4pwd",
+    "our_service_accordion_Dd7kHU",
+    "hiring_section_pPtJmf",
+    "scroller",
+    "case_study_cards_eqQPiT",
+    "tools_we_use_bbQTTD",
     "aipoweredproduction_4jfrnN",
     "aiprocess_U3CKYx",
     "aimediacallout_9jbz6f",
-    "17684566852d84c209",
-    "lead_capture_cM4jqn",
-    "aifa_qs_GF47YC"
+    "aifa_qs_GF47YC",
+    "lead_capture_cM4jqn"
   ]
 }

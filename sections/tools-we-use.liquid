@@ -1,0 +1,95 @@
+{% style %}
+  .tools_main_container {
+    margin: 5rem 7.5rem;
+  }
+  .tools_we_use_title {
+    font-weight: bold;
+    font-size: 40px;
+  }
+  .tools_container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4rem;
+  }
+
+  .tool_item {
+    flex: 0 0 calc(100% / 6); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .tool_item img {
+    max-width: 100%;
+    height: auto;
+    filter: grayscale(100%);
+    opacity: 0.7;
+    transition: all 0.3s ease;
+  }
+
+  /* Optional hover effect */
+  .tool_item img:hover {
+    filter: grayscale(0%);
+    opacity: 1;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .tools_main_container {
+      margin: 5rem 1.25rem;
+    }
+    .tools_container {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .tools_we_use_title {
+      font-size: 32px;
+    }
+  }
+{% endstyle %}
+<div class="tools_main_container">
+  <h1 class="tools_we_use_title">{{ section.settings.tools_we_use_title }}</h1>
+  <div class="tools_container">
+    {% for block in section.blocks %}
+      <div class="tool_item" {{ block.shopify_attributes }}>
+        {% if block.settings.image %}
+          <img
+            src="{{ block.settings.image | image_url: width: 80 }}"
+            alt="tool"
+          >
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Tools we use",
+  "presets": [
+    {
+      "name": "Tools we use"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tools_we_use_title",
+      "label": "Tools we use"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tool",
+      "name": "Tool Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Logo Image"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
