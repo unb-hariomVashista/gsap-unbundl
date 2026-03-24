@@ -327,7 +327,7 @@
           {% if section.settings.show_full_description %}
             {{ block.settings.content }}
           {% else %}
-            {{ block.settings.content | strip_html | truncatewords: 30 }}
+            {{ block.settings.content | strip_html }}
           {% endif %}
         </div>
         <button class="close-overlay" onclick="closeOverlay(this)">×</button>
