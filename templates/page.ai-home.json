@@ -490,7 +490,8 @@
     "cta_button_WJmNTN": {
       "type": "cta-button",
       "custom_css": [
-        ".btn-cta {margin-bottom: 3.5rem;}"
+        ".btn-cta {margin-bottom: 3.5rem; border: 2px solid #2445fb;}",
+        ".btn-cta:hover {background: #2445fb;}"
       ],
       "name": "CTA Button",
       "settings": {
