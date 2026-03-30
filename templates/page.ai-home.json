@@ -483,13 +483,13 @@
         "button_text": "",
         "button_link": "",
         "padding_top": 60,
-        "padding_bottom": 30
+        "padding_bottom": 0
       }
     },
     "cta_button_WJmNTN": {
       "type": "cta-button",
       "custom_css": [
-        ".btn-cta{}"
+        ".btn-cta {margin-bottom: 3.5rem;}"
       ],
       "name": "CTA Button",
       "settings": {
