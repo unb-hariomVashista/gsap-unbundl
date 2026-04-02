@@ -46,11 +46,12 @@
     display: none;
   }
 
+  .tab_panel img,
   .tab_panel video {
-    width: 250px;
-    height: 350px;
+    width: 350px;
+    height: 450px;
     object-fit: cover;
-    border-radius: 12px;
+    border-radius: 4px;
   }
 
   .tab_panel.active {
@@ -78,6 +79,28 @@
     .ai_creative_work_subtitle {
       font-size: 16px;
     }
+
+    .tabs_container {
+      justify-content: flex-start;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      padding-bottom: 0.5rem;
+    }
+
+    .tabs_container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+    }
+
+    .tab_panel img,
+    .tab_panel video {
+      width: 280px;
+      height: 360px;
+    }
   }
 {% endstyle %}
 
@@ -97,7 +120,7 @@
       <div class="tab_panel {% if forloop.first %}active{% endif %}" data-tab="{{ forloop.index }}">
         {% for file in item.images.value %}
           {% if file.media_type == 'image' %}
-            <img src="{{ file | image_url: width: 250, height: 350 }}">
+            <img src="{{ file | image_url: width: 350, height: 450 }}">
 
           {% elsif file.media_type == 'video' %}
             {{ file | video_tag: controls: false, autoplay: true, loop: true, muted: true }}
