@@ -71,6 +71,14 @@
     font-weight: bold;
   }
 
+  .cis-right video {
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    border-radius: 16px;
+    display: block;
+  }
+
   /* Tablet */
   @media (max-width: 900px) {
     .content-image-section {
@@ -129,11 +137,18 @@
 
   <!-- RIGHT -->
   <div class="cis-right">
-    {% if section.settings.image != blank %}
-      <img
-        src="{{ section.settings.image | image_url: width: 900 }}"
-        alt=""
-      >
+    {% if section.settings.media_type == 'image' %}
+      {% if section.settings.image != blank %}
+        <img
+          src="{{ section.settings.image | image_url: width: 900 }}"
+          alt=""
+        >
+      {% endif %}
+
+    {% elsif section.settings.media_type == 'video' %}
+      {% if section.settings.video != blank %}
+        {{ section.settings.video | video_tag: autoplay: true, loop: true, controls: false, muted: true }}
+      {% endif %}
     {% endif %}
   </div>
 </section>
@@ -159,6 +174,21 @@
       "id": "subtitle",
       "label": "Subtitle",
       "default": "We help teams ship faster and smarter with modern tools and workflows."
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media Type",
+      "options": [
+        { "value": "image", "label": "Image" },
+        { "value": "video", "label": "Video" }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Upload Video"
     },
     {
       "type": "image_picker",
