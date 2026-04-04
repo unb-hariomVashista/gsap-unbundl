@@ -108,13 +108,15 @@
   <h2 class="ai_creative_work_title">{{ section.settings.section_title }}</h2>
   <p class="ai_creative_work_subtitle">{{ section.settings.section_subtitle }}</p>
 
-  <div class="tabs_container">
-    {% for item in section.settings.tabs %}
-      <div class="tab {% if forloop.first %}tab_active{% endif %}" data-tab="{{ forloop.index }}">
-        {{ item.title }}
-      </div>
-    {% endfor %}
-  </div>
+  {% if section.settings.show_tabs %}
+    <div class="tabs_container">
+      {% for item in section.settings.tabs %}
+        <div class="tab {% if forloop.first %}tab_active{% endif %}" data-tab="{{ forloop.index }}">
+          {{ item.title }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
   <div class="images_container">
     {% for item in section.settings.tabs %}
       <div class="tab_panel {% if forloop.first %}active{% endif %}" data-tab="{{ forloop.index }}">
@@ -186,6 +188,12 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_tabs",
+      "label": "Show Tabs Navigation",
+      "default": true
+    },
     {
       "type": "text",
       "id": "section_title",
