@@ -9,364 +9,685 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "main-page",
+    "hero3d_CUVKM4": {
+      "type": "Hero3d",
       "disabled": true,
+      "name": "Unbundl Celestial Flow",
       "settings": {
-        "padding_top": 100,
-        "padding_bottom": 28
+        "headline": "AI Excellence Redefined",
+        "subtitle": "Where cutting-edge technology meets creative vision.",
+        "xl": 104,
+        "l": 22,
+        "m": 38,
+        "s": 14,
+        "gutter_d": 120,
+        "gutter_m": 20,
+        "content_pad": 32,
+        "vertical_align": "center",
+        "bg_from": "#111145",
+        "bg_to": "#07081d",
+        "enable_canvas_bg": true,
+        "canvas_line_alpha_x100": 9,
+        "canvas_accum_fade_x100": 10,
+        "canvas_bg_fade_x100": 0,
+        "canvas_bloom_blur": 4,
+        "canvas_bloom_alpha_x100": 40,
+        "canvas_density": 3
       }
     },
-    "services_main_section_BY4akw": {
-      "type": "services-main-section",
-      "name": "Services Main Section",
+    "hero_banner_8cLwbj": {
+      "type": "hero-banner",
+      "custom_css": [],
+      "name": "Hero Banner",
       "settings": {
-        "banner_image": "shopify://shop_images/amazon-ads-banner-desk_1.webp",
-        "banner_image_mob": "shopify://shop_images/amazon-ads-banner-mob_1.webp",
-        "top_heading": "Work with an Amazon-verified Ads agency that builds structured PPC systems and controls wasted spend.",
-        "main_heading": "Scale Faster With a",
-        "left_heading": "Profit-Focused",
-        "highlight_1": "Amazon PPC Agency",
-        "highlight_1_color": "yellow",
-        "highlight_2": "",
-        "highlight_2_color": "red",
-        "highlight_3": "",
-        "highlight_3_color": "green",
-        "highlight_4": "",
-        "highlight_4_color": "blue",
-        "button_1_text": "See What You Can Fix in 30 Days",
-        "button_1_link": "shopify://pages/contact",
-        "button_2_text": "",
-        "button_2_link": ""
+        "desktop_image": "shopify://shop_images/ai-product-shoot-banner.png",
+        "mobile_image": "shopify://shop_images/ai-product-shoot-banner.png",
+        "banner_title": "AI-Powered Design & Creatives, Built to Scale",
+        "banner_subtitle": "We create high-quality AI creatives, brand design assets, and social media creatives that help modern brands move faster."
       }
     },
-    "services_trust_logo_rFrD3b": {
-      "type": "services-trust-logo",
+    "client_logo_marquee_TkcCFk": {
+      "type": "client-logo-marquee",
+      "name": "Client Logo Marquee",
+      "settings": {
+        "eyebrow": "",
+        "heading": "From startups to giants —We deliver.",
+        "logo1": "shopify://shop_images/Mask_group_2_22e58427-604a-49e1-b1b7-fc07e09d50a2.png",
+        "logo2": "shopify://shop_images/Frame_0001a05a-bb5b-4788-8069-f82c8dd32408.png",
+        "logo3": "shopify://shop_images/Frame_427319767_539be6c6-0f23-4d07-8cff-03c64e0daa48.png",
+        "logo4": "shopify://shop_images/image_405_20103904-3891-427e-8fd9-cc224161f36f.png",
+        "logo5": "shopify://shop_images/Ferty9_2079e60b-8e52-40dd-8092-d7ffd45bcc26.png",
+        "logo6": "shopify://shop_images/Nu_republic.avif",
+        "logo7": "shopify://shop_images/image_407_e6aa2dee-15cb-4dea-8196-7988b925ed9d.png",
+        "logo8": "shopify://shop_images/image_408.png",
+        "logo9": "shopify://shop_images/image_410.png",
+        "logo10": "shopify://shop_images/Musclemind_-logo_cf446848-5e4a-43e4-8afa-3736ab32634d.png",
+        "logo11": "shopify://shop_images/image_409.png",
+        "logo12": "shopify://shop_images/Frame_2147224351.png",
+        "background_color": "#0b0e1c",
+        "text_color": "#ffffff",
+        "accent_color": "#6a83ff",
+        "heading_color": "#ffffff",
+        "eyebrow_size": 14,
+        "eyebrow_weight": 600,
+        "heading_size_desktop": 24,
+        "heading_size_mobile": 24,
+        "heading_weight": 700,
+        "header_spacing": 60,
+        "row_gap": 48,
+        "padding_y": 100,
+        "padding_x": 20,
+        "content_max_width": 1800,
+        "logo_gap": 80,
+        "logo_gap_mobile": 40,
+        "logo_height_desktop": 60,
+        "logo_height_mobile": 40,
+        "animation_mode": "continuous",
+        "row1_duration": 120,
+        "row2_duration": 140,
+        "reverse_second_row": true,
+        "pause_on_hover": true,
+        "enable_inertia": true,
+        "inertia_multiplier": 4,
+        "entrance_boost": 1,
+        "enable_edge_blur": true,
+        "blur_color": "#0b0e1c",
+        "blur_width": 120,
+        "blur_strength": 24
+      }
+    },
+    "ai_speciality_xzWLVJ": {
+      "type": "ai-speciality",
+      "custom_css": [
+        "section {background: white; margin: 7.5rem 5rem 3.5rem 5rem;}",
+        "h2,p {color: black;}",
+        "img {border-radius: 0;}",
+        "@media screen and (max-width: 768px) {section {margin: 2.5rem 1.25rem; }}"
+      ],
+      "name": "Content with Image",
+      "settings": {
+        "caption": "THE FUTURE OF CREATIVE PRODUCTION",
+        "title": "Unlock faster, smarter creative production with AI",
+        "subtitle": "Creative demand is growing across ads, social media, websites, and product launches. AI design helps brands keep up by producing high-quality AI creatives faster while maintaining strong visual consistency.\nAs a modern AI design agency, we combine creative expertise with intelligent workflows to deliver scalable design solutions for marketing teams, startups, and growing brands.",
+        "media_type": "video",
+        "video": "shopify://files/videos/AI SEction Video.mp4",
+        "image": "shopify://shop_images/image_4ca58a5f-b603-4d57-8f7a-18bde7240423.png"
+      }
+    },
+    "cta_button_bLnJVP": {
+      "type": "cta-button",
+      "custom_css": [
+        ".btn-cta {margin-bottom: 2.5rem; border: 2px solid #2445fb;}",
+        ".btn-cta:hover {background: #2445fb;}"
+      ],
+      "name": "CTA Button",
+      "settings": {
+        "button_text": "Connect with Us",
+        "button_link": "shopify://pages/contact"
+      }
+    },
+    "ai_creative_work_7dfeg3": {
+      "type": "ai-creative-work",
+      "name": "AI Creative Work",
+      "settings": {
+        "show_tabs": false,
+        "section_title": "AI Creative Work for Our Clients",
+        "section_subtitle": "A glimpse of AI-powered visuals we’ve created for brands. From product shoots to packaging, videos, and ad creatives.",
+        "tabs": [
+          "ai-product-shoot"
+        ]
+      }
+    },
+    "ai_features_spotlight_yN4pwd": {
+      "type": "AIFeaturesSpotlight",
       "blocks": {
-        "logo_RNf9qq": {
-          "type": "logo",
+        "service_card_iVLLjB": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/parker-logo.webp"
+            "card_link": "/",
+            "media_type": "video",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/ai_powered_creative_production_7.png",
+            "image_alt": "Service showcase",
+            "image_fit": "cover",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/9413c598bf1a4a159a0edddeb597a860.mp4",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "AI Video Production",
+            "description": "From scripting to final delivery, create high quality videos without traditional shoots, enabling faster production.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#121212",
+            "tag_color": "#121212",
+            "title_color": "#121212",
+            "description_color": "#121212"
           }
         },
-        "logo_WHAnEc": {
-          "type": "logo",
+        "service_card_YVpEzC": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/luxor-logo.webp"
+            "card_link": "/",
+            "media_type": "image",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/creative_work_1.png",
+            "image_alt": "Service showcase",
+            "image_fit": "cover",
+            "video_url": "",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "Character Development",
+            "description": "Build consistent, brand owned characters with defined visuals and voice, designed to engage audiences.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#121212",
+            "tag_color": "#121212",
+            "title_color": "#121212",
+            "description_color": "#121212"
           }
         },
-        "logo_nw7nRr": {
-          "type": "logo",
+        "service_card_cCwfK3": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/storyathome-logo.webp"
+            "card_link": "/",
+            "media_type": "image",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/creative_work_2.png",
+            "image_alt": "Service showcase ds",
+            "image_fit": "cover",
+            "video_url": "",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "Product Visuals",
+            "description": "Create studio quality product images, lifestyle visuals and campaign creatives without reshoots or production delays.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#333333",
+            "tag_color": "#333333",
+            "title_color": "#333333",
+            "description_color": "#666666"
           }
         },
-        "logo_Jg3hFE": {
-          "type": "logo",
+        "service_card_9G7GaP": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/littleangle-logo.webp"
+            "card_link": "/",
+            "media_type": "image",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/creative_work_3.png",
+            "image_alt": "Service showcase",
+            "image_fit": "cover",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/04ae8e9b876f4e498d00959fd1d028eb.mp4",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "No Shoot Lifestyle Content",
+            "description": "Replace expensive shoots with AI generated imagery that are ready for ads, marketplaces and social media.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#333333",
+            "tag_color": "#2146ff",
+            "title_color": "#333333",
+            "description_color": "#666666"
           }
         },
-        "logo_rLyXRP": {
-          "type": "logo",
+        "service_card_cCRNJB": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/liberty-logo.webp"
+            "card_link": "/",
+            "media_type": "image",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/creative_work_4.png",
+            "image_alt": "Service showcase",
+            "image_fit": "cover",
+            "video_url": "",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "Social Media Content Systems",
+            "description": "Design visually connected multi post layouts that transform your profile into a high impact and cohesive brand experience.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#333333",
+            "tag_color": "#2146ff",
+            "title_color": "#333333",
+            "description_color": "#666666"
           }
         },
-        "logo_UeMXWd": {
-          "type": "logo",
+        "service_card_7B9ang": {
+          "type": "service_card",
           "settings": {
-            "logo": "shopify://shop_images/nurepublic-logo.webp"
-          }
-        },
-        "logo_dL7A6d": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/zanskar-logo.webp"
-          }
-        },
-        "logo_V8by87": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/schneider-logo.webp"
-          }
-        },
-        "logo_Pg9GHU": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/waterman-logo.webp"
-          }
-        },
-        "logo_ULUXpM": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/tramontina-logo.webp"
-          }
-        },
-        "logo_F4mNqt": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/shape-logo.webp"
-          }
-        },
-        "logo_efkeYG": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/yummyvalley-logo.webp"
-          }
-        },
-        "logo_nJkpGG": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/gresbond-logo.webp"
-          }
-        },
-        "logo_KeRyjg": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/salve-logo.webp"
-          }
-        },
-        "logo_fc9kUf": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/saralhome-logo.webp"
-          }
-        },
-        "logo_Hx7VrJ": {
-          "type": "logo",
-          "settings": {
-            "logo": "shopify://shop_images/homegenie-logo.webp"
+            "card_link": "/",
+            "media_type": "image",
+            "media_ratio": "auto",
+            "object_pos": "50% 50%",
+            "image": "shopify://shop_images/creative_work_5.png",
+            "image_alt": "Service showcase",
+            "image_fit": "cover",
+            "video_url": "",
+            "video_show_controls": false,
+            "video_muted": true,
+            "video_loop": true,
+            "video_autoplay_on_view": true,
+            "video_hover_play": false,
+            "video_click_toggle": true,
+            "video_overlay": true,
+            "video_fit": "cover",
+            "scrolling_text": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •",
+            "scroll_speed": 10,
+            "scroll_dir": "normal",
+            "animation_bg_color": "#f0f0f0",
+            "animation_text_color": "#2146ff",
+            "icon_size": 60,
+            "bounce_speed": 2,
+            "icon_color": "#2146ff",
+            "custom_svg": "",
+            "tag": "",
+            "title": "AI Packaging Design",
+            "description": "Create on brand packaging concepts and mockups instantly, enabling faster testing, iteration and launch.",
+            "card_bg_color": "#ffffff",
+            "text_color": "#333333",
+            "tag_color": "#2146ff",
+            "title_color": "#333333",
+            "description_color": "#666666"
           }
         }
       },
       "block_order": [
-        "logo_RNf9qq",
-        "logo_WHAnEc",
-        "logo_nw7nRr",
-        "logo_Jg3hFE",
-        "logo_rLyXRP",
-        "logo_UeMXWd",
-        "logo_dL7A6d",
-        "logo_V8by87",
-        "logo_Pg9GHU",
-        "logo_ULUXpM",
-        "logo_F4mNqt",
-        "logo_efkeYG",
-        "logo_nJkpGG",
-        "logo_KeRyjg",
-        "logo_fc9kUf",
-        "logo_Hx7VrJ"
+        "service_card_iVLLjB",
+        "service_card_YVpEzC",
+        "service_card_cCwfK3",
+        "service_card_9G7GaP",
+        "service_card_cCRNJB",
+        "service_card_7B9ang"
       ],
-      "name": "Services Trust Logo",
+      "name": "AI Services Mosaic",
       "settings": {
-        "speed": 60,
-        "heading": ""
+        "section_bg": "#f8f9fa",
+        "container_max": 1200,
+        "pad_t": 80,
+        "pad_b": 80,
+        "grid_gap": 24,
+        "grid_gap_lg": 32,
+        "cols_sm": 1,
+        "cols_md": 2,
+        "cols_lg": 3,
+        "grid_mode": "columns",
+        "card_min_width": 320,
+        "card_max_width": 480,
+        "center_cards": true,
+        "card_min_height_sm": 0,
+        "card_min_height_md": 0,
+        "card_min_height": 0,
+        "card_radius": 12,
+        "card_pad": 24,
+        "shadow_alpha": 8,
+        "shadow_hover_alpha": 16,
+        "overline": "LET'S TALK AI",
+        "headline": "AI-Powered Creative Production",
+        "subcopy": "AI is part of our production workflow. As an AI design agency, we turn ideas and briefs into ready-to-use visuals faster and more efficiently.",
+        "header_align": "center",
+        "overline_color": "#2146ff",
+        "headline_color": "#07081d",
+        "subcopy_color": "#555555",
+        "show_ctas": true,
+        "cta_text": "",
+        "cta_url": "",
+        "cta2_text": "See work",
+        "cta2_url": "https://unbundl.com/pages/ai-design-agency#ai-creative-work",
+        "cta_bg": "#07081d",
+        "cta_bg_hover": "#2146ff",
+        "cta_color": "#ffffff",
+        "cta_radius": 24,
+        "media_fallback_bg": "#edeff6",
+        "uniform_media": true,
+        "uniform_ratio": "4/5",
+        "uniform_fit": "cover",
+        "uniform_object_pos": "50% 50%",
+        "reveal_enable": true,
+        "reveal_y": 12,
+        "reveal_dur": 500,
+        "pause_offscreen": true,
+        "line_clamp": true,
+        "clamp_title": 2,
+        "clamp_desc": 3
       }
     },
-    "number_speak_section_dev_DUrBah": {
-      "type": "number_speak_section_dev",
-      "name": "Number Speak Section Dev",
-      "settings": {
-        "title": "Numbers speak louder than words",
-        "subtitle": "As a leading Amazon Ads Agency, we help brands to turn into a predictable, profitable growth channel through structured strategy and active management.",
-        "num1": "12+",
-        "title1": "Years managing Amazon Ads for globally recognized brands, driving consistent growth and performance.",
-        "num2": "20+",
-        "title2": "Managed global client accounts across US, UK, AUS, Germany, Japan, Canada, Singapore, UAE & Saudi Arabia.",
-        "num3": "10+",
-        "title3": "Handled categories like beauty, CPG, stationery, healthcare, and lifestyle products.",
-        "btn_txt": "Get a Free Amazon Ads Audit",
-        "btn_link": "https://unbundl.com/pages/contact",
-        "margin_top": 0,
-        "margin_bottom": 80,
-        "margin_top_mobile": 40,
-        "margin_bottom_mobile": 40
-      }
-    },
-    "our_service_accordion_n3jCiD": {
+    "our_service_accordion_Dd7kHU": {
       "type": "our-service-accordion",
       "blocks": {
-        "accordion_item_YwFNrX": {
+        "accordion_item_U3cGPF": {
           "type": "accordion_item",
           "settings": {
-            "title": "Amazon PPC Strategy and Account Structuring",
-            "content": "<p>As a performance-focused Amazon PPC agency, we design a clear campaign structure aligned with search intent and profitability. We organise brand, non-brand, competitor, and long tail targeting into controlled segments so budgets flow toward high performing searches and scaling becomes predictable.</p>"
+            "title": "Expert AI Services & Guidance",
+            "content": "<p>AI is transforming how creative teams work. Our AI design agency helps brands use AI tools strategically to improve productivity, expand creative possibilities, and produce stronger marketing visuals.</p>"
           }
         },
-        "accordion_item_PJWy3x": {
+        "accordion_item_i3FLFt": {
           "type": "accordion_item",
           "settings": {
-            "title": "Sponsored Ads Setup and Management",
-            "content": "<p>Our Amazon PPC management services cover Sponsored Products, Sponsored Brands, and Sponsored Display campaigns. We handle full setup, account restructuring, targeting strategy, and ongoing optimization to ensure every campaign type drives revenue while protecting efficiency. We also manage Amazon DSP to support broader audience targeting and scalable growth.</p>"
+            "title": "Efficiency & Cost Savings",
+            "content": "<p>AI-powered workflows reduce production time and help teams generate ideas, visuals, and creative assets faster, saving both time and design costs.</p>"
           }
         },
-        "accordion_item_iTWy7y": {
+        "accordion_item_PTnPrT": {
           "type": "accordion_item",
           "settings": {
-            "title": "Keyword Research and Search Term Optimisation",
-            "content": "<p>We continuously identify high-intent keywords and profitable search terms while removing waste. Our Amazon PPC optimisation service focuses on harvesting new opportunities, refining match types, and implementing negatives so spend stays focused on searches that convert.</p>"
+            "title": "Scalable Creative Production",
+            "content": "<p>Expand your creative output without increasing internal resources. AI makes it easier to produce diverse AI creatives, campaigns, and visual styles.</p>"
           }
         },
-        "accordion_item_fDDKXC": {
+        "accordion_item_4hJVNn": {
           "type": "accordion_item",
           "settings": {
-            "title": "Bid Management and Budget Control",
-            "content": "<p>We actively manage bids and budget allocation based on conversion signals, margins, and placement performance. Instead of fixed rules, our Amazon Ads management approach adjusts spending dynamically to protect profitability while supporting growth.</p>"
+            "title": "Unique Brand Visuals",
+            "content": "<p>Move beyond generic stock imagery. Create original brand visuals, illustrations, and marketing creatives that help your brand stand out<strong>.</strong></p>"
           }
         },
-        "accordion_item_Lz3QjB": {
+        "accordion_item_4KxF3R": {
           "type": "accordion_item",
           "settings": {
-            "title": "Listing and Creative Alignment for Better Conversion",
-            "content": "<p>Advertising performance improves when listings convert well. We align your Amazon PPC strategy with product pages, A+ content, images, and keyword relevance so traffic converts stronger and the account scales without unnecessary budget increases.</p>"
-          }
-        },
-        "accordion_item_PA76cA": {
-          "type": "accordion_item",
-          "settings": {
-            "title": "Performance Tracking, Reporting, and Growth Roadmap",
-            "content": "<p>As your Amazon Ads agency, we provide clear reporting on ACoS, TACoS, ROAS, and keyword-level performance. Alongside reporting, we share a structured growth roadmap so you understand what is improving, what is being tested, and where scaling will happen next.</p>"
+            "title": "Endless Creative Possibilities",
+            "content": "<p>AI opens new avenues for exploring concepts, styles, and storytelling, giving brands greater flexibility when building marketing campaigns and visual content. </p>"
           }
         }
       },
       "block_order": [
-        "accordion_item_YwFNrX",
-        "accordion_item_PJWy3x",
-        "accordion_item_iTWy7y",
-        "accordion_item_fDDKXC",
-        "accordion_item_Lz3QjB",
-        "accordion_item_PA76cA"
+        "accordion_item_U3cGPF",
+        "accordion_item_i3FLFt",
+        "accordion_item_PTnPrT",
+        "accordion_item_4hJVNn",
+        "accordion_item_4KxF3R"
       ],
       "name": "Our Service Accordion",
       "settings": {
-        "blue-title": "",
-        "title": "Our Services for Amazon Ads Management",
-        "subtitle": "<p>Our services for Amazon Ads management are built to turn advertising into a structured and profitable growth channel. As a performance focused Amazon PPC agency, Unbundl handles strategy, campaign structuring, keyword expansion, bid optimisation, and listing alignment to ensure your ads drive efficient revenue. <br/><br/>Our Amazon PPC management services cover Sponsored Products, Sponsored Brands, and Sponsored Display, with continuous optimisation based on real search data and margins. Along with active management, we provide clear reporting and growth direction so your Amazon Ads system scales predictably while protecting profitability.</p>",
+        "blue-title": "WHERE WE ADD VALUE",
+        "title": "AI Design Services for Modern Brands",
+        "subtitle": "<p>At Unbundl, we focus on AI design services that help brands produce high-quality visuals faster and more efficiently. Our team combines creative expertise with AI-powered workflows to support branding, social media creatives, marketing assets, and content creation at scale.</p><p><br/>From generating AI creatives for paid campaigns to building consistent brand visuals across platforms, our approach helps businesses keep up with the growing demand for creative production without expanding internal teams.</p><p><br/>As a creative agency using AI, we focus on practical outcomes, faster design cycles, scalable creative production, and visuals built for modern marketing channels.<br/><br/></p>",
         "button_text": "",
         "button_link": "",
         "padding_top": 60,
-        "padding_bottom": 60
+        "padding_bottom": 0
       }
     },
-    "new_service_approach_7ETkbp": {
-      "type": "new-service-approach",
+    "cta_button_WJmNTN": {
+      "type": "cta-button",
+      "custom_css": [
+        ".btn-cta {margin-bottom: 3.5rem; border: 2px solid #2445fb;}",
+        ".btn-cta:hover {background: #2445fb;}"
+      ],
+      "name": "CTA Button",
+      "settings": {
+        "button_text": "Talk to Expert",
+        "button_link": "shopify://pages/contact"
+      }
+    },
+    "hiring_section_pPtJmf": {
+      "type": "hiring-section",
       "blocks": {
-        "card_8pMc8k": {
+        "card_8djykX": {
           "type": "card",
           "settings": {
-            "title": "Start With a Deep Account Audit",
-            "description": "<p>We begin by analysing your existing campaigns, search terms, bids, margins, and listing readiness. This helps us identify wasted spend, structural gaps, and missed growth opportunities before making changes. Our Amazon PPC management always starts with clarity, not assumptions.</p>",
-            "button_text": "",
-            "button_link": ""
+            "title": "Faster Creative Production",
+            "description": "<p>AI-powered workflows reduce production time and help brands move from idea to execution quickly. Launch campaigns, social media creatives, and marketing assets without traditional design bottlenecks.</p>"
           }
         },
-        "card_w3WtkV": {
+        "card_GV6Eaa": {
           "type": "card",
           "settings": {
-            "title": " Build a Clean Campaign Structure",
-            "description": "<p>As an experienced Amazon PPC agency, we organise accounts around intent. Brand, non-brand, competitor, and long tail keywords are separated so budgets can be controlled and scaling becomes predictable. A clean structure reduces overlap and improves efficiency from the start.</p>",
-            "button_text": "",
-            "button_link": ""
+            "title": "Scalable Creative Output",
+            "description": "<p>Produce more creative assets without expanding internal teams. Our AI design services make it easier to generate multiple variations for ads, campaigns, and digital content.</p>"
           }
         },
-        "card_aLKj8X": {
+        "card_rPcqTK": {
           "type": "card",
           "settings": {
-            "title": "Align Ads With Profitability Signals",
-            "description": "<p>Our Amazon PPC strategy connects ad decisions to business reality. We factor in margins, inventory pressure, price positioning, and category competition so bids and budgets support profitable growth rather than vanity metrics.</p>",
-            "button_text": "",
-            "button_link": ""
+            "title": "Consistent Brand Design",
+            "description": "<p>Maintain visual consistency across all marketing channels. From branding assets to product visuals and campaign creatives, every design follows a clear brand direction.<br/><br/></p>"
           }
         },
-        "card_En9LFK": {
+        "card_aEVVyG": {
           "type": "card",
           "settings": {
-            "title": "Optimise Continuously Using Real Data",
-            "description": "<p>Our Amazon PPC optimisation process runs on ongoing performance signals. We mine search terms, refine bids, control negatives, and shift budgets toward high performing segments. This keeps campaigns efficient while still unlocking growth opportunities.</p>",
-            "button_text": "",
-            "button_link": ""
+            "title": "Optimised for Modern Marketing",
+            "description": "<p>Our AI creatives are designed for real-world use like ads, social media, ecommerce, and digital campaigns, helping brands stay relevant in fast-moving marketing environments.</p>"
           }
         },
-        "card_K83pHK": {
+        "card_TBCKcL": {
           "type": "card",
           "settings": {
-            "title": "Improve Conversion Alongside Traffic",
-            "description": "<p>Strong advertising needs strong listings. We align Amazon Ads management with product pages, creatives, keyword relevance, and offer positioning so traffic converts better. Higher conversion allows growth without constant budget increases.</p>",
-            "button_text": "",
-            "button_link": ""
-          }
-        },
-        "card_cBWCJd": {
-          "type": "card",
-          "settings": {
-            "title": "Scale What Works, Control What Doesn’t",
-            "description": "<p>Once performance stabilises, we scale only profitable segments. Budgets expand on proven keywords while inefficient areas are tightened. This disciplined approach allows your Amazon Ads account to grow steadily while protecting return on spend.</p>",
-            "button_text": "",
-            "button_link": ""
+            "title": "Flexible Creative Support",
+            "description": "<p>Work with a creative agency powered by AI that adapts to your needs. Whether you need campaign visuals, content creation, or brand assets, we provide scalable creative support.</p>"
           }
         }
       },
       "block_order": [
-        "card_8pMc8k",
-        "card_w3WtkV",
-        "card_aLKj8X",
-        "card_En9LFK",
-        "card_K83pHK",
-        "card_cBWCJd"
+        "card_8djykX",
+        "card_GV6Eaa",
+        "card_rPcqTK",
+        "card_aEVVyG",
+        "card_TBCKcL"
       ],
-      "name": "New service approach",
+      "name": "Why Choose unbundl",
       "settings": {
-        "heading": "Our Approach to Amazon Ads Management",
-        "subheading": "",
-        "margin_top": 80
+        "heading": "Why Choose AI Design with Unbundl?",
+        "subheading": "Unbundl helps brands unlock faster, smarter creative production with AI. "
       }
     },
-    "case_study_cards_hnLGG7": {
+    "scroller": {
+      "type": "scrolling-statics",
+      "blocks": {
+        "image_iyRgtF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Ai_Consulting.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_AUYQtr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/packaging.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_6BLL6N": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/ad_creatives.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_rAeywH": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/web.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_7yXaVr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/video.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_P4bHAB": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/marketing_strategy.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_an8Wm3": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/PPT.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_J34pdg": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/brand_identity.jpg",
+            "alt": "Scrolling image"
+          }
+        },
+        "image_TiNtzF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/motion_c816079c-5114-478e-bb14-e491be9aafd2.jpg",
+            "alt": "Scrolling image"
+          }
+        }
+      },
+      "block_order": [
+        "image_iyRgtF",
+        "image_AUYQtr",
+        "image_6BLL6N",
+        "image_rAeywH",
+        "image_7yXaVr",
+        "image_P4bHAB",
+        "image_an8Wm3",
+        "image_J34pdg",
+        "image_TiNtzF"
+      ],
+      "settings": {
+        "bg_color": "#07081d",
+        "pad_top": 80,
+        "pad_bottom": 80,
+        "gap": 24,
+        "img_height": 320,
+        "radius": 4,
+        "speed": 30
+      }
+    },
+    "case_study_cards_eqQPiT": {
       "type": "case-study-cards",
       "blocks": {
-        "case_t4P9ei": {
+        "case_nn7kAC": {
           "type": "Case",
           "settings": {
-            "image": "shopify://shop_images/Screenshot_2026-02-26_at_11.13.02_AM.png",
-            "title": "Tramontina",
-            "content": "Tramontina entered Amazon India but faced weak positioning, premium pricing pressure, and inefficient ad scaling. We rebuilt listings, restructured campaigns, and shifted to profit-first scaling. In two months, efficiency improved and brand defense tightened. By January, Amazon India monthly sales hit a new high. 27% above the previous peak, setting a stronger revenue benchmark.",
+            "image": "shopify://shop_images/saralhome-ai-cs.webp",
+            "title": "Saral Home",
+            "content": "Saral Home is a soft furnishing brand offering carpets, rugs, bedsheets, curtains, and more. Showcasing texture and finish is usually expensive, but we replaced the entire production pipeline with AI, creating product creatives, banners, catalogue images, ads, and videos using Gemini, Nano Banana, Veo3, and Runway. This cut costs while enabling faster, high-quality output, helping the brand produce more, test more, and move quicker.",
             "url": ""
           }
         },
-        "case_NLwXDQ": {
+        "case_Ajf9b8": {
           "type": "Case",
           "settings": {
-            "image": "shopify://shop_images/Frame_427318413_2_c1faa099-2496-40e2-b92e-1bc408836c0f.webp",
-            "title": "Story@Home",
-            "content": "Story@Home scaled average monthly revenue by ~180–250%, closing the year at ~200% YoY growth. Over three years, we drove 3X growth despite long import cycles and intense competition through tight inventory planning, structured ad scaling, and category expansion. Result: ~20% of annual revenue generated in the festive window (GIF), with margins intact and a defined scale plan ahead.",
+            "image": "shopify://shop_images/cura-ai-cs.webp",
+            "title": "Cura Care",
+            "content": "CuraCare is building a new category with dentist-grade teeth cleaning, whitening, and skincare delivered at home by professionals. We created their entire creative engine using AI. Every asset and video ad without a single shoot, using tools like ChatGPT, Gemini, Nano Banana, and Veo3. This cut production costs, enabled faster testing, and helped the brand move more quickly while spending more on performance than production.",
             "url": ""
           }
         },
-        "case_QLMTCx": {
+        "case_PABFPb": {
           "type": "Case",
           "settings": {
-            "image": "shopify://shop_images/Screenshot_2026-02-26_at_11.16.06_AM.png",
-            "title": "Salve Group",
-            "content": "Salve Group is a 15-country cosmeceuticals portfolio with 15 brands, including Parasoft, Littloo, Footvital, Sweatgo, and MYOC. Growth stalled due to compliance gaps and inefficient marketplace execution. We fixed regulations, restructured ads, and shifted spend to top markets. Result: 30% growth in month one with stronger margin control.",
+            "image": "shopify://shop_images/dcyphr-ai-cs.webp",
+            "title": "DCYPHR",
+            "content": "DCYPHR is an athleisure brand that lacked a clear identity, so we built it from the inside out, defining its archetype, personality, and content strategy. Every piece of content and every ad was created using AI, aligned with this persona. Tools like ChatGPT, Gemini, Nano Banana, Veo3, Midjourney, and Runway helped deliver a cohesive, premium identity, achieved faster and more efficiently than traditional brand-building.",
             "url": ""
           }
         },
-        "case_na6na6": {
+        "case_KaLTYN": {
           "type": "Case",
           "settings": {
-            "image": "shopify://shop_images/Screenshot_2026-02-26_at_11.14.52_AM.png",
-            "title": "Parker",
-            "content": "Parker, a premium brand by the Luxor Group, faced intense competition and price-sensitive buyers in the online space. With structured marketplace management and advanced analytics, campaigns became performance-driven and scalable. The result: 4X increase in ad spend with 15% better ROAS and 100% growth in monthly online sales.",
+            "image": "shopify://shop_images/artbeat-ai-cs.webp",
+            "title": "Artbeat",
+            "content": "Artbeat is a creative arts ecosystem that builds emotional literacy in children through music, visual arts, and writing. For their website, we created a fully AI-generated animated video centred on one idea: without art, there’s no expression, and it’s what makes the world beautiful. Built end-to-end using Midjourney, ChatGPT, and Runway, it brought their vision to life without a camera or crew.",
             "url": ""
           }
         }
       },
       "block_order": [
-        "case_t4P9ei",
-        "case_NLwXDQ",
-        "case_QLMTCx",
-        "case_na6na6"
+        "case_nn7kAC",
+        "case_Ajf9b8",
+        "case_PABFPb",
+        "case_KaLTYN"
+      ],
+      "custom_css": [
+        ".board {max-width: 100%;}",
+        ".board .card-img img {width: 100%; height: 100%; object-fit: cover; /* 👈 KEY */ display: block;}"
       ],
       "name": "Case study cards",
       "settings": {
@@ -374,129 +695,447 @@
         "show_full_description": true
       }
     },
-    "why_white_label_BJ9LKC": {
-      "type": "why-white-label",
-      "name": "why white label",
-      "settings": {
-        "section_heading": "Why Partner with Unbundl as your Amazon Ads Agency?",
-        "paragraph_text": "",
-        "col1_title1": "Proven Amazon Ads Expertise Across Categories",
-        "col1_content1": "Brands choose Unbundl for Amazon Ads because our team brings hands-on experience managing Sponsored Products, Sponsored Brands, Sponsored Display, and Amazon DSP across multiple categories. We understand how Amazon’s ad auction, relevance signals, and conversion factors work together to drive sustainable performance.",
-        "col1_title2": "Structured Amazon Ads Management Built to Scale",
-        "col1_content2": "We don’t rely on scattered campaigns or guesswork. Unbundl builds clean, intent-based Amazon Ads account structures that make it easier to scale winning keywords, control budgets, and reduce wasted ad spend while improving ROAS and lowering ACoS over time.",
-        "col1_title3": "Data-Driven Optimisation, Not Reactive Tweaks",
-        "col1_content3": "Our Amazon Ads optimisation process is driven by real performance data, search term reports, conversion rates, margin thresholds, and inventory signals. Every bid, budget, and placement decision is tied to profitability, not vanity metrics.",
-        "col2_image": "shopify://shop_images/logo-662a1389e4313.webp",
-        "col3_title1": "Alignment Between Amazon Ads and Product Listings",
-        "col3_content1": "Running ads without conversion-ready listings is a fast way to burn budget. Unbundl aligns Amazon Ads strategy with product detail pages, A+ Content, creatives, and keyword relevance to improve click-through rate, conversion rate, and overall advertising efficiency.",
-        "col3_title2": "Transparent Reporting and Clear Performance Metrics",
-        "col3_content2": "Brands partner with Unbundl because we make Amazon Ads performance easy to understand. We report on ACoS, TACoS, ROAS, revenue contribution, and keyword-level results, so you always know what’s working, what’s not, and why.",
-        "col3_title3": "Long-Term Amazon Ads Growth Focused on Profit",
-        "col3_content3": "Unbundl is not a short-term Amazon Ads agency. We focus on building systems that support long-term growth, balancing scale, efficiency, and inventory realities, so brands can grow revenue on Amazon without sacrificing margins.",
-        "cta_text": "",
-        "cta_link": ""
-      }
-    },
-    "clients_achievement_JhixXp": {
-      "type": "clients-achievement",
-      "name": "Clients Achievement",
-      "settings": {
-        "title": "Amazon Ads That Drive Real Revenue",
-        "subtitle": "We focus on performance that actually grows your brand. Better ACOS, TACOS, higher conversion rates, and scalable Amazon PPC strategies built for long-term profitability.",
-        "num1": "970Mn+",
-        "title1": "Generated revenue over the last two years through Amazon Ads.",
-        "num2": "211",
-        "title2": "Total ad spend over the last 24 months.",
-        "num3": "15",
-        "title3": "Average monthly sales growth via optimization and scaling."
-      }
-    },
-    "service_faqs_qfgRPB": {
-      "type": "service-faqs",
+    "tools_we_use_bbQTTD": {
+      "type": "tools-we-use",
       "blocks": {
-        "faq_q7GLMi": {
-          "type": "faq",
+        "tool_axWYPK": {
+          "type": "tool",
           "settings": {
-            "title": "How do you structure Amazon Ads campaigns for long-term growth?",
-            "ans": "<p>A strong Amazon Ads structure should separate brand, non-brand, competitor, and long-tail keywords, with clear intent and budget control. The goal is to scale winning segments while minimising wasted spend.</p>"
+            "image": "shopify://shop_images/pr.png"
           }
         },
-        "faq_eAKgwA": {
-          "type": "faq",
+        "tool_xfgG4Y": {
+          "type": "tool",
           "settings": {
-            "title": "How do you decide how much we should spend on Amazon Ads?",
-            "ans": "<p>Ad budgets should be based on revenue goals, margins, and inventory levels, not arbitrary percentages. Unbundl ties spending decisions to profitability and growth targets.</p>"
+            "image": "shopify://shop_images/ae_f2f7186c-e284-4300-b547-413a0b15d7cf.png"
           }
         },
-        "faq_hNd7ek": {
-          "type": "faq",
+        "tool_tLmhBy": {
+          "type": "tool",
           "settings": {
-            "title": "What metrics do you focus on beyond ACoS?",
-            "ans": "<p>While ACoS is important, it doesn’t tell the full story. We also track TACoS, ROAS, conversion rate, incremental revenue, and keyword-level performance to understand true impact.</p>"
+            "image": "shopify://shop_images/gpt_418b45c3-26f1-464c-8c88-9fe6712a0b73.png"
           }
         },
-        "faq_pcbJBW": {
-          "type": "faq",
+        "tool_X4nrik": {
+          "type": "tool",
           "settings": {
-            "title": "How long does it take to see results from Amazon Ads?",
-            "ans": "<p>Most accounts begin to stabilise within the first 30–60 days, with more predictable scaling typically happening after proper restructuring and optimisation over 60–90 days.</p>"
+            "image": "shopify://shop_images/gemini.png"
           }
         },
-        "faq_Jdi8P9": {
-          "type": "faq",
+        "tool_nbgYBQ": {
+          "type": "tool",
           "settings": {
-            "title": "How do you reduce wasted spend in Amazon Ads?",
-            "ans": "<p>Wasted spend is controlled through search term mining, negative keywords, tighter match-type usage, and eliminating campaign overlap. Ongoing optimisation is key to keeping inefficiencies from creeping back in.</p>"
+            "image": "shopify://shop_images/sora.png"
           }
         },
-        "faq_E9U3we": {
-          "type": "faq",
+        "tool_peTneG": {
+          "type": "tool",
           "settings": {
-            "title": "How do you handle Amazon Ads when inventory or margins are tight?",
-            "ans": "<p>Spending and bids should be adjusted based on stock levels and margin pressure. A responsible Amazon Ads agency scales back when needed and reallocates budget to protect profitability.</p>"
+            "image": "shopify://shop_images/runway_2309f4c4-7198-4e59-8840-18fd66ce0af2.png"
           }
         },
-        "faq_MqXQXG": {
-          "type": "faq",
+        "tool_GCCrwK": {
+          "type": "tool",
           "settings": {
-            "title": "How do you report performance and communicate results?",
-            "ans": "<p>We use clear reporting to show what changed, why it changed, and how it impacts revenue and efficiency. Regular updates and transparent dashboards help brands understand performance without guesswork.</p>"
+            "image": "shopify://shop_images/midjourney.png"
           }
         },
-        "faq_pMEBhW": {
-          "type": "faq",
+        "tool_Tq4KRm": {
+          "type": "tool",
           "settings": {
-            "title": "What does onboarding and account transition look like?",
-            "ans": "<p>A smooth onboarding process includes account audits, access setup, historical data review, and a clear roadmap of priorities for the first 30–90 days.</p>"
+            "image": "shopify://shop_images/canva_13c118d0-22ff-4182-8f7d-aa69550c5063.png"
+          }
+        },
+        "tool_qgmHda": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/eleven_labs.png"
+          }
+        },
+        "tool_GWqtrR": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/minima_0f59b538-aed6-4260-863f-165ba54a24cc.png"
+          }
+        },
+        "tool_3G3N4x": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/heygen_e647d726-22a2-4598-8ba1-98bce0f15b59.png"
+          }
+        },
+        "tool_wie4hV": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/figma_5d67ff1e-9421-415b-828f-777f07d04323.png"
+          }
+        },
+        "tool_jCGBD3": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/affinity_7f155534-91ef-47fb-9ca3-bea5f96c7bac.png"
+          }
+        },
+        "tool_k64kmD": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/ai.png"
+          }
+        },
+        "tool_6KJDJm": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/grok_4ff149c2-fdd8-4fd3-99da-f7683c40edc8.png"
+          }
+        },
+        "tool_rxkkPh": {
+          "type": "tool",
+          "settings": {
+            "image": "shopify://shop_images/veo3_0495e17a-0de2-4d35-b784-1b3b4861573e.png"
           }
         }
       },
       "block_order": [
-        "faq_q7GLMi",
-        "faq_eAKgwA",
-        "faq_hNd7ek",
-        "faq_pcbJBW",
-        "faq_Jdi8P9",
-        "faq_E9U3we",
-        "faq_MqXQXG",
-        "faq_pMEBhW"
+        "tool_axWYPK",
+        "tool_xfgG4Y",
+        "tool_tLmhBy",
+        "tool_X4nrik",
+        "tool_nbgYBQ",
+        "tool_peTneG",
+        "tool_GCCrwK",
+        "tool_Tq4KRm",
+        "tool_qgmHda",
+        "tool_GWqtrR",
+        "tool_3G3N4x",
+        "tool_wie4hV",
+        "tool_jCGBD3",
+        "tool_k64kmD",
+        "tool_6KJDJm",
+        "tool_rxkkPh"
       ],
-      "name": "Service Faqs",
+      "name": "Tools we use",
       "settings": {
-        "title": "Frequently Asked Questions About Amazon Ads Management"
+        "tools_we_use_title": "Tools We Use & Trust"
+      }
+    },
+    "aipoweredproduction_4jfrnN": {
+      "type": "aipoweredproduction",
+      "blocks": {
+        "feature_WBMbzU": {
+          "type": "feature",
+          "settings": {
+            "show_icon": true,
+            "icon": "shopify://shop_images/Frame_7682.svg",
+            "title": "Faster Creative Turnaround",
+            "desc": "Launch social media creatives, ad visuals, and campaign assets without long production cycles."
+          }
+        },
+        "feature_QGqjt8": {
+          "type": "feature",
+          "settings": {
+            "show_icon": true,
+            "icon": "shopify://shop_images/Group_3.svg",
+            "title": "Stronger Brand Consistency",
+            "desc": "Create brand design and visual assets that stay consistent across platforms and campaigns."
+          }
+        },
+        "feature_jhUqYA": {
+          "type": "feature",
+          "settings": {
+            "show_icon": true,
+            "icon": "shopify://shop_images/Union.svg",
+            "title": "AI + Creative Expertise",
+            "desc": "Our team blends human creativity with AI tools to deliver high-quality design and content creation."
+          }
+        },
+        "feature_UbDdmH": {
+          "type": "feature",
+          "settings": {
+            "show_icon": true,
+            "icon": "shopify://shop_images/Generative_Core.svg",
+            "title": "Built for Modern Marketing",
+            "desc": "End-to-end creation across text, image, video, and voice—your brand system, produced at scale."
+          }
+        }
+      },
+      "block_order": [
+        "feature_WBMbzU",
+        "feature_QGqjt8",
+        "feature_jhUqYA",
+        "feature_UbDdmH"
+      ],
+      "name": "ai powered production",
+      "settings": {
+        "bg": "#07081d",
+        "text": "#ffffff",
+        "muted": "#ffffff",
+        "accent": "#ffffff",
+        "use_theme_button_color": false,
+        "surface": "#07081d",
+        "surface_muted": "#07081d",
+        "pad_t": 80,
+        "pad_b": 80,
+        "radius": 16,
+        "media_radius": 0,
+        "content_max_width": 1200,
+        "container_padding_x": 24,
+        "row_gap": 48,
+        "column_gap": 64,
+        "section_min_height": 0,
+        "grid_split_desktop": 7,
+        "media_position": "right",
+        "stack_on_mobile": true,
+        "text_align": "left",
+        "content_align": "start",
+        "hide_on_mobile": false,
+        "disable_animations": false,
+        "eyebrow": "LET’S TALK AI",
+        "headline_lead": "Design faster. Create smarter. Scale with AI.",
+        "headline_accent": "",
+        "accent_italic": true,
+        "body_html": "<p>At Unbundl, we combine creative thinking with advanced AI design workflows to help teams produce AI creatives, branding assets, and marketing visuals faster and at scale.</p>",
+        "show_cta": true,
+        "cta_text": "Book an AI Excellence Audit ➜",
+        "cta_link": "shopify://pages/contact",
+        "cta_style": "primary",
+        "media_image": "shopify://shop_images/New_Project.jpg",
+        "icon_size": "md",
+        "card_title_size": 18,
+        "card_desc_size": 15,
+        "card_title_weight": 800,
+        "card_border": "#e5e7eb",
+        "card_border_hover": "#0000001f",
+        "card_border_open": "#2146ff"
+      }
+    },
+    "aiprocess_U3CKYx": {
+      "type": "aiprocess",
+      "disabled": true,
+      "name": "AI Briefing",
+      "settings": {
+        "bg_color": "#f2f2f2",
+        "padding_mobile": 48,
+        "padding_tablet": 100,
+        "padding_desktop": 120,
+        "horizontal_mobile": 20,
+        "horizontal_tablet": 56,
+        "horizontal_desktop": 120,
+        "gap": 24,
+        "eyebrow": "AI Briefing",
+        "label_color": "#2146ff",
+        "label_size": 12,
+        "heading": "A briefing expert at your fingertips (coming soon)",
+        "heading_color": "#07081d",
+        "heading_min": 24,
+        "heading_fluid": "6vw",
+        "heading_max": 48,
+        "body_text": "sjhf. askfjhas asjahs fdkja alfjhalasdh aslkha laskjhdal kjshdla jdh alskdjh lskajdh lakjshd lkajshd lkajshd lajkshdl akjshd lkajshd lkjsahd a",
+        "body_color": "#5a5d7f",
+        "body_min": 18,
+        "body_fluid": "2.5vw",
+        "body_max": 28,
+        "video_url": "https://cdn.shopify.com/videos/c/o/v/56815bd352a241388163b952b8caf68a.mp4",
+        "cta_label": "Try AI Briefing",
+        "cta_link": "",
+        "cta_link_external": true
+      }
+    },
+    "aimediacallout_9jbz6f": {
+      "type": "aimediacallout",
+      "disabled": true,
+      "name": "Media Callout",
+      "settings": {
+        "container_max": 1920,
+        "bg_color": "#fffcfc",
+        "padding_vertical": 60,
+        "padding_horizontal": 20,
+        "gap": 16,
+        "media_ratio_mobile": "4/5",
+        "media_ratio_desktop": "16/9",
+        "media_radius_mobile": 4,
+        "media_radius_desktop": 4,
+        "media_width_desktop": 50,
+        "eyebrow": "Featured Video",
+        "eyebrow_size": 12,
+        "eyebrow_color": "#111145",
+        "heading": "Explore AI Video Packages",
+        "heading_color": "#07081d",
+        "heading_min": 36,
+        "heading_fluid": "4vw",
+        "heading_max": 40,
+        "subhead": "Engaging video services to tell your stories or promote your products.",
+        "sub_color": "#5a5d7f",
+        "sub_min": 16,
+        "sub_fluid": "2.5vw",
+        "sub_max": 20,
+        "video_url": "https://cdn.shopify.com/videos/c/o/v/56815bd352a241388163b952b8caf68a.mp4",
+        "image_alt": "Media showcase",
+        "button_text": "Learn More →",
+        "button_url": "shopify://collections/all",
+        "btn_padding_vertical": 8,
+        "btn_padding_horizontal": 16,
+        "btn_radius": 8,
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_hover_bg": "#1735b8",
+        "btn_hover_text": "#ffffff"
+      }
+    },
+    "aifa_qs_GF47YC": {
+      "type": "AIFAQs",
+      "blocks": {
+        "faq_ym3MB8": {
+          "type": "faq",
+          "settings": {
+            "question": "What problems do you solve beyond just “using AI”?",
+            "answer_html": "<p>We help brands produce creative assets faster and more efficiently. Our AI design workflows reduce time-to-creative, lower production costs, and generate more on-brand creative variations for marketing campaigns, social media creatives, and digital content.</p>"
+          }
+        },
+        "faq_rpxTdd": {
+          "type": "faq",
+          "settings": {
+            "question": "How does Unbundl’s human-in-the-loop process work?",
+            "answer_html": "<p>AI generates drafts, variations, and concepts, while experienced designers review and refine the final output. This balance ensures the speed of AI creatives with the quality and judgment of professional design.</p>"
+          }
+        },
+        "faq_L947jw": {
+          "type": "faq",
+          "settings": {
+            "question": "How do you keep everything on-brand?",
+            "answer_html": "<p>We build a structured brand framework using your logo rules, colours, typography, and tone. These guidelines guide our AI design process, ensuring every creative asset stays consistent with your brand identity.</p>"
+          }
+        },
+        "faq_BBJfCK": {
+          "type": "faq",
+          "settings": {
+            "question": "How do you measure success?",
+            "answer_html": "<p>We track practical metrics such as time-to-creative, cost per asset, and brand consistency, along with marketing signals like engagement or click-through rates when campaigns are live.</p>"
+          }
+        },
+        "faq_etLxMj": {
+          "type": "faq",
+          "settings": {
+            "question": "What do you need from us to start?",
+            "answer_html": "<p>We typically begin with a simple brief covering your business goals, brand guidelines, and the types of creative assets you need.</p>"
+          }
+        },
+        "faq_QGabXa": {
+          "type": "faq",
+          "settings": {
+            "question": "Is our data safe?",
+            "answer_html": "<p>Yes. Client assets and brand materials are handled within secure environments, and sensitive information is protected through controlled access and strict internal processes.</p>"
+          }
+        },
+        "faq_Dg9WeG": {
+          "type": "faq",
+          "settings": {
+            "question": "Who owns the IP of AI-assisted work?",
+            "answer_html": "<p>You do. All final deliverables created through our AI design services are assigned to you for full commercial use.</p>"
+          }
+        },
+        "faq_UPYGHY": {
+          "type": "faq",
+          "settings": {
+            "question": "What tools do you use?",
+            "answer_html": "<p>We use a mix of AI tools for design, content creation, and video production, along with creative platforms like Adobe and collaboration tools such as Figma and Slack.</p>"
+          }
+        },
+        "faq_tfXrXq": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you replace photoshoots completely?",
+            "answer_html": "<p>Not always. AI works well for product visuals, campaign creatives, and marketing assets, while complex shoots or talent-heavy productions may still benefit from traditional production.</p>"
+          }
+        },
+        "faq_dfFELT": {
+          "type": "faq",
+          "settings": {
+            "question": "What’s your typical turnaround time?",
+            "answer_html": "<p>Most projects receive an initial draft within 48–72 hours, while larger campaigns or multi-asset projects follow a scheduled delivery timeline.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_ym3MB8",
+        "faq_rpxTdd",
+        "faq_L947jw",
+        "faq_BBJfCK",
+        "faq_etLxMj",
+        "faq_QGabXa",
+        "faq_Dg9WeG",
+        "faq_UPYGHY",
+        "faq_tfXrXq",
+        "faq_dfFELT"
+      ],
+      "name": "FAQ Accordion",
+      "settings": {
+        "eyebrow": "FAQs",
+        "heading": "Frequently asked questions",
+        "subheading": "",
+        "color_scheme": "light",
+        "accent_color": "#2146ff",
+        "pad_t": 96,
+        "pad_b": 96
+      }
+    },
+    "lead_capture_cM4jqn": {
+      "type": "lead-capture",
+      "name": "Lead Capture",
+      "settings": {
+        "bg": "#0b0e1c",
+        "text": "#ffffff",
+        "muted": "#b8c0cc",
+        "accent": "#2146ff",
+        "use_theme_button_color": false,
+        "surface": "#00000005",
+        "border": "#00000005",
+        "pad_t": 96,
+        "pad_b": 96,
+        "radius": 14,
+        "left_inset_desktop": 120,
+        "grid_split_desktop": 6,
+        "eyebrow": "GET IN TOUCH",
+        "heading": "Let’s build something legendary",
+        "body_html": "<p>Share a few details and our team will reach out fast.</p>",
+        "cta_text": "Request a callback",
+        "submit_text": "Request a callback",
+        "btn_bg": "#2146ff",
+        "btn_text": "#ffffff",
+        "btn_bg_hover": "#1b37c9",
+        "btn_text_hover": "#ffffff",
+        "cta_style": "primary",
+        "include_last_name": false,
+        "include_phone": true,
+        "include_company": true,
+        "how_heard_toggle": false,
+        "how_heard_label": "How did you hear about us?",
+        "subject_placeholder": "I Have a Project",
+        "btn_radius": 4,
+        "show_consent": true,
+        "consent_required": false,
+        "consent_label": "I agree to be contacted at the details provided.",
+        "fineprint": "We reply within one business day."
       }
     }
   },
   "order": [
-    "main",
-    "services_main_section_BY4akw",
-    "services_trust_logo_rFrD3b",
-    "number_speak_section_dev_DUrBah",
-    "our_service_accordion_n3jCiD",
-    "new_service_approach_7ETkbp",
-    "case_study_cards_hnLGG7",
-    "why_white_label_BJ9LKC",
-    "clients_achievement_JhixXp",
-    "service_faqs_qfgRPB"
+    "hero3d_CUVKM4",
+    "hero_banner_8cLwbj",
+    "client_logo_marquee_TkcCFk",
+    "ai_speciality_xzWLVJ",
+    "cta_button_bLnJVP",
+    "ai_creative_work_7dfeg3",
+    "ai_features_spotlight_yN4pwd",
+    "our_service_accordion_Dd7kHU",
+    "cta_button_WJmNTN",
+    "hiring_section_pPtJmf",
+    "scroller",
+    "case_study_cards_eqQPiT",
+    "tools_we_use_bbQTTD",
+    "aipoweredproduction_4jfrnN",
+    "aiprocess_U3CKYx",
+    "aimediacallout_9jbz6f",
+    "aifa_qs_GF47YC",
+    "lead_capture_cM4jqn"
   ]
 }
