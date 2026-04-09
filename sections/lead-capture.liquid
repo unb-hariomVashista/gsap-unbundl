@@ -191,18 +191,19 @@
 #lead-capture-{{ sid }}
 .lc__fields {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 @media(min-width: 640px) {
   #lead-capture-{{ sid }} .lc__fields {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
 #lead-capture-{{ sid }}
 .field {
   position: relative;
+  min-width: 0;
 }
 #lead-capture-{{ sid }}
 .field input
@@ -268,12 +269,12 @@
 #lead-capture-{{ sid }} .lc__field--service {
   position: relative;
   width: 100%;
-  grid-column: 1 / -1;
 }
 #lead-capture-{{ sid }} .lc__custom-select {
   position: relative;
   width: 100%;
   cursor: pointer;
+  min-width: 0;
 }
 #lead-capture-{{ sid }} .lc__custom-select__trigger {
   display: flex;
@@ -292,6 +293,7 @@
   cursor: pointer;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
   font-family: inherit;
+  min-width: 0;
 }
 #lead-capture-{{ sid }} .lc__custom-select__trigger:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -304,6 +306,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 #lead-capture-{{ sid }} .lc__custom-select__arrow {
   width: 0;
@@ -521,26 +524,27 @@
           <div class="lc__fields">
 
             <div class="field">
-              <label class="vh" for="ContactName-{{ sid }}">First Name</label>
+              <label class="vh" for="ContactFirstName-{{ sid }}">First Name</label>
               <input
-                id="ContactName-{{ sid }}"
+                id="ContactFirstName-{{ sid }}"
                 type="text"
-                name="contact[name]"
-                placeholder="Your Name"
+                name="contact[First Name]"
+                placeholder="First Name"
                 required
                 aria-required="true"
-                value="{{ form.name | default: customer.name }}">
+                value="{{ form.first_name | default: customer.first_name }}">
             </div>
-            {% if section.settings.include_last_name %}
-              <div class="field">
-                <label class="vh" for="ContactLast-{{ sid }}">Last name</label>
-                <input
-                  id="ContactLast-{{ sid }}"
-                  type="text"
-                  name="contact[last_name]"
-                  placeholder="Last Name">
-              </div>
-            {% endif %}
+            <div class="field">
+              <label class="vh" for="ContactLastName-{{ sid }}">Last Name</label>
+              <input
+                id="ContactLastName-{{ sid }}"
+                type="text"
+                name="contact[Last Name]"
+                placeholder="Last Name"
+                required
+                aria-required="true"
+                value="{{ form.last_name | default: customer.last_name }}">
+            </div>
             <div class="field">
               <label class="vh" for="ContactEmail-{{ sid }}">Company Email</label>
               <input
@@ -708,7 +712,6 @@
       {"value":"primary","label":"Primary (filled)"},
       {"value":"ghost","label":"Ghost (outline)"}
     ]},
-    { "type": "checkbox", "id": "include_last_name", "label": "Include last name", "default": false },
     { "type": "checkbox", "id": "include_phone", "label": "Include phone", "default": true },
     { "type": "checkbox", "id": "include_company", "label": "Include company", "default": true },
     { "type": "checkbox", "id": "how_heard_toggle", "label": "Include 'How did you hear?' field", "default": false },
