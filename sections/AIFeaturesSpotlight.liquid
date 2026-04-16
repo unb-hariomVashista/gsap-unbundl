@@ -77,6 +77,11 @@
       grid-template-columns: repeat(var(--cols-sm), 1fr);
     {% endif %}
   }
+  .ai-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
   @media(min-width:600px){
     .ai-grid{
       {% if section.settings.grid_mode == 'auto_fit' %}
@@ -181,16 +186,26 @@
 
 <section id="ai-svcs-{{ sid }}" class="{% if section.settings.uniform_media %}is-uniform{% endif %}">
   <header class="ai-hdr">
-    {% if section.settings.overline != blank %}<p class="ai-over">{{ section.settings.overline }}</p>{% endif %}
-    {% if section.settings.headline != blank %}<h2 class="ai-h1">{{ section.settings.headline }}</h2>{% endif %}
-    {% if section.settings.subcopy  != blank %}<p class="ai-sub">{{ section.settings.subcopy }}</p>{% endif %}
+    {% if section.settings.overline != blank %}
+      <p class="ai-over">{{ section.settings.overline }}</p>
+    {% endif %}
+    {% if section.settings.headline != blank %}
+      <h2 class="ai-h1">{{ section.settings.headline }}</h2>
+    {% endif %}
+    {% if section.settings.subcopy != blank %}
+      <p class="ai-sub">{{ section.settings.subcopy }}</p>
+    {% endif %}
     {% if section.settings.show_ctas %}
       <div class="ai-ctas">
         {% if section.settings.cta_text != blank %}
-          <a class="btn btn--primary" href="{{ section.settings.cta_url | default: '/' }}">{{ section.settings.cta_text }}</a>
+          <a class="btn btn--primary" href="{{ section.settings.cta_url | default: '/' }}">
+            {{- section.settings.cta_text -}}
+          </a>
         {% endif %}
         {% if section.settings.cta2_text != blank %}
-          <a class="btn btn--ghost" href="{{ section.settings.cta2_url | default: '/' }}">{{ section.settings.cta2_text }}</a>
+          <a class="btn btn--ghost" href="{{ section.settings.cta2_url | default: '/' }}">
+            {{- section.settings.cta2_text -}}
+          </a>
         {% endif %}
       </div>
     {% endif %}
@@ -199,177 +214,225 @@
   <div class="ai-grid">
     {% for block in section.blocks %}
       {%- assign ratio = block.settings.media_ratio -%}
-      <article class="ai-card"
-        style="background: {{ block.settings.card_bg_color | default: '#ffffff' }}; color: {{ block.settings.text_color | default: '#333333' }};"
-        {{ block.shopify_attributes }}>
-
-        {% if block.settings.card_link != blank %}
-          <a class="ai-link" href="{{ block.settings.card_link }}" aria-label="{{ block.settings.title | default: 'Service' }}"></a>
-        {% endif %}
-
-        {% case block.settings.media_type %}
-
-          {% when 'video' %}
-            {% assign has_video = block.settings.video_url | default: '' %}
-            {% if has_video != blank %}
-              <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.video_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-                <video class="ai-video"
-                       {% if block.settings.video_autoplay_on_view %}autoplay{% endif %}
-                       {% if block.settings.video_muted %}muted{% endif %}
-                       {% if block.settings.video_loop %}loop{% endif %}
-                       playsinline webkit-playsinline
-                       {% if block.settings.video_show_controls %}controls{% endif %}
-                       preload="metadata"
-                       poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 1200 }}{% endif %}"
-                       data-autoplay-on-view="{{ block.settings.video_autoplay_on_view }}"
-                       data-hover-play="{{ block.settings.video_hover_play }}"
-                       data-click-toggle="{{ block.settings.video_click_toggle }}"
-                       data-pause-offscreen="{{ section.settings.pause_offscreen }}"
-                       data-loop="{{ block.settings.video_loop }}">
-                  <source src="{{ block.settings.video_url }}" type="video/mp4">
-                </video>
-                {% if block.settings.video_overlay %}
-                  <button class="ai-video-overlay" type="button" aria-label="Play/Pause">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                  </button>
-                {% endif %}
-              </figure>
-            {% elsif block.settings.image %}
-              <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.image_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-                <img
-                  src="{{ block.settings.image | image_url: width: 1200 }}"
-                  srcset="
-                    {{ block.settings.image | image_url: width: 600 }} 600w,
-                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
-                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
-                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
-                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-                  loading="lazy" decoding="async">
-              </figure>
-            {% endif %}
-
-          {% when 'scrolling_text' %}
-            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;">
-              <div style="display:flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
-                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
-                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
-                </span>
-                <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
-                  {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
-                </span>
-              </div>
-            </div>
-
-          {% when 'bouncing_icon' %}
-            <div class="ai-media" style="--ratio: {% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};">
-              {% if block.settings.custom_svg != blank %}
-                <div style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
-                  {{ block.settings.custom_svg | raw }}
-                </div>
-              {% else %}
-                <svg viewBox="0 0 24 24" style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>
-                </svg>
+      {% if block.settings.card_link != blank %}
+        <a href="{{ block.settings.card_link }}" class="ai-card-link">
+      {% endif %}
+        <article
+          class="ai-card"
+          style="background: {{ block.settings.card_bg_color | default: '#ffffff' }}; color: {{ block.settings.text_color | default: '#333333' }};"
+          {{ block.shopify_attributes }}
+        >
+          {% case block.settings.media_type %}
+            {% when 'video' %}
+              {% assign has_video = block.settings.video_url | default: '' %}
+              {% if has_video != blank %}
+                <figure
+                  class="ai-media"
+                  style="
+                    --ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                    --fit: {{ block.settings.video_fit | default: 'cover' }};
+                    --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};
+                  "
+                >
+                  <video
+                    class="ai-video"
+                    {% if block.settings.video_autoplay_on_view %}
+                      autoplay
+                    {% endif %}
+                    {% if block.settings.video_muted %}
+                      muted
+                    {% endif %}
+                    {% if block.settings.video_loop %}
+                      loop
+                    {% endif %}
+                    playsinline
+                    webkit-playsinline
+                    {% if block.settings.video_show_controls %}
+                      controls
+                    {% endif %}
+                    preload="metadata"
+                    poster="{% if block.settings.video_poster %}{{ block.settings.video_poster | image_url: width: 1200 }}{% endif %}"
+                    data-autoplay-on-view="{{ block.settings.video_autoplay_on_view }}"
+                    data-hover-play="{{ block.settings.video_hover_play }}"
+                    data-click-toggle="{{ block.settings.video_click_toggle }}"
+                    data-pause-offscreen="{{ section.settings.pause_offscreen }}"
+                    data-loop="{{ block.settings.video_loop }}"
+                  >
+                    <source src="{{ block.settings.video_url }}" type="video/mp4">
+                  </video>
+                  {% if block.settings.video_overlay %}
+                    <button class="ai-video-overlay" type="button" aria-label="Play/Pause">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
+                    </button>
+                  {% endif %}
+                </figure>
+              {% elsif block.settings.image %}
+                <figure
+                  class="ai-media"
+                  style="
+                    --ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                    --fit: {{ block.settings.image_fit | default: 'cover' }};
+                    --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};
+                  "
+                >
+                  <img
+                    src="{{ block.settings.image | image_url: width: 1200 }}"
+                    srcset="
+                      {{ block.settings.image | image_url: width: 600 }} 600w,
+                      {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                      {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                      {{ block.settings.image | image_url: width: 2200 }} 2200w
+                    "
+                    sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                    alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
               {% endif %}
-            </div>
 
-          {% else %}
-            {% if block.settings.image %}
-              <figure class="ai-media"
-                      style="--ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
-                             --fit: {{ block.settings.image_fit | default: 'cover' }};
-                             --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};">
-                <img
-                  src="{{ block.settings.image | image_url: width: 1200 }}"
-                  srcset="
-                    {{ block.settings.image | image_url: width: 600 }} 600w,
-                    {{ block.settings.image | image_url: width: 1000 }} 1000w,
-                    {{ block.settings.image | image_url: width: 1600 }} 1600w,
-                    {{ block.settings.image | image_url: width: 2200 }} 2200w"
-                  sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
-                  alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
-                  loading="lazy" decoding="async">
-              </figure>
+            {% when 'scrolling_text' %}
+              <div
+                class="ai-media"
+                style="--ratio: {% if ratio == 'auto' or ratio == blank %}4/1{% else %}{{ ratio }}{% endif %}; --fit: contain;"
+              >
+                <div style="display:flex; white-space:nowrap; padding:14px 0; font:700 clamp(16px,2.6vw,24px)/1 var(--font-heading,'Mulish',sans-serif); color: {{ block.settings.animation_text_color | default: '#2146FF' }}; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(45deg,#f0f0f0,#e0e0e0)' }};">
+                  <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                    {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                  </span>
+                  <span style="animation: ai-marquee {{ block.settings.scroll_speed | default: 10 }}s linear infinite; animation-direction: {{ block.settings.scroll_dir | default: 'normal' }}; padding-right: 1em;">
+                    {{ block.settings.scrolling_text | default: 'AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •' }}
+                  </span>
+                </div>
+              </div>
+
+            {% when 'bouncing_icon' %}
+              <div
+                class="ai-media"
+                style="--ratio: {% if ratio == 'auto' or ratio == blank %}1/1{% else %}{{ ratio }}{% endif %}; display:grid; place-items:center; background: {{ block.settings.animation_bg_color | default: 'linear-gradient(135deg,#f8f9fa,#e9ecef)' }};"
+              >
+                {% if block.settings.custom_svg != blank %}
+                  <div style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;">
+                    {{ block.settings.custom_svg | raw }}
+                  </div>
+                {% else %}
+                  <svg
+                    viewBox="0 0 24 24"
+                    style="width: {{ block.settings.icon_size | default: 60 }}px; height: {{ block.settings.icon_size | default: 60 }}px; color: {{ block.settings.icon_color | default: '#2146FF' }}; fill: currentColor; animation: ai-b {{ block.settings.bounce_speed | default: 2 }}s ease-in-out infinite;"
+                  >
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>
+                  </svg>
+                {% endif %}
+              </div>
+
+            {% else %}
+              {% if block.settings.image %}
+                <figure
+                  class="ai-media"
+                  style="
+                    --ratio: {% if ratio == 'auto' or ratio == blank %}auto{% else %}{{ ratio }}{% endif %};
+                    --fit: {{ block.settings.image_fit | default: 'cover' }};
+                    --pos: {{ block.settings.object_pos | default: section.settings.uniform_object_pos | default: '50% 50%' }};
+                  "
+                >
+                  <img
+                    src="{{ block.settings.image | image_url: width: 1200 }}"
+                    srcset="
+                      {{ block.settings.image | image_url: width: 600 }} 600w,
+                      {{ block.settings.image | image_url: width: 1000 }} 1000w,
+                      {{ block.settings.image | image_url: width: 1600 }} 1600w,
+                      {{ block.settings.image | image_url: width: 2200 }} 2200w
+                    "
+                    sizes="(min-width:900px) 33vw, (min-width:600px) 50vw, 100vw"
+                    alt="{{ block.settings.image_alt | default: block.settings.title | escape }}"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
+              {% endif %}
+          {% endcase %}
+
+          <div class="ai-body">
+            {% if block.settings.tag != blank %}
+              <span class="ai-tag" style="color: {{ block.settings.tag_color | default: '#2146FF' }};">
+                {{- block.settings.tag -}}
+              </span>
             {% endif %}
-        {% endcase %}
-
-        <div class="ai-body">
-          {% if block.settings.tag != blank %}
-            <span class="ai-tag" style="color: {{ block.settings.tag_color | default: '#2146FF' }};">{{ block.settings.tag }}</span>
-          {% endif %}
-          {% if block.settings.title != blank %}
-            <h3 class="ai-title" style="color: {{ block.settings.title_color | default: 'inherit' }};">{{ block.settings.title }}</h3>
-          {% endif %}
-          {% if block.settings.description != blank %}
-            <p class="ai-desc" style="color: {{ block.settings.description_color | default: 'inherit' }};">{{ block.settings.description }}</p>
-          {% endif %}
-        </div>
-      </article>
+            {% if block.settings.title != blank %}
+              <h3 class="ai-title" style="color: {{ block.settings.title_color | default: 'inherit' }};">
+                {{ block.settings.title }}
+              </h3>
+            {% endif %}
+            {% if block.settings.description != blank %}
+              <p class="ai-desc" style="color: {{ block.settings.description_color | default: 'inherit' }};">
+                {{ block.settings.description }}
+              </p>
+            {% endif %}
+          </div>
+        </article>
+      {% if block.settings.card_link != blank %}
+        </a>
+      {% endif %}
     {% endfor %}
   </div>
 </section>
 
 <script>
-(function(){
-  const root = document.getElementById('ai-svcs-{{ sid }}');
-  if(!root) return;
+  (function(){
+    const root = document.getElementById('ai-svcs-{{ sid }}');
+    if(!root) return;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  {% if section.settings.reveal_enable %}
-  const cards = root.querySelectorAll('.ai-card');
-  const ro = new IntersectionObserver((ents)=>{
-    ents.forEach(e=>{
-      if(e.isIntersecting){ e.target.classList.add('is-in'); ro.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
-  cards.forEach(c=> ro.observe(c));
-  {% endif %}
-
-  const vids = root.querySelectorAll('video.ai-video');
-  if(vids.length){
-    const vo = new IntersectionObserver((ents)=>{
-      ents.forEach(ent=>{
-        const v = ent.target;
-        const overlay = v.parentElement.querySelector('.ai-video-overlay');
-        const onView  = v.dataset.autoplayOnView === 'true' || v.hasAttribute('autoplay');
-        const pauseOff= v.dataset.pauseOffscreen === 'true';
-        if(ent.isIntersecting){
-          if(onView && v.muted && !reduceMotion){
-            v.play().catch(()=>{});
-            if(overlay) overlay.classList.add('is-hidden');
-          }
-        }else{
-          if(pauseOff){ v.pause(); if(overlay) overlay.classList.remove('is-hidden'); }
-        }
+    {% if section.settings.reveal_enable %}
+    const cards = root.querySelectorAll('.ai-card');
+    const ro = new IntersectionObserver((ents)=>{
+      ents.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('is-in'); ro.unobserve(e.target); }
       });
-    }, { threshold: 0.6 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
+    cards.forEach(c=> ro.observe(c));
+    {% endif %}
 
-    vids.forEach(v=>{
-      const overlay = v.parentElement.querySelector('.ai-video-overlay');
-      const toggle = ()=>{ if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
+    const vids = root.querySelectorAll('video.ai-video');
+    if(vids.length){
+      const vo = new IntersectionObserver((ents)=>{
+        ents.forEach(ent=>{
+          const v = ent.target;
+          const overlay = v.parentElement.querySelector('.ai-video-overlay');
+          const onView  = v.dataset.autoplayOnView === 'true' || v.hasAttribute('autoplay');
+          const pauseOff= v.dataset.pauseOffscreen === 'true';
+          if(ent.isIntersecting){
+            if(onView && v.muted && !reduceMotion){
+              v.play().catch(()=>{});
+              if(overlay) overlay.classList.add('is-hidden');
+            }
+          }else{
+            if(pauseOff){ v.pause(); if(overlay) overlay.classList.remove('is-hidden'); }
+          }
+        });
+      }, { threshold: 0.6 });
 
-      if(v.dataset.clickToggle === 'true'){
-        v.addEventListener('click', toggle);
-        if(overlay) overlay.addEventListener('click', toggle);
-      }
-      v.addEventListener('mouseenter', ()=>{ if(v.dataset.hoverPlay === 'true' && v.muted && !reduceMotion){ v.play().catch(()=>{}); }});
-      v.addEventListener('mouseleave', ()=>{ if(v.dataset.hoverPlay === 'true'){ v.pause(); }});
-      v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
-      v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
-      v.addEventListener('ended', ()=>{ if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }});
+      vids.forEach(v=>{
+        const overlay = v.parentElement.querySelector('.ai-video-overlay');
+        const toggle = ()=>{ if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); } };
 
-      vo.observe(v);
-    });
-  }
-})();
+        if(v.dataset.clickToggle === 'true'){
+          v.addEventListener('click', toggle);
+          if(overlay) overlay.addEventListener('click', toggle);
+        }
+        v.addEventListener('mouseenter', ()=>{ if(v.dataset.hoverPlay === 'true' && v.muted && !reduceMotion){ v.play().catch(()=>{}); }});
+        v.addEventListener('mouseleave', ()=>{ if(v.dataset.hoverPlay === 'true'){ v.pause(); }});
+        v.addEventListener('play', ()=>{ if(overlay) overlay.classList.add('is-hidden'); });
+        v.addEventListener('pause',()=>{ if(overlay) overlay.classList.remove('is-hidden'); });
+        v.addEventListener('ended', ()=>{ if(v.loop || v.dataset.loop === 'true'){ v.currentTime = 0; v.play().catch(()=>{}); }});
+
+        vo.observe(v);
+      });
+    }
+  })();
 </script>
 
 {% schema %}
@@ -378,13 +441,29 @@
   "max_blocks": 12,
   "settings": [
     { "type": "color", "id": "section_bg", "label": "Section background", "default": "#F8F9FA" },
-    { "type": "range", "id": "container_max", "label": "Max content width (px)", "min": 800, "max": 1600, "step": 20, "default": 1200 },
+    {
+      "type": "range",
+      "id": "container_max",
+      "label": "Max content width (px)",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "default": 1200
+    },
 
     { "type": "header", "content": "Spacing" },
     { "type": "range", "id": "pad_t", "label": "Padding top (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
     { "type": "range", "id": "pad_b", "label": "Padding bottom (px)", "min": 0, "max": 200, "step": 4, "default": 80 },
     { "type": "range", "id": "grid_gap", "label": "Grid gap (px)", "min": 8, "max": 48, "step": 1, "default": 24 },
-    { "type": "range", "id": "grid_gap_lg", "label": "Grid gap desktop (px)", "min": 8, "max": 64, "step": 1, "default": 32 },
+    {
+      "type": "range",
+      "id": "grid_gap_lg",
+      "label": "Grid gap desktop (px)",
+      "min": 8,
+      "max": 64,
+      "step": 1,
+      "default": 32
+    },
 
     { "type": "header", "content": "Columns (classic mode)" },
     { "type": "range", "id": "cols_sm", "label": "Columns (0–599px)", "min": 1, "max": 3, "step": 1, "default": 1 },
@@ -392,68 +471,193 @@
     { "type": "range", "id": "cols_lg", "label": "Columns (≥900px)", "min": 2, "max": 5, "step": 1, "default": 3 },
 
     { "type": "header", "content": "Card Size Controls" },
-    { "type": "select", "id": "grid_mode", "label": "Grid mode", "options": [
-      { "value":"columns", "label":"Set columns (classic)" },
-      { "value":"auto_fit", "label":"Auto-fit (uses min/max card width)" }
-    ], "default":"columns" },
-    { "type": "range", "id": "card_min_width", "label": "Card min width (auto-fit, px)", "min": 200, "max": 480, "step": 10, "default": 320 },
-    { "type": "range", "id": "card_max_width", "label": "Card max width (auto-fit, px)", "min": 240, "max": 720, "step": 10, "default": 480 },
+    {
+      "type": "select",
+      "id": "grid_mode",
+      "label": "Grid mode",
+      "options": [
+        { "value": "columns", "label": "Set columns (classic)" },
+        { "value": "auto_fit", "label": "Auto-fit (uses min/max card width)" }
+      ],
+      "default": "columns"
+    },
+    {
+      "type": "range",
+      "id": "card_min_width",
+      "label": "Card min width (auto-fit, px)",
+      "min": 200,
+      "max": 480,
+      "step": 10,
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "card_max_width",
+      "label": "Card max width (auto-fit, px)",
+      "min": 240,
+      "max": 720,
+      "step": 10,
+      "default": 480
+    },
     { "type": "checkbox", "id": "center_cards", "label": "Center cards in auto-fit mode", "default": true },
 
-    { "type": "range", "id": "card_min_height_sm", "label": "Min card height — mobile (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
-    { "type": "range", "id": "card_min_height_md", "label": "Min card height — tablet (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
-    { "type": "range", "id": "card_min_height", "label": "Min card height — desktop (px)", "min": 0, "max": 900, "step": 10, "default": 0 },
+    {
+      "type": "range",
+      "id": "card_min_height_sm",
+      "label": "Min card height — mobile (px)",
+      "min": 0,
+      "max": 900,
+      "step": 10,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_min_height_md",
+      "label": "Min card height — tablet (px)",
+      "min": 0,
+      "max": 900,
+      "step": 10,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "label": "Min card height — desktop (px)",
+      "min": 0,
+      "max": 900,
+      "step": 10,
+      "default": 0
+    },
 
     { "type": "header", "content": "Cards" },
-    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 32, "step": 1, "default": 12 },
-    { "type": "range", "id": "card_pad", "label": "Card inner padding (px)", "min": 12, "max": 40, "step": 2, "default": 24 },
-    { "type": "range", "id": "shadow_alpha", "label": "Shadow alpha base (0–24)", "min": 0, "max": 24, "step": 1, "default": 8 },
-    { "type": "range", "id": "shadow_hover_alpha", "label": "Shadow alpha hover (0–24)", "min": 0, "max": 24, "step": 1, "default": 16 },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card radius (px)",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_pad",
+      "label": "Card inner padding (px)",
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "shadow_alpha",
+      "label": "Shadow alpha base (0–24)",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "shadow_hover_alpha",
+      "label": "Shadow alpha hover (0–24)",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "default": 16
+    },
 
     { "type": "header", "content": "Header" },
     { "type": "text", "id": "overline", "label": "Overline", "default": "LET’S TALK AI" },
     { "type": "text", "id": "headline", "label": "Headline", "default": "AI-powered creative production" },
-    { "type": "textarea", "id": "subcopy", "label": "Description", "default": "From image editing to video creation, AI works best when it’s built into the process—not bolted on." },
-    { "type": "select", "id": "header_align", "label": "Header alignment", "options": [
-      { "value":"left", "label":"Left" }, { "value":"center", "label":"Center" }, { "value":"right", "label":"Right" }
-    ], "default":"center" },
+    {
+      "type": "textarea",
+      "id": "subcopy",
+      "label": "Description",
+      "default": "From image editing to video creation, AI works best when it’s built into the process—not bolted on."
+    },
+    {
+      "type": "select",
+      "id": "header_align",
+      "label": "Header alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
     { "type": "color", "id": "overline_color", "label": "Overline color", "default": "#2146FF" },
     { "type": "color", "id": "headline_color", "label": "Headline color", "default": "#07081D" },
     { "type": "color", "id": "subcopy_color", "label": "Subcopy color", "default": "#555555" },
 
     { "type": "checkbox", "id": "show_ctas", "label": "Show header CTAs", "default": true },
     { "type": "text", "id": "cta_text", "label": "Primary button text", "default": "Book a demo" },
-    { "type": "url",  "id": "cta_url",  "label": "Primary button URL", "default": "/" },
+    { "type": "url", "id": "cta_url", "label": "Primary button URL", "default": "/" },
     { "type": "text", "id": "cta2_text", "label": "Secondary button text", "default": "See work" },
-    { "type": "url",  "id": "cta2_url",  "label": "Secondary button URL", "default": "/" },
+    { "type": "url", "id": "cta2_url", "label": "Secondary button URL", "default": "/" },
     { "type": "color", "id": "cta_bg", "label": "Primary button background", "default": "#07081D" },
     { "type": "color", "id": "cta_bg_hover", "label": "Primary button hover", "default": "#2146FF" },
     { "type": "color", "id": "cta_color", "label": "Primary button text", "default": "#FFFFFF" },
-    { "type": "range", "id": "cta_radius", "label": "Button radius (px)", "min": 0, "max": 64, "step": 1, "default": 24 },
+    {
+      "type": "range",
+      "id": "cta_radius",
+      "label": "Button radius (px)",
+      "min": 0,
+      "max": 64,
+      "step": 1,
+      "default": 24
+    },
 
     { "type": "header", "content": "Media Defaults" },
     { "type": "color", "id": "media_fallback_bg", "label": "Media fallback background", "default": "#EDEFF6" },
 
     { "type": "header", "content": "Uniform Media (align images/videos)" },
     { "type": "checkbox", "id": "uniform_media", "label": "Force uniform media size", "default": true },
-    { "type": "select", "id": "uniform_ratio", "label": "Aspect ratio", "options": [
-      { "value":"16/9","label":"16:9 (landscape)" },
-      { "value":"4/3","label":"4:3" },
-      { "value":"3/4","label":"3:4 (portrait)" },
-      { "value":"4/5","label":"4:5 (portrait — Instagram)" },
-      { "value":"1/1","label":"1:1 (square)" }
-    ], "default":"4/5" },
-    { "type": "select", "id": "uniform_fit", "label": "Object fit", "options": [
-      { "value":"cover","label":"Cover (crop safely)" },
-      { "value":"contain","label":"Contain (letterbox)" },
-      { "value":"fill","label":"Fill" }
-    ], "default":"cover" },
-    { "type": "text", "id": "uniform_object_pos", "label": "Object position (CSS)", "default": "50% 50%", "info": "e.g. 50% 20% for top-center bias" },
+    {
+      "type": "select",
+      "id": "uniform_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        { "value": "16/9", "label": "16:9 (landscape)" },
+        { "value": "4/3", "label": "4:3" },
+        { "value": "3/4", "label": "3:4 (portrait)" },
+        { "value": "4/5", "label": "4:5 (portrait — Instagram)" },
+        { "value": "1/1", "label": "1:1 (square)" }
+      ],
+      "default": "4/5"
+    },
+    {
+      "type": "select",
+      "id": "uniform_fit",
+      "label": "Object fit",
+      "options": [
+        { "value": "cover", "label": "Cover (crop safely)" },
+        { "value": "contain", "label": "Contain (letterbox)" },
+        { "value": "fill", "label": "Fill" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "text",
+      "id": "uniform_object_pos",
+      "label": "Object position (CSS)",
+      "default": "50% 50%",
+      "info": "e.g. 50% 20% for top-center bias"
+    },
 
     { "type": "header", "content": "Reveal on View" },
     { "type": "checkbox", "id": "reveal_enable", "label": "Enable reveal animation", "default": true },
     { "type": "range", "id": "reveal_y", "label": "Reveal offset (px)", "min": 0, "max": 40, "step": 1, "default": 12 },
-    { "type": "range", "id": "reveal_dur", "label": "Reveal duration (ms)", "min": 200, "max": 1000, "step": 50, "default": 500 },
+    {
+      "type": "range",
+      "id": "reveal_dur",
+      "label": "Reveal duration (ms)",
+      "min": 200,
+      "max": 1000,
+      "step": 50,
+      "default": 500
+    },
 
     { "type": "header", "content": "Video Global" },
     { "type": "checkbox", "id": "pause_offscreen", "label": "Pause videos when offscreen", "default": true },
@@ -468,72 +672,144 @@
       "type": "service_card",
       "name": "Service Card",
       "settings": [
-        { "type":"header", "content":"Link (optional)" },
-        { "type":"url", "id":"card_link", "label":"Card link (whole card clickable)", "default": "/" },
+        { "type": "header", "content": "Link (optional)" },
+        { "type": "url", "id": "card_link", "label": "Card link (whole card clickable)", "default": "/" },
 
-        { "type":"header", "content":"Media Type" },
-        { "type":"select", "id":"media_type", "label":"Media Type", "options":[
-          { "value":"image", "label":"Image" },
-          { "value":"video", "label":"Video" },
-          { "value":"scrolling_text", "label":"Scrolling Text" },
-          { "value":"bouncing_icon", "label":"Bouncing Icon/SVG" }
-        ], "default":"image" },
+        { "type": "header", "content": "Media Type" },
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Media Type",
+          "options": [
+            { "value": "image", "label": "Image" },
+            { "value": "video", "label": "Video" },
+            { "value": "scrolling_text", "label": "Scrolling Text" },
+            { "value": "bouncing_icon", "label": "Bouncing Icon/SVG" }
+          ],
+          "default": "image"
+        },
 
-        { "type":"select", "id":"media_ratio", "label":"Media aspect ratio", "options":[
-          { "value":"auto", "label":"Auto" }, { "value":"16/9", "label":"16:9" },
-          { "value":"4/3", "label":"4:3" }, { "value":"1/1", "label":"1:1" },
-          { "value":"3/4", "label":"3:4" }, { "value":"9/16", "label":"9:16" }
-        ], "default":"auto" },
+        {
+          "type": "select",
+          "id": "media_ratio",
+          "label": "Media aspect ratio",
+          "options": [
+            { "value": "auto", "label": "Auto" },
+            { "value": "16/9", "label": "16:9" },
+            { "value": "4/3", "label": "4:3" },
+            { "value": "1/1", "label": "1:1" },
+            { "value": "3/4", "label": "3:4" },
+            { "value": "9/16", "label": "9:16" }
+          ],
+          "default": "auto"
+        },
 
-        { "type":"text", "id":"object_pos", "label":"Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
+        { "type": "text", "id": "object_pos", "label": "Focal position (CSS, e.g. 50% 30%)", "default": "50% 50%" },
 
-        { "type":"header", "content":"Image Settings" },
-        { "type":"image_picker", "id":"image", "label":"Image" },
-        { "type":"text", "id":"image_alt", "label":"Image Alt Text", "default":"Service image" },
-        { "type":"select", "id":"image_fit", "label":"Image fit", "options":[
-          { "value":"cover", "label":"Cover" }, { "value":"contain", "label":"Contain" }, { "value":"fill", "label":"Fill" }
-        ], "default":"cover" },
+        { "type": "header", "content": "Image Settings" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_alt", "label": "Image Alt Text", "default": "Service image" },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Image fit",
+          "options": [
+            { "value": "cover", "label": "Cover" },
+            { "value": "contain", "label": "Contain" },
+            { "value": "fill", "label": "Fill" }
+          ],
+          "default": "cover"
+        },
 
-        { "type":"header", "content":"Video Settings" },
-        { "type":"text", "id":"video_url", "label":"Video URL (MP4)" },
-        { "type":"image_picker", "id":"video_poster", "label":"Video Poster" },
-        { "type":"checkbox", "id":"video_show_controls", "label":"Show controls", "default": false },
-        { "type":"checkbox", "id":"video_muted", "label":"Muted (recommended for autoplay)", "default": true },
-        { "type":"checkbox", "id":"video_loop", "label":"Loop video", "default": true },
-        { "type":"checkbox", "id":"video_autoplay_on_view", "label":"Autoplay when visible", "default": true },
-        { "type":"checkbox", "id":"video_hover_play", "label":"Play on hover (desktop)", "default": false },
-        { "type":"checkbox", "id":"video_click_toggle", "label":"Click to toggle play/pause", "default": true },
-        { "type":"checkbox", "id":"video_overlay", "label":"Show play overlay button", "default": true },
-        { "type":"select", "id":"video_fit", "label":"Video fit", "options":[
-          { "value":"cover", "label":"Cover" }, { "value":"contain", "label":"Contain" }, { "value":"fill", "label":"Fill" }
-        ], "default":"cover" },
+        { "type": "header", "content": "Video Settings" },
+        { "type": "text", "id": "video_url", "label": "Video URL (MP4)" },
+        { "type": "image_picker", "id": "video_poster", "label": "Video Poster" },
+        { "type": "checkbox", "id": "video_show_controls", "label": "Show controls", "default": false },
+        { "type": "checkbox", "id": "video_muted", "label": "Muted (recommended for autoplay)", "default": true },
+        { "type": "checkbox", "id": "video_loop", "label": "Loop video", "default": true },
+        { "type": "checkbox", "id": "video_autoplay_on_view", "label": "Autoplay when visible", "default": true },
+        { "type": "checkbox", "id": "video_hover_play", "label": "Play on hover (desktop)", "default": false },
+        { "type": "checkbox", "id": "video_click_toggle", "label": "Click to toggle play/pause", "default": true },
+        { "type": "checkbox", "id": "video_overlay", "label": "Show play overlay button", "default": true },
+        {
+          "type": "select",
+          "id": "video_fit",
+          "label": "Video fit",
+          "options": [
+            { "value": "cover", "label": "Cover" },
+            { "value": "contain", "label": "Contain" },
+            { "value": "fill", "label": "Fill" }
+          ],
+          "default": "cover"
+        },
 
-        { "type":"header", "content":"Scrolling Text Settings" },
-        { "type":"text", "id":"scrolling_text", "label":"Scrolling Text", "default":"AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •" },
-        { "type":"range", "id":"scroll_speed", "label":"Scroll duration (s)", "min": 4, "max": 30, "step": 1, "default": 10 },
-        { "type":"select", "id":"scroll_dir", "label":"Direction", "options":[
-          { "value":"normal", "label":"Left" }, { "value":"reverse", "label":"Right" }
-        ], "default":"normal" },
-        { "type":"color", "id":"animation_bg_color", "label":"Animation Background", "default":"#f0f0f0" },
-        { "type":"color", "id":"animation_text_color", "label":"Animation Text Color", "default":"#2146FF" },
+        { "type": "header", "content": "Scrolling Text Settings" },
+        {
+          "type": "text",
+          "id": "scrolling_text",
+          "label": "Scrolling Text",
+          "default": "AI • CREATIVE • SOLUTIONS • INNOVATION • DESIGN •"
+        },
+        {
+          "type": "range",
+          "id": "scroll_speed",
+          "label": "Scroll duration (s)",
+          "min": 4,
+          "max": 30,
+          "step": 1,
+          "default": 10
+        },
+        {
+          "type": "select",
+          "id": "scroll_dir",
+          "label": "Direction",
+          "options": [
+            { "value": "normal", "label": "Left" },
+            { "value": "reverse", "label": "Right" }
+          ],
+          "default": "normal"
+        },
+        { "type": "color", "id": "animation_bg_color", "label": "Animation Background", "default": "#f0f0f0" },
+        { "type": "color", "id": "animation_text_color", "label": "Animation Text Color", "default": "#2146FF" },
 
-        { "type":"header", "content":"Bouncing Icon Settings" },
-        { "type":"range", "id":"icon_size", "label":"Icon size (px)", "min": 24, "max": 120, "step": 2, "default": 60 },
-        { "type":"range", "id":"bounce_speed", "label":"Bounce speed (s)", "min": 1, "max": 5, "step": 1, "default": 2 },
-        { "type":"color", "id":"icon_color", "label":"Icon Color", "default":"#2146FF" },
-        { "type":"textarea", "id":"custom_svg", "label":"Custom SVG Code" },
+        { "type": "header", "content": "Bouncing Icon Settings" },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size (px)",
+          "min": 24,
+          "max": 120,
+          "step": 2,
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "bounce_speed",
+          "label": "Bounce speed (s)",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 2
+        },
+        { "type": "color", "id": "icon_color", "label": "Icon Color", "default": "#2146FF" },
+        { "type": "textarea", "id": "custom_svg", "label": "Custom SVG Code" },
 
-        { "type":"header", "content":"Text Content" },
-        { "type":"text", "id":"tag", "label":"Service Tag", "default":"SERVICE TAG" },
-        { "type":"text", "id":"title", "label":"Service Title", "default":"Service Title" },
-        { "type":"textarea", "id":"description", "label":"Description", "default":"Service description goes here." },
+        { "type": "header", "content": "Text Content" },
+        { "type": "text", "id": "tag", "label": "Service Tag", "default": "SERVICE TAG" },
+        { "type": "text", "id": "title", "label": "Service Title", "default": "Service Title" },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Service description goes here."
+        },
 
-        { "type":"header", "content":"Per-Card Colors" },
-        { "type":"color", "id":"card_bg_color", "label":"Card Background", "default":"#ffffff" },
-        { "type":"color", "id":"text_color", "label":"Base Text", "default":"#333333" },
-        { "type":"color", "id":"tag_color", "label":"Tag", "default":"#2146FF" },
-        { "type":"color", "id":"title_color", "label":"Title", "default":"#333333" },
-        { "type":"color", "id":"description_color", "label":"Description", "default":"#666666" }
+        { "type": "header", "content": "Per-Card Colors" },
+        { "type": "color", "id": "card_bg_color", "label": "Card Background", "default": "#ffffff" },
+        { "type": "color", "id": "text_color", "label": "Base Text", "default": "#333333" },
+        { "type": "color", "id": "tag_color", "label": "Tag", "default": "#2146FF" },
+        { "type": "color", "id": "title_color", "label": "Title", "default": "#333333" },
+        { "type": "color", "id": "description_color", "label": "Description", "default": "#666666" }
       ]
     }
   ],
@@ -541,42 +817,92 @@
     {
       "name": "AI Services • Pro Masonry",
       "blocks": [
-        { "type":"service_card", "settings":{
-          "media_type":"video",
-          "tag":"NO STOCK, NO SHOOT",
-          "title":"AI video production",
-          "description":"Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
-          "card_bg_color":"#2146FF","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "video_url":"https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4",
-          "video_overlay":true, "video_autoplay_on_view":true, "video_muted":true, "video_loop":true,
-          "card_link": "/"
-        }},
-        { "type":"service_card", "settings":{
-          "media_type":"image","tag":"THE FACE OF YOUR BRAND","title":"Character development",
-          "description":"Concept, iterate, and ship characters that feel on-brand.",
-          "card_bg_color":"#4a4a4a","text_color":"#FFFFFF","tag_color":"#BAC6FF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "card_link": "/"
-        }},
-        { "type":"service_card", "settings":{
-          "media_type":"image","tag":"GET EVERY ANGLE","title":"Product visuals",
-          "description":"Seasonal, lifestyle, and angles on demand—without new shoots.",
-          "card_bg_color":"#1a4d4d","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "card_link": "/"
-        }},
-        { "type":"service_card", "settings":{
-          "media_type":"scrolling_text","tag":"SPEAK THEIR LANGUAGE","title":"Translation & transcreation",
-          "description":"Reach new markets with localized stories and visuals.",
-          "animation_bg_color":"#2c3e50","animation_text_color":"#FFFFFF",
-          "card_bg_color":"#2c3e50","text_color":"#FFFFFF","tag_color":"#FFFFFF","title_color":"#FFFFFF","description_color":"#FFFFFF",
-          "scrolling_text":"VIMEO • AI • TRANSLATE • GLOBAL • REACH •","scroll_speed":12,"scroll_dir":"normal",
-          "card_link": "/"
-        }},
-        { "type":"service_card", "settings":{
-          "media_type":"bouncing_icon","tag":"ON-BRAND, EVERY TIME","title":"Brand imagery",
-          "description":"Abstract to photoreal, build a reusable brand library.",
-          "card_bg_color":"#E6E6FA","text_color":"#333333","tag_color":"#2146FF","title_color":"#333333","description_color":"#666666","icon_color":"#FFD700",
-          "card_link": "/"
-        }}
+        {
+          "type": "service_card",
+          "settings": {
+            "media_type": "video",
+            "tag": "NO STOCK, NO SHOOT",
+            "title": "AI video production",
+            "description": "Script to screen with AI-enhanced workflows—faster, cheaper, consistent.",
+            "card_bg_color": "#2146FF",
+            "text_color": "#FFFFFF",
+            "tag_color": "#FFFFFF",
+            "title_color": "#FFFFFF",
+            "description_color": "#FFFFFF",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/e0455170138545a891278ba8357712c4.mp4",
+            "video_overlay": true,
+            "video_autoplay_on_view": true,
+            "video_muted": true,
+            "video_loop": true,
+            "card_link": "/"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "media_type": "image",
+            "tag": "THE FACE OF YOUR BRAND",
+            "title": "Character development",
+            "description": "Concept, iterate, and ship characters that feel on-brand.",
+            "card_bg_color": "#4a4a4a",
+            "text_color": "#FFFFFF",
+            "tag_color": "#BAC6FF",
+            "title_color": "#FFFFFF",
+            "description_color": "#FFFFFF",
+            "card_link": "/"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "media_type": "image",
+            "tag": "GET EVERY ANGLE",
+            "title": "Product visuals",
+            "description": "Seasonal, lifestyle, and angles on demand—without new shoots.",
+            "card_bg_color": "#1a4d4d",
+            "text_color": "#FFFFFF",
+            "tag_color": "#FFFFFF",
+            "title_color": "#FFFFFF",
+            "description_color": "#FFFFFF",
+            "card_link": "/"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "media_type": "scrolling_text",
+            "tag": "SPEAK THEIR LANGUAGE",
+            "title": "Translation & transcreation",
+            "description": "Reach new markets with localized stories and visuals.",
+            "animation_bg_color": "#2c3e50",
+            "animation_text_color": "#FFFFFF",
+            "card_bg_color": "#2c3e50",
+            "text_color": "#FFFFFF",
+            "tag_color": "#FFFFFF",
+            "title_color": "#FFFFFF",
+            "description_color": "#FFFFFF",
+            "scrolling_text": "VIMEO • AI • TRANSLATE • GLOBAL • REACH •",
+            "scroll_speed": 12,
+            "scroll_dir": "normal",
+            "card_link": "/"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "media_type": "bouncing_icon",
+            "tag": "ON-BRAND, EVERY TIME",
+            "title": "Brand imagery",
+            "description": "Abstract to photoreal, build a reusable brand library.",
+            "card_bg_color": "#E6E6FA",
+            "text_color": "#333333",
+            "tag_color": "#2146FF",
+            "title_color": "#333333",
+            "description_color": "#666666",
+            "icon_color": "#FFD700",
+            "card_link": "/"
+          }
+        }
       ]
     }
   ]
