@@ -1,0 +1,50 @@
+.hero-section {
+  background: #00001e;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 100svh;
+  padding: 80px 24px;
+}
+
+.hero-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.title {
+  color: white;
+  font-weight: bold;
+  font-size: 200px;
+  margin: 0;
+}
+
+.usp-feature {
+  display: flex;
+  margin-top: 80px;
+  justify-content: space-between;
+}
+
+.usp,
+.feature {
+  max-width: 450px;
+  margin: 0;
+}
+
+.feature {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+.usp {
+  font-size: 18px;
+  line-height: 1.1;
+  color: grey
+}

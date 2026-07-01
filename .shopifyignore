@@ -1,0 +1,13 @@
+# Shopify CLI ignore file
+# Ignore build & development folders
+node_modules/
+src/
+package.json
+pnpm-lock.yaml
+tsconfig.json
+vite.config.ts
+.gitignore
+.shopifyignore
+.git/
+.github/
+.vscode/

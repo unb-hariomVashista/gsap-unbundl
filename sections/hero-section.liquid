@@ -1,0 +1,62 @@
+{{ 'gsap-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap-hero.js' | asset_url }}" defer="defer"></script>
+
+<section class="{{ section.id }} hero-section">
+  <div class="hero-container">
+    <h1 class="title">{{ section.settings.logo_text }}</h1>
+    <div class="usp-feature">
+      <p class="feature">You feel the brand before it speaks®</p>
+      <p class="usp">
+        Unbundl builds brand identities for companies that care how things feel and how they are perceived over time.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "GSAP Hero Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo Text",
+      "default": "UNBUNDL"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo Image"
+    },
+    {
+      "type": "text",
+      "id": "tagline_text",
+      "label": "Tagline Text",
+      "default": "You feel the brand before it speaks"
+    },
+    {
+      "type": "textarea",
+      "id": "description_text",
+      "label": "Description / Problem Solved",
+      "default": "Unbundl builds brand identities for companies that care how things feel and how they are perceived over time."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#06070d"
+    },
+    {
+      "type": "color",
+      "id": "led_color",
+      "label": "LED Glow Color",
+      "default": "#2146FF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GSAP Hero Section"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1 @@
+const s=[];let o=0;for(let e=0;e<20;e++){const t=document.createElement("div");t.classList.add("trail-dot"),document.body.appendChild(t),s.push(t)}window.addEventListener("pointermove",e=>{const t=s[o];gsap.killTweensOf(t),gsap.set(t,{x:e.clientX,y:e.clientY,scale:1,autoAlpha:1}),gsap.to(t,{duration:.6,scale:.2,autoAlpha:0,ease:"power2.out"}),o=(o+1)%20});

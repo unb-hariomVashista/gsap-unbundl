@@ -1,0 +1,18 @@
+{
+  "name": "unbundl-shopify-theme",
+  "version": "1.0.0",
+  "description": "Vite + TypeScript build for Shopify assets",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.24",
+    "fast-glob": "^3.3.2",
+    "typescript": "^5.3.3",
+    "vite": "^5.1.4"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5"
+  }
+}

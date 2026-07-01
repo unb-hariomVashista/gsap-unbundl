@@ -30,6 +30,7 @@
     {% render 'meta-tags' %}
     {% render 'cta-styles' %}
     {% render 'page-migration-new-styles' %}
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.25/dist/lenis.css">
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
@@ -322,6 +323,8 @@
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+
+
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
@@ -405,8 +408,9 @@
     {%- if settings.predictive_search_enabled -%}
       <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
 
     {% if request.page_type == 'article' %}
       <script>
@@ -442,6 +446,36 @@
       })();
       </script>
       {% endif %}
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (typeof Lenis !== 'undefined') {
+          const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true
+          });
+
+          // Update ScrollTrigger on scroll
+          lenis.on('scroll', () => {
+            if (window.ScrollTrigger) {
+              window.ScrollTrigger.update();
+            }
+          });
+
+          // Sync Lenis with GSAP Ticker
+          if (window.gsap) {
+            window.gsap.ticker.add((time) => {
+              lenis.raf(time * 1000);
+            });
+            window.gsap.ticker.lagSmoothing(0);
+          }
+        }
+      });
+    </script>
+
 
   </body>
 </html>

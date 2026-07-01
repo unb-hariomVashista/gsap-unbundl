@@ -1,0 +1,1 @@
+const r=document.querySelector(".hero-section"),e=document.querySelector(".services"),t=gsap.timeline({scrollTrigger:{trigger:e,start:"top bottom",end:"top top",scrub:!0}});if(!r||!e)throw new Error("Required elements not found");t.to(r.querySelector(".hero-container"),{yPercent:-20,opacity:.3},0);t.from(e.querySelector("h2"),{y:100,opacity:0},0);
