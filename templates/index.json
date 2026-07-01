@@ -9,6 +9,22 @@
  */
 {
   "sections": {
+    "hero_section_qxFG3j": {
+      "type": "hero-section",
+      "name": "GSAP Hero Section",
+      "settings": {
+        "logo_text": "UNBUNDL",
+        "tagline_text": "You feel the brand before it speaks",
+        "description_text": "Unbundl builds brand identities for companies that care how things feel and how they are perceived over time.",
+        "bg_color": "#06070d",
+        "led_color": "#2146ff"
+      }
+    },
+    "our_services_6BkQPm": {
+      "type": "our-services",
+      "name": "Our Services",
+      "settings": {}
+    },
     "home3d_Y8ppJW": {
       "type": "home3d",
       "blocks": {
@@ -146,6 +162,7 @@
         "card_6j4kpH",
         "card_jHaR4K"
       ],
+      "disabled": true,
       "name": "Starlings Gestalt",
       "settings": {
         "padding_top": 124,
@@ -186,6 +203,7 @@
     },
     "client_logo_marquee_Qbc9F9": {
       "type": "client-logo-marquee",
+      "disabled": true,
       "name": "Client Logo Marquee",
       "settings": {
         "eyebrow": "",
@@ -590,6 +608,7 @@
         "service_4bXGFN",
         "service_fD9Nbh"
       ],
+      "disabled": true,
       "name": "Ultimate Service Carousel",
       "settings": {
         "section_eyebrow": "Our Services",
@@ -1047,6 +1066,7 @@
         "case_study_item_TdXyGt",
         "case_study_item_bNKWA3"
       ],
+      "disabled": true,
       "custom_css": [
         ".logo_item {width: 100%;}",
         "@media (max-width: 1285px) {.case-study-images img {object-fit: cover; object-position: left; }}",
@@ -1132,6 +1152,7 @@
         "card_RTk6MA",
         "card_dYxF8D"
       ],
+      "disabled": true,
       "custom_css": [
         ".boxes-container a.card:nth-of-type(2) img.logo-img {width: 170px;}"
       ],
@@ -1205,6 +1226,7 @@
         "blogs_kMLTMP",
         "blogs_Xq9hWi"
       ],
+      "disabled": true,
       "settings": {
         "h_txt": "We work best with business leaders who are driven by a growth mindset.",
         "r_txt": "<p>Built for people who take growth seriously.</p>"
@@ -1258,11 +1280,27 @@
         "slide_FC8D94",
         "slide_e3KGbk"
       ],
+      "disabled": true,
       "name": "Service Marquee",
       "settings": {}
     },
     "lead_capture_a7EPe9": {
       "type": "lead-capture",
+      "blocks": {
+        "mini_TpyjfB": {
+          "type": "mini",
+          "settings": {
+            "title": "Want to work with us?",
+            "body": "Tell us about your goals and we’ll suggest the best next step.",
+            "cta_text": "Contact us",
+            "cta_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "mini_TpyjfB"
+      ],
+      "disabled": true,
       "name": "Lead Capture",
       "settings": {
         "bg": "#0b0e1c",
@@ -1287,7 +1325,6 @@
         "btn_bg_hover": "#1b37c9",
         "btn_text_hover": "#ffffff",
         "cta_style": "primary",
-        "include_last_name": false,
         "include_phone": true,
         "include_company": true,
         "how_heard_toggle": false,
@@ -1302,6 +1339,8 @@
     }
   },
   "order": [
+    "hero_section_qxFG3j",
+    "our_services_6BkQPm",
     "home3d_Y8ppJW",
     "client_logo_marquee_Qbc9F9",
     "growth_rails_animated_wY3NaW",
